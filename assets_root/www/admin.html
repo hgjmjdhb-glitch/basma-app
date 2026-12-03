@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>بصمة – لوحة المدير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F1F2F7;--card:#fff;--tx:#161A2D;--mut:#667089;--ac:#A8741A;--onac:#fff;--ring:#E2E4EC;--hair:color-mix(in srgb,var(--tx) 9%,transparent);--tone:color-mix(in srgb,var(--tx) 7%,transparent);--red:#d93a40;--grn:#1a8a44;--fb:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0B0F1F;--card:#151B33;--tx:#EEF0F8;--mut:#98A0BA;--ac:#E8B84A;--onac:#1b1405;--ring:#262E4D;--red:#ff6b70;--grn:#46c06a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(110% 40% at 50% -6%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 70%),var(--bg);color:var(--tx);font-family:var(--fb);font-size:15px;line-height:1.6;padding:16px 16px 40px;display:flex;justify-content:center}
+.app{width:100%;max-width:600px}
+h1{font-size:22px;font-weight:700;color:var(--tx);text-align:start;margin:8px 2px 16px;display:flex;align-items:center;gap:10px}
+h1::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ac);flex:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button{font-family:var(--fb);cursor:pointer;transition:transform .12s}button:active{transform:scale(.98)}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:16px;margin-bottom:12px;text-align:start;box-shadow:0 1px 2px rgba(10,14,40,.05)}
+#gate{text-align:center}
+.btn{padding:0 18px;min-height:48px;border:0;border-radius:14px;background:var(--ac);color:var(--onac);font-size:16px;font-weight:600}
+.sm{padding:7px 12px;min-height:34px;border:0;border-radius:10px;background:var(--tone);color:var(--tx);font-size:13px;font-weight:500}
+.sm.red{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+input,textarea,select{width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid transparent;background:var(--tone);color:var(--tx);font-family:var(--fb);font-size:16px;text-align:start}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:12px 14px;min-height:96px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:12px 8px;text-align:start;font-size:12px;color:var(--mut)}
+.stats b{display:block;font-size:24px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:12px;padding:3px;border-radius:14px;background:var(--tone)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{padding:11px 6px;border:0;border-radius:11px;background:transparent;color:var(--mut);font-size:14px;font-weight:500;white-space:nowrap}
+.tabs button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.row{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:14px;margin-bottom:8px}
+.top{display:flex;align-items:center;gap:10px}
+.top .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .tot{font-size:20px;font-weight:600;color:var(--ac);font-variant-numeric:tabular-nums}
+.meta{color:var(--mut);font-size:13px;margin:6px 0 10px;line-height:1.8;text-align:start;white-space:pre-line}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.ev{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.7;padding:8px 0;border-bottom:1px solid var(--hair)}
+.ev:last-child{border-bottom:0}
+.ev .tm{color:var(--mut);font-size:12px;white-space:nowrap;direction:ltr}
+.on-dot{color:var(--grn);font-weight:600}
+.err{color:var(--red);font-size:13px;margin-top:8px}
+.lbl{display:block;text-align:start;font-weight:600;font-size:14px;color:var(--mut);margin-bottom:8px}
+.hide{display:none!important}
+.ex-s{background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:14px;margin-bottom:10px;text-align:start}
+.ex-c{background:var(--tone);border-radius:14px;padding:10px;margin:8px 0}
+.ex-t{display:flex;gap:6px;margin-top:6px}
+.ex-t input{text-align:start;font-size:13px;min-height:40px;background:var(--card)}
+.ex-h{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.ex-h input{text-align:start}
+.ex-c .ex-c{background:var(--card)}
+.ex-u{direction:ltr!important;text-align:left!important;font-size:12px!important}
+@media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>لوحة المدير – بصمة</h1>
+  <div id="gate" class="card">
+    <div style="margin-bottom:12px">سجّل دخول بحساب المدير</div>
+    <button class="btn" id="in">الدخول بحساب Google</button>
+    <div class="err" id="err"></div>
+  </div>
+  <div id="panel" class="hide">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <span id="me" style="font-size:13px;color:var(--mut)"></span><button class="sm" id="out">خروج</button>
+    </div>
+    <div class="card"><button class="btn" id="cpRules">📋 نسخ القواعد الجاهزة برقمي</button><textarea id="rulesTa" class="hide" readonly style="width:100%;height:160px;margin-top:8px;direction:ltr;font-size:12px"></textarea><div class="meta" style="margin-top:6px">اضغط الزر، ثم الصق بـ Firebase ← Firestore ← Rules (امسح القديم) واضغط Publish.</div></div>
+    <button class="btn" id="rfr" style="width:100%;margin-bottom:10px">🔄 تحديث البيانات</button>
+    <div class="stats">
+      <div><b id="s1">0</b>الطلاب</div>
+      <div><b id="s4">0</b>يدرسون الآن</div>
+      <div><b id="s2">0</b>نشطين اليوم</div>
+      <div><b id="s3">0</b>جلسات اليوم</div>
+    </div>
+    <div class="card">
+      <div class="lbl">📢 رسالة لكل الطلاب</div>
+      <input id="mt" placeholder="اكتب الرسالة (مثلاً: الامتحان يوم الأحد)" maxlength="140">
+      <div class="acts" style="margin-top:8px"><button class="btn" id="send" style="flex:1">إرسال</button><button class="sm" id="mclr">مسح الرسالة</button></div>
+    </div>
+    <div class="tabs"><button id="t1" class="on">👥 الطلاب</button><button id="t2">📜 السجل</button><button id="t4">💬 محادثات</button><button id="t3">⚙️ أدوات</button><button id="t5">📝 اختبارات</button><button id="t6">🎬 دروس</button><button id="t7">📣 إشعارات</button></div>
+    <input id="q" placeholder="🔍 ابحث بالاسم">
+    <div id="list" style="margin-top:12px"></div>
+    <div id="logwrap" class="hide" style="margin-top:12px">
+      <div id="log"></div>
+      <button class="sm red" id="clr" style="margin-top:8px">🗑 مسح السجل كله</button>
+    </div>
+    <div id="qawrap" class="hide" style="margin-top:12px">
+      <button class="btn" id="qaref" style="width:100%;margin-bottom:10px">🔄 تحديث المحادثات</button>
+      <div id="qalist"></div>
+    </div>
+    <div id="exwrap" class="hide" style="margin-top:12px">
+      <div class="card" style="text-align:right">
+        <div class="lbl" id="exTitle">📝 الاختبارات</div>
+        <div class="lbl" style="margin-top:6px">⚡ إضافة سريعة (سطر لكل رابط)</div>
+        <div class="meta" id="exFmt" style="margin:0 0 6px">الصيغة: مادة | فصل | موضوع | رابط<br>مع اسم الأستاذ: مادة | أستاذ | فصل | موضوع | رابط<br>أو: مادة | فصل | رابط (اختبار الفصل) · أو: مادة | رابط (اختبار شامل)</div>
+        <textarea id="exBulk" rows="5" placeholder="الفيزياء | الفصل الأول | السرعة | https://xxx.netlify.app/q1" style="direction:rtl"></textarea>
+        <button class="btn" id="exAdd" style="width:100%;margin-top:8px">➕ أضف للقائمة</button>
+      </div>
+      <div id="exEd"></div>
+      <div class="acts" style="position:sticky;bottom:8px"><button class="btn" id="exSave" style="flex:1">💾 حفظ ونشر للطلاب</button><button class="sm" id="exAddSub">➕ مادة</button></div>
+      <label class="meta" style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px"><input type="checkbox" id="exPn" checked> 📣 دز إشعار «محتوى جديد» للطلاب بعد الحفظ</label>
+      <div class="err" id="exMsg" style="text-align:center;margin-top:8px;color:var(--mut)"></div>
+    </div>
+    <div id="pnwrap" class="hide" style="margin-top:12px">
+      <div class="card" style="text-align:right">
+        <div class="lbl">🔗 رابط سيرفر الإشعارات (Worker)</div>
+        <input id="pnUrl" placeholder="https://basma-push.xxx.workers.dev" style="direction:ltr;width:100%">
+        <button class="sm" id="pnTest" style="margin-top:8px">🧪 جرّب على جهازي</button>
+        <div class="meta" style="margin-top:6px">التجربة توصل لجهازك إذا مفعّل الإشعارات بالتطبيق من نفس حساب المدير.</div>
+      </div>
+      <div class="card" style="text-align:right">
+        <div class="lbl">📣 رسالة للطلاب</div>
+        <div class="acts" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          <button class="sm pnT" data-t="📚 دروس جديدة نزلت!" data-b="ضفنا دروس جديدة بقسم الدروس، ادخل شوفها هسه 👀">🎬 دروس جديدة</button>
+          <button class="sm pnT" data-t="📝 اختبارات جديدة!" data-b="نزلت اختبارات وأسئلة وزارية جديدة، جرّب نفسك 💪">📝 اختبارات</button>
+          <button class="sm pnT" data-t="🏆 تحدي الأسبوع بدأ" data-b="منو راح يكون الأول هالأسبوع؟ ادرس واصعد بالمتصدرين 🔥">🏆 تحدي</button>
+          <button class="sm pnT" data-t="⏳ الامتحانات قربت" data-b="كل يوم دراسة هسه يفرق بالنتيجة. يلا جلسة وحدة على الأقل اليوم 📚">⏳ تحفيز</button>
+        </div>
+        <input id="pnTitle" maxlength="80" placeholder="العنوان" style="width:100%">
+        <textarea id="pnBody" rows="3" maxlength="240" placeholder="نص الإشعار" style="width:100%;margin-top:8px;direction:rtl"></textarea>
+        <div class="acts" style="margin-top:8px;gap:8px;align-items:center">
+          <span class="meta">يوصل لـ:</span>
+          <select id="pnTarget"><option value="all">الكل</option><option value="b">البنين فقط</option><option value="g">البنات فقط</option><option value="lazy">اللي ما درسوا اليوم</option></select>
+        </div>
+        <button class="btn" id="pnSend" style="width:100%;margin-top:10px">📤 أرسل الإشعار</button>
+        <div class="err" id="pnMsg" style="text-align:center;margin-top:8px;color:var(--mut)"></div>
+      </div>
+      <div class="card" style="text-align:right">
+        <div class="lbl">⏰ التذكير اليومي</div>
+        <div class="meta">يشتغل تلقائياً من السيرفر كل يوم الساعة ٦ المسا للطلاب اللي ما درسوا بذاك اليوم. ما يحتاج منك شي.</div>
+      </div>
+    </div>
+    <div id="setwrap" class="hide" style="margin-top:12px">
+      <div class="card">
+        <div class="lbl">🎁 جائزة الأسبوع</div>
+        <div class="meta" id="prize"></div>
+        <button class="btn" id="pann" style="width:100%">📢 أعلن الفائز للطلاب</button>
+      </div>
+      <div class="card">
+        <div class="lbl">📥 تقارير (تفتح بـ Excel)</div>
+        <div class="acts"><button class="sm" id="ex1" style="flex:1">تقرير الأسبوع</button><button class="sm" id="ex2" style="flex:1">سجل النشاط</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, deleteDoc, setDoc, getDocs, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+const $ = i => document.getElementById(i);
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const ADMIN = "hgjmjdhb@gmail.com";
+const RULES_T = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isAdmin() {\n      return request.auth != null\n        && request.auth.uid == '__UID__';\n    }\n    // كل طالب يكتب فقط على وثيقته (رقمها = uid حسابه)\n    match /board/{id} {\n      allow read: if true;\n      allow create, update: if request.auth != null && request.auth.uid == id\n        && request.resource.data.keys().hasOnly(['name','day','n','total','week','wn','streak','best','subs','live','days','tk','tt','gd','av','fid','liar','ll'])\n        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30\n        && request.resource.data.n is int && request.resource.data.n <= 60\n        && request.resource.data.total is int && request.resource.data.total >= 0\n        && ((resource == null && request.resource.data.total == 0) || (resource != null && request.resource.data.total <= resource.data.total + 2))\n        && request.resource.data.wn is int && request.resource.data.wn <= 400\n        && request.resource.data.streak is int && request.resource.data.streak <= 1000\n        && request.resource.data.week is string\n        && request.resource.data.subs is map\n        && request.resource.data.get('best', 0) is int\n        && request.resource.data.get('live', 0) is number\n        && request.resource.data.get('days', {}) is map\n        && request.resource.data.get('days', {}).size() <= 20\n        && request.resource.data.get('tk', {}) is map\n        && request.resource.data.get('tt', 0) is int\n        && request.resource.data.get('gd', 'b') in ['b','g']\n        && request.resource.data.get('av', 'tomato') is string && request.resource.data.get('av', 'tomato').size() <= 12\n        && request.resource.data.get('liar', 0) is int && request.resource.data.get('liar', 0) <= 10000\n        && (resource == null || request.resource.data.get('liar', 0) >= resource.data.get('liar', 0))\n        && request.resource.data.get('ll', '') is string && request.resource.data.get('ll', '').size() <= 10\n        && request.resource.data.get('fid', '') is string && request.resource.data.get('fid', '').size() <= 20\n        && (resource == null || !('gd' in resource.data) || request.resource.data.get('gd', '') == resource.data.gd);\n      allow delete: if isAdmin();\n    }\n    match /qa_wait/{g} {\n      allow read: if request.auth != null;\n      allow create, update: if request.auth != null && g in ['b','g']\n        && request.resource.data.keys().hasOnly(['uid','name','t','subj'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.name is string && request.resource.data.name.size() <= 30\n        && get(/databases/$(database)/documents/board/$(request.auth.uid)).data.get('gd', '') == g;\n      allow delete: if request.auth != null;\n    }\n    match /qa_inbox/{uid} {\n      allow read, delete: if request.auth != null && request.auth.uid == uid;\n      allow create, update: if request.auth != null\n        && request.resource.data.keys().hasOnly(['room','t'])\n        && getAfter(/databases/$(database)/documents/qa_rooms/$(request.resource.data.room)).data.a == uid\n        && getAfter(/databases/$(database)/documents/qa_rooms/$(request.resource.data.room)).data.b == request.auth.uid;\n    }\n    match /qa_rooms/{id} {\n      allow read: if request.auth != null && (request.auth.uid in [resource.data.a, resource.data.b] || isAdmin());\n      allow create: if request.auth != null\n        && request.resource.data.keys().hasOnly(['a','b','an','bn','g','subj','st','t0'])\n        && request.resource.data.b == request.auth.uid && request.resource.data.a != request.auth.uid\n        && request.resource.data.g in ['b','g'] \n        && request.resource.data.st == 'chat' && request.resource.data.t0 == request.time\n        && get(/databases/$(database)/documents/board/$(request.auth.uid)).data.get('gd', '') == request.resource.data.g\n        && get(/databases/$(database)/documents/board/$(request.resource.data.a)).data.get('gd', '') == request.resource.data.g;\n      // v43: التحديث الوحيد المسموح = إنهاء المحادثة (st=done) من أحد الطرفين\n      allow update: if request.auth != null && request.auth.uid in [resource.data.a, resource.data.b]\n        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st == 'done';\n      // v43: رسائل المحادثة المباشرة (٣ دقايق، عربي فقط، بدون حروف انكليزية أو روابط)\n      match /m/{mid} {\n        allow read: if request.auth != null && (\n          request.auth.uid in [get(/databases/$(database)/documents/qa_rooms/$(id)).data.a, get(/databases/$(database)/documents/qa_rooms/$(id)).data.b] || isAdmin());\n        allow create: if request.auth != null\n          && request.auth.uid in [get(/databases/$(database)/documents/qa_rooms/$(id)).data.a, get(/databases/$(database)/documents/qa_rooms/$(id)).data.b]\n          && get(/databases/$(database)/documents/qa_rooms/$(id)).data.st == 'chat'\n          && request.time < get(/databases/$(database)/documents/qa_rooms/$(id)).data.t0 + duration.value(200, 's')\n          && request.resource.data.keys().hasOnly(['u','x','t'])\n          && request.resource.data.u == request.auth.uid\n          && request.resource.data.t == request.time\n          && request.resource.data.x is string && request.resource.data.x.size() >= 1 && request.resource.data.x.size() <= 300\n          && !request.resource.data.x.matches('(?s).*([A-Za-z]|http|www|@|[0-9٠-٩]{6,}).*');\n        allow update: if false;\n        allow delete: if isAdmin();\n      }\n    }\n    match /qa_reports/{id} {\n      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['room','by','t']) && request.resource.data.by == request.auth.uid;\n      allow read: if isAdmin();\n    }\n    function otherOf(m) { return m[0] == request.auth.uid ? m[1] : m[0]; }\n    // v42: ايدي الصديق (رقم ١٠ خانات يولده التطبيق تلقائياً، وcreate فقط فما يتكرر، لأن create فقط بدون update)\n    match /friend_ids/{fid} {\n      allow get: if request.auth != null;\n      allow list: if request.auth != null && resource.data.uid == request.auth.uid;\n      allow create: if request.auth != null\n        && fid.matches('[1-9][0-9]{9}')\n        && request.resource.data.keys().hasOnly(['uid','name'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.name is string && request.resource.data.name.size() <= 30;\n      allow update: if false;\n      allow delete: if isAdmin();\n    }\n    match /friend_req/{id} {\n      allow read: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);\n      allow create: if request.auth != null\n        && request.resource.data.keys().hasOnly(['from','to','fn','t'])\n        && request.resource.data.from == request.auth.uid\n        && request.resource.data.to is string && request.resource.data.to != request.auth.uid\n        && id == request.auth.uid + '_' + request.resource.data.to\n        && request.resource.data.fn is string && request.resource.data.fn.size() <= 30\n        && request.resource.data.t is number;\n      allow delete: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);\n    }\n    match /friendships/{pair} {\n      allow read: if request.auth != null && request.auth.uid in resource.data.m;\n      allow create: if request.auth != null\n        && request.resource.data.keys().hasOnly(['m','n','t'])\n        && request.resource.data.m is list && request.resource.data.m.size() == 2\n        && request.auth.uid in request.resource.data.m\n        && request.resource.data.m[0] < request.resource.data.m[1]\n        && pair == request.resource.data.m[0] + '_' + request.resource.data.m[1]\n        && request.resource.data.n is map\n        && exists(/databases/$(database)/documents/friend_req/$(otherOf(request.resource.data.m) + '_' + request.auth.uid));\n      allow update: if false;\n      allow delete: if request.auth != null && request.auth.uid in resource.data.m;\n    }\n    // تذكير الدراسة: كل طالب يحفظ مفتاح إشعاره بوثيقته فقط (السيرفر يقرأه)\n    match /push/{uid} {\n      allow create, update: if request.auth != null && request.auth.uid == uid\n        && request.resource.data.keys().hasOnly(['tok','t','sent'])\n        && request.resource.data.tok is string && request.resource.data.tok.size() <= 400\n        && request.resource.data.t is number;\n      allow delete: if request.auth != null && request.auth.uid == uid;\n      allow read: if false;\n    }\n    match /config/{id} {\n      allow read: if true;\n      allow write: if isAdmin();\n    }\n    match /events/{id} {\n      allow create: if request.auth != null\n        && request.resource.data.keys().hasOnly(['uid','name','type','t','mode','secs','subj'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.name is string && request.resource.data.name.size() <= 30\n        && request.resource.data.type in ['register','login','open','logout','start','pause','complete']\n        && request.resource.data.t is number\n        && (!('subj' in request.resource.data) || request.resource.data.subj is string);\n      allow read, delete: if isAdmin();\n      allow update: if false;\n    }\n  }\n}\n";
+function setupRules(u){ const b=$("cpRules"), ta=$("rulesTa"); b.onclick=async()=>{ const t=RULES_T.replace("__UID__", u.uid); ta.value=t; try { await navigator.clipboard.writeText(t); b.textContent="✅ اننسخت القواعد، الصقها بـ Firebase"; } catch(e){ ta.classList.remove("hide"); ta.focus(); ta.select(); b.textContent="حدّد النص واضغط نسخ"; } }; }
+
+const pad = n => (n<10?"0":"")+n;
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today = ymd(new Date());
+const WK = (() => { const d=new Date(); d.setDate(d.getDate()-((d.getDay()+1)%7)); return ymd(d); })();
+let rows = [], evs = [], unsubs = [], tab = 1, qaLoaded = false;
+const ML = { focus:"دراسة", focus50:"دراسة ٥٠", short:"استراحة قصيرة", long:"استراحة طويلة" };
+const EV = {
+  register:()=>"🆕 فتح حساب جديد", login:()=>"🔓 سجّل دخول", open:()=>"📱 فتح التطبيق", logout:()=>"🚪 خرج من حسابه",
+  start:e=>"▶️ بدأ "+(ML[e.mode]||"جلسة")+(e.secs?" ("+Math.round(e.secs/60)+" دقيقة)":""),
+  pause:e=>"⏸ أوقف المؤقت ("+(ML[e.mode]||"")+")",
+  complete:e=>(e.mode==="focus"||e.mode==="focus50")?"✅ أنهى جلسة دراسة":"☕ أنهى استراحة"
+};
+const tm = t => new Date(t).toLocaleString("ar-IQ",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const ago = t => { const m=Math.round((Date.now()-t)/60000); if(m<1) return "هسة"; if(m<60) return "قبل "+m+" دقيقة"; const h=Math.round(m/60); if(h<24) return "قبل "+h+" ساعة"; return "قبل "+Math.round(h/24)+" يوم"; };
+const hrs = m => Math.floor(m/60)+" ساعة و"+(m%60)+" دقيقة";
+const pts = r => (r.total||0)*10;
+const topSubj = r => { const e=Object.entries(r.subs||{}).sort((a,b)=>b[1]-a[1])[0]; return e ? e[0]+" ("+e[1]+")" : "—"; };
+
+$("in").onclick = async () => { $("err").textContent=""; try { const gp=new GoogleAuthProvider(); gp.addScope("email"); gp.setCustomParameters({prompt:"select_account"}); await signInWithPopup(auth, gp); } catch(e){ $("err").textContent="تعذر الدخول: "+(e.code||""); } };
+$("out").onclick = () => signOut(auth); $("rfr").onclick = () => adminLoad();
+$("q").oninput = render;
+$("t1").onclick = () => setTab(1); $("t2").onclick = () => setTab(2); $("t3").onclick = () => setTab(3); $("t4").onclick = () => setTab(4); $("t5").onclick = () => setTab(5); $("t6").onclick = () => setTab(6); $("t7").onclick = () => setTab(7);
+function setTab(n){ tab=n; $("pnwrap").classList.toggle("hide",n!==7); [1,2,3,4,5,6,7].forEach(i=>$("t"+i).classList.toggle("on",n===i)); $("exwrap").classList.toggle("hide",n!==5&&n!==6); if(n===5||n===6){ const d=n===6?"videos":"exams"; if(d!==EXDOC){ EXDOC=d; exLoaded=false; } $("exTitle").textContent=n===6?"🎬 دروس الأساتذة (روابط يوتيوب)":"📝 الاختبارات"; if(!window.__f0) window.__f0=$("exFmt").innerHTML; $("exFmt").innerHTML=n===6?"الصيغة: مادة | أستاذ | فصل | رابط<br>كل رابط جديد بنفس الفصل يصير المحاضرة التالية تلقائياً (الأولى، الثانية، الثالثة...)":window.__f0; $("exBulk").placeholder=n===6?"الفيزياء | أ. محمد | الفصل الأول | https://youtu.be/xxxx":"الفيزياء | الفصل الأول | السرعة | https://xxx.netlify.app/q1"; exLoad(); }
+  $("qawrap").classList.toggle("hide",n!==4); if (n===4 && !qaLoaded) loadQa();
+  $("list").classList.toggle("hide",n!==1); $("logwrap").classList.toggle("hide",n!==2); $("setwrap").classList.toggle("hide",n!==3);
+  $("q").classList.toggle("hide",n>=3); render(); }
+$("clr").onclick = async () => {
+  if(!confirm("مسح كل سجل النشاط؟ (ما يمس الطلاب ولا جلساتهم)")) return;
+  try { for (const e of evs) await deleteDoc(doc(db,"events",e.id)); adminLoad(); } catch(e){ alert("ما كدرت: "+(e.code||"")); }
+};
+const sendMsg = async t => { try{ await setDoc(doc(db,"config","msg"),{text:t,t:Date.now()}); return true; }catch(e){ alert("ما كدرت: "+(e.code||"")); return false; } };
+$("send").onclick = async () => { const t=$("mt").value.trim(); if(!t) return; if(await sendMsg(t)){ $("mt").value=""; alert("انرسلت لكل الطلاب"); } };
+$("mclr").onclick = async () => { if(await sendMsg("")) alert("انمسحت"); };
+
+function dl(name, data){ const csv="\ufeff"+data.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function weekInfo(r){ const days=r.days||{}; const wn=r.week===WK?(r.wn||0):0; const active=Object.keys(days).filter(k=>k>=WK&&days[k]>0).length; return { wn, active }; }
+function report(r){
+  const w=weekInfo(r);
+  return "📋 تقرير بصمة الأسبوعي\n👤 "+r.name+"\n⏱ جلسات الدراسة هذا الأسبوع: "+w.wn+" ("+hrs(w.wn*25)+")\n📆 أيام الدراسة: "+w.active+"\n🔥 سلسلة الأيام: "+(r.streak||0)+"\n📚 أكثر مادة: "+topSubj(r)+"\n⭐ النقاط: "+pts(r)+"\n📊 مجموع الجلسات: "+(r.total||0);
+}
+$("ex1").onclick = () => { const subs=[...new Set(rows.flatMap(r=>Object.keys(r.subs||{})))];
+  dl("weekly-"+today+".csv",[["الاسم","جلسات الأسبوع","أيام الدراسة","ساعات الأسبوع","المجموع","اليوم","سلسلة الأيام","النقاط","آخر يوم"].concat(subs)].concat(rows.map(r=>{ const w=weekInfo(r); return [r.name,w.wn,w.active,(w.wn*25/60).toFixed(1),r.total||0,r.day===today?r.n:0,r.streak||0,pts(r),r.day].concat(subs.map(x=>(r.subs||{})[x]||0)); }))); };
+$("ex2").onclick = () => dl("log-"+today+".csv",[["الوقت","الاسم","الحدث","المادة","الوضع"]].concat(evs.map(e=>[new Date(e.t).toLocaleString("ar-IQ"),e.name,e.type,e.subj||"",e.mode||""])));
+
+function weekTop(){ return rows.filter(r=>r.week===WK && (r.wn||0)>0).sort((a,b)=>(b.wn||0)-(a.wn||0)); }
+$("pann").onclick = async () => { const t=weekTop()[0]; if(!t) return alert("ما كو جلسات هذا الأسبوع بعد"); if(await sendMsg("🎁 مبروك "+t.name+"! أول الأسبوع بـ "+t.wn+" جلسة. شدّوا حيلكم!")) alert("انرسل الإعلان"); };
+function renderSet(){
+  const t=weekTop(); $("prize").textContent = t.length ? t.slice(0,3).map((r,i)=>["🥇","🥈","🥉"][i]+" "+r.name+" — "+r.wn+" جلسة").join("\n") : "ما كو جلسات هذا الأسبوع بعد.";
+}
+
+
+// v62: تحميل يدوي بدل المراقبة الحية (يوفّر قراءات Firebase)
+async function adminLoad(){
+  const b=$("rfr"); if(b){ b.disabled=true; b.textContent="⏳ جاري التحديث…"; }
+  try{ const sn=await getDocs(collection(db,"board")); rows=sn.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.total||0)-(x.total||0)); }catch(e){ $("list").textContent="تعذر تحميل القائمة"; }
+  try{ const sn=await getDocs(query(collection(db,"events"),orderBy("t","desc"),limit(150))); evs=sn.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ $("log").textContent="تعذر تحميل السجل (تأكد من نشر القواعد الجديدة)"; }
+  render(); if(b){ b.disabled=false; b.textContent="🔄 تحديث البيانات"; }
+}
+onAuthStateChanged(auth, u => {
+  unsubs.forEach(f=>f()); unsubs=[];
+  const gm = u ? (u.email || ((u.providerData||[]).find(x=>x.providerId==="google.com")||{}).email || "") : ""; if (u && gm !== ADMIN) { const pv=(u.providerData||[]).map(x=>x.providerId+":"+(x.email||"-")).join(" | ")||"بدون مزوّد"; $("err").textContent = "هذا الحساب ("+(u.email||"بدون ايميل")+") مو مدير. ["+pv+"]"; signOut(auth); return; }
+  if (!u) { $("gate").classList.remove("hide"); $("panel").classList.add("hide"); return; }
+  $("gate").classList.add("hide"); $("panel").classList.remove("hide"); $("me").textContent = gm + "\nUID: " + u.uid; $("me").style.whiteSpace="pre-wrap"; $("me").style.wordBreak="break-all"; $("me").onclick=()=>{ try{ navigator.clipboard.writeText(u.uid); }catch(e){} }; setupRules(u);
+  adminLoad();
+});
+setInterval(() => { if(!$("panel").classList.contains("hide")) render(); }, 30000);
+
+
+
+// ---------- 📣 الإشعارات ----------
+const pnUrl=()=>(localStorage.getItem("basma_push_url")||"").replace(/\/+$/,"");
+$("pnUrl").value=pnUrl(); $("pnUrl").onchange=()=>localStorage.setItem("basma_push_url",$("pnUrl").value.trim());
+document.querySelectorAll(".pnT").forEach(b=>b.onclick=()=>{ $("pnTitle").value=b.dataset.t; $("pnBody").value=b.dataset.b; });
+async function pnCall(path,body){ const tk=await auth.currentUser.getIdToken(); const r=await fetch(pnUrl()+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||("HTTP "+r.status)); return j; }
+async function pnBroadcast(title,body,target,show){
+  let page=null, sent=0, dead=0, fail=0, k=0;
+  try{ do{ const r=await pnCall("/send",{title,body,target,page}); sent+=r.sent; dead+=r.dead; fail+=r.fail; page=r.next; k++; show("📤 جاري الإرسال… "+sent+" طالب"); }while(page && k<500);
+    show("✅ انرسل لـ "+sent+" طالب"+(dead?" · "+dead+" جهاز قديم انحذف":"")+(fail?" · "+fail+" فشل":"")); return true;
+  }catch(e){ show("❌ ما انرسل: "+e.message+(sent?" (وصل لـ "+sent+" قبل الخطأ)":"")); return false; }
+}
+$("pnTest").onclick=async()=>{ if(!pnUrl()) return alert("حط رابط السيرفر أول"); $("pnTest").disabled=true; try{ const r=await pnCall("/test"); $("pnMsg").textContent=r.result==="ok"?"✅ انرسل لجهازك":"❌ الجهاز ما استلم (فعّل الإشعارات من التطبيق مرة ثانية)"; }catch(e){ $("pnMsg").textContent="❌ "+e.message; } $("pnTest").disabled=false; };
+$("pnSend").onclick=async()=>{
+  const t=$("pnTitle").value.trim(), b=$("pnBody").value.trim(), tg=$("pnTarget").value;
+  if(!pnUrl()) return alert("حط رابط السيرفر أول"); if(!t||!b) return alert("اكتب العنوان والنص");
+  if(!confirm("أرسل «"+t+"» إلى: "+$("pnTarget").selectedOptions[0].textContent+"؟")) return;
+  $("pnSend").disabled=true; await pnBroadcast(t,b,tg,m=>$("pnMsg").textContent=m); $("pnSend").disabled=false;
+};
+
+// ---------- الاختبارات ----------
+let EXD=[], exLoaded=false, EXDOC="exams";
+const exOk=u=>!u||/^https?:\/\/\S+$/i.test(u);
+async function exLoad(){ if(exLoaded) return; EXD=[]; exRender(); $("exMsg").textContent="جاري التحميل…"; try{ const s=await getDoc(doc(db,"config",EXDOC)); EXD = s.exists()? (JSON.parse(s.data().json||"[]")||[]) : []; exLoaded=true; $("exMsg").textContent=""; }catch(e){ $("exMsg").textContent="تعذر التحميل: "+(e.code||e.message); } exRender(); }
+function exMk(tag,props,kids){ const e=Object.assign(document.createElement(tag),props||{}); (kids||[]).forEach(k=>e.append(k)); return e; }
+function exBtn(t,fn,cls){ return exMk("button",{className:cls||"sm",textContent:t,onclick:fn}); }
+function exMove(arr,i,d){ const j=i+d; if(j<0||j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; exRender(); }
+function exInp(v,ph,fn,cls){ const i=exMk("input",{value:v||"",placeholder:ph,className:cls||""}); i.oninput=()=>fn(i.value); return i; }
+function exRender(){
+  if(EXDOC==="videos"){ exRenderVid(); return; }
+  const root=$("exEd"); root.textContent="";
+  if(!EXD.length){ root.appendChild(exMk("div",{className:"meta",textContent:"ما اكو اختبارات. استعمل الإضافة السريعة أو زر ➕ مادة."})); return; }
+  EXD.forEach((s,si)=>{
+    const box=exMk("div",{className:"ex-s"});
+    box.appendChild(exMk("div",{className:"ex-h"},[ exInp(s.icon,"📘",v=>s.icon=v.slice(0,4)), exInp(s.subject,"اسم المادة",v=>s.subject=v), exBtn("⬆",()=>exMove(EXD,si,-1)), exBtn("⬇",()=>exMove(EXD,si,1)), exBtn("❌",()=>{ if(confirm("حذف المادة "+s.subject+" بكل فصولها؟")){ EXD.splice(si,1); exRender(); } },"sm red") ]));
+    box.lastChild.firstChild.style.width="64px";
+    box.appendChild(exInp(s.teacher,"👤 اسم الأستاذ (اختياري، مثلاً: أ. محمد)",v=>s.teacher=v));
+    box.appendChild(exInp(s.url,"رابط اختبار شامل للمادة (اختياري)",v=>s.url=v.trim(),"ex-u"));
+    (s.chapters=s.chapters||[]).forEach((c,ci)=>{
+      const cb=exMk("div",{className:"ex-c"});
+      cb.appendChild(exMk("div",{className:"ex-h"},[ exInp(c.name,"اسم الفصل",v=>c.name=v), exBtn("⬆",()=>exMove(s.chapters,ci,-1)), exBtn("⬇",()=>exMove(s.chapters,ci,1)), exBtn("❌",()=>{ if(confirm("حذف الفصل؟")){ s.chapters.splice(ci,1); exRender(); } },"sm red") ]));
+      cb.appendChild(exInp(c.url,"رابط اختبار الفصل كامل (اختياري)",v=>c.url=v.trim(),"ex-u"));
+      (c.topics=c.topics||[]).forEach((t,ti)=>{
+        cb.appendChild(exMk("div",{className:"ex-t"},[ exInp(t.t,"اسم الموضوع",v=>t.t=v), exInp(t.url,"https://…",v=>t.url=v.trim(),"ex-u"), exBtn("⬆",()=>exMove(c.topics,ti,-1)), exBtn("❌",()=>{ c.topics.splice(ti,1); exRender(); },"sm red") ]));
+      });
+      cb.appendChild(exBtn("➕ موضوع",()=>{ c.topics.push({t:"",url:""}); exRender(); })); box.appendChild(cb);
+    });
+    box.appendChild(exBtn("➕ فصل",()=>{ s.chapters.push({name:"",url:"",topics:[]}); exRender(); })); root.appendChild(box);
+  });
+}
+const SUBJ7=[["الفيزياء","⚡"],["الكيمياء","🧪"],["الأحياء","🧬"],["الرياضيات","📐"],["اللغة العربية","📖"],["اللغة الإنجليزية","🔤"],["التربية الإسلامية","🕌"]];
+const subjCanon=n=>{ n=(n||"").replace(/[أإآ]/g,"ا"); const m=[["فيزياء",0],["كيمياء",1],["احياء",2],["رياض",3],["عرب",4],["انكل",5],["انجل",5],["اسلام",6]].find(x=>n.includes(x[0])); return m?SUBJ7[m[1]][0]:null; };
+const LEC_ORD=["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة","الحادية عشرة","الثانية عشرة","الثالثة عشرة","الرابعة عشرة","الخامسة عشرة","السادسة عشرة","السابعة عشرة","الثامنة عشرة","التاسعة عشرة","العشرون"];
+const lecName=i=>"المحاضرة "+(LEC_ORD[i]||(i+1));
+function exMig(){ EXD.forEach(s=>(s.chapters||[]).forEach(c=>{ c.topics=c.topics||[]; if(c.url){ c.topics.unshift({t:"",url:c.url}); c.url=""; } })); }
+function exRenderVid(){
+  const root=$("exEd"); root.textContent="";
+  exMig();
+  const G=new Map(); SUBJ7.forEach(x=>G.set(x[0],{ic:x[1],list:[]}));
+  EXD.forEach(e=>{ const c=subjCanon(e.subject); if(c) e.subject=c; const k=e.subject; if(!G.has(k)) G.set(k,{ic:e.icon||"📘",list:[]}); G.get(k).list.push(e); });
+  G.forEach((g,name)=>{
+    const box=exMk("div",{className:"ex-s"});
+    box.appendChild(exMk("div",{className:"ex-h"},[ exMk("b",{textContent:g.ic+" "+name,style:"flex:1;font-size:16px"}), exBtn("➕ أستاذ",()=>{ EXD.push({subject:name,teacher:"",icon:g.ic,url:"",chapters:[]}); exRender(); }) ]));
+    if(!g.list.length) box.appendChild(exMk("div",{className:"meta",textContent:"ما اكو أساتذة. اضغط ➕ أستاذ."}));
+    g.list.forEach(s=>{
+      const tb=exMk("div",{className:"ex-c"});
+      tb.appendChild(exMk("div",{className:"ex-h"},[ exInp(s.teacher,"👤 اسم الأستاذ",v=>s.teacher=v), exBtn("❌",()=>{ if(confirm("حذف الأستاذ "+(s.teacher||"")+" بكل فصوله؟")){ EXD.splice(EXD.indexOf(s),1); exRender(); } },"sm red") ]));
+      (s.chapters=s.chapters||[]).forEach((c,ci)=>{
+        const cb=exMk("div",{className:"ex-c"});
+        cb.appendChild(exMk("div",{className:"ex-h"},[ exInp(c.name,"اسم الفصل (مثلاً: الفصل الأول)",v=>c.name=v), exBtn("⬆",()=>exMove(s.chapters,ci,-1)), exBtn("⬇",()=>exMove(s.chapters,ci,1)), exBtn("❌",()=>{ if(confirm("حذف الفصل؟")){ s.chapters.splice(ci,1); exRender(); } },"sm red") ]));
+        (c.topics=c.topics||[]).forEach((t,ti)=>{ cb.appendChild(exMk("div",{className:"ex-t"},[ exMk("span",{textContent:lecName(ti),style:"min-width:92px;font-size:12.5px;font-weight:600;color:var(--ac);align-self:center"}), exInp(t.url,"https://youtu.be/…",v=>t.url=v.trim(),"ex-u"), exBtn("⬆",()=>exMove(c.topics,ti,-1)), exBtn("❌",()=>{ c.topics.splice(ti,1); exRender(); },"sm red") ])); });
+        cb.appendChild(exBtn("➕ رابط "+lecName(c.topics.length),()=>{ c.topics.push({t:"",url:""}); exRender(); })); tb.appendChild(cb);
+      });
+      tb.appendChild(exBtn("➕ فصل",()=>{ s.chapters.push({name:"",url:"",topics:[]}); exRender(); })); box.appendChild(tb);
+    });
+    root.appendChild(box);
+  });
+}
+function exFind(sub,ch,tc){ tc=tc||""; let s=EXD.find(x=>x.subject===sub&&(x.teacher||"")===tc); if(!s){ s={subject:sub,teacher:tc,icon:"📘",url:"",chapters:[]}; EXD.push(s); } if(ch===undefined) return {s}; let c=s.chapters.find(x=>x.name===ch); if(!c){ c={name:ch,url:"",topics:[]}; s.chapters.push(c); } return {s,c}; }
+$("exAddSub").onclick=()=>{ EXD.push({subject:"",icon:"📘",url:"",chapters:[]}); exRender(); };
+$("exAdd").onclick=()=>{
+  const L=$("exBulk").value.split("\n").map(x=>x.trim()).filter(Boolean); let n=0, bad=[];
+  L.forEach(l=>{ const p=l.split("|").map(x=>x.trim()); const u=p[p.length-1]; if(EXDOC==="videos"&&p[0]) p[0]=subjCanon(p[0])||p[0];
+    if(p.length<2||!/^https?:\/\//i.test(u)){ bad.push(l); return; }
+    if(EXDOC==="videos"){ if(p.length<4){ bad.push(l); return; } const {c}=exFind(p[0],p[2],p[1]); c.topics=c.topics||[]; if(!c.topics.some(x=>x.url===u)) c.topics.push({t:"",url:u}); n++; return; }
+    if(p.length===2) exFind(p[0]).s.url=u; else if(p.length===3) exFind(p[0],p[1]).c.url=u; else if(p.length===4){ const {c}=exFind(p[0],p[1]); const t=c.topics.find(x=>x.t===p[2]); if(t) t.url=u; else c.topics.push({t:p[2],url:u}); }
+      else { const {c}=exFind(p[0],p[2],p[1]); const t=c.topics.find(x=>x.t===p[3]); if(t) t.url=u; else c.topics.push({t:p[3],url:u}); }
+    n++; });
+  $("exBulk").value=bad.join("\n"); exRender(); $("exMsg").textContent="انضاف "+n+(bad.length?" · "+bad.length+" سطر غلط (بقوا بالمربع، لازم الرابط يبدأ https)":"")+" — لا تنسى 💾 حفظ";
+};
+$("exSave").onclick=async()=>{
+  if(EXDOC==="videos"){ exMig(); EXD.forEach(s=>(s.chapters||[]).forEach(c=>{ c.topics=c.topics.filter(t=>(t.url||"").trim()); c.topics.forEach((t,i)=>t.t=lecName(i)); })); }
+  const data=EXD.filter(s=>s.subject.trim()).map(s=>({subject:s.subject.trim(),teacher:(s.teacher||"").trim(),icon:(s.icon||"📘").trim()||"📘",url:(s.url||"").trim(),chapters:(s.chapters||[]).filter(c=>c.name.trim()).map(c=>({name:c.name.trim(),url:(c.url||"").trim(),topics:(c.topics||[]).filter(t=>t.t.trim()).map(t=>({t:t.t.trim(),url:(t.url||"").trim()}))}))}));
+  const bad=[]; data.forEach(s=>{ if(!exOk(s.url)) bad.push(s.subject); s.chapters.forEach(c=>{ if(!exOk(c.url)) bad.push(c.name); c.topics.forEach(t=>{ if(!exOk(t.url)) bad.push(t.t); }); }); });
+  if(bad.length){ $("exMsg").textContent="روابط غلط (لازم تبدأ بـ https): "+bad.slice(0,4).join("، "); return; }
+  try{ await setDoc(doc(db,"config",EXDOC),{json:JSON.stringify(data),t:Date.now()}); EXD=data; exRender(); $("exMsg").textContent="✅ انحفظت وانرسلت للطلاب ("+data.length+" مادة)";
+    if($("exPn").checked && pnUrl()){ const v=EXDOC==="videos"; pnBroadcast(v?"🎬 دروس جديدة نزلت!":"📝 اختبارات جديدة!", v?"ضفنا دروس جديدة للأساتذة، ادخل شوفها هسه 👀":"نزلت اختبارات جديدة، جرّب نفسك 💪","all",m=>$("exMsg").textContent="✅ انحفظت · "+m); } }catch(e){ $("exMsg").textContent="ما كدرت أحفظ: "+(e.code||e.message); }
+};
+
+// ---------- المحادثات (تتحدّث يدوياً لتوفير القراءات) ----------
+$("qaref").onclick = () => loadQa();
+async function loadQa(){
+  const L=$("qalist"); L.textContent="جاري التحميل…";
+  try {
+    const [rs, rp] = await Promise.all([
+      getDocs(query(collection(db,"qa_rooms"), orderBy("t0","desc"), limit(40))),
+      getDocs(query(collection(db,"qa_reports"), limit(100)))
+    ]);
+    const bad = new Set(rp.docs.map(d=>d.data().room));
+    qaLoaded = true; L.textContent="";
+    const mk=(c,x)=>{ const e=document.createElement("div"); e.className=c; e.textContent=x; return e; };
+    rs.docs.forEach(d => {
+      const r=d.data(), el=document.createElement("div"); el.className="row";
+      const when = r.t0 && r.t0.toMillis ? tm(r.t0.toMillis()) : "";
+      const st = r.st==="done" ? "انتهت" : "جارية";
+      el.appendChild(mk("top nm",(bad.has(d.id)?"⚠️ ":"")+(r.g==="g"?"👧 ":"👦 ")+(r.an||"؟")+" ↔ "+(r.bn||"؟")));
+      el.appendChild(mk("meta","المادة: "+(r.subj||"—")+"  •  "+when+"  •  "+st+"  •  اضغط لعرض المحادثة"));
+      if (r.q||r.ans) { el.appendChild(mk("meta","❓ "+(r.an||"السائل")+": "+(r.q||"—"))); el.appendChild(mk("meta","💬 "+(r.bn||"المجاوب")+": "+(r.ans||"—"))); }
+      const box=document.createElement("div"); el.appendChild(box); el.style.cursor="pointer"; let loaded=false;
+      el.onclick=async()=>{ if(loaded){ box.classList.toggle("hide"); return; } loaded=true; box.textContent="جاري التحميل…";
+        try { const ms=await getDocs(query(collection(db,"qa_rooms",d.id,"m"), orderBy("t"))); box.textContent="";
+          ms.docs.forEach(m=>{ const x=m.data(); box.appendChild(mk("meta","• "+(x.u===r.a?(r.an||"؟"):(r.bn||"؟"))+": "+x.x)); });
+          if(!ms.docs.length) box.textContent="ما كو رسائل"; } catch(e){ box.textContent="تعذر التحميل ("+(e.code||"")+")"; loaded=false; } };
+      L.appendChild(el);
+    });
+    if(!rs.docs.length) L.textContent="ما كو محادثات بعد";
+  } catch(e){ L.textContent="تعذر التحميل ("+(e.code||e.message||"")+")"; }
+}
+
+function last(uid){ return evs.find(e => e.uid===uid); }
+function studying(r){ return (r.live||0) > Date.now(); }
+
+function render(){
+  const q = $("q").value.trim().toLowerCase();
+  const act = rows.filter(r => r.day===today);
+  $("s1").textContent = rows.length; $("s2").textContent = act.length;
+  $("s3").textContent = act.reduce((s,r)=>s+(r.n||0),0);
+  $("s4").textContent = rows.filter(studying).length;
+  if (tab===1) renderStudents(q); else if (tab===2) renderLog(q); else if (tab===3) renderSet();
+}
+function renderStudents(q){
+  const L = $("list"); L.textContent = "";
+  rows.filter(r => !q || (r.name||"").toLowerCase().includes(q)).forEach((r,i) => {
+    const el = document.createElement("div"); el.className="row";
+    const top = document.createElement("div"); top.className="top";
+    const nm = document.createElement("span"); nm.className="nm"; nm.textContent=(i+1)+". "+r.name;
+    const t = document.createElement("span"); t.className="tot"; t.textContent=r.total||0;
+    top.append(nm,t);
+    const m = document.createElement("div"); m.className="meta";
+    const le = last(r.id), on = studying(r), w = weekInfo(r);
+    m.textContent = (on?"🟢 يدرس الآن":"⚪ غير نشط")+"  •  اليوم: "+(r.day===today?r.n:0)+"  •  الأسبوع: "+w.wn+"  •  🔥 "+(r.streak||0)+" يوم\n⭐ "+pts(r)+" نقطة  •  أكثر مادة: "+topSubj(r)+"\nآخر نشاط: "+(le ? ago(le.t) : (r.day||"—"));
+    if (on) m.className += " on-dot";
+    const a = document.createElement("div"); a.className="acts";
+    const b0 = document.createElement("button"); b0.className="sm"; b0.textContent="📤 تقرير واتساب";
+    b0.onclick = () => window.open("https://wa.me/?text="+encodeURIComponent(report(r)),"_blank");
+    const b0b = document.createElement("button"); b0b.className="sm"; b0b.textContent="📋 نسخ التقرير";
+    b0b.onclick = async () => { try{ await navigator.clipboard.writeText(report(r)); alert("اننسخ"); }catch(e){ prompt("انسخ التقرير:", report(r)); } };
+    const b1 = document.createElement("button"); b1.className="sm"; b1.textContent="🔑 نسي كلمة المرور؟";
+    b1.onclick = () => alert("كلمة المرور محفوظة بـ Firebase Authentication ولا أحد يكدر يشوفها.\n\nإذا الطالب نسيها: افتح Firebase ← Authentication ← Users، احذف حسابه، وخليه يسوي «حساب جديد» (نقاطه القديمة تبقى بالمتصدرين، احذفها من هنا إذا تريد).");
+    const b2 = document.createElement("button"); b2.className="sm red"; b2.textContent="🗑 حذف الطالب";
+    b2.onclick = async () => { if(confirm("حذف "+r.name+" نهائياً مع كل جلساته؟")) { try{ await deleteDoc(doc(db,"board",r.id)); adminLoad(); }catch(e){ alert("ما كدرت: "+(e.code||"")); } } };
+    a.append(b0,b0b,b1,b2); el.append(top,m,a); L.appendChild(el);
+  });
+  if(!L.children.length) L.textContent = "ما كو طلاب بعد";
+}
+function renderLog(q){
+  const L = $("log"); L.textContent = "";
+  evs.filter(e => !q || (e.name||"").toLowerCase().includes(q)).forEach(e => {
+    const el = document.createElement("div"); el.className="row ev";
+    const tt = document.createElement("span"); tt.className="tm"; tt.textContent = tm(e.t);
+    const tx = document.createElement("span"); tx.textContent = (e.name||"؟")+": "+(EV[e.type]?EV[e.type](e):e.type)+(e.subj&&(e.type==="start"||e.type==="complete")?" • "+e.subj:"");
+    el.append(tt,tx); L.appendChild(el);
+  });
+  if(!L.children.length) L.textContent = "ما كو نشاط مسجّل بعد";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+const C='basma-pomo-v177';
+const A=['./','./index.html','./firebase-config.js','./exams.js','./videos.js','./quiz.js','./quiz_adab.js','./wq_adab.js','./quiz_bio.js','./quiz_bio2.js','./quiz_bio3.js','./wq_bio12.js','./wq_bio34.js','./wq_bio5.js','./vid_bio.js','./quiz_chem1.js','./wq_chem1.js','./quiz_chem2.js','./wq_chem2.js','./quiz_chem3.js','./wq_chem3.js','./quiz_chem4.js','./wq_chem4.js','./quiz_chem5.js','./wq_chem5.js','./quiz_chem6.js','./wq_chem6.js','./quiz_chem7.js','./wq_chem7.js','./mth.js','./fx.js','./nb.js','./iraq.js','./games.js','./quiz_isl.js','./wq_isl.js','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./nt/badge-96.png','./nt/nb-lessons.jpg','./nt/nb-exams.jpg','./nt/nb-challenge.jpg','./nt/nb-remind.jpg','./nt/nb-general.jpg'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin)||e.request.url.includes('/videos/'))return;
+  e.respondWith(fetch(e.request).then(r=>{if(r.status===200){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c)).catch(()=>{})}return r}).catch(()=>caches.match(e.request)));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  if(e.action==='later') return;
+  const link=(e.notification.data&&e.notification.data.link)||'';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
+    if(link) return self.clients.openWindow(link);
+    for(const c of l){ if('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./index.html');
+  }));
+});
+function nKind(t){
+  if(/درس|دروس|فيديو|🎬|📚/.test(t)) return 'lessons';
+  if(/اختبار|أسئلة|اسئلة|وزاري|📝/.test(t)) return 'exams';
+  if(/تحدي|متصدر|🏆/.test(t)) return 'challenge';
+  if(/تذكير|درست|دراسة|ادرس|قربت|⏳|⏰/.test(t)) return 'remind';
+  return 'general';
+}
+self.addEventListener('push',e=>{
+  let d={}; try{ d=e.data?e.data.json():{} }catch(x){}
+  const n=d.notification||{}, x=d.data||d;
+  const raw=n.title||x.title||'بصمة السادس', body=n.body||x.body||'تعال كمل دراستك';
+  const title=raw.replace(/^[\p{Extended_Pictographic}️‍\s]+/u,'')||raw;
+  const k=nKind(raw+' '+body);
+  e.waitUntil(self.registration.showNotification(title,{
+    body, icon:'icon-192.png', badge:'nt/badge-96.png', image:'nt/nb-'+k+'.jpg',
+    tag:x.tag||'basma', renotify:true, dir:'rtl', lang:'ar', timestamp:Date.now(),
+    vibrate:[60,40,60], actions:[{action:'open',title:'افتح'},{action:'later',title:'بعدين'}],
+    data:{link:x.link||''}
+  }));
+});
