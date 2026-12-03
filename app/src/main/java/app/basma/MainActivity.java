@@ -36,6 +36,12 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(saved);
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
+        // أداء: رسم بكرت الشاشة، وأولوية عالية، وبدون توهج التمرير
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        if (android.os.Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
+        getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -45,6 +51,8 @@ public class MainActivity extends AppCompatActivity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setSupportZoom(false);
+        s.setOffscreenPreRaster(true);
+        s.setLoadsImagesAutomatically(true);
         s.setUserAgentString(s.getUserAgentString() + " BasmaApp/10");
 
         web.addJavascriptInterface(new Bridge(), "BasmaNative");
