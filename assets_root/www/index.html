@@ -1848,33 +1848,12 @@ html.native body{background-attachment:scroll!important}
 
 <script src="exams.js"></script>
 <script src="videos.js"></script>
-<script src="quiz.js"></script>
-<script src="quiz_adab.js"></script>
-<script src="wq_adab.js"></script>
-<script src="quiz_bio.js"></script>
-<script src="quiz_bio2.js"></script>
-<script src="quiz_bio3.js"></script>
-<script src="wq_bio12.js"></script>
-<script src="wq_bio34.js"></script>
-<script src="wq_bio5.js"></script>
-<script src="vid_bio.js"></script>
-<script src="quiz_chem1.js"></script>
-<script src="wq_chem1.js"></script>
-<script src="quiz_chem2.js"></script>
-<script src="wq_chem2.js"></script>
-<script src="quiz_chem3.js"></script>
-<script src="wq_chem3.js"></script>
-<script src="quiz_chem4.js"></script>
-<script src="wq_chem4.js"></script>
-<script src="quiz_chem5.js"></script>
-<script src="wq_chem5.js"></script>
-<script src="quiz_chem6.js"></script>
-<script src="wq_chem6.js"></script>
-<script src="quiz_chem7.js"></script>
-<script src="wq_chem7.js"></script>
-<script src="mth.js"></script>
-<script src="quiz_isl.js"></script>
-<script src="wq_isl.js"></script>
+<script>
+/* تحميل بنوك الأسئلة بعد ما تفتح الشاشة (حتى يفتح التطبيق أسرع) */
+(function(){var L=["quiz.js", "quiz_adab.js", "wq_adab.js", "quiz_bio.js", "quiz_bio2.js", "quiz_bio3.js", "wq_bio12.js", "wq_bio34.js", "wq_bio5.js", "vid_bio.js", "quiz_chem1.js", "wq_chem1.js", "quiz_chem2.js", "wq_chem2.js", "quiz_chem3.js", "wq_chem3.js", "quiz_chem4.js", "wq_chem4.js", "quiz_chem5.js", "wq_chem5.js", "quiz_chem6.js", "wq_chem6.js", "quiz_chem7.js", "wq_chem7.js", "mth.js", "quiz_isl.js", "wq_isl.js"],done=0;window.QREADY=false;
+window.QLOAD=new Promise(function(res){function go(){L.forEach(function(f){var s=document.createElement("script");s.src=f;s.async=false;s.onload=s.onerror=function(){if(++done===L.length){window.QREADY=true;res();}};document.body.appendChild(s);});}
+ if(document.readyState==="complete")setTimeout(go,600);else window.addEventListener("load",function(){setTimeout(go,600)});});})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, query, orderBy, limit, where, getDocs, documentId } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -2135,7 +2114,7 @@ function renderBoard(){
   if (typeof renderFrCard==="function") renderFrCard();
   $("live").textContent = L.length ? L.slice(0,8).join("، ")+(L.length>8?"…":"")+"  ("+L.length+")" : "ما أحد يدرس هسة، كون الأول";
 }
-setInterval(() => { if (user && !document.hidden) renderBoard(); }, 15000);
+setInterval(() => { if (user && !document.hidden && curView==="lead") renderBoard(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { pull(false); if (Date.now()-liveLast>20000) pullLive(); } });
 
 // ---------- badges & stats ----------
@@ -2650,7 +2629,7 @@ function showView(v){
   ["Timer","Wr","Lead","Ach","Stats","Prof","Set","Qa","Fr","Pf"].forEach(n => $("v"+n).classList.toggle("hide", n.toLowerCase()!==v));
   window.scrollTo(0,0);
   const nvx=(v==="pf"?pf.back:v), nv=SUBV.includes(nvx)?subBack:nvx; document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===nv));
-  if (v==="wr") { try{ v82Sig=""; v82Render(); }catch(e){} } if (v==="timer"||v==="lead") pull(false); if (v==="timer") { try{ palGreet(); }catch(e){} } try{ focusSync(); }catch(e){} if (v==="prof") { try{ palProf(); }catch(e){} }
+  if (v==="wr") { try{ v82Sig=""; v82Render(); }catch(e){} } if (v==="timer"||v==="lead") pull(false); if (v==="lead") { try{ renderBoard(); }catch(e){} } if (v==="timer") { try{ palGreet(); }catch(e){} } try{ focusSync(); }catch(e){} if (v==="prof") { try{ palProf(); }catch(e){} }
   if (v==="fr" && Date.now()-frAt>300000) frLoad(true);
   if (v==="qa") qaRender(); if (v==="ach") renderBadges(); if (v==="stats") renderStats(); if (v==="prof") { renderProfile(); mountAvPicker($("avTabs"), $("avs"), ["b","g","i"]); }
 }
@@ -3390,7 +3369,7 @@ function gameSync(){
   if(!o.classList.contains("hide")){ if(!br){ gameClose(); return; } $("gTime").textContent=$("time").textContent; }
 }
 $("gameOpen").onclick=gameOpen; $("gAgain").onclick=gameNew; $("gClose").onclick=gameClose;
-setInterval(()=>{ if(!document.hidden) gameSync(); },1000); gameSync();
+setInterval(()=>{ if(!document.hidden && (!$("gameOv").classList.contains("hide") || curView==="timer")) gameSync(); },1000); gameSync();
 
 
 // ---------- الاختبارات داخل التطبيق ----------
@@ -3741,9 +3720,9 @@ document.addEventListener("webkitfullscreenchange",exFsSync);
 document.addEventListener("fullscreenchange",()=>{ exFsSync(); if(!document.fullscreenElement){ try{ screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); }catch(e){} } });
 function exView(on){ $("exFs").classList.toggle("hide",!on); if(!on) exFsOff(); const V=$("exVd"); if(V&&!on){ try{ V.pause(); }catch(e){} V.removeAttribute("src"); try{ V.load(); }catch(e){} V.classList.add("hide"); $("exFr").classList.remove("hide"); } $("exView").classList.toggle("hide",!on); $("exBody").classList.toggle("hide",on); exIn=on; if(!on){ $("exFr").src="about:blank"; } }
 function exOpenUrl(u,t){ if(!/^https?:\/\//i.test(u)) return; exView(true); $("exFr").classList.remove("hide"); exHead(t,u); $("exLoad").classList.remove("hide"); const f=$("exFr"); f.onload=()=>$("exLoad").classList.add("hide"); const y=exM==="vd"?ytEmbed(u):""; f.src=y||u; }
-function exOpen(m){ exM=m==="vd"?"vd":"ex"; exS=null; exC=null; exG=null; QH={sub:null,ch:null}; exSync(); exList(); exTmSync(); $("exOv").classList.remove("hide"); document.body.style.overflow="hidden"; try{ history.pushState({ex:1},""); }catch(e){} }
+function exOpen(m){ if(!window.QREADY){ toast("⏳ لحظة، جاي يجهز الأسئلة…"); window.QLOAD.then(()=>exOpen(m)); return; } exM=m==="vd"?"vd":"ex"; exS=null; exC=null; exG=null; QH={sub:null,ch:null}; exSync(); exList(); exTmSync(); $("exOv").classList.remove("hide"); document.body.style.overflow="hidden"; try{ history.pushState({ex:1},""); }catch(e){} }
 function exTmSync(){ const t=$("exTm"); if(!t) return; const on=!!iv && !$("exOv").classList.contains("hide"); t.classList.toggle("hide",!on); if(!on) return; t.classList.toggle("brk",!isF(mode)); t.textContent=(isF(mode)?"📚 ":"☕ ")+fmt(left); }
-setInterval(exTmSync,500);
+setInterval(()=>{ if(!document.hidden && !$("exOv").classList.contains("hide")) exTmSync(); },1000);
 function exClose(){ exFsOff(); exView(false); $("exOv").classList.add("hide"); document.body.style.overflow=""; }
 function exBack(fromPop){
   if($("exOv").classList.contains("hide")) return;
