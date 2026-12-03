@@ -1857,7 +1857,7 @@ window.QLOAD=new Promise(function(res){function go(){L.forEach(function(f){var s
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, query, orderBy, limit, where, getDocs, documentId } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import * as FC from "./firebase-config.js";
 const firebaseConfig = FC.firebaseConfig, VAPID = FC.vapidKey || "";
 let fbApp = null;
@@ -2007,6 +2007,16 @@ async function googleLogin(){
   $("gg").disabled = true;
   const gp = new GoogleAuthProvider(); gp.setCustomParameters({ prompt:"select_account" });
   evt = "login";
+  // داخل تطبيق أندرويد: تسجيل جوجل الأصلي من الموبايل
+  if (window.BasmaNative && BasmaNative.googleSignIn) {
+    window.__gTok = async (tok, er) => {
+      if (tok) { try { await signInWithCredential(auth, GoogleAuthProvider.credential(tok)); } catch(e){ err.textContent = GERR[e.code] || AERR[e.code] || "تعذر الدخول بجوجل ("+(e.code||"")+")"; } }
+      else if (er && er!=="cancel") err.textContent = "تعذر الدخول بجوجل: "+er;
+      $("gg").disabled = false;
+    };
+    try { BasmaNative.googleSignIn(); } catch(e){ $("gg").disabled = false; }
+    return;
+  }
   try { await signInWithPopup(auth, gp); }
   catch(e){
     if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment" || e.code === "auth/web-storage-unsupported") {

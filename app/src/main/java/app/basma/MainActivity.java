@@ -20,6 +20,17 @@ import android.webkit.WebViewClient;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -132,6 +143,31 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    void gResult(String tok, String err) {
+        String js = "window.__gTok&&window.__gTok(" + (tok == null ? "null" : org.json.JSONObject.quote(tok)) + "," + (err == null ? "null" : org.json.JSONObject.quote(err)) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    void doGoogle() {
+        String cid = getString(R.string.web_client_id);
+        if (cid.startsWith("PASTE")) { gResult(null, "معرّف جوجل مو مضاف بالتطبيق بعد"); return; }
+        GetSignInWithGoogleOption opt = new GetSignInWithGoogleOption.Builder(cid).build();
+        GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opt).build();
+        CredentialManager.create(this).getCredentialAsync(this, req, null, ContextCompat.getMainExecutor(this),
+            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override public void onResult(GetCredentialResponse r) {
+                    try {
+                        if (r.getCredential() instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(r.getCredential().getType())) {
+                            gResult(GoogleIdTokenCredential.createFrom(((CustomCredential) r.getCredential()).getData()).getIdToken(), null);
+                        } else gResult(null, "نوع حساب غير مدعوم");
+                    } catch (Exception e) { gResult(null, String.valueOf(e.getMessage())); }
+                }
+                @Override public void onError(GetCredentialException e) {
+                    gResult(null, e instanceof GetCredentialCancellationException ? "cancel" : String.valueOf(e.getMessage()));
+                }
+            });
+    }
+
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
@@ -145,6 +181,8 @@ public class MainActivity extends AppCompatActivity {
             if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
             else v.vibrate(ms);
         }
+        /** تسجيل الدخول بجوجل الأصلي: يطلع نافذة اختيار الحساب، ويرجع التوكن للموقع */
+        @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::doGoogle); }
         @JavascriptInterface public void keepScreenOn(boolean on) { runOnUiThread(() -> web.setKeepScreenOn(on)); }
     }
 }
