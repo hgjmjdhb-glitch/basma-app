@@ -3744,17 +3744,24 @@ window.addEventListener("popstate",()=>{ if(!$("exOv").classList.contains("hide"
 
 // ---------- تذكير الدراسة (إشعارات من السيرفر) ----------
 const FBM = "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
-function pushOn_(){ return ls("basma_push")==="1" && "Notification" in window && Notification.permission==="granted"; }
+const NATP = !!(window.BasmaNative && BasmaNative.requestPush);
+function natTok(){ return new Promise((res,rej)=>{ window.__pushTok=(t,e)=>{ t?res(t):rej(new Error(e||"no token")); }; try{ BasmaNative.requestPush(); }catch(e){ rej(e); } setTimeout(()=>rej(new Error("timeout")),20000); }); }
+function pushOn_(){ if(NATP) return ls("basma_push")==="1"; return ls("basma_push")==="1" && "Notification" in window && Notification.permission==="granted"; }
 function pushUI(){
   const c=$("pushCard"); if(!c) return;
-  if(!VAPID || !user || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)){ c.classList.add("hide"); return; }
+  if(!user || (!NATP && (!VAPID || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)))){ c.classList.add("hide"); return; }
   c.classList.remove("hide");
+  if(NATP){ $("pushBtn").classList.remove("hide");
+    if(pushOn_()){ $("pushTx").textContent="الإشعارات شغّالة: يوصلك تذكير إذا ما درست، وخبر أول ما ينزل شي جديد."; $("pushBtn").textContent="إيقاف الإشعارات"; $("pushBtn").classList.add("alt"); }
+    else { $("pushTx").textContent="فعّل الإشعارات حتى يوصلك تذكير الدراسة، وخبر الدروس والاختبارات الجديدة أول بأول."; $("pushBtn").textContent="🔔 فعّل الإشعارات"; $("pushBtn").classList.remove("alt"); }
+    return; }
   if(Notification.permission==="denied"){ $("pushTx").textContent="الإشعارات ممنوعة من إعدادات المتصفح. فعّلها من إعدادات الموقع إذا تريد التذكير."; $("pushBtn").classList.add("hide"); return; }
   $("pushBtn").classList.remove("hide");
   if(pushOn_()){ $("pushTx").textContent="الإشعارات شغّالة: يوصلك تذكير إذا ما درست، وخبر أول ما ينزل شي جديد، حتى لو التطبيق مسكّر."; $("pushBtn").textContent="إيقاف الإشعارات"; $("pushBtn").classList.add("alt"); }
   else { $("pushTx").textContent="فعّل الإشعارات حتى يوصلك تذكير الدراسة، وخبر الدروس والاختبارات الجديدة أول بأول."; $("pushBtn").textContent="🔔 فعّل الإشعارات"; $("pushBtn").classList.remove("alt"); }
 }
 async function pushSync(){
+  if(NATP){ const tok=await natTok(); await setDoc(doc(db,"push",user.id),{tok,t:Date.now()}); ls("basma_push","1"); ls("basma_push_d",today); return; }
   const M=await import(FBM); if(!(await M.isSupported())) throw new Error("unsupported");
   const reg=await navigator.serviceWorker.ready;
   const tok=await M.getToken(M.getMessaging(fbApp),{vapidKey:VAPID,serviceWorkerRegistration:reg});
@@ -3765,13 +3772,16 @@ $("pushBtn").onclick=async()=>{
   if(!db||!user) return; $("pushBtn").disabled=true;
   try{
     if(pushOn_()){ await deleteDoc(doc(db,"push",user.id)); ls("basma_push",null); toast("انوقف التذكير"); }
+    else if(NATP){ await pushSync(); toast("انفعّلت الإشعارات ✅"); }
     else { const p=await Notification.requestPermission(); if(p!=="granted"){ toast("لازم تسمح بالإشعارات"); } else { await pushSync(); toast("انفعّل التذكير ✅"); } }
   }catch(e){ toast("التذكير ما اشتغل على هذا الجهاز"); }
   $("pushBtn").disabled=false; pushUI();
 };
 function pnAskMaybe(){
-  if(!user||!db||!VAPID||!("Notification" in window)||!("PushManager" in window)||!("serviceWorker" in navigator)) return;
-  if(Notification.permission!=="default"||pushOn_()) return;
+  if(!user||!db) return;
+  if(NATP){ if(pushOn_()||ls("basma_push_no")) return; }
+  else { if(!VAPID||!("Notification" in window)||!("PushManager" in window)||!("serviceWorker" in navigator)) return;
+  if(Notification.permission!=="default"||pushOn_()) return; }
   if(Date.now()<+(ls("basma_pn_ask")||0)) return;
   if(document.querySelector(".ov:not(.hide)")||!$("exOv").classList.contains("hide")) return;
   $("pnAsk").classList.remove("hide");
@@ -3779,7 +3789,7 @@ function pnAskMaybe(){
 $("pnAskNo").onclick=()=>{ ls("basma_pn_ask",String(Date.now()+3*864e5)); $("pnAsk").classList.add("hide"); };
 $("pnAskYes").onclick=()=>{ $("pnAsk").classList.add("hide"); ls("basma_pn_ask",String(Date.now()+3*864e5)); $("pushBtn").click(); };
 setTimeout(()=>setInterval(pnAskMaybe,4000),6000);
-setInterval(()=>{ if(!user||!db||!VAPID) return; pushUI(); if(pushOn_() && ls("basma_push_d")!==today){ ls("basma_push_d",today); pushSync().catch(()=>{}); } },5000);
+setInterval(()=>{ if(!user||!db||(!VAPID&&!NATP)) return; pushUI(); if(pushOn_() && ls("basma_push_d")!==today){ ls("basma_push_d",today); pushSync().catch(()=>{}); } },5000);
 
 // ---------- v82: المرشد + وحوش التراكم + مهمات + مراجعة متباعدة (محلي بدون سيرفر) ----------
 const V82_KEY="basma_v82"; const dayStr0=()=>ymd(new Date());

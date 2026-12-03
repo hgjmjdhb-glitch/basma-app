@@ -143,6 +143,42 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    static final int RQ_NOTIF = 77;
+
+    void pushResult(String tok, String err) {
+        String js = "window.__pushTok&&window.__pushTok(" + (tok == null ? "null" : org.json.JSONObject.quote(tok)) + "," + (err == null ? "null" : org.json.JSONObject.quote(err)) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    void doPush() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, RQ_NOTIF);
+            return;
+        }
+        fetchToken();
+    }
+
+    void fetchToken() {
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) { pushResult(null, "Firebase مو مضاف بالتطبيق بعد"); return; }
+            PushService.channel(this);
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(t -> pushResult(t, null))
+                .addOnFailureListener(e -> pushResult(null, String.valueOf(e.getMessage())));
+        } catch (Exception e) { pushResult(null, String.valueOf(e.getMessage())); }
+    }
+
+    @Override public void onRequestPermissionsResult(int rq, String[] p, int[] g) {
+        super.onRequestPermissionsResult(rq, p, g);
+        if (rq == RQ_NOTIF) { if (g.length > 0 && g[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) fetchToken(); else pushResult(null, "denied"); }
+    }
+
+    @Override protected void onNewIntent(Intent it) {
+        super.onNewIntent(it);
+        String link = it.getStringExtra("link");
+        if (link != null && link.startsWith("https://" + HOST)) web.loadUrl(link);
+    }
+
     void gResult(String tok, String err) {
         String js = "window.__gTok&&window.__gTok(" + (tok == null ? "null" : org.json.JSONObject.quote(tok)) + "," + (err == null ? "null" : org.json.JSONObject.quote(err)) + ")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
@@ -181,6 +217,8 @@ public class MainActivity extends AppCompatActivity {
             if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
             else v.vibrate(ms);
         }
+        /** الإشعارات: يطلب الإذن ويرجّع توكن FCM للموقع عبر window.__pushTok */
+        @JavascriptInterface public void requestPush() { runOnUiThread(MainActivity.this::doPush); }
         /** تسجيل الدخول بجوجل الأصلي: يطلع نافذة اختيار الحساب، ويرجع التوكن للموقع */
         @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::doGoogle); }
         @JavascriptInterface public void keepScreenOn(boolean on) { runOnUiThread(() -> web.setKeepScreenOn(on)); }
