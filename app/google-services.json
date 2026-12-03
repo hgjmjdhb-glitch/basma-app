@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "414362417675",
+    "project_id": "basma-pomodoro",
+    "storage_bucket": "basma-pomodoro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:414362417675:android:30fe388e0335bf8d6c250e",
+        "android_client_info": {
+          "package_name": "dev.workers.hgjmjdhb.lucky_firefly_19aa.twa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "414362417675-sludbmc2hnl5g73uhe61gi8v826qetfs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.workers.hgjmjdhb.lucky_firefly_19aa.twa",
+            "certificate_hash": "3965dbdbd8ea2c7d704594857fbeda2b8a4716ba"
+          }
+        },
+        {
+          "client_id": "414362417675-kb6ulc9o0pps2u4btmt94ofj6kcbod7s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRSOPY9xhwqerEYt1O_gaAgaFTLnf9Vmo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "414362417675-kb6ulc9o0pps2u4btmt94ofj6kcbod7s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
