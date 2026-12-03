@@ -217,6 +217,7 @@ public class MainActivity extends AppCompatActivity {
             if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
             else v.vibrate(ms);
         }
+        @JavascriptInterface public void notifyLocal(String t, String b) { PushService.show(MainActivity.this, t, b, null, "local"); }
         /** الإشعارات: يطلب الإذن ويرجّع توكن FCM للموقع عبر window.__pushTok */
         @JavascriptInterface public void requestPush() { runOnUiThread(MainActivity.this::doPush); }
         /** تسجيل الدخول بجوجل الأصلي: يطلع نافذة اختيار الحساب، ويرجع التوكن للموقع */

@@ -3772,9 +3772,9 @@ $("pushBtn").onclick=async()=>{
   if(!db||!user) return; $("pushBtn").disabled=true;
   try{
     if(pushOn_()){ await deleteDoc(doc(db,"push",user.id)); ls("basma_push",null); toast("انوقف التذكير"); }
-    else if(NATP){ await pushSync(); toast("انفعّلت الإشعارات ✅"); }
+    else if(NATP){ await pushSync(); toast("انفعّلت الإشعارات ✅"); try{ BasmaNative.notifyLocal("بصمة السادس","✅ الإشعارات شغّالة على هذا الجهاز"); }catch(_){} }
     else { const p=await Notification.requestPermission(); if(p!=="granted"){ toast("لازم تسمح بالإشعارات"); } else { await pushSync(); toast("انفعّل التذكير ✅"); } }
-  }catch(e){ toast("التذكير ما اشتغل على هذا الجهاز"); }
+  }catch(e){ const m=String(e&&e.message||e||""); toast(NATP?(m==="denied"?"لازم تسمح بالإشعارات من إعدادات الموبايل":"ما اشتغلت الإشعارات: "+m):"التذكير ما اشتغل على هذا الجهاز"); if(NATP) $("pushTx").textContent="⚠️ "+m; }
   $("pushBtn").disabled=false; pushUI();
 };
 function pnAskMaybe(){

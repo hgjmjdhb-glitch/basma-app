@@ -35,11 +35,15 @@ public class PushService extends FirebaseMessagingService {
         if (title == null && m.getNotification() != null) { title = m.getNotification().getTitle(); body = m.getNotification().getBody(); }
         if (title == null) title = "بصمة السادس";
         title = title.replaceAll("^[\\p{So}\\p{Cn}\\uFE0F\\u200D\\s]+", "");
-        channel(this);
-        Intent i = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        show(this, title, body, link, tag);
+    }
+
+    static void show(Context c, String title, String body, String link, String tag) {
+        channel(c);
+        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         if (link != null && !link.isEmpty()) i.putExtra("link", link);
-        PendingIntent pi = PendingIntent.getActivity(this, (int) System.currentTimeMillis(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CH)
+        PendingIntent pi = PendingIntent.getActivity(c, (int) System.currentTimeMillis(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH)
             .setSmallIcon(R.drawable.ic_stat)
             .setColor(0xFFF0A020)
             .setContentTitle(title)
@@ -48,7 +52,7 @@ public class PushService extends FirebaseMessagingService {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pi);
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         if (nm != null) nm.notify(tag != null ? tag : "basma", 1, b.build());
     }
 
