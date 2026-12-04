@@ -1,0 +1,62 @@
+name: بناء نسخة الآيفون
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'ios/**', 'assets_root/**', '.github/workflows/ios.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تجهيز المشروع (XcodeGen)
+        run: |
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          P=ios/Basma/GoogleService-Info.plist
+          if [ -f "$P" ]; then
+            R=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" "$P")
+            /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 $R" ios/Config/Info.plist
+          fi
+          cd ios && xcodegen generate
+
+      - name: بناء للمحاكي (فحص إن الكود يشتغل)
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project Basma.xcodeproj -scheme Basma -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning: .*Basma/|BUILD (SUCCEEDED|FAILED)" | head -80
+
+      - name: تشغيل بالمحاكي وتصوير الشاشة
+        run: |
+          APP=$(find ios/build/Build/Products -name Basma.app -path '*iphonesimulator*' | head -1)
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in sorted(d.items(),reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "device $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" app.basma.sixth
+          sleep 30
+          mkdir -p shots
+          xcrun simctl io "$UDID" screenshot shots/launch.png
+          xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "Basma"' --style compact 2>/dev/null | grep -iE "error|fail|js|exception" | tail -60 > shots/log.txt || true
+
+      - name: حفظ الصور بفرع ios-shots
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cp -r shots /tmp/shots
+          git config user.name "basma-bot"; git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan ios-shots-tmp
+          git rm -rf -q . || true
+          rm -rf ios assets_root app
+          cp /tmp/shots/* .
+          git add -f launch.png log.txt 2>/dev/null || true
+          git commit -qm "shots ${{ github.run_number }}" && git push -f -q origin HEAD:ios-shots
