@@ -868,6 +868,17 @@ body.focusing header.hero{display:none!important}
 .hdr .who b{font-size:30px!important;font-weight:800!important;letter-spacing:-.6px;line-height:1.15}
 
 .hdr .lvl{background:var(--card)!important;color:var(--ac)!important;border:0!important;padding:8px 13px!important;font-weight:700!important;box-shadow:var(--sh1)}
+#ssCard{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:var(--r-md,18px);background:var(--card);border:1px solid var(--hair);box-shadow:var(--sh1)}
+#ssCard.hide{display:none}
+#ssCard.on{border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 14%,var(--card)),var(--card))}
+#ssCard .ssI{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--grad,var(--ac));flex:none}
+#ssCard .ssI svg{width:22px;height:22px;fill:none;stroke:var(--onac,#111);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ssCard .ssX{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+#ssCard .ssX b{font-family:var(--fd);font-size:15px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ssCard .ssX small{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+#ssCard.on .ssX small{color:var(--tx)}
+#ssGo{flex:none;border:0;border-radius:12px;padding:10px 14px;font-family:var(--fd);font-weight:700;font-size:14px;background:var(--ac);color:var(--onac,#111);cursor:pointer}
+#ssGo:disabled{background:var(--card2);color:var(--mut);cursor:default}
 #livepill{background:var(--card);border:0;color:var(--mut);box-shadow:var(--sh1);margin-bottom:14px}
 #livepill .dot{background:#34D17A;box-shadow:0 0 8px #34D17A}
 
@@ -1680,6 +1691,7 @@ html.native body{background-attachment:scroll!important}
 <div id="tkPanel" class="hide"></div>
 <button type="button" class="blive" id="bLive"><span class="ld"></span><span class="lt"><b id="bLiveN">يدرسون الآن</b><small id="bLiveS"></small></span><span class="lav" id="bLiveA"></span></button>
 
+<div id="ssCard" class="hide"><div class="ssI"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.5 2.2 3 5 3s5-1.5 5-3V9"/></svg></div><div class="ssX"><b id="ssT">سشن دراسي</b><small id="ssS"></small></div><button type="button" id="ssGo">انضم</button></div>
 <div class="bcard"><div id="bkFL"><i></i><span id="bkFLt"></span></div><div class="tabs">
       <button data-m="focus" class="on">دراسة ٥٠</button><button data-m="task">📜 تراكمات</button><button data-m="short">استراحة ٥</button><button data-m="long">طويلة ١٥</button>
     </div><div class="binfo"><div class="bkL" id="bkL"></div><select id="subj"></select>
@@ -1858,7 +1870,7 @@ window.QLOAD=new Promise(function(res){function go(){L.forEach(function(f){var s
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, query, orderBy, limit, where, getDocs, documentId } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, query, orderBy, limit, where, getDocs, documentId, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, OAuthProvider, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import * as FC from "./firebase-config.js";
 const firebaseConfig = FC.firebaseConfig, VAPID = FC.vapidKey || "";
@@ -1885,9 +1897,9 @@ const cfg = Object.assign({goal:4,subj:"أحياء"}, (()=>{ try{return JSON.par
 const saveCfg = () => ls("basma_cfg", JSON.stringify({goal:cfg.goal,subj:cfg.subj}));
 const fillSel = (id, vals, cur, f) => { const s=$(id); s.textContent=""; vals.forEach(v=>{ const o=document.createElement("option"); o.value=v; o.textContent=f?f(v):v; if(String(v)===String(cur)) o.selected=true; s.appendChild(o); }); };
 fillSel("cg",[1,2,3,4,5,6,8,10,12],cfg.goal,v=>fmtHM(v*25)); fillSel("subj",SUBJ,cfg.subj);
-const DUR = {focus:50,focus50:50,task:60,short:5,long:15};
-const isF = m => m==="focus"||m==="focus50"||m==="task";   // أي وضع دراسة
-const sessN = m => m==="focus50" ? 2 : m==="task" ? Math.max(1,Math.round(DUR.task/25)) : 2;       // جلسة ٥٠ دقيقة = جلستين (٢×٢٥) بالإحصائيات   // الأوقات ثابتة
+const DUR = {focus:50,focus50:50,task:60,short:5,long:15,sess:60};
+const isF = m => m==="focus"||m==="focus50"||m==="task"||m==="sess";   // أي وضع دراسة
+const sessN = m => m==="sess" ? Math.max(1,Math.round((+ls("basma_ssmin")||25)/25)) : m==="focus50" ? 2 : m==="task" ? Math.max(1,Math.round(DUR.task/25)) : 2;       // جلسة ٥٠ دقيقة = جلستين (٢×٢٥) بالإحصائيات   // الأوقات ثابتة
 const secs = m => DUR[m]*60;
 $("cg").onchange = () => { cfg.goal=+$("cg").value; saveCfg(); draw(); renderBadges(); };
 $("subj").onchange = () => { cfg.subj=$("subj").value; saveCfg(); };
@@ -2319,7 +2331,7 @@ function liveLocal(v){ if(!user) return; let me=M.get(user.id); if(!me){ me={id:
 function setLive(v){ liveLocal(v); if (!db||!user) return; updateDoc(doc(db,"board",user.id),{ live:v }).catch(()=>{}); }
 
 // ---------- pomodoro ----------
-const LB = { task:"وقت التراكم", focus:"وقت الدراسة ٥٠", focus50:"وقت الدراسة ٥٠", short:"استراحة قصيرة", long:"استراحة طويلة" };
+const LB = { sess:"السشن الدراسي", task:"وقت التراكم", focus:"وقت الدراسة ٥٠", focus50:"وقت الدراسة ٥٠", short:"استراحة قصيرة", long:"استراحة طويلة" };
 let lastN=0, mode="focus", left=secs("focus"), end=0, iv=false, tid=null, ctx=null, lock=null, ringTimer=null, wk=null, media=null, SIL="", ALM="", liveOn=false;
 const fmt = s => { const m=Math.floor(s/60), r=s%60; return pad(m)+":"+pad(r); };
 const clock = t => new Date(t).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"});
@@ -2472,6 +2484,7 @@ function run(endTs, restored){
 }
 function start(){
   if (iv) return;
+  if (mode==="sess" && SS && Date.now()>=SS.start && Date.now()<SS.end) left=Math.max(1,Math.round((SS.end-Date.now())/1000));
   stopRing(); curSubj = cfg.subj;
   try { ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); ctx.resume && ctx.resume(); } catch(e){}
   try { if("Notification" in window && Notification.permission==="default") Notification.requestPermission(); } catch(e){}
@@ -2511,6 +2524,48 @@ function wake(){
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
 window.addEventListener("pageshow", wake); window.addEventListener("focus", wake);
+// ---------- السشن الدراسي (يتحكم بيه المدير من اللوحة) ----------
+var SS=null, ssN=0, ssNT=0;
+function ssRender(){
+  const c=$("ssCard"); if(!c) return;
+  const now=Date.now();
+  if(!SS || now>=SS.end){ c.classList.add("hide"); return; }
+  c.classList.remove("hide");
+  const live=now>=SS.start, inS=live && iv && mode==="sess";
+  $("ssT").textContent="📚 "+(SS.title||"سشن دراسي");
+  $("ssS").textContent = live ? ("🔴 شغّال · باقي "+fmt(Math.round((SS.end-now)/1000))+(ssN?" · "+ssN+" منضم":""))
+    : ("يبدأ الساعة "+clock(SS.start)+" · بعد "+fmt(Math.round((SS.start-now)/1000)));
+  const b=$("ssGo"); b.disabled=!live||inS; b.textContent=inS?"منضم ✓":live?"انضم":"قريباً";
+  c.classList.toggle("on",live);
+}
+async function ssCount(){
+  if(!SS||!db||!user||Date.now()<SS.start||Date.now()-ssNT<60000) return; ssNT=Date.now();
+  try{ const r=await getCountFromServer(collection(db,"sess",SS.sid,"j")); ssN=r.data().count; ssRender(); }catch(e){}
+}
+if (db) onSnapshot(doc(db,"config","session"), sn => {
+  const d=sn.exists()?sn.data():null;
+  SS = d && d.sid && d.end ? { sid:String(d.sid), title:String(d.title||""), start:+d.start||0, end:+d.end } : null;
+  ssNT=0; if(SS) DUR.sess=Math.max(1,Math.ceil((SS.end-SS.start)/60000));
+  if (mode==="sess" && iv) {
+    if (!SS || Date.now()>=SS.end) finish("sess", false);
+    else if (end!==SS.end) { end=SS.end; saveRun(); if (liveOn) setLive(end); }
+  }
+  ssRender();
+}, ()=>{});
+setInterval(()=>{ if(!SS) return; ssRender(); if(!document.hidden && curView==="timer") ssCount(); },1000);
+$("ssGo").onclick = async () => {
+  const now=Date.now();
+  if(!SS || now<SS.start || now>=SS.end) return;
+  if(!user){ toast("سجّل دخول أول"); return; }
+  if(iv && mode==="sess") return;
+  if(iv && !confirm("المؤقت شغّال، توقفه وتنضم للسشن؟")) return;
+  ls("basma_ssmin", String(Math.max(1,Math.round((SS.end-now)/60000))));
+  setMode("sess");
+  left=Math.max(1,Math.round((SS.end-Date.now())/1000));
+  start();
+  try{ await setDoc(doc(db,"sess",SS.sid,"j",user.id),{ n:String(user.name||"طالب").slice(0,30), t:Date.now() }); ssNT=0; ssCount(); }catch(e){}
+  ssRender(); toast("انضميت للسشن 💪 بالتوفيق");
+};
 // ---------- القسم بالصوت ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const normAr = t => t.replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();

@@ -81,7 +81,7 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
       <input id="mt" placeholder="اكتب الرسالة (مثلاً: الامتحان يوم الأحد)" maxlength="140">
       <div class="acts" style="margin-top:8px"><button class="btn" id="send" style="flex:1">إرسال</button><button class="sm" id="mclr">مسح الرسالة</button></div>
     </div>
-    <div class="tabs"><button id="t1" class="on">👥 الطلاب</button><button id="t2">📜 السجل</button><button id="t4">💬 محادثات</button><button id="t3">⚙️ أدوات</button><button id="t5">📝 اختبارات</button><button id="t6">🎬 دروس</button><button id="t7">📣 إشعارات</button></div>
+    <div class="tabs"><button id="t1" class="on">👥 الطلاب</button><button id="t2">📜 السجل</button><button id="t4">💬 محادثات</button><button id="t3">⚙️ أدوات</button><button id="t5">📝 اختبارات</button><button id="t6">🎬 دروس</button><button id="t7">📣 إشعارات</button><button id="t8">📚 السشن</button></div>
     <input id="q" placeholder="🔍 ابحث بالاسم">
     <div id="list" style="margin-top:12px"></div>
     <div id="logwrap" class="hide" style="margin-top:12px">
@@ -104,6 +104,34 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
       <div class="acts" style="position:sticky;bottom:8px"><button class="btn" id="exSave" style="flex:1">💾 حفظ ونشر للطلاب</button><button class="sm" id="exAddSub">➕ مادة</button></div>
       <label class="meta" style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px"><input type="checkbox" id="exPn" checked> 📣 دز إشعار «محتوى جديد» للطلاب بعد الحفظ</label>
       <div class="err" id="exMsg" style="text-align:center;margin-top:8px;color:var(--mut)"></div>
+    </div>
+    <div id="sswrap" class="hide" style="margin-top:12px">
+      <div class="card" style="text-align:right">
+        <div class="lbl">📚 السشن الدراسي</div>
+        <div id="ssNow" class="meta" style="margin-bottom:10px;white-space:pre-line">ما أكو سشن هسة</div>
+        <input id="ssTitle" maxlength="60" placeholder="عنوان السشن (مثلاً: سشن الكيمياء – الفصل الثالث)" style="width:100%">
+        <div class="acts" style="margin-top:8px;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="meta">يبدأ:</span>
+          <select id="ssWhen"><option value="now">هسة</option><option value="at">بوقت محدد</option></select>
+          <input id="ssAt" type="datetime-local" class="hide" style="direction:ltr">
+        </div>
+        <div class="acts" style="margin-top:8px;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="meta">المدة:</span>
+          <select id="ssDur"><option value="30">30 دقيقة</option><option value="45">45 دقيقة</option><option value="60" selected>ساعة</option><option value="90">ساعة ونص</option><option value="120">ساعتين</option><option value="180">3 ساعات</option></select>
+        </div>
+        <label class="meta" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="ssPn" checked> 📣 دز إشعار للطلاب</label>
+        <button class="btn" id="ssStart" style="width:100%;margin-top:10px">▶️ ابدأ / جدول السشن</button>
+        <div class="acts" style="margin-top:8px;gap:8px">
+          <button class="sm" id="ssPlus" style="flex:1">➕ 10 دقائق</button>
+          <button class="sm" id="ssMinus" style="flex:1">➖ 10 دقائق</button>
+          <button class="sm" id="ssStop" style="flex:1;color:#ff6b6b">⏹ إنهاء الآن</button>
+        </div>
+        <div class="err" id="ssMsg" style="text-align:center;margin-top:8px;color:var(--mut)"></div>
+      </div>
+      <div class="card" style="text-align:right">
+        <div class="lbl">👥 المنضمين <span id="ssCnt"></span> <button class="sm" id="ssRef" style="float:left">🔄</button></div>
+        <div id="ssList" class="meta">—</div>
+      </div>
     </div>
     <div id="pnwrap" class="hide" style="margin-top:12px">
       <div class="card" style="text-align:right">
@@ -179,8 +207,8 @@ const topSubj = r => { const e=Object.entries(r.subs||{}).sort((a,b)=>b[1]-a[1])
 $("in").onclick = async () => { $("err").textContent=""; try { const gp=new GoogleAuthProvider(); gp.addScope("email"); gp.setCustomParameters({prompt:"select_account"}); await signInWithPopup(auth, gp); } catch(e){ $("err").textContent="تعذر الدخول: "+(e.code||""); } };
 $("out").onclick = () => signOut(auth); $("rfr").onclick = () => adminLoad();
 $("q").oninput = render;
-$("t1").onclick = () => setTab(1); $("t2").onclick = () => setTab(2); $("t3").onclick = () => setTab(3); $("t4").onclick = () => setTab(4); $("t5").onclick = () => setTab(5); $("t6").onclick = () => setTab(6); $("t7").onclick = () => setTab(7);
-function setTab(n){ tab=n; $("pnwrap").classList.toggle("hide",n!==7); [1,2,3,4,5,6,7].forEach(i=>$("t"+i).classList.toggle("on",n===i)); $("exwrap").classList.toggle("hide",n!==5&&n!==6); if(n===5||n===6){ const d=n===6?"videos":"exams"; if(d!==EXDOC){ EXDOC=d; exLoaded=false; } $("exTitle").textContent=n===6?"🎬 دروس الأساتذة (روابط يوتيوب)":"📝 الاختبارات"; if(!window.__f0) window.__f0=$("exFmt").innerHTML; $("exFmt").innerHTML=n===6?"الصيغة: مادة | أستاذ | فصل | رابط<br>كل رابط جديد بنفس الفصل يصير المحاضرة التالية تلقائياً (الأولى، الثانية، الثالثة...)":window.__f0; $("exBulk").placeholder=n===6?"الفيزياء | أ. محمد | الفصل الأول | https://youtu.be/xxxx":"الفيزياء | الفصل الأول | السرعة | https://xxx.netlify.app/q1"; exLoad(); }
+$("t8").onclick = () => setTab(8); $("t1").onclick = () => setTab(1); $("t2").onclick = () => setTab(2); $("t3").onclick = () => setTab(3); $("t4").onclick = () => setTab(4); $("t5").onclick = () => setTab(5); $("t6").onclick = () => setTab(6); $("t7").onclick = () => setTab(7);
+function setTab(n){ tab=n; $("pnwrap").classList.toggle("hide",n!==7); $("sswrap").classList.toggle("hide",n!==8); if(n===8) ssLoad(); [1,2,3,4,5,6,7,8].forEach(i=>$("t"+i).classList.toggle("on",n===i)); $("exwrap").classList.toggle("hide",n!==5&&n!==6); if(n===5||n===6){ const d=n===6?"videos":"exams"; if(d!==EXDOC){ EXDOC=d; exLoaded=false; } $("exTitle").textContent=n===6?"🎬 دروس الأساتذة (روابط يوتيوب)":"📝 الاختبارات"; if(!window.__f0) window.__f0=$("exFmt").innerHTML; $("exFmt").innerHTML=n===6?"الصيغة: مادة | أستاذ | فصل | رابط<br>كل رابط جديد بنفس الفصل يصير المحاضرة التالية تلقائياً (الأولى، الثانية، الثالثة...)":window.__f0; $("exBulk").placeholder=n===6?"الفيزياء | أ. محمد | الفصل الأول | https://youtu.be/xxxx":"الفيزياء | الفصل الأول | السرعة | https://xxx.netlify.app/q1"; exLoad(); }
   $("qawrap").classList.toggle("hide",n!==4); if (n===4 && !qaLoaded) loadQa();
   $("list").classList.toggle("hide",n!==1); $("logwrap").classList.toggle("hide",n!==2); $("setwrap").classList.toggle("hide",n!==3);
   $("q").classList.toggle("hide",n>=3); render(); }
@@ -226,6 +254,48 @@ onAuthStateChanged(auth, u => {
 setInterval(() => { if(!$("panel").classList.contains("hide")) render(); }, 30000);
 
 
+
+// ---------- 📚 السشن الدراسي ----------
+let SSD=null;
+const hm = t => new Date(t).toLocaleString("ar-IQ",{weekday:"short",hour:"2-digit",minute:"2-digit"});
+function ssShow(){
+  const now=Date.now(), d=SSD;
+  if(!d||!d.end||now>=d.end){ $("ssNow").textContent="ما أكو سشن هسة"; return; }
+  const st = now<d.start ? "⏳ مجدول · يبدأ "+hm(d.start) : "🔴 شغّال هسة";
+  $("ssNow").textContent = st+"\n«"+(d.title||"سشن دراسي")+"» · ينتهي "+hm(d.end)+" · باقي "+Math.max(0,Math.ceil((d.end-Math.max(now,d.start))/60000))+" دقيقة";
+}
+async function ssLoad(){
+  try{ const s=await getDoc(doc(db,"config","session")); SSD=s.exists()?s.data():null; }catch(e){ $("ssMsg").textContent="تعذر التحميل: "+(e.code||e.message); }
+  ssShow(); ssPeople();
+}
+async function ssPeople(){
+  if(!SSD||!SSD.sid){ $("ssList").textContent="—"; $("ssCnt").textContent=""; return; }
+  try{ const sn=await getDocs(collection(db,"sess",SSD.sid,"j")); const L=sn.docs.map(d=>d.data()).sort((a,b)=>(a.t||0)-(b.t||0));
+    $("ssCnt").textContent="("+L.length+")"; $("ssList").textContent=L.length?L.map(x=>(x.n||"طالب")+" · "+new Date(x.t).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})).join("\n"):"ما أحد انضم بعد"; $("ssList").style.whiteSpace="pre-line";
+  }catch(e){ $("ssList").textContent="تعذر التحميل (انشر القواعد الجديدة): "+(e.code||""); }
+}
+async function ssSave(d,msg){
+  try{ await setDoc(doc(db,"config","session"), d); SSD=d; ssShow(); ssPeople(); $("ssMsg").textContent=msg; return true; }
+  catch(e){ $("ssMsg").textContent="❌ ما انحفظ: "+(e.code||e.message); return false; }
+}
+$("ssWhen").onchange=()=>$("ssAt").classList.toggle("hide",$("ssWhen").value!=="at");
+$("ssStart").onclick=async()=>{
+  const title=$("ssTitle").value.trim()||"سشن دراسي", dur=+$("ssDur").value;
+  let start=Date.now();
+  if($("ssWhen").value==="at"){ const v=$("ssAt").value; if(!v) return alert("اختار وقت البداية"); start=new Date(v).getTime(); if(!(start>Date.now()-60000)) return alert("الوقت لازم يكون بالمستقبل"); }
+  if(SSD&&SSD.end>Date.now()&&!confirm("أكو سشن شغّال أو مجدول، تبدّله بسشن جديد؟")) return;
+  const d={ sid:"s"+Date.now(), title, start, end:start+dur*60000, t:Date.now() };
+  if(!(await ssSave(d, start>Date.now()+60000?"✅ انجدول السشن":"✅ بدأ السشن"))) return;
+  if($("ssPn").checked && pnUrl()){
+    const soon=start<=Date.now()+60000;
+    await pnBroadcast(soon?"📚 السشن الدراسي بدأ!":"📚 سشن دراسي جديد", soon?("«"+title+"» شغّال هسة لمدة "+dur+" دقيقة، ادخل وانضم ويا الطلاب 💪"):("«"+title+"» يبدأ "+hm(start)+"، لا تفوّته!"), "all", m=>$("ssMsg").textContent=m);
+  }
+};
+const ssShift=async(min)=>{ if(!SSD||!(SSD.end>Date.now())) return alert("ما أكو سشن شغّال"); const end=Math.max(Date.now()+60000, SSD.end+min*60000); await ssSave({...SSD, end, t:Date.now()}, "✅ صار ينتهي "+hm(end)); };
+$("ssPlus").onclick=()=>ssShift(10); $("ssMinus").onclick=()=>ssShift(-10);
+$("ssStop").onclick=async()=>{ if(!SSD||!(SSD.end>Date.now())) return alert("ما أكو سشن شغّال"); if(!confirm("تنهي السشن هسة؟ (الطلاب المنضمين تنحسبلهم دراستهم)")) return; await ssSave({...SSD, end:Date.now(), t:Date.now()}, "⏹ انتهى السشن"); };
+$("ssRef").onclick=ssLoad;
+setInterval(()=>{ if(!$("sswrap").classList.contains("hide")) ssShow(); },15000);
 
 // ---------- 📣 الإشعارات ----------
 const pnUrl=()=>(localStorage.getItem("basma_push_url")||"").replace(/\/+$/,"");
