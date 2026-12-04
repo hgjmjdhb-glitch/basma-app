@@ -1859,7 +1859,7 @@ window.QLOAD=new Promise(function(res){function go(){L.forEach(function(f){var s
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, query, orderBy, limit, where, getDocs, documentId } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, OAuthProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, OAuthProvider, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import * as FC from "./firebase-config.js";
 const firebaseConfig = FC.firebaseConfig, VAPID = FC.vapidKey || "";
 let fbApp = null;
@@ -1875,7 +1875,7 @@ const today = ymd(new Date());
 const yesterday = ymd(new Date(Date.now()-864e5));
 const WK = (() => { const d=new Date(); d.setDate(d.getDate()-((d.getDay()+1)%7)); return ymd(d); })();  // الأسبوع يبدأ السبت
 let db = null, auth = null;
-try { if (!firebaseConfig.apiKey.startsWith("YOUR")) { const app = initializeApp(firebaseConfig); fbApp = app; db = getFirestore(app); auth = getAuth(app); } } catch(e){}
+try { if (!firebaseConfig.apiKey.startsWith("YOUR")) { const app = initializeApp(firebaseConfig); fbApp = app; db = getFirestore(app); auth = (window.BasmaNative && BasmaNative.platform && BasmaNative.platform()==="ios") ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] }) : getAuth(app); } } catch(e){}
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){} }
 function toast(t){ const e=$("toast"); e.textContent=t; e.classList.remove("hide"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.add("hide"),2500); }
 
