@@ -46,7 +46,7 @@ jobs:
           sleep 30
           mkdir -p shots
           xcrun simctl io "$UDID" screenshot shots/launch.png
-          xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "Basma"' --style compact 2>/dev/null | grep -iE "error|fail|js|exception" | tail -60 > shots/log.txt || true
+          xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "Basma"' --style compact 2>/dev/null | grep -E "JSLOG" | tail -80 > shots/log.txt || true
 
       - name: حفظ الصور بفرع ios-shots
         if: always()

@@ -38,7 +38,11 @@ final class WebVC: UIViewController, WKScriptMessageHandler, WKNavigationDelegat
         window.BasmaNative={isNative:function(){return true},platform:function(){return "ios"},version:function(){return "\(version)"},
         vibrate:function(ms){p("vibrate",ms||0)},keepScreenOn:function(on){p("keep",!!on)},googleSignIn:function(){p("google")},
         appleSignIn:function(){p("apple")},requestPush:function(){p("push")},notifyLocal:function(t,b){p("notify",{t:String(t||""),b:String(b||"")})},
-        openExternal:function(u){p("open",String(u||""))}};})();
+        openExternal:function(u){p("open",String(u||""))}};
+        function L(t,a){try{p("log",t+": "+Array.prototype.map.call(a,function(x){try{return x&&x.stack?x.stack:(typeof x==="object"?JSON.stringify(x):String(x))}catch(e){return String(x)}}).join(" ").slice(0,600))}catch(e){}}
+        var ce=console.error,cw=console.warn;console.error=function(){L("error",arguments);ce.apply(console,arguments)};console.warn=function(){L("warn",arguments);cw.apply(console,arguments)};
+        window.addEventListener("error",function(e){L("onerror",[e.message+" @"+(e.filename||"")+":"+(e.lineno||"")+" "+((e.target&&e.target.src)||"")])},true);
+        window.addEventListener("unhandledrejection",function(e){L("reject",[e.reason])});})();
         """
     }
 
@@ -120,6 +124,7 @@ final class WebVC: UIViewController, WKScriptMessageHandler, WKNavigationDelegat
         case "push": doPush()
         case "notify":
             if let o = d as? [String: Any] { localNotify(o["t"] as? String ?? "", o["b"] as? String ?? "") }
+        case "log": NSLog("JSLOG %@", (d as? String) ?? "")
         case "open":
             if let s = d as? String, let u = URL(string: s) { UIApplication.shared.open(u) }
         default: break
@@ -240,6 +245,11 @@ final class WebVC: UIViewController, WKScriptMessageHandler, WKNavigationDelegat
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
+            self?.web.evaluateJavaScript("[location.href, (document.getElementById('login')||{}).className, (document.getElementById('main')||{}).className, typeof window.BasmaNative, document.readyState].join(' | ')") { r, e in
+                NSLog("JSLOG state %@", "\(r ?? e?.localizedDescription ?? "-")")
+            }
+        }
         if !loaded {
             loaded = true
             if let l = pendingLink { pendingLink = nil; navigate(l) }
