@@ -2075,7 +2075,7 @@ async function pull(force){
   pulling=true; lastF=t; lastFk[lb]=t;
   try {
     const B=collection(db,"board"), onTimer=!$("vTimer").classList.contains("hide")||!$("vLead").classList.contains("hide");
-    const qs=[getDocs(query(B,where("live",">",t)))];
+    const qs=[getDocs(query(B,where("live",">",t),limit(25)))];
     if (onTimer) qs.push(getDocs(lb==="day" ? query(B,where("day","==",today),limit(15)) : lb==="week" ? query(B,where("week","==",WK),limit(15)) : query(B,orderBy("total","desc"),limit(10))));
     const res=await Promise.all(qs);
     M.forEach(r=>{ r.live=(liveOn&&user&&r.id===user.id)?r.live:0; });
@@ -2095,14 +2095,14 @@ async function pullLive(){
   if (!db || !user || document.hidden || livePulling || !navigator.onLine) return;
   livePulling=true; liveLast=Date.now();
   try {
-    const sn=await getDocs(query(collection(db,"board"),where("live",">",Date.now())));
+    const sn=await getDocs(query(collection(db,"board"),where("live",">",Date.now()),limit(25)));
     M.forEach(r=>{ r.live=(liveOn&&user&&r.id===user.id)?r.live:0; });
     sn.forEach(d=>{ const o=M.get(d.id), x={id:d.id,...d.data()}; if(liveOn&&user&&d.id===user.id&&o&&o.live>x.live) x.live=o.live; M.set(d.id,x); });
     rows=[...M.values()]; renderBoard();
   } catch(e){}
   livePulling=false;
 }
-setInterval(pullLive, 60*1000);
+setInterval(()=>{ if(curView==="timer"||curView==="lead") pullLive(); }, 60*1000);
 const val = r => lb==="day" ? (r.day===today ? r.n||0 : 0) : lb==="week" ? (r.week===WK ? r.wn||0 : 0) : lb==="pts" ? pts(r) : (r.total||0);
 function renderBoard(){
   const list = rows.map(r=>({r,v:val(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,20);
@@ -3789,7 +3789,7 @@ function pnAskMaybe(){
 $("pnAskNo").onclick=()=>{ ls("basma_pn_ask",String(Date.now()+3*864e5)); $("pnAsk").classList.add("hide"); };
 $("pnAskYes").onclick=()=>{ $("pnAsk").classList.add("hide"); ls("basma_pn_ask",String(Date.now()+3*864e5)); $("pushBtn").click(); };
 setTimeout(()=>setInterval(pnAskMaybe,4000),6000);
-setInterval(()=>{ if(!user||!db||(!VAPID&&!NATP)) return; pushUI(); if(pushOn_() && ls("basma_push_d")!==today){ ls("basma_push_d",today); pushSync().catch(()=>{}); } },5000);
+setInterval(()=>{ if(!user||!db||(!VAPID&&!NATP)) return; pushUI(); if(pushOn_() && (ls("basma_push_d")!==today || (NATP && !window.__natSy))){ window.__natSy=1; ls("basma_push_d",today); pushSync().catch(()=>{}); } },5000);
 
 // ---------- v82: المرشد + وحوش التراكم + مهمات + مراجعة متباعدة (محلي بدون سيرفر) ----------
 const V82_KEY="basma_v82"; const dayStr0=()=>ymd(new Date());

@@ -233,12 +233,12 @@ $("pnUrl").value=pnUrl(); $("pnUrl").onchange=()=>localStorage.setItem("basma_pu
 document.querySelectorAll(".pnT").forEach(b=>b.onclick=()=>{ $("pnTitle").value=b.dataset.t; $("pnBody").value=b.dataset.b; });
 async function pnCall(path,body){ const tk=await auth.currentUser.getIdToken(); const r=await fetch(pnUrl()+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||("HTTP "+r.status)); return j; }
 async function pnBroadcast(title,body,target,show){
-  let page=null, sent=0, dead=0, fail=0, k=0;
-  try{ do{ const r=await pnCall("/send",{title,body,target,page}); sent+=r.sent; dead+=r.dead; fail+=r.fail; page=r.next; k++; show("📤 جاري الإرسال… "+sent+" طالب"); }while(page && k<500);
-    show("✅ انرسل لـ "+sent+" طالب"+(dead?" · "+dead+" جهاز قديم انحذف":"")+(fail?" · "+fail+" فشل":"")); return true;
+  let page=null, sent=0, dead=0, fail=0, k=0, found=0, err="";
+  try{ do{ const r=await pnCall("/send",{title,body,target,page}); sent+=r.sent; dead+=r.dead; fail+=r.fail; found+=(r.found||0); if(r.err) err=r.err; page=r.next; k++; show("📤 جاري الإرسال… "+sent+" طالب"); }while(page && k<500);
+    show("✅ انرسل لـ "+sent+" طالب"+(dead?" · "+dead+" جهاز قديم انحذف":"")+(fail?" · "+fail+" فشل":"")+" · الأجهزة المسجلة: "+found+(err?"\n⚠️ "+err:"")); return true;
   }catch(e){ show("❌ ما انرسل: "+e.message+(sent?" (وصل لـ "+sent+" قبل الخطأ)":"")); return false; }
 }
-$("pnTest").onclick=async()=>{ if(!pnUrl()) return alert("حط رابط السيرفر أول"); $("pnTest").disabled=true; try{ const r=await pnCall("/test"); $("pnMsg").textContent=r.result==="ok"?"✅ انرسل لجهازك":"❌ الجهاز ما استلم (فعّل الإشعارات من التطبيق مرة ثانية)"; }catch(e){ $("pnMsg").textContent="❌ "+e.message; } $("pnTest").disabled=false; };
+$("pnTest").onclick=async()=>{ if(!pnUrl()) return alert("حط رابط السيرفر أول"); $("pnTest").disabled=true; try{ const r=await pnCall("/test"); $("pnMsg").textContent=r.result==="ok"?"✅ انرسل لجهازك":r.result==="dead"?"❌ مفتاح الجهاز انتهى (فعّل الإشعارات من التطبيق مرة ثانية)":"❌ فشل: "+(r.err||r.result); }catch(e){ $("pnMsg").textContent="❌ "+e.message; } $("pnTest").disabled=false; };
 $("pnSend").onclick=async()=>{
   const t=$("pnTitle").value.trim(), b=$("pnBody").value.trim(), tg=$("pnTarget").value;
   if(!pnUrl()) return alert("حط رابط السيرفر أول"); if(!t||!b) return alert("اكتب العنوان والنص");
