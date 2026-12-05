@@ -764,6 +764,7 @@ function prDoc(l){
   return h;
 }
 
+const PDF_ON = false;   // ملفات PDF موقفة هسة (نرجعها بعدين)
 const PDF_GO = "https://basma-push.hgjmjdhb.workers.dev/open?p=";
 const PV_CSS = `
 body.st-view{background:#E6E8F0!important;overflow:auto!important}
@@ -1273,13 +1274,13 @@ function showSheet(n){
     + '<div class="ss">'+nm.map((x,i) => '<button type="button" data-s="'+i+'" class="'+(st(i)?"ok":"")+'"><i>'+ic[i]+'</i>'+x+'<em>'+(st(i)?"✓ تم":i===0&&p.i>0&&!(p.s>0)?"الفقرة "+AR(p.i+1):"—")+'</em></button>').join("")+'</div>'
     + '<div class="info"><span>🎧 '+AR(scenes(l).length)+' فقرة شرح</span><span>🎯 '+AR(all.length-hz)+' سؤال وزاري</span>'+(l.qr?'<span>📌 حفظ آيات '+AR(l.qr.a)+'–'+AR(l.qr.b)+'</span>':hz?'<span>📜 بيه حفظ</span>':'')+(best?'<span>⚡ أفضل نتيجة '+esc(best)+'</span>':'')+'</div>'
     + '<button type="button" class="zBtn" id="stShGo">'+(d ? "↻ راجع الدرس" : (p.s||p.i) ? "▶ كمّل الدرس" : "▶ ابدأ الشرح")+'</button>'
-    + '<button type="button" class="zBtn gh" id="stShPdf">📄 حمّل ملف الموضوع PDF</button></div>';
+    + (PDF_ON ? '<button type="button" class="zBtn gh" id="stShPdf">📄 حمّل ملف الموضوع PDF</button>' : '')+'</div>';
   if (!sheetOn) { try { history.pushState({st:3}, ""); } catch(e){} }
   sheetOn = true;
   $("stShD").onclick = () => hideSheet(true);
   $("stSh").querySelectorAll(".ss button").forEach(x => x.onclick = () => fromSheet(n, +x.dataset.s));
   $("stShGo").onclick = () => fromSheet(n, d ? 0 : Math.min(3, p.s||0));
-  $("stShPdf").onclick = () => printTopic(l);
+  if ($("stShPdf")) $("stShPdf").onclick = () => printTopic(l);
 }
 function hideSheet(viaUI){
   if (!sheetOn) return; sheetOn = false;
@@ -1295,7 +1296,7 @@ function lesson(n, s, noPush){
   cur = n; const p = LP(n); P.last = n; save();
   step = s != null ? s : Math.min(p.s||0, 3);
   const g = C.group(l), kd = C.kind(l);
-  header(l.sh, g[0]+" · "+kd[1]+" · المحطة "+AR(n)+" من "+AR(LESSONS().length), null, l);
+  header(l.sh, g[0]+" · "+kd[1]+" · المحطة "+AR(n)+" من "+AR(LESSONS().length), null, PDF_ON ? l : null);
   const nm = ["الشرح","احفظ","الوزاري","اختبار"], ic = ["🎧","📖","🎯","📝"];
   const ok = i => i === 3 ? isDone(l) : i < (p.s||0);
   $("stSt").innerHTML = '<div class="zSeg">'+nm.map((x,i)=>'<button type="button" data-i="'+i+'" class="'+(i===step?"on ":"")+(ok(i)?"ok":"")+'"><i>'+ic[i]+'</i>'+x+'</button>').join("")+'</div>';
@@ -1530,7 +1531,7 @@ function tests(l){
     xs.forEach((r,k) => { const I = info[k] || {}; if (!I.wq) return;
       h += '<button type="button" class="xc w" data-k="'+k+'" data-m="wq"><span class="xi">📝</span><span class="xt"><b>'+(multi ? esc(I.t||"") : "الأسئلة الوزارية للموضوع")+'</b><small>'+AR(I.wq)+' أسئلة كتابية مثل ورقة الامتحان، وبعدها الأجوبة النموذجية</small></span>'+(I.wqDone?'<span class="xs ok">✓ أكملتها</span>':'<span class="xs">افتح</span>')+'</button>'; });
   }
-  h += '<div class="sec">📄 ملف الموضوع</div><button type="button" class="xc" id="stPdf2"><span class="xi">📄</span><span class="xt"><b>حمّل ملف PDF للموضوع</b><small>الفكرة العامة، '+(l.qr?"الآيات ومعناها، ":"")+'كل أسئلة الملزمة وأجوبتها مع شرح الأستاذ، والمطلوب للحفظ — بتصميم بصمة</small></span><span class="xs">PDF</span></button>';
+  if (PDF_ON) h += '<div class="sec">📄 ملف الموضوع</div><button type="button" class="xc" id="stPdf2"><span class="xi">📄</span><span class="xt"><b>حمّل ملف PDF للموضوع</b><small>الفكرة العامة، '+(l.qr?"الآيات ومعناها، ":"")+'كل أسئلة الملزمة وأجوبتها مع شرح الأستاذ، والمطلوب للحفظ — بتصميم بصمة</small></span><span class="xs">PDF</span></button>';
   h += '<div class="sec">🎤 تحدي ويا الأستاذ</div><button type="button" class="xc v" id="stQk"><span class="xi">🎤</span><span class="xt"><b>تحدي سريع ويا الأستاذ</b><small>١٠ أسئلة، والأستاذ يگلك صح لو غلط بالصوت</small></span>'+((P.L[l.n]||{}).sc>=0?'<span class="xs ok">'+AR(P.L[l.n].sc)+'/١٠</span>':'<span class="xs">ابدأ</span>')+'</button>';
   const nx = LESSONS().find(x => x.n === l.n+1);
   h += '<button type="button" class="zBtn gh" id="stNl" style="margin-top:6px">'+(nx ? "المحطة الجاية: "+esc(nx.sh)+" ←" : "🎉 رجوع للرحلة")+'</button>';
@@ -1540,7 +1541,7 @@ function tests(l){
     if (window.basmaExam) window.basmaExam(C.subj, r[0], r[1], x.dataset.m); else toast && toast("حدّث التطبيق حتى تفتح الاختبار");
   });
   $("stQk").onclick = () => quick(l);
-  $("stPdf2").onclick = () => printTopic(l);
+  if ($("stPdf2")) $("stPdf2").onclick = () => printTopic(l);
   $("stNl").onclick = () => nx ? lesson(nx.n, 0) : history.back();
   play = { stop(){ TTS.stop(); }, pause(){ TTS.stop(); } };
   reach(l.n, 3);
