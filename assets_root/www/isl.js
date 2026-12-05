@@ -118,12 +118,16 @@ const TTS = {
   lip(on){
     const W = this.face; cancelAnimationFrame(this.raf);
     if (!W) return;
-    if (!on || !this.an) { W.classList.remove("amp"); return; }
-    W.classList.add("amp");
+    W.classList.remove("amp");
+    if (!on || !this.an) return;
+    // إذا المحلل ما يسمع الصوت (يصير ببعض الأجهزة) نخلي حركة الفم العادية بدل ما يبقى مسدود
+    let seen = false, n = 0;
     const tick = () => {
-      this.an.getByteTimeDomainData(this.buf); let s = 0;
-      for (let i=0;i<this.buf.length;i+=4){ const v=(this.buf[i]-128)/128; s+=v*v; }
-      const rms = Math.sqrt(s/(this.buf.length/4)); W.style.setProperty("--o", Math.min(1, .08 + rms*5.5).toFixed(2));
+      let rms = 0;
+      try { this.an.getByteTimeDomainData(this.buf); let s = 0; for (let i=0;i<this.buf.length;i+=4){ const v=(this.buf[i]-128)/128; s+=v*v; } rms = Math.sqrt(s/(this.buf.length/4)); } catch(e){}
+      n++; if (rms > 0.015) seen = true;
+      if (seen) { W.classList.add("amp"); W.style.setProperty("--o", Math.min(1, .14 + rms*7).toFixed(2)); }
+      else if (n > 12) W.classList.remove("amp");
       this.raf = requestAnimationFrame(tick);
     };
     tick();
@@ -548,6 +552,10 @@ const CSS = `
 @keyframes adGlow{0%,100%{opacity:.55}50%{opacity:1}}
 @keyframes adIn{from{opacity:0;transform:translateY(10px) scale(.97);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 /* بوابة الرحلة */
+#adPg .adCont{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:14px 16px;border:0;border-radius:20px;background:linear-gradient(135deg,#FFD98A,#F6B73C);color:#1a1200;text-align:right;cursor:pointer;box-shadow:0 10px 30px rgba(246,183,60,.35)}
+#adPg .adCont>span{width:38px;height:38px;border-radius:50%;background:rgba(26,18,0,.12);display:grid;place-items:center;font-size:16px;flex:none}
+#adPg .adCont b{font:800 16px var(--fd,inherit);display:block}
+#adPg .adCont small{display:block;font:500 12.5px var(--fb,inherit);opacity:.75;margin-top:2px}
 #adPg .adPortal{display:flex;gap:14px;align-items:center;padding:16px;border-radius:26px;background:linear-gradient(135deg,rgba(246,183,60,.12),rgba(111,231,255,.05) 60%,rgba(255,255,255,.03));border:1px solid rgba(246,183,60,.25);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);margin-bottom:16px;overflow:hidden}
 #adPg .ptl{position:relative;width:128px;height:128px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#23305a,#0b0f24 70%);box-shadow:0 0 0 2px rgba(246,183,60,.5),0 0 40px rgba(246,183,60,.35),inset 0 0 30px rgba(111,231,255,.25);overflow:hidden}
 #adPg .ptl i{position:absolute;inset:-14px;border-radius:50%;border:1.5px dashed rgba(246,183,60,.55);animation:adSpin 26s linear infinite}
@@ -795,7 +803,10 @@ function home(){
   $("adSt").innerHTML = "";
   let h = '<div class="adPortal"><div class="ptl"><i></i><i></i>'+tch("")+'</div><div class="ptx"><small>✦ مدرسين بصمة</small><h2>رحلة فضائية بالإسلامية</h2>'
     + '<p>'+L.length+' محطة. بكل محطة أشرحلك الفكرة العامة، وبعدها كل أسئلة الملزمة بالترتيب، والآيات تسمعها بصوت القارئ، وبعدها الوزاري واختبار.</p>'
-    + '<div class="prg"><i style="width:'+Math.round(done/Math.max(1,L.length)*100)+'%"></i></div><span>خلّصت '+done+' من '+L.length+' محطة · باقي '+(L.length-done)+'</span></div></div><div class="adPath">';
+    + '<div class="prg"><i style="width:'+Math.round(done/Math.max(1,L.length)*100)+'%"></i></div><span>خلّصت '+done+' من '+L.length+' محطة · باقي '+(L.length-done)+'</span></div></div>';
+  { const ln = P.last && L.find(x => x.n === P.last), lp = ln && (P.L[ln.n]||{});
+    if (ln && !(lp.sc >= 0)) h += '<button type="button" class="adCont" id="adCont"><span>▶</span><b>كمّل من وين ما وقفت<small>'+esc(ln.sh)+' · '+["الشرح","احفظ","الوزاري","اختبار"][Math.min(3,lp.s||0)]+((lp.s||0)===0&&lp.i>0?" · الفقرة "+(lp.i+1):"")+'</small></b></button>'; }
+  h += '<div class="adPath">';
   L.forEach(l => {
     const p = P.L[l.n] || {}, wq = wqOf(l.n), hz = wq.filter(isHifz).length, d = p.sc >= 0, c = !d && l.n === nxt;
     const st = d ? 4 : Math.min(3, p.s||0);
@@ -807,6 +818,7 @@ function home(){
   h += '</div>';
   const b = body(h);
   b.querySelectorAll(".stn").forEach(x => x.onclick = () => lesson(+x.dataset.n));
+  const cn = $("adCont"); if (cn) cn.onclick = () => lesson(P.last);
   const c = b.querySelector(".stn.cur"); if (c && done) setTimeout(() => c.scrollIntoView({block:"center", behavior:"smooth"}), 250);
 }
 
@@ -814,7 +826,7 @@ function home(){
 function lesson(n, s){
   const l = LESSONS().find(x => x.n===n); if (!l) return;
   if (!cur) { try{ history.pushState({ad:2}, ""); }catch(e){} }
-  cur = n; const p = LP(n);
+  cur = n; const p = LP(n); P.last = n; save();
   step = s != null ? s : Math.min(p.s||0, 3);
   head(l.t, "الدرس "+n+" من "+LESSONS().length);
   const names = ["الشرح","احفظ","الوزاري","اختبار"];
@@ -829,12 +841,13 @@ function reach(n, s){ const p = LP(n); if ((p.s||0) < s) { p.s = s; save(); } }
 function explain(l){
   const det = detailScenes(l.n), ov = l.sc.length;
   const sc = l.sc.concat(det);
-  let i = 0, ci = 0, playing = false, started = false, alive = true;
+  const pp0 = LP(l.n); let i = (pp0.i > 0 && pp0.i < sc.length) ? pp0.i : 0, ci = 0, playing = false, started = false, alive = true;
+  const keep = () => { const q = LP(l.n); q.i = i < sc.length ? i : 0; save(); };
   const lab = j => { const B = sc[j].b; return sc[j].lab || (B[0]==="t" ? "المقدمة" : B[0]==="v" ? "الأبيات" : B[0]==="q" ? "الخلاصة" : B[1]); };
   const b = body('<div class="adStage"><div class="stRing"><i></i><i></i><i></i></div><div class="floor"></div>'
     + '<div class="holo"><span class="hc tl"></span><span class="hc tr"></span><span class="hc bl"></span><span class="hc br"></span><div class="hTop"><b>✦ '+esc(l.t)+'</b><span id="adCnt">1 / '+sc.length+'</span></div><div class="adBin" id="adBin"></div></div>'
     + tch("") + '<div class="plate"><img src="icon-192.png" alt=""><span>أستاذ بصمة<small>مدرسين بصمة</small></span></div>'
-    + '<div class="adStart" id="adGo"><button type="button">▶ ابدأ الرحلة</button><small>'+sc.length+' فقرات · حوالي '+(m=>m<2?"دقيقة":m+" دقايق")(Math.max(1,Math.round(sc.reduce((a,x)=>a+x.s.length,0)*0.075/60)))+' · فكرة عامة + شرح كامل · علّي الصوت 🔊</small></div></div>'
+    + '<div class="adStart" id="adGo"><button type="button">'+(i>0?"▶ كمّل من الفقرة "+(i+1):"▶ ابدأ الرحلة")+'</button><small>'+sc.length+' فقرات · حوالي '+(m=>m<2?"دقيقة":m+" دقايق")(Math.max(1,Math.round(sc.reduce((a,x)=>a+x.s.length,0)*0.075/60)))+' · فكرة عامة + شرح كامل · علّي الصوت 🔊</small></div></div>'
     + '<div class="adProg"><b id="adPN">الفقرة 1 من '+sc.length+'</b><div class="pb"><i id="adPB"></i></div><small id="adPT"></small></div>'
     + '<div class="adSubW" id="adSW"><div class="who"><img src="icon-192.png" alt="">أستاذ بصمة<i></i></div><div id="adSub"></div></div>'
     + '<div class="adCtl"><button type="button" class="cb" id="adPv" aria-label="الفقرة السابقة">⏭</button><button type="button" class="pp" id="adPP" aria-label="تشغيل">▶</button><button type="button" class="cb" id="adNx" aria-label="الفقرة التالية">⏮</button><button type="button" class="sp" id="adSp">'+TTS.rate+'×</button></div>'
@@ -892,7 +905,7 @@ function explain(l){
         if (!ok || !alive || !playing) return;
         await new Promise(r => setTimeout(r, 260));
       }
-      ci = 0; i++;
+      ci = 0; i++; keep();
       if (i < sc.length) await new Promise(r => setTimeout(r, 520));
     }
     if (alive && i >= sc.length) {
@@ -901,10 +914,10 @@ function explain(l){
     }
   }
   function pause(){ playing = false; TTS.stop(); W.classList.remove("talk"); const pp=$("adPP"); if(pp) pp.textContent = "▶"; }
-  function go(k){ pause(); i = Math.max(0, Math.min(sc.length-1, k)); ci = 0; board(sc[i].b); dots(); sub(segs(say(i)), -1); run(); }
+  function go(k){ pause(); i = Math.max(0, Math.min(sc.length-1, k)); ci = 0; keep(); board(sc[i].b); dots(); sub(segs(say(i)), -1); run(); }
   play = { stop(){ alive = false; pause(); }, pause };
-  board(sc[0].b); dots(); sub(segs(say(0)), -1);
-  TTS.prefetch(segs(say(0))[0]);
+  board(sc[i].b); dots(); sub(segs(say(i)), -1);
+  TTS.prefetch(segs(say(i))[0]);
   $("adGo").onclick = () => { TTS.unlock(); QA.unlock(); $("adGo").remove(); started = true; run(); };
   $("adPP").onclick = () => { if ($("adGo")) { $("adGo").remove(); started = true; } if (playing) pause(); else { if (i >= sc.length) { i = 0; ci = 0; } run(); } };
   $("adNx").onclick = () => { if ($("adGo")) $("adGo").remove(); go(i+1); };
