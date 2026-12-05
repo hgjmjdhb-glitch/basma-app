@@ -585,6 +585,27 @@ const YT = {
   stop(){ try { if (this.cur && this.cur.destroy) this.cur.destroy(); } catch(e){} this.cur = null; if (this.fin) this.fin(false); }
 };
 
+/* القصيدة: أسطر (بيت = صدر ... عجز) وأشطر للإلقاء */
+function poemOf(a){
+  const L = String(a).split(/\n+/).map(t => t.trim()).filter(Boolean), H = [];
+  L.forEach((ln, li) => { const hs = ln.split(/\s*(?:\.\.\.|…)\s*/).map(t => t.trim()).filter(Boolean); hs.forEach((t, k) => H.push({ t, li, end: k === hs.length-1 })); });
+  return { lines: L.map(x => x.replace(/\s*(?:\.\.\.|…)\s*/g, "   ")), H };
+}
+/* إلقاء شعري: بطيء، ووقفة بين الشطرين وأطول بين الأبيات */
+async function recite(H, onLine, ok){
+  const r0 = TTS.rate;
+  for (let k = 0; k < H.length; k++) {
+    if (!ok()) return false;
+    onLine && onLine(H[k], k);
+    if (H[k+1]) TTS.prefetch(H[k+1].t);
+    TTS.rate = Math.max(0.75, r0*0.85);
+    const done = await TTS.say(H[k].t);
+    TTS.rate = r0;
+    if (!done || !ok()) return false;
+    await new Promise(z => setTimeout(z, H[k].end ? 950 : 520));
+  }
+  return true;
+}
 /* ================= فقرات الشرح =================
    كل فقرة: {b: السبورة, s: فصحى, iq: عراقي, qr: [سورة، آية] إذا آية, pn: اسم الجزء, lab: عنوانها بالخطة} */
 function labOf(b){ return b[0]==="t" ? b[1] : b[0]==="v" ? "الأبيات" : b[0]==="q" ? "الخلاصة" : (b[1]||""); }
@@ -619,11 +640,11 @@ function scenes(l){
     const verse = C.id === "adab" ? /للحفظ/.test(x.q) : true;
     const lines = String(x.a).split(/\n|\s*\.\.\.\s*|\s*…\s*/).map(t=>t.trim()).filter(Boolean);
     const spoken = String(x.a).replace(/\s*(\.\.\.|…)\s*/g, "، ").replace(/\n+/g, ". ").replace(/\s*\/\s*/g,"، ");
-    const yt = C.id === "adab" && /للحفظ/.test(x.q) && ADAB_YT[l.n];
-    if (yt) { out.push({ b:["y", shortQ(x.q), yt[0][0], yt[0][1]], yt:yt[0],
-      s:"والآن نستمع إلى النص المطلوب للحفظ بإلقاء جميل، فركّز معه، وبعده ردّده بصوتك.",
-      iq:"هسة نسمع النص المطلوب للحفظ بإلقاء حلو. اسمعه زين، وبعدين عيده بصوتك لحد ما يثبت.",
-      pn:"الحفظ", lab:"🎬 "+shortQ(x.q) }); return; }
+    if (C.id === "adab" && /للحفظ/.test(x.q)) { const P = poemOf(x.a);
+      out.push({ b:["p", shortQ(x.q), P.lines], poem:P.H,
+        s:"والآن نلقي النص المطلوب للحفظ، فاستمع بتركيز، وتابع البيت المضيء، ثم ردّده بصوتك.",
+        iq:"هسة نلقي النص المطلوب للحفظ. اسمع زين، وتابع البيت اللي يضوي، وبعدين عيده بصوتك.",
+        pn:"الحفظ", lab:"📜 "+shortQ(x.q) }); return; }
     out.push({ b: verse ? ["h", shortQ(x.q), lines.slice(0, 9)] : ["d", shortQ(x.q), sayA(x.a), false],
       s:(verse ? "والآن النص المطلوب للحفظ، فاستمع وردّد معي: " : "وهذه معاني المفردات المطلوبة: ")+spoken,
       iq:(verse ? "هسة النص المطلوب للحفظ. اسمعه وعيده وياي بصوت لحد ما يثبت: " : "وهاي معاني الكلمات المطلوبة، احفظها لأن تجي بالامتحان: ")+spoken,
@@ -925,6 +946,10 @@ html.native #stPg .zHero,html.native #stPg .shd,html.native #stH .ib{backdrop-fi
 #stPg .ytAlt{display:flex;gap:6px;flex-wrap:wrap}
 #stPg .ytA{border:1px solid #D8BB78;background:#FFF6DA;color:#6B4A0F;border-radius:99px;padding:6px 12px;font:700 11.5px var(--fb,inherit)}
 #stPg .ytA.on{background:#2A2113;color:#F7EBCB;border-color:#2A2113}
+#stPg .b-vr.pm span{padding:2px 8px;border-radius:10px;transition:background .3s,color .3s}
+#stPg .b-vr.pm span.on{background:rgba(245,165,36,.18);color:#FFE7B0;box-shadow:inset 0 0 0 1px rgba(245,165,36,.4)}
+#stPg .paper .ps.pm span{display:block;padding:3px 8px;border-radius:10px;transition:background .3s}
+#stPg .paper .ps.pm span.on{background:#F3D98C}
 `;
 let pg = null, tk = "m", cur = 0, step = 0, play = null, sheetOn = false, ignorePop = 0;
 const tch = cls => '<div class="tchW '+(cls||"")+'">'+teacherSVG()+'</div>';
@@ -1058,6 +1083,7 @@ function boardHTML(S){
   if (k === "l") return '<div class="b-k">'+esc(b[1])+'</div><ul class="b-l">'+b[2].map((x,i)=>'<li><i>'+AR(i+1)+'</i><span>'+esc(x)+'</span></li>').join("")+'</ul>';
   if (k === "v") return '<div class="b-vr">'+b[1].map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
   if (k === "y") return '<div class="b-k">🎬 '+esc(b[1])+'</div><div class="ytBox" id="stYt"><div class="ytWait">▶ القصيدة تبدي بعد ما يخلص الأستاذ كلامه</div></div><div class="b-rc">'+esc(b[3])+' · من يوتيوب</div>';
+  if (k === "p") return '<div class="b-k">📜 '+esc(b[1])+'</div><div class="b-vr pm">'+b[2].map((x,j)=>'<span data-l="'+j+'">'+esc(x)+'</span>').join("")+'</div>';
   if (k === "h") return '<div class="b-k">📜 '+esc(b[1])+'</div><div class="b-vr">'+b[2].map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
   if (k === "qv") return (b[3] ? '<div><span class="b-hz">📌 مطلوبة للحفظ</span></div>' : '')
     + '<div class="b-qv">'+esc(qtxt(b[1],b[2])||"…")+' <span class="no">'+AR(b[2])+'</span></div>'
@@ -1127,11 +1153,15 @@ function explain(l){
         if (!ok || !alive || !playing) return;
         await new Promise(z => setTimeout(z, 240));
       }
-      if (S.yt && alive && playing) {
-        const CP = $("stCap"); CP.classList.add("qr"); $("stWho").textContent = "🎬 القصيدة بالإلقاء"; cap(-1);
-        const r = await YT.play($("stYt"), S.yt[0]);
-        if ($("stCap")) { $("stCap").classList.remove("qr"); $("stWho").textContent = "أستاذ بصمة"; }
-        if (r === false || !alive || !playing) return;
+      if (S.poem && alive && playing) {
+        const CP = $("stCap"); CP.classList.add("live"); $("stWho").textContent = "📜 إلقاء القصيدة"; W.classList.add("talk");
+        const T = $("stCT");
+        const r = await recite(S.poem, h => {
+          const bd = $("stBd"); if (bd) { bd.querySelectorAll(".pm span").forEach(s => s.classList.toggle("on", +s.dataset.l === h.li)); const on = bd.querySelector(".pm span.on"); if (on) bd.scrollTo({ top: Math.max(0, on.offsetTop - bd.clientHeight/2 + 20), behavior:"smooth" }); }
+          if (T) { T.innerHTML = '<span class="on">'+esc(h.t)+'</span>'; T.style.transform = ""; }
+        }, () => alive && playing);
+        W.classList.remove("talk"); if ($("stCap")) { $("stCap").classList.remove("live"); $("stWho").textContent = "أستاذ بصمة"; }
+        if (!r || !alive || !playing) return;
       }
       ci = 0; i++; keep();
       if (i < n) await new Promise(z => setTimeout(z, 480));
@@ -1198,16 +1228,26 @@ function hifz(l){
   }
   dH.forEach((x,j) => {
     const verse = C.id !== "adab" || /للحفظ/.test(x.q);
-    const yt = C.id === "adab" && /للحفظ/.test(x.q) && ADAB_YT[l.n];
-    h += '<div class="paper"><h4>'+esc(x.q)+'</h4>'+(yt ? '<div class="ytC"><div class="ytBox" id="ytB'+j+'"><button type="button" class="ytP" data-j="'+j+'" data-v="'+yt[0][0]+'"><span>▶</span>اسمع القصيدة بالإلقاء</button></div><div class="ytAlt">'+yt.map((v,q)=>'<button type="button" class="ytA'+(q?"":" on")+'" data-j="'+j+'" data-v="'+v[0]+'">'+esc(v[1])+'</button>').join("")+'</div></div>' : '')+'<div class="ps">'+esc(verse ? String(x.a).replace(/\s*\.\.\.\s*/g,"\n").replace(/\s*\/\s*/g,"\n") : x.a)+'</div><div class="pf">'+(yt?'':'<button type="button" class="rd" data-j="'+j+'">🔊 اسمع</button>')+'</div></div>';
+    const pm = C.id === "adab" && /للحفظ/.test(x.q);
+    h += '<div class="paper"><h4>'+esc(x.q)+'</h4>'+(pm ? '<div class="ps pm" id="pm'+j+'">'+poemOf(x.a).lines.map((t,q)=>'<span data-l="'+q+'">'+esc(t)+'</span>').join("")+'</div>'
+      : '<div class="ps">'+esc(verse ? String(x.a).replace(/\s*\.\.\.\s*/g,"\n").replace(/\s*\/\s*/g,"\n") : x.a)+'</div>')
+      + '<div class="pf"><button type="button" class="rd'+(pm?" pmb":"")+'" data-j="'+j+'">'+(pm?"📜 اسمع الإلقاء":"🔊 اسمع")+'</button></div></div>';
   });
   h += '<button type="button" class="zBtn" id="stN2" style="margin-top:14px">يلا للوزاري ←</button>';
   const b = body(h), W = b.querySelector(".tip .tchW");
   b.querySelectorAll(".qc .q").forEach(q => q.onclick = () => q.parentNode.classList.toggle("open"));
-  b.querySelectorAll(".rd[data-j]").forEach(x => x.onclick = () => readAloud(dH[+x.dataset.j].a, x, W));
-  const ytGo = (j, v) => { stopAll(); const box = $("ytB"+j); if (box) YT.play(box, v); b.querySelectorAll('.ytA[data-j="'+j+'"]').forEach(a => a.classList.toggle("on", a.dataset.v === v)); };
-  b.querySelectorAll(".ytP").forEach(x => x.onclick = () => ytGo(+x.dataset.j, x.dataset.v));
-  b.querySelectorAll(".ytA").forEach(x => x.onclick = () => ytGo(+x.dataset.j, x.dataset.v));
+  let pmOn = null;
+  b.querySelectorAll(".rd[data-j]").forEach(x => x.onclick = async () => {
+    const j = +x.dataset.j;
+    if (!x.classList.contains("pmb")) return readAloud(dH[j].a, x, W);
+    if (pmOn === x) { TTS.stop(); return; }
+    TTS.stop(); if (pmOn) pmOn.textContent = "📜 اسمع الإلقاء";
+    pmOn = x; x.textContent = "⏹ وقّف"; TTS.unlock(); W.classList.add("talk"); TTS.face = W;
+    const box = $("pm"+j), me = x;
+    await recite(poemOf(dH[j].a).H, h => { box.querySelectorAll("span").forEach(s => s.classList.toggle("on", +s.dataset.l === h.li)); }, () => pmOn === me);
+    box.querySelectorAll("span.on").forEach(s => s.classList.remove("on")); W.classList.remove("talk");
+    if (pmOn === me) { me.textContent = "📜 اسمع الإلقاء"; pmOn = null; }
+  });
   let rep = 1, hid = false, busy = false;
   function draw(){
     const box = $("stAys"); if (!box) return;
