@@ -256,12 +256,13 @@ function detailScenes(n){
     const a = sayA(full); if (!a) return;
     const key = a.replace(/\s+/g,"");
     const same = seen.has(key); seen.add(key);
-    out.push({ q:shortQ(x.q), a, hot:/مرشح/.test(x.q+" "+x.a), same });
+    const ex = ((window.ADAB_EX||{})[n]||{})[idx] || "";
+    out.push({ q:shortQ(x.q), a, hot:/مرشح/.test(x.q+" "+x.a), same, ex });
   });
   const det = out.map((d,i) => ({
     b:["d", d.q, d.a, d.hot],
-    s:LEADS_MS[i % LEADS_MS.length]+" "+d.q+" والجواب: "+d.a,
-    iq:(d.same ? "وهذا السؤال جوابه نفس اللي گلناه، بس بصيغة ثانية: " : LEADS_IQ[i % LEADS_IQ.length]+" ")+d.q+" والجواب: "+d.a+(d.hot?" وهاي النقطة مرشحة للوزاري، فاحفظها زين.":""),
+    s:LEADS_MS[i % LEADS_MS.length]+" "+d.q+(d.ex ? " "+d.ex+" وفي الامتحان تكتبها هكذا: " : " والجواب: ")+d.a,
+    iq:(d.same && !d.ex ? "وهذا السؤال جوابه نفس اللي گلناه، بس بصيغة ثانية: " : LEADS_IQ[i % LEADS_IQ.length]+" ")+d.q+(d.ex ? " "+d.ex+" وبالامتحان تكتبها هيچ: " : " والجواب: ")+d.a+(d.hot?" وهاي النقطة مرشحة للوزاري، فاحفظها زين.":""),
     lab:d.q, part:2
   }));
   // الجزء ٣: الأبيات ومعاني المفردات المطلوبة للحفظ
