@@ -247,7 +247,7 @@ function qLoad(s, a, b){
 function qFont(){
   if (document.getElementById("qFontL")) return;
   const l = document.createElement("link"); l.id = "qFontL"; l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap"; document.head.appendChild(l);
+  l.href = "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&display=swap"; document.head.appendChild(l);
 }
 const QA = {
   au:null, seq:0, idx:null, idxP:null, _fin:null,
@@ -586,115 +586,203 @@ const YT = {
 };
 
 /* ================= ملف PDF لكل موضوع (تصميم بصمة) =================
-   نبني صفحات A4 مرتبة وننطيها للطابعة: من المتصفح «حفظ بصيغة PDF»، ومن التطبيق BasmaNative.printPage */
+   مرتّب مثل الملزمة: التعريف/حياة الشاعر ← النص ← المعاني ← التحليل والأسئلة الوزارية ← ملخص بصمة.
+   نبني صفحات A4 وننطيها للطابعة: من المتصفح «حفظ بصيغة PDF»، ومن التطبيق BasmaNative.printPage */
 const PR_CSS = `
 #stPrint{display:none}
 @media print{
-  @page{size:A4;margin:14mm 13mm 18mm}
-  html:has(body.st-print),body.st-print{background:#fff!important}
+  @page{size:A4;margin:16mm 14mm 18mm;
+    @bottom-center{content:"بصمة السادس  ·  " counter(page);font:700 8.5pt "Readex Pro",sans-serif;color:#9A8350}
+    @top-right{content:var(--x);font:600 8pt "IBM Plex Sans Arabic",sans-serif;color:#9AA0B8}}
+  @page:first{@bottom-center{content:none}@top-right{content:none}}
+  html:has(body.st-print),html[data-mode]:has(body.st-print),body.st-print{background:#fff!important;color-scheme:light}
   body.st-print>*:not(#stPrint){display:none!important}
   body.st-print #stPrint{display:block!important}
 }
-#stPrint{direction:rtl;color:#1B1F33;font-family:var(--fb,"IBM Plex Sans Arabic"),sans-serif;font-size:12.5pt;line-height:1.85;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#stPrint{width:100%;max-width:182mm;direction:rtl;color:#1A1E33;font-family:"IBM Plex Sans Arabic",var(--fb),sans-serif;font-size:11.5pt;line-height:1.9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #stPrint *{box-sizing:border-box}
-#stPrint .p-pf{position:fixed;bottom:-11mm;left:0;right:0;display:flex;justify-content:space-between;align-items:center;font-size:8.5pt;color:#8A8FA8;border-top:1px solid #E6E1D2;padding-top:2mm}
-#stPrint .p-pf b{color:#B07A12}
-#stPrint .p-pf img{width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-left:4px}
-#stPrint .p-cv{position:relative;border-radius:18px;padding:16px 20px;margin-bottom:16px;color:#fff;background:linear-gradient(135deg,#0B1236,#1E1650 60%,#3A2608);overflow:hidden}
-#stPrint .p-cv:after{content:"";position:absolute;left:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE6A3,#F5A524 40%,#8A3D06 80%);opacity:.9}
-#stPrint .p-cv .p-br{position:relative;display:flex;align-items:center;gap:10px;font:700 10pt var(--fd,sans-serif);color:#FFD98A}
-#stPrint .p-cv .p-br img{width:34px;height:34px;border-radius:9px}
-#stPrint .p-cv .p-br small{display:block;font:400 8.5pt var(--fb,sans-serif);color:#C9CEEA}
-#stPrint .p-cv h1{position:relative;margin:12px 0 4px;font:800 23pt/1.3 var(--fd,sans-serif);color:#FFF3CF}
-#stPrint .p-cv p{position:relative;margin:0;font-size:10.5pt;color:#D8DCF2}
-#stPrint .p-cv .p-ch{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#stPrint .p-cv .p-ch span{font:700 8.5pt var(--fb,sans-serif);padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
-#stPrint .p-tc{border:1px solid #E6E1D2;border-radius:14px;padding:10px 14px;margin-bottom:16px;background:#FBF8F0;break-inside:avoid}
-#stPrint .p-tc b{font:800 11pt var(--fd,sans-serif);color:#6B4A0F}
-#stPrint .p-tc ol{margin:6px 0 0;padding-right:18px;font-size:10.5pt}
-#stPrint h2{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font:800 15pt var(--fd,sans-serif);color:#0B1236;break-after:avoid}
-#stPrint h2 i{font-style:normal;width:30px;height:30px;border-radius:9px;display:inline-grid;place-items:center;background:linear-gradient(135deg,#FFE29A,#F5A524);color:#231500;font-size:12pt}
-#stPrint h2:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#F5A524,transparent)}
-#stPrint .p-ov{border-right:4px solid #F5A524;background:#FFF9EC;border-radius:12px;padding:8px 14px;margin-bottom:8px;break-inside:avoid}
-#stPrint .p-ov b{display:block;font:800 11pt var(--fd,sans-serif);color:#0B1236}
-#stPrint .p-ov ul{margin:4px 0 0;padding-right:18px}
-#stPrint .p-ay{border:1.5px solid #C9A24A;border-radius:14px;padding:8px 14px 10px;margin-bottom:10px;background:#FFFCF3;break-inside:avoid}
-#stPrint .p-ay .p-q{font-family:"Amiri Quran","Amiri",serif;font-size:16.5pt;line-height:2.1;color:#1D1A13;text-align:center}
-#stPrint .p-ay .p-no{display:inline-block;min-width:24px;padding:0 5px;border:1.3px solid #B8862B;border-radius:50%;font:700 9pt/22px var(--fd,sans-serif);color:#7A5410;text-align:center;margin:0 3px}
-#stPrint .p-ay .p-m{font-size:11pt;color:#2C3150;border-top:1px dashed #E2D2A6;margin-top:4px;padding-top:5px}
-#stPrint .p-ay .p-m b{color:#B07A12}
-#stPrint .p-hz{display:inline-block;font:800 8.5pt var(--fd,sans-serif);color:#231500;background:#F7C55A;border-radius:99px;padding:1px 9px;margin-bottom:3px}
-#stPrint .p-qa{border:1px solid #E3E6F2;border-radius:14px;margin-bottom:10px;overflow:hidden;break-inside:avoid}
-#stPrint .p-qa .p-qh{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;background:#F3F5FC}
-#stPrint .p-qa .p-qh .p-n{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#0B1236;color:#FFD98A;font:800 10pt var(--fd,sans-serif)}
-#stPrint .p-qa .p-qh p{margin:0;flex:1;font:700 11.5pt/1.8 var(--fd,sans-serif);color:#0B1236}
-#stPrint .p-qa .p-qh .p-k{flex:none;font:700 8pt var(--fb,sans-serif);color:#9A5A08;background:#FFF1D0;border-radius:99px;padding:1px 8px;margin-top:3px}
-#stPrint .p-qa .p-an{padding:8px 14px;white-space:pre-line}
-#stPrint .p-qa .p-an:before{content:"الجواب: ";font-weight:800;color:#1E7A50}
-#stPrint .p-qa .p-ex{margin:0 12px 10px;padding:6px 12px;border-radius:10px;background:#EEF9FF;color:#22445A;font-size:10.5pt}
-#stPrint .p-qa .p-ex b{color:#0C7AA0}
-#stPrint .p-ayx{font-family:"Amiri Quran","Amiri",serif;font-weight:400;font-size:1.1em}
-#stPrint .p-hf{border:1.5px solid #D8BB78;border-radius:16px;padding:12px 16px;margin-bottom:12px;background:linear-gradient(180deg,#FFFBEF,#F7EBCB);break-inside:avoid}
-#stPrint .p-hf b{display:block;font:800 11pt var(--fd,sans-serif);color:#6B4A0F;margin-bottom:6px}
-#stPrint .p-hf .p-ps{text-align:center;font:700 13pt/2.1 var(--fd,sans-serif);white-space:pre-line}
-#stPrint .p-hf .p-qq{font-family:"Amiri Quran","Amiri",serif;font-size:17pt;line-height:2.2;text-align:justify;text-align-last:center}
-#stPrint .p-end{margin-top:18px;text-align:center;font:800 12pt var(--fd,sans-serif);color:#B07A12}
+#stPrint .p-hd,#stPrint h1,#stPrint h2,#stPrint h3{font-family:"Readex Pro",var(--fd),sans-serif}
+/* ===== الغلاف ===== */
+#stPrint .p-cover{position:relative;width:100%;height:258mm;overflow:hidden;break-after:page;border-radius:6mm;color:#fff;
+  background:radial-gradient(90% 60% at 85% 0%,#3B2A86 0%,transparent 60%),radial-gradient(70% 50% at 0% 100%,#5A3A08 0%,transparent 60%),linear-gradient(160deg,#070B22,#0F1640 55%,#0A0E26)}
+#stPrint .p-cover .pat{position:absolute;inset:0;opacity:.13}
+#stPrint .p-cover .frm{position:absolute;inset:6mm;border:1.2pt solid rgba(247,197,90,.75);border-radius:6mm}
+#stPrint .p-cover .frm:after{content:"";position:absolute;inset:2.2mm;border:.5pt solid rgba(247,197,90,.45);border-radius:4.5mm}
+#stPrint .p-cover .orb{position:absolute;left:-30mm;top:-26mm;width:120mm;height:120mm;border-radius:50%;background:radial-gradient(circle at 34% 30%,#FFE6A3,#F5A524 38%,#8A3D06 76%,#2A1002);box-shadow:0 0 40mm rgba(245,165,36,.45)}
+#stPrint .p-cover .ring{position:absolute;left:-52mm;top:22mm;width:170mm;height:34mm;border-radius:50%;border:1.2pt solid rgba(255,226,154,.6);transform:rotate(-16deg)}
+#stPrint .p-cover .in{position:absolute;inset:17mm 15mm 15mm;display:flex;flex-direction:column}
+#stPrint .p-cover .brand{display:flex;align-items:center;gap:4mm;align-self:flex-start}
+#stPrint .p-cover .brand img{width:16mm;height:16mm;border-radius:4mm;box-shadow:0 0 0 .8pt rgba(247,197,90,.8)}
+#stPrint .p-cover .brand b{display:block;font:800 15pt "Readex Pro",sans-serif;color:#FFE7A8}
+#stPrint .p-cover .brand small{display:block;font:500 9pt "IBM Plex Sans Arabic",sans-serif;color:#C9CEEA}
+#stPrint .p-cover .mid{margin-top:auto;margin-bottom:auto;padding-top:16mm}
+#stPrint .p-cover .eye{display:inline-block;font:700 10pt "IBM Plex Sans Arabic",sans-serif;color:#7FE9FF;border:.8pt solid rgba(127,233,255,.5);border-radius:99px;padding:1.2mm 5mm}
+#stPrint .p-cover .sym{width:30mm;height:30mm;margin:8mm 0 4mm;color:#FFD57A}
+#stPrint .p-cover h1{margin:0;font:900 34pt/1.25 "Readex Pro",sans-serif;color:#FFF3CF}
+#stPrint .p-cover .sub{margin-top:4mm;font:500 13pt "IBM Plex Sans Arabic",sans-serif;color:#D8DCF2}
+#stPrint .p-cover .bar{width:40mm;height:1.6mm;border-radius:2mm;margin:7mm 0;background:linear-gradient(90deg,#FFE29A,#F5A524)}
+#stPrint .p-cover .stats{display:flex;gap:4mm;flex-wrap:wrap}
+#stPrint .p-cover .stats div{min-width:34mm;padding:3mm 4mm;border-radius:3.5mm;background:rgba(255,255,255,.07);border:.6pt solid rgba(255,255,255,.2)}
+#stPrint .p-cover .stats b{display:block;font:800 17pt "Readex Pro",sans-serif;color:#FFD57A;line-height:1.2}
+#stPrint .p-cover .stats span{font-size:9pt;color:#C9CEEA}
+#stPrint .p-cover .toc{margin-top:10mm;padding:5mm 6mm;border-radius:4mm;background:rgba(5,8,26,.55);border:.6pt solid rgba(247,197,90,.35)}
+#stPrint .p-cover .toc b{display:block;font:800 11pt "Readex Pro",sans-serif;color:#FFE7A8;margin-bottom:2mm}
+#stPrint .p-cover .toc ol{margin:0;padding-right:6mm;font-size:10.5pt;color:#E6E9FA;columns:2;column-gap:8mm}
+#stPrint .p-cover .foot{display:flex;justify-content:space-between;align-items:flex-end;font-size:9pt;color:#AEB4D6}
+#stPrint .p-cover .foot b{font:800 11pt "Readex Pro",sans-serif;color:#FFE7A8}
+/* ===== الأقسام ===== */
+#stPrint .p-sec{display:flex;align-items:center;gap:4mm;margin:8mm 0 4mm;padding:3.2mm 5mm;border-radius:4mm;color:#fff;break-after:avoid;
+  background:linear-gradient(90deg,#0B1236,#1E1A55 70%,#3A2A0A)}
+#stPrint .p-sec:first-child{margin-top:0}
+#stPrint .p-sec .no{flex:none;width:11mm;height:11mm;border-radius:3mm;display:grid;place-items:center;background:linear-gradient(135deg,#FFE29A,#F5A524);color:#231500;font:900 13pt "Readex Pro",sans-serif}
+#stPrint .p-sec b{display:block;font:800 14.5pt "Readex Pro",sans-serif;color:#FFF3CF;line-height:1.35}
+#stPrint .p-sec small{display:block;font:500 9pt "IBM Plex Sans Arabic",sans-serif;color:#C9CEEA}
+#stPrint .p-sec svg{width:10mm;height:10mm;margin-right:auto;color:#FFD57A;opacity:.9}
+/* السؤال والجواب */
+#stPrint .p-qa{margin-bottom:4mm;border-radius:3.5mm;border:.7pt solid #DDE1EE;overflow:hidden;break-inside:avoid;background:#fff}
+#stPrint .p-qa .qh{display:flex;gap:3mm;align-items:flex-start;padding:2.6mm 4mm;background:linear-gradient(90deg,#F2F4FB,#FBF7EC)}
+#stPrint .p-qa .n{flex:none;min-width:9mm;height:9mm;padding:0 1.5mm;border-radius:2.6mm;display:grid;place-items:center;background:#0B1236;color:#FFD57A;font:800 10.5pt "Readex Pro",sans-serif}
+#stPrint .p-qa .qt{flex:1;margin:0;font:700 11.5pt/1.85 "Readex Pro",sans-serif;color:#0B1236}
+#stPrint .p-qa .tg{flex:none;font:700 7.8pt "IBM Plex Sans Arabic",sans-serif;color:#8A4F02;background:#FFEBC2;border:.5pt solid #F3C46B;border-radius:99px;padding:.3mm 2.6mm;margin-top:1mm;white-space:nowrap}
+#stPrint .p-qa .an{position:relative;padding:2.6mm 5mm 3mm 4mm;white-space:pre-line;border-right:1.2mm solid #F5A524;margin:2.5mm 3mm 3mm;background:#FFFCF5;border-radius:2mm}
+#stPrint .p-qa .an i{font-style:normal;display:inline-block;font:800 9pt "Readex Pro",sans-serif;color:#fff;background:#1E7A50;border-radius:1.6mm;padding:0 2.2mm;margin-left:2mm;vertical-align:1pt}
+#stPrint .p-qa .ex{margin:0 3mm 3mm;padding:2.2mm 4mm;border-radius:2.4mm;background:#ECF8FD;border:.5pt dashed #8CCFE6;color:#1E4458;font-size:10pt;line-height:1.8}
+#stPrint .p-qa .ex b{color:#0B7499;font-family:"Readex Pro",sans-serif}
+#stPrint .ayx{font-family:"Amiri Quran","Amiri",serif;font-weight:400;font-size:1.12em;color:#3B2A06}
+/* النص الشعري */
+#stPrint .p-poem{position:relative;margin:2mm 0 5mm;padding:7mm 7mm 6mm;border-radius:4mm;background:linear-gradient(180deg,#FFFBEF,#F6E9C6);border:1pt solid #C9A24A;box-shadow:inset 0 0 0 1.6mm #FFFBEF,inset 0 0 0 2.1mm #C9A24A}
+#stPrint .p-poem .ttl{text-align:center;margin:-1mm 0 4mm}
+#stPrint .p-poem .ttl b{display:inline-block;font:700 15pt "Amiri","Readex Pro",serif;color:#5A3D07;padding:1mm 8mm;border-top:.6pt solid #C9A24A;border-bottom:.6pt solid #C9A24A}
+#stPrint .p-poem .row{display:grid;grid-template-columns:1fr 8mm 1fr;align-items:baseline;font:700 13.5pt/2.25 "Amiri","Readex Pro",serif;color:#1F1A10;break-inside:avoid}
+#stPrint .p-poem .row .s1{text-align:left}
+#stPrint .p-poem .row .s2{text-align:right}
+#stPrint .p-poem .row .dv{text-align:center;color:#C9A24A;font-size:9pt}
+#stPrint .p-poem .one{text-align:center;font:700 13.5pt/2.25 "Amiri","Readex Pro",serif;color:#1F1A10}
+#stPrint .p-poem .hd{text-align:center;font:800 10.5pt "Readex Pro",sans-serif;color:#8A5A0B;margin:2mm 0 1mm}
+/* المفردات */
+#stPrint .p-voc{width:100%;border-collapse:separate;border-spacing:0;margin:1mm 0 5mm;border:.7pt solid #E3D4A8;border-radius:3mm;overflow:hidden;break-inside:avoid;font-size:10.5pt}
+#stPrint .p-voc th{background:#0B1236;color:#FFE7A8;font:800 10pt "Readex Pro",sans-serif;padding:2mm 3mm;text-align:right}
+#stPrint .p-voc td{padding:1.8mm 3mm;border-top:.5pt solid #EFE5C8;vertical-align:top}
+#stPrint .p-voc td:first-child{width:28%;font:800 11pt "Amiri","Readex Pro",serif;color:#5A3D07;background:#FFF9EA}
+/* القرآن */
+#stPrint .p-mus{margin:2mm 0 5mm;padding:6mm 7mm;border-radius:4mm;background:radial-gradient(120% 80% at 50% 0%,#FFFDF5,#F7EBCB);border:1.2pt solid #B8862B;box-shadow:inset 0 0 0 1.6mm #FFFBEF,inset 0 0 0 2.2mm #C9A24A;break-inside:avoid}
+#stPrint .p-mus .sn{display:block;width:max-content;margin:0 auto 4mm;padding:1.4mm 10mm;border-radius:3mm;font:800 12pt "Readex Pro",sans-serif;color:#F7EBCB;background:linear-gradient(135deg,#1E5B4A,#0F3B30);border:.8pt solid #C9A24A}
+#stPrint .p-mus .tx{font-family:"Amiri Quran","Amiri",serif;font-size:17pt;line-height:2.35;text-align:justify;text-align-last:center;color:#1D1A13}
+#stPrint .no2{display:inline-block;min-width:7mm;height:7mm;line-height:6.4mm;padding:0 1mm;border:.8pt solid #B8862B;border-radius:50%;font:700 8.5pt "Readex Pro",sans-serif;color:#7A5410;text-align:center;background:#FFF6DA;vertical-align:middle}
+#stPrint .p-ay{display:grid;grid-template-columns:1fr;margin-bottom:3.2mm;border-radius:3.5mm;border:.7pt solid #E3D4A8;overflow:hidden;break-inside:avoid}
+#stPrint .p-ay .v{padding:2.5mm 5mm;background:#FFFCF3;font-family:"Amiri Quran","Amiri",serif;font-size:15pt;line-height:2.15;text-align:center;color:#1D1A13}
+#stPrint .p-ay .m{padding:2.2mm 5mm 2.6mm;font-size:10.5pt;color:#283052;border-top:.5pt dashed #E2D2A6;background:#fff}
+#stPrint .p-ay .m b{color:#B07A12;font-family:"Readex Pro",sans-serif}
+#stPrint .p-ay .hz{display:inline-block;font:800 7.8pt "Readex Pro",sans-serif;color:#231500;background:#F7C55A;border-radius:99px;padding:0 2.6mm;margin:0 0 0 2mm;vertical-align:2pt}
+#stPrint .p-forms{margin:0 0 5mm;padding:3mm 5mm;border-radius:3mm;background:#F3F5FC;border:.6pt solid #DDE1EE;break-inside:avoid}
+#stPrint .p-forms b{display:block;font:800 10.5pt "Readex Pro",sans-serif;color:#0B1236;margin-bottom:1mm}
+#stPrint .p-forms li{font-size:10.5pt;margin:1mm 0}
+#stPrint .p-hadith{margin:2mm 0 5mm;padding:7mm 8mm;border-radius:4mm;text-align:center;background:linear-gradient(180deg,#FFFBEF,#F6E9C6);border:1pt solid #C9A24A;box-shadow:inset 0 0 0 1.6mm #FFFBEF,inset 0 0 0 2.1mm #C9A24A;font:700 14pt/2.1 "Amiri","Readex Pro",serif;color:#1F1A10;break-inside:avoid}
+#stPrint .p-hadith small{display:block;font:700 9.5pt "Readex Pro",sans-serif;color:#8A5A0B;margin-bottom:2mm}
+/* الملخص */
+#stPrint .p-sum{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+#stPrint .p-sum div{padding:3mm 4mm;border-radius:3mm;background:#F7F8FD;border:.6pt solid #DDE1EE;break-inside:avoid;font-size:10.3pt;line-height:1.75}
+#stPrint .p-sum div.w{grid-column:1/-1}
+#stPrint .p-sum b{display:block;font:800 10.5pt "Readex Pro",sans-serif;color:#0B1236;margin-bottom:1mm;padding-bottom:1mm;border-bottom:.6pt solid #F5A524}
+#stPrint .p-sum ul{margin:0;padding-right:5mm}
+#stPrint .p-end{margin-top:9mm;padding:5mm;border-radius:4mm;text-align:center;color:#fff;background:linear-gradient(90deg,#0B1236,#1E1A55 70%,#3A2A0A);break-inside:avoid}
+#stPrint .p-end b{display:block;font:800 13pt "Readex Pro",sans-serif;color:#FFE7A8}
+#stPrint .p-end small{font-size:9.5pt;color:#C9CEEA}
 `;
+const prPat = '<svg class="pat" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice"><defs><pattern id="pp" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 0l4 11 11 4-11 4-4 11-4-11L0 15l11-4z" fill="none" stroke="#F7C55A" stroke-width=".6"/><circle cx="15" cy="15" r="3" fill="none" stroke="#F7C55A" stroke-width=".4"/></pattern></defs><rect width="120" height="120" fill="url(#pp)"/></svg>';
+function prPoem(title, a){
+  let h = '<div class="p-poem"><div class="ttl"><b>'+esc(title)+'</b></div>';
+  String(a).split(/\n+/).map(t => t.trim()).filter(Boolean).forEach(ln => {
+    if (/[:：]\s*$/.test(ln) && ln.length < 40) { h += '<div class="hd">'+esc(ln.replace(/[:：]\s*$/,""))+'</div>'; return; }
+    const hs = ln.split(/\s*(?:\.\.\.|…)\s*/).map(t => t.trim()).filter(Boolean);
+    h += hs.length === 2 ? '<div class="row"><span class="s2">'+esc(hs[0])+'</span><span class="dv">✦</span><span class="s1">'+esc(hs[1])+'</span></div>' : '<div class="one">'+esc(hs.join(" "))+'</div>';
+  });
+  return h + '</div>';
+}
+function prVocab(a){
+  const rows = [];
+  String(a).split(/\n+|\.\s+(?=[^\s.:،]{2,20}(?:\s[^\s.:،]{1,12})?\s*:)/).forEach(p => { const k = p.indexOf(":"); if (k > 0 && k < 30) rows.push([p.slice(0,k).trim(), p.slice(k+1).trim().replace(/\.$/,"")]); else if (p.trim()) rows.push(["", p.trim()]); });
+  return '<table class="p-voc"><tr><th>الكلمة</th><th>معناها</th></tr>'+rows.map(r => '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>';
+}
 function prDoc(l){
   const g = C.group(l), kd = C.kind(l), all = wqOf(l.n), prev = all.map(x => String(x.a));
-  const QQ = all.map((x,i) => ({x,i})).filter(o => !C.isHifz(o.x)), H = all.filter(C.isHifz);
-  const fq = q => esc(q).replace(/﴿[^﴾]*﴾/g, m => '<span class="p-ayx">'+m+'</span>');
-  const secs = []; let h = '';
-  h += '<div class="p-cv"><div class="p-br"><img src="icon-192.png" alt=""><span>بصمة السادس · مدرسين بصمة<small>ملخص الموضوع ويا أسئلة الملزمة وأجوبتها</small></span></div>'
-     + '<h1>'+esc(l.t.replace(/^[^·]*·\s*/,""))+'</h1><p>'+esc(C.subj)+' · '+esc(g[0])+' · '+esc(kd[1])+'</p>'
-     + '<div class="p-ch"><span>🎯 '+AR(QQ.length)+' سؤال وزاري</span>'+(l.qr?'<span>📖 الآيات '+AR(l.qr.ta||l.qr.a)+'–'+AR(l.qr.tb||l.qr.b)+'</span><span>📌 الحفظ '+AR(l.qr.a)+'–'+AR(l.qr.b)+'</span>':H.length?'<span>📜 بيه حفظ</span>':'')+'</div></div>';
-  // الفكرة العامة
-  let ov = '';
-  l.sc.forEach(x => { const b = x.b;
-    if (b[0] === "l") ov += '<div class="p-ov"><b>'+esc(b[1])+'</b><ul>'+b[2].map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>';
-    else if (b[0] === "f") ov += '<div class="p-ov"><b>'+esc(b[1])+'</b>'+esc(b[2])+'</div>';
-    else if (b[0] === "q") ov += '<div class="p-ov">❝ '+esc(b[1])+'</div>';
-    else if (b[0] === "v") ov += '<div class="p-ov">'+b[1].map(esc).join("<br>")+'</div>'; });
-  if (ov) secs.push(["الفكرة العامة", ov]);
-  // الآيات ومعناها
-  if (l.qr && l.qr.ta) {
-    let a2 = '';
-    for (let a = l.qr.ta; a <= l.qr.tb; a++) { const hz = a >= l.qr.a && a <= l.qr.b, m = (window.ISL_TF||{})[l.qr.s+":"+a] || "";
-      a2 += '<div class="p-ay">'+(hz?'<span class="p-hz">📌 مطلوبة للحفظ</span>':'')+'<div class="p-q">'+esc(qtxt(l.qr.s,a)||"")+' <span class="p-no">'+AR(a)+'</span></div>'+(m?'<div class="p-m"><b>المعنى العام: </b>'+esc(m)+'</div>':'')+'</div>'; }
-    secs.push(["الآيات ومعناها العام — سورة "+l.qr.nm, a2]);
+  const isH = C.isHifz, QQ = all.filter(x => !isH(x)), fq = q => esc(q).replace(/﴿[^﴾]*﴾/g, m => '<span class="ayx">'+m+'</span>');
+  const title = l.t.replace(/^[^·]*·\s*/,""), secs = [];
+  let qn = 0;
+  const qa = (x, i) => { qn++; const ex = C.ex(l, i), a = cleanA(expandA(x.a, prev.slice(0, i)));
+    return '<div class="p-qa"><div class="qh"><span class="n">'+AR(qn)+'</span><p class="qt">'+fq(x.q)+'</p>'+(x.k?'<span class="tg">'+esc(x.k)+'</span>':'')+'</div>'
+      + '<div class="an"><i>ج</i>'+fq(a)+'</div>'+(ex?'<div class="ex"><b>💡 شرح الأستاذ: </b>'+esc(ex)+'</div>':'')+'</div>'; };
+  const isl = C.id === "isl", surah = isl && l.qr;
+  if (surah) {
+    // ١) النص القرآني  ٢) المعنى العام لكل آية  ٣) الأسئلة الوزارية
+    let t = ''; for (let a = l.qr.a; a <= l.qr.b; a++) t += esc(qtxt(l.qr.s,a)||"")+' <span class="no2">'+AR(a)+'</span> ';
+    const forms = all.filter(x => isH(x) && /﴿/.test(x.a));
+    secs.push(["النص القرآني المطلوب للحفظ", "سورة "+l.qr.nm+" · الآيات "+AR(l.qr.a)+" – "+AR(l.qr.b),
+      '<div class="p-mus"><span class="sn">سورة '+esc(l.qr.nm)+'</span><div class="tx">'+t+'</div></div>'
+      + (forms.length ? '<div class="p-forms"><b>🎯 هيچ يجي سؤال الحفظ بالوزاري</b><ul>'+forms.map(x => '<li>'+fq(x.q)+(x.k?' <span style="color:#8A4F02;font-weight:700">('+esc(x.k)+')</span>':'')+'</li>').join("")+'</ul></div>' : '')]);
+    let m = ''; for (let a = l.qr.ta; a <= l.qr.tb; a++) { const hz = a >= l.qr.a && a <= l.qr.b, mm = (window.ISL_TF||{})[l.qr.s+":"+a] || "";
+      m += '<div class="p-ay"><div class="v">'+esc(qtxt(l.qr.s,a)||"")+' <span class="no2">'+AR(a)+'</span></div><div class="m">'+(hz?'<span class="hz">📌 حفظ</span>':'')+'<b>المعنى العام: </b>'+esc(mm)+'</div></div>'; }
+    secs.push(["الشرح والتفسير — المعنى العام لكل آية", "الآيات "+AR(l.qr.ta)+" – "+AR(l.qr.tb)+" (كل آيات التفسير مطلوبة)", m]);
+    secs.push(["الأسئلة الوزارية على التفسير", "مرتبة حسب تسلسل الآيات بالملزمة", all.map((x,i) => isH(x) ? "" : qa(x,i)).join("")]);
+  } else {
+    // نفس تسلسل الملزمة: ما قبل النص ← النص (والمعاني) ← ما بعده
+    const first = all.findIndex(isH);
+    const nmA = C.id === "adab" ? (l.n === 1 || l.n >= 12 ? "التعريف بالفن الأدبي" : "حياة الأديب ومكانته") : kd[1] === "قصة قرآنية" ? "أحداث القصة" : "التمهيد";
+    const nmB = C.id === "adab" ? (first >= 0 ? "تحليل النص والأسئلة الوزارية" : "الشرح والأسئلة الوزارية") : kd[1] === "حديث شريف" ? "شرح الحديث والأسئلة الوزارية" : kd[1] === "تلاوة" ? "الأحكام والنماذج الوزارية" : "الشرح والأسئلة الوزارية";
+    if (first < 0) secs.push([nmB, "كل أسئلة الملزمة وأجوبتها مع شرح الأستاذ", all.map((x,i) => qa(x,i)).join("")]);
+    else {
+      const A = all.slice(0, first).map((x,i) => qa(x,i)).join("");
+      if (A) secs.push([nmA, "من الملزمة، بالتسلسل", A]);
+      let hz = '', k = first; while (k < all.length && isH(all[k])) { const x = all[k];
+        if (/معاني المفردات/.test(x.q)) hz += '<div class="p-forms" style="background:#FFF9EA;border-color:#E3D4A8"><b>📖 '+esc(x.q)+'</b></div>'+prVocab(x.a);
+        else if (C.id === "adab") hz += prPoem(x.q.replace(/\s*–.*$/,""), x.a);
+        else hz += '<div class="p-hadith"><small>'+esc(x.q)+'</small>'+esc(x.a)+'</div>';
+        k++; }
+      secs.push([C.id === "adab" ? "النص المطلوب للحفظ" : "النص المطلوب للحفظ", C.id === "adab" ? "مع معاني المفردات" : "احفظه نصاً", hz]);
+      const B = all.map((x,i) => i >= k && !isH(x) ? qa(x,i) : "").join("");
+      // إذا بقى حفظ بعدين (نادر)
+      const rest = all.slice(k).filter(isH).map(x => /معاني المفردات/.test(x.q) ? prVocab(x.a) : C.id === "adab" ? prPoem(x.q, x.a) : '<div class="p-hadith"><small>'+esc(x.q)+'</small>'+esc(x.a)+'</div>').join("");
+      if (B || rest) secs.push([nmB, "بالتسلسل مثل الملزمة", B + rest]);
+    }
   }
-  // أسئلة الملزمة
-  let q2 = '';
-  QQ.forEach((o,k) => { const ex = C.ex(l, o.i), a = cleanA(expandA(o.x.a, prev.slice(0, o.i)));
-    q2 += '<div class="p-qa"><div class="p-qh"><span class="p-n">'+AR(k+1)+'</span><p>'+fq(o.x.q)+'</p>'+(o.x.k?'<span class="p-k">'+esc(o.x.k)+'</span>':'')+'</div><div class="p-an">'+fq(a)+'</div>'+(ex?'<div class="p-ex"><b>💡 شرح الأستاذ: </b>'+esc(ex)+'</div>':'')+'</div>'; });
-  if (q2) secs.push(["أسئلة الملزمة وأجوبتها", q2]);
-  // المطلوب للحفظ
-  let h2 = '';
-  if (l.qr) { let t = ''; for (let a = l.qr.a; a <= l.qr.b; a++) t += esc(qtxt(l.qr.s,a)||"")+' <span class="p-no">'+AR(a)+'</span> ';
-    h2 += '<div class="p-hf"><b>سورة '+esc(l.qr.nm)+' — الآيات '+AR(l.qr.a)+' – '+AR(l.qr.b)+'</b><div class="p-qq">'+t+'</div></div>'; }
-  H.filter(x => !/﴿/.test(x.a)).forEach(x => { h2 += '<div class="p-hf"><b>'+esc(x.q)+'</b><div class="p-ps">'+esc(String(x.a).replace(/\s*\.\.\.\s*/g,"     ").replace(/\s*\/\s*/g,"\n"))+'</div></div>'; });
-  if (h2) secs.push(["المطلوب للحفظ", h2]);
-  // الفهرس + الأقسام
-  h += '<div class="p-tc"><b>محتويات الملف</b><ol>'+secs.map(s=>'<li>'+esc(s[0])+'</li>').join("")+'</ol></div>';
-  secs.forEach((s,i) => { h += '<h2><i>'+AR(i+1)+'</i>'+esc(s[0])+'</h2>'+s[1]; });
-  h += '<div class="p-end">✦ بالتوفيق يا بطل — مدرسين بصمة ✦</div>';
+  // ملخص بصمة (من الفكرة العامة)
+  let sm = '';
+  l.sc.forEach(x => { const b = x.b;
+    if (b[0] === "l") sm += '<div'+(b[2].length > 4 ? ' class="w"' : '')+'><b>'+esc(b[1])+'</b><ul>'+b[2].map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>';
+    else if (b[0] === "f") sm += '<div><b>'+esc(b[1])+'</b>'+esc(b[2])+'</div>'; });
+  if (sm) secs.push(["ملخص بصمة للمراجعة السريعة", "راجعه ليلة الامتحان", '<div class="p-sum">'+sm+'</div>']);
+  // الغلاف
+  const nQ = QQ.length;
+  let h = '<section class="p-cover">'+prPat+'<div class="orb"></div><div class="ring"></div><div class="frm"></div><div class="in">'
+    + '<div class="brand"><img src="icon-192.png" alt=""><span><b>بصمة السادس</b><small>مدرسين بصمة · منصة طلاب السادس الإعدادي</small></span></div>'
+    + '<div class="mid"><span class="eye">ملزمة بصمة · '+esc(C.subj)+'</span>'+sym(l, "sym")+'<h1>'+esc(title)+'</h1><div class="sub">'+esc(g[0])+' · '+esc(kd[1])+' · المحطة '+AR(l.n)+'</div><div class="bar"></div>'
+    + '<div class="stats"><div><b>'+AR(nQ)+'</b><span>سؤال وزاري مشروح</span></div>'+(l.qr?'<div><b>'+AR((l.qr.tb||l.qr.b)-(l.qr.ta||l.qr.a)+1)+'</b><span>آية بمعناها</span></div><div><b>'+AR(l.qr.a)+'–'+AR(l.qr.b)+'</b><span>آيات الحفظ</span></div>':all.some(isH)?'<div><b>✓</b><span>النص المطلوب للحفظ</span></div>':'')+'</div>'
+    + '<div class="toc"><b>محتويات الملزمة</b><ol>'+secs.map(s=>'<li>'+esc(s[0])+'</li>').join("")+'</ol></div></div>'
+    + '<div class="foot"><span>إعداد: <b>مدرسين بصمة</b><br>حسب ملازم السادس الإعدادي المعتمدة</span><span>العام الدراسي ٢٠٢٦ – ٢٠٢٧</span></div></div></section>';
+  secs.forEach((s,i) => { h += '<div class="p-sec"><span class="no">'+AR(i+1)+'</span><span><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></span>'+sym(l, "")+'</div>'+s[2]; });
+  h += '<div class="p-end"><b>✦ بالتوفيق يا بطل ✦</b><small>هذا الملف من «ادرس ويا أستاذ بصمة» — كمّل الشرح بالصوت والاختبارات داخل التطبيق</small></div>';
   return h;
 }
+
 async function printTopic(l){
   try { window.toast && toast("⏳ جاي نجهز ملف PDF…"); } catch(e){}
   if (window.BasmaNative && !BasmaNative.printPage) { try { toast("حدّث التطبيق لآخر نسخة حتى تگدر تحفظ PDF"); } catch(e){} return; }
-  if (!$("stPrCss")) { const s = document.createElement("style"); s.id = "stPrCss"; s.textContent = PR_CSS; document.head.appendChild(s); }
+  let sc = $("stPrCss"); if (!sc) { sc = document.createElement("style"); sc.id = "stPrCss"; document.head.appendChild(sc); }
+  sc.textContent = PR_CSS.replace("var(--x)", JSON.stringify(C.subj+"  ·  "+l.sh));
   qFont();
   if (l.qr) { try { await qLoad(l.qr.s, l.qr.ta || l.qr.a, l.qr.tb || l.qr.b); } catch(e){} }
   let el = $("stPrint"); if (!el) { el = document.createElement("div"); el.id = "stPrint"; document.body.appendChild(el); }
   el.innerHTML = prDoc(l);
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch(e){}
   document.body.classList.remove("wq-print"); document.body.classList.add("st-print");
+  const rs = document.documentElement.style, rb = rs.getPropertyValue("background"), rp = rs.getPropertyPriority("background");
+  rs.setProperty("background", "#fff", "important"); const cs0 = rs.getPropertyValue("color-scheme"); rs.setProperty("color-scheme", "light", "important");
+  const unbg = () => { if (rb) rs.setProperty("background", rb, rp); else rs.removeProperty("background"); if (cs0) rs.setProperty("color-scheme", cs0); else rs.removeProperty("color-scheme"); };
   const title = "بصمة - "+C.name+" - "+l.sh, old = document.title; document.title = title;
-  const off = () => { document.body.classList.remove("st-print"); document.title = old; window.removeEventListener("afterprint", off); };
+  const off = () => { document.body.classList.remove("st-print"); unbg(); document.title = old; window.removeEventListener("afterprint", off); };
   window.addEventListener("afterprint", off);
   setTimeout(() => {
-    if (window.BasmaNative && BasmaNative.printPage) { BasmaNative.printPage(title); setTimeout(() => { document.title = old; }, 4000); document.addEventListener("pointerdown", function f(){ document.body.classList.remove("st-print"); document.removeEventListener("pointerdown", f, true); }, true); }
+    if (window.BasmaNative && BasmaNative.printPage) { BasmaNative.printPage(title); setTimeout(() => { document.title = old; }, 4000); document.addEventListener("pointerdown", function f(){ document.body.classList.remove("st-print"); unbg(); document.removeEventListener("pointerdown", f, true); }, true); }
     else { try { window.print(); } catch(e){ off(); } }
   }, 350);
 }
