@@ -494,6 +494,97 @@ function expandA(a, prev){
   });
 }
 
+/* ================= رموز المواضيع (رسم خطّي) ================= */
+const SYM = {
+  quill:'<path d="M20 3c-6 1-11 6-13 13l-1 5 4-1c7-2 11-8 10-17z"/><path d="M6 21l7-8M10 10h4M12 7h4"/>',
+  gazelle:'<path d="M8 3c0 3 1 5 3 6M14 3c0 3-1 5-3 6"/><path d="M7 2c-1 2 0 3 1 3M15 2c1 2 0 3-1 3"/><path d="M8 12c0-2 1-3 3-3s3 1 3 3l-1 5c-.3 2-1.2 3-2 3s-1.7-1-2-3z"/><circle cx="9.8" cy="12.5" r=".6" fill="currentColor"/><circle cx="12.2" cy="12.5" r=".6" fill="currentColor"/><path d="M6 9l2 2M16 9l-2 2"/>',
+  swordpen:'<path d="M4 20L16 8l2-4 2 2-4 2L4 20z"/><path d="M6 16l2 2"/><path d="M20 20c-2-6-6-10-12-13l-2 1 1 2c6 2 9 6 11 11z"/><path d="M8 7l-2 1"/>',
+  tear:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M17 17c0 1.2-.8 2.2-1.8 2.2s-1.8-1-1.8-2.2 1.8-3.4 1.8-3.4 1.8 2.2 1.8 3.4z"/>',
+  dome:'<path d="M12 2v3M10.5 3.5h3"/><path d="M5 14c0-5 3-8 7-8s7 3 7 8z"/><path d="M4 14h16v3H4zM6 17v4M18 17v4M10 21v-3a2 2 0 0 1 4 0v3M3 21h18"/>',
+  closedeye:'<path d="M3 12c3 3 6 4 9 4s6-1 9-4"/><path d="M6 15l-1.5 2M12 16v2.5M18 15l1.5 2"/><path d="M6 4l.6 1.4L8 6l-1.4.6L6 8l-.6-1.4L4 6l1.4-.6zM17 3l.5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5zM12 6l.4.8.8.4-.8.4-.4.8-.4-.8-.8-.4.8-.4z"/>',
+  rain:'<path d="M7 14a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 7.5 3.3 3.3 0 0 1 17.5 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+  vision:'<circle cx="12" cy="12" r="3.2"/><path d="M3 12s3.5-5.5 9-5.5S21 12 21 12s-3.5 5.5-9 5.5S3 12 3 12z"/><path d="M12 2v2M12 20v2M4 4l1.5 1.5M18.5 18.5L20 20M20 4l-1.5 1.5M5.5 18.5L4 20"/>',
+  wings:'<circle cx="12" cy="7" r="3"/><path d="M12 12c-2-2-6-2-9 0 2 1 3 3 3 5 2-1 4-2 6-5zM12 12c2-2 6-2 9 0-2 1-3 3-3 5-2-1-4-2-6-5z"/><path d="M12 12v9"/>',
+  olive:'<path d="M5 20C9 15 13 10 20 4"/><path d="M9 15c-3 0-4-2-4-3 2 0 4 1 4 3zM12 11c0-3 2-4 3-4 0 2-1 4-3 4zM14 9c3 1 4 3 4 4-2 0-4-1-4-4zM9 15c1 2 3 3 4 3 0-2-1-3-4-3z"/><ellipse cx="16.5" cy="13.5" rx="1.2" ry="1.6"/>',
+  masks:'<path d="M3 4c3 1.5 6 1.5 9 0v6c0 3-2 5-4.5 5S3 13 3 10z"/><path d="M5.5 8h1.4M8.6 8H10M5.8 11c1 .8 2.4.8 3.4 0"/><path d="M13 9c3 1.5 6 1.5 8 0v6c0 3-2 5-4.5 5S13 18 13 15"/><path d="M15.2 13h1.3M18 13h1.3M15.6 17c.9-.8 2.3-.8 3.2 0"/>',
+  podium:'<rect x="9" y="2" width="6" height="9" rx="3"/><path d="M6 9a6 6 0 0 0 12 0M12 15v2"/><path d="M5 17h14l-1.5 5h-11z"/>',
+  door:'<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M8 21V6h8v15"/><circle cx="14" cy="13.5" r=".8" fill="currentColor"/><path d="M3 21h18"/>',
+  book:'<path d="M2 5c3-1 6-1 10 1v14c-4-2-7-2-10-1z"/><path d="M22 5c-3-1-6-1-10 1v14c4-2 7-2 10-1z"/><path d="M5 9h4M5 12h4M15 9h4M15 12h4"/>',
+  paper:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h4M7 16h4"/><rect x="13" y="11" width="4" height="5" rx=".6"/>',
+  days:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/>',
+  rehal:'<path d="M12 6c-2-1.5-5-2-8-1v11c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1z"/><path d="M12 6v11"/><path d="M5 20l14-3M19 20L5 17"/>',
+  cave:'<path d="M2 20c1-8 5-14 10-14s9 6 10 14z"/><path d="M8 20c0-4 1.8-7 4-7s4 3 4 7"/><path d="M17 3.5a2.2 2.2 0 1 0 2.5 2.8A2.7 2.7 0 0 1 17 3.5z"/>',
+  hands:'<path d="M3 12l4-4 4 2 3-2 3 1 4 3"/><path d="M7 8l-4 8 4 3 3-1M21 12l-3 5-4 2-3-1"/><path d="M10 14l2 2M12 12l3 3M14 11l2 2"/>',
+  family:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 17.5s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/>',
+  flame:'<path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 2 1 4 3 4 6 1-1 1-2 1-3 2 2 4 4 4 7 0 4-2 7-6 7z"/><path d="M12 21c-1.8 0-3-1.3-3-3 0-2 2-3 2-5 1.5 1 3 2.5 3 5 0 1.7-.8 3-2 3z"/>',
+  palm:'<path d="M12 22c0-5 .5-9 1-12"/><path d="M13 10c-1-3-4-4-8-3 2 0 5 1 6 4M13 10c1-3 4-4 8-3-2 0-5 1-6 4M13 10c-3-1-6 0-7 3M13 10c3-1 6 0 7 3M13 10c0-3-1-5-3-7"/><circle cx="11.5" cy="12" r=".9"/><circle cx="14" cy="12.3" r=".9"/><path d="M7 22h10"/>',
+  shade:'<path d="M3 11a9 9 0 0 1 18 0z"/><path d="M12 11v8a2 2 0 0 1-4 0"/><path d="M12 2v1"/>',
+  rings:'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M13 5l2-2 2 2-2 2z"/>',
+  axe:'<path d="M4 20L15 9"/><path d="M13 5c2-2 5-2 7 0l-5 5c-2-2-2-3-2-5z"/><path d="M3 21h4"/>',
+  ship:'<path d="M3 15h18l-3 5H6z"/><path d="M12 3v12M12 4l6 9h-6M12 6l-5 7h5"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1"/>',
+  check:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M8 11l1.5 1.5L12 10M8 16l1.5 1.5L12 15M14 11.5h2M14 16.5h2"/>',
+  coins:'<ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M9 13.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4c0-1.4-2.7-2.5-6-2.5"/><path d="M9 17.5c0 1.4 2.7 2.5 6 2.5"/>',
+  shield:'<path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  scales:'<path d="M12 3v18M7 21h10M4 6h16"/><path d="M6 6l-3 7c0 1.7 1.3 3 3 3s3-1.3 3-3zM18 6l-3 7c0 1.7 1.3 3 3 3s3-1.3 3-3z"/>',
+  banner:'<path d="M5 21V3"/><path d="M5 4h13l-3 4 3 4H5"/><path d="M10 7.2l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.6-1.2.6.3-1.3-1-.9 1.3-.2z"/>',
+  columns:'<path d="M3 9l9-6 9 6z"/><path d="M5 9v9M9.7 9v9M14.3 9v9M19 9v9M3 21h18M4 18h16"/>',
+  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/>',
+  lens:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8.6 8.6a2.6 2.6 0 0 1 4.6 1.4c0 1.6-2.2 1.9-2.2 3.2M11 15.2v.2"/>',
+  heart:'<path d="M12 20s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.4 12 20 12 20z"/><path d="M18 3l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>',
+  dove:'<path d="M3 13c4 0 6-2 8-5 1 3 1 5-1 7 3 0 6-2 8-5 1-2 3-3 4-3l-2 2c0 6-5 9-10 9-3 0-5-1-7-3l3-1c-2 0-3-.5-3-1z"/><circle cx="17.5" cy="7.8" r=".6" fill="currentColor"/>',
+  chest:'<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 12h18M5 9c0-3 3-5 7-5s7 2 7 5"/><rect x="10.5" y="11" width="3" height="3.5" rx=".6"/>',
+  tajweed:'<path d="M5 14c0 3 3 5 7 5s7-2 7-5"/><circle cx="12" cy="8" r="1.2" fill="currentColor"/><path d="M2 10v4M22 10v4M4.5 8.5v7M19.5 8.5v7"/>'
+};
+const SYM_ADAB = { 1:"quill", 2:"gazelle", 3:"swordpen", 4:"tear", 5:"dome", 6:"closedeye", 7:"rain", 8:"vision", 9:"wings", 10:"olive", 11:"masks", 12:"podium", 13:"door", 14:"book", 15:"paper", 16:"days" };
+const SYM_ISL = { 1:"rehal", 2:"cave", 3:"hands", 4:"family", 5:"flame", 6:"rehal", 7:"palm", 8:"shade", 9:"rings", 10:"axe", 11:"rehal", 12:"ship", 13:"check", 14:"coins", 15:"shield", 16:"rehal", 17:"scales", 18:"banner", 19:"columns", 20:"crown", 21:"rehal", 22:"lens", 23:"heart", 24:"dove", 25:"chest", 26:"tajweed" };
+function sym(l, cls){
+  const k = (C.id === "adab" ? SYM_ADAB : SYM_ISL)[l.n], p = SYM[k];
+  if (!p) return C.kind(l)[0];
+  return '<svg class="'+(cls||"sym")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
+/* إلقاء القصائد (يوتيوب) — درس الأدب: [المعرّف، اسم الإلقاء] */
+const ADAB_YT = {
+  2:[["q2JtHNX0_M8","إلقاء من منهج السادس"],["1nYDBTsQ3pg","أداء الأستاذ هشام المعموري"]],
+  3:[["ZTwpEh6LMRw","بصوت أسعد الموسوي"],["nkOq98Nah2g","إلقاء ثاني"]],
+  4:[["LCwRl1gn42w","بصوت أسعد الموسوي"],["M6ud0zFRYME","إلقاء بدون موسيقى"]],
+  5:[["TAP8mNaiMmQ","آمنت بالحسين"],["rdIUODcXP6U","عينية الجواهري"]],
+  6:[["Qg6doQ9vNQA","بصوت أسعد الموسوي"],["LSShqKA3F8g","أداء الأستاذ هشام المعموري"]],
+  7:[["J1TeJnoOEeU","بصوت أسعد الموسوي"],["FzBOZjPS6Sg","إلقاء ثاني"]],
+  8:[["UZyFllyTKXI","بصوت الشاعر أدونيس نفسه"],["cfEcBks8-qM","بصوت أسعد الموسوي"]],
+  9:[["lEyZouhE9C8","بصوت أسعد الموسوي"],["uwsQIkzacBA","أداء الأستاذ هشام المعموري"]],
+  10:[["TUNzMuLIAps","يوميات جرح فلسطيني"],["pQzgfgTjBgk","أداء الأستاذ هشام المعموري"]],
+  11:[["Z-VIX-4FJhE","بصوت أسعد الموسوي"],["HD87ZVwtfmM","إلقاء ثاني"]]
+};
+/* مشغّل يوتيوب صغير: يرجّع Promise تخلص من ينتهي الفيديو */
+const YT = {
+  api:null,
+  load(){
+    if (this.api) return this.api;
+    return this.api = new Promise((res, rej) => {
+      if (window.YT && window.YT.Player) return res(window.YT);
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { try { prev && prev(); } catch(e){} res(window.YT); };
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => { this.api = null; rej(); };
+      document.head.appendChild(s); setTimeout(() => { if (!(window.YT && window.YT.Player)) rej(); }, 9000);
+    });
+  },
+  cur:null, fin:null,
+  play(el, id){
+    this.stop();
+    return new Promise(res => {
+      this.fin = v => { if (!this.fin) return; this.fin = null; res(v); };
+      const fallback = () => { el.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>'; };
+      this.load().then(Y => {
+        if (!this.fin) return;
+        const d = document.createElement("div"); el.innerHTML = ""; el.appendChild(d);
+        this.cur = new Y.Player(d, { videoId:id, host:"https://www.youtube-nocookie.com", playerVars:{ autoplay:1, playsinline:1, rel:0, modestbranding:1 },
+          events:{ onReady:e => { try { e.target.playVideo(); } catch(x){} }, onStateChange:e => { if (e.data === 0 && this.fin) this.fin(true); }, onError:() => {} } });
+      }).catch(fallback);
+    });
+  },
+  stop(){ try { if (this.cur && this.cur.destroy) this.cur.destroy(); } catch(e){} this.cur = null; if (this.fin) this.fin(false); }
+};
+
 /* ================= فقرات الشرح =================
    كل فقرة: {b: السبورة, s: فصحى, iq: عراقي, qr: [سورة، آية] إذا آية, pn: اسم الجزء, lab: عنوانها بالخطة} */
 function labOf(b){ return b[0]==="t" ? b[1] : b[0]==="v" ? "الأبيات" : b[0]==="q" ? "الخلاصة" : (b[1]||""); }
@@ -528,6 +619,11 @@ function scenes(l){
     const verse = C.id === "adab" ? /للحفظ/.test(x.q) : true;
     const lines = String(x.a).split(/\n|\s*\.\.\.\s*|\s*…\s*/).map(t=>t.trim()).filter(Boolean);
     const spoken = String(x.a).replace(/\s*(\.\.\.|…)\s*/g, "، ").replace(/\n+/g, ". ").replace(/\s*\/\s*/g,"، ");
+    const yt = C.id === "adab" && /للحفظ/.test(x.q) && ADAB_YT[l.n];
+    if (yt) { out.push({ b:["y", shortQ(x.q), yt[0][0], yt[0][1]], yt:yt[0],
+      s:"والآن نستمع إلى النص المطلوب للحفظ بإلقاء جميل، فركّز معه، وبعده ردّده بصوتك.",
+      iq:"هسة نسمع النص المطلوب للحفظ بإلقاء حلو. اسمعه زين، وبعدين عيده بصوتك لحد ما يثبت.",
+      pn:"الحفظ", lab:"🎬 "+shortQ(x.q) }); return; }
     out.push({ b: verse ? ["h", shortQ(x.q), lines.slice(0, 9)] : ["d", shortQ(x.q), sayA(x.a), false],
       s:(verse ? "والآن النص المطلوب للحفظ، فاستمع وردّد معي: " : "وهذه معاني المفردات المطلوبة: ")+spoken,
       iq:(verse ? "هسة النص المطلوب للحفظ. اسمعه وعيده وياي بصوت لحد ما يثبت: " : "وهاي معاني الكلمات المطلوبة، احفظها لأن تجي بالامتحان: ")+spoken,
@@ -816,6 +912,19 @@ html.native #stPg .zHero,html.native #stPg .shd,html.native #stH .ib{backdrop-fi
 @media (prefers-reduced-motion:reduce){#stPg *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 #stPg>#stSh{position:absolute;inset:0;z-index:30;pointer-events:none}
 #stPg #stSh>*{pointer-events:auto}
+#stPg .ob .sym{width:34px;height:34px;color:#EAF6FF;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+#stPg .nd.done .ob .sym{color:#3A2100;filter:none}
+#stPg .nd.cur .ob .sym{color:#04212B;filter:none}
+#stPg .sh .sk .ob .sym{width:34px;height:34px;color:#fff}
+#stPg .ytBox{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.14);margin:6px 0}
+#stPg .ytBox iframe,#stPg .ytBox>div{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+#stPg .ytWait{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font:700 13px/1.7 var(--fb,inherit);color:var(--mut);background:radial-gradient(circle,rgba(94,231,255,.1),transparent 70%)}
+#stPg .ytC{margin:0 0 12px}
+#stPg .ytP{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;border:0;background:radial-gradient(circle at 50% 40%,#2B2350,#0B0F24);color:#fff;font:800 14px var(--fd,inherit)}
+#stPg .ytP span{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--gg);color:#231500;font-size:22px;box-shadow:0 10px 30px rgba(245,165,36,.5)}
+#stPg .ytAlt{display:flex;gap:6px;flex-wrap:wrap}
+#stPg .ytA{border:1px solid #D8BB78;background:#FFF6DA;color:#6B4A0F;border-radius:99px;padding:6px 12px;font:700 11.5px var(--fb,inherit)}
+#stPg .ytA.on{background:#2A2113;color:#F7EBCB;border-color:#2A2113}
 `;
 let pg = null, tk = "m", cur = 0, step = 0, play = null, sheetOn = false, ignorePop = 0;
 const tch = cls => '<div class="tchW '+(cls||"")+'">'+teacherSVG()+'</div>';
@@ -851,7 +960,7 @@ function header(t, sub, ring){
   $("stX").onclick = () => { stopAll(); try { history.back(); } catch(e){ back(); } };
 }
 function body(h){ const b = $("stB"); b.innerHTML = h; b.scrollTop = 0; return b; }
-function stopAll(){ if (play) play.stop(); TTS.stop(); QA.stop(); }
+function stopAll(){ if (play) play.stop(); TTS.stop(); QA.stop(); YT.stop(); }
 function back(){ stopAll(); if (sheetOn) { hideSheet(); return; } if (cur) { cur = 0; home(); return; } close(); }
 function close(){ stopAll(); hideSheet(); if (pg) { pg.remove(); pg = null; } document.body.style.overflow = ""; document.removeEventListener("visibilitychange", onVis); window.STUDY.isOpen = false; }
 function onVis(){ if (document.hidden && play) play.pause(); }
@@ -888,7 +997,7 @@ function home(){
       const kd = C.kind(l), sp = d ? 100 : Math.round(((p.s||0) + (p.s ? 0 : Math.min(.9, (p.i||0)/20)))/4*100);
       nodes += '<button type="button" class="nd'+(d?" done":c?" cur":w?" wip":"")+'" data-n="'+l.n+'" style="left:'+x+'%;top:'+(y-35)+'px;animation-delay:'+(j*50)+'ms">'
         + (c ? '<span class="bub">'+(p.s||p.i ? "كمّل" : "ابدأ هنا")+'</span>' : '')
-        + '<span class="ob">'+kd[0]+(w&&!d?'<svg class="ring" viewBox="0 0 82 82"><circle cx="41" cy="41" r="38" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/><circle cx="41" cy="41" r="38" fill="none" stroke="#5EE7FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(2.387*sp).toFixed(1)+' 999"/></svg>':'')+'<span class="nm">'+(d?"✓":AR(l.n))+'</span></span>'
+        + '<span class="ob">'+sym(l)+(w&&!d?'<svg class="ring" viewBox="0 0 82 82"><circle cx="41" cy="41" r="38" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/><circle cx="41" cy="41" r="38" fill="none" stroke="#5EE7FF" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(2.387*sp).toFixed(1)+' 999"/></svg>':'')+'<span class="nm">'+(d?"✓":AR(l.n))+'</span></span>'
         + '<span class="lb">'+esc(l.sh)+'<small>'+esc(kd[1])+'</small></span></button>';
     });
     let d = ""; pts.forEach((q, j) => { if (!j) { d += "M"+q[0]+" "+q[1]; return; } const p0 = pts[j-1], my = (p0[1]+q[1])/2; d += " C"+p0[0]+" "+my+" "+q[0]+" "+my+" "+q[0]+" "+q[1]; });
@@ -907,7 +1016,7 @@ function showSheet(n){
   const nm = ["الشرح","احفظ","الوزاري","الاختبار"], ic = ["🎧","📖","🎯","📝"];
   const st = i => i === 3 ? (best || p.sc >= 0) : i < (p.s||0);
   $("stSh").innerHTML = '<div class="shd" id="stShD"></div><div class="sh"><div class="hd"></div>'
-    + '<div class="sk"><span class="ob">'+kd[0]+'</span><span><b>'+esc(l.t)+'</b><small>'+esc(g[0])+' · '+esc(kd[1])+' · المحطة '+AR(n)+'</small></span></div>'
+    + '<div class="sk"><span class="ob">'+sym(l)+'</span><span><b>'+esc(l.t)+'</b><small>'+esc(g[0])+' · '+esc(kd[1])+' · المحطة '+AR(n)+'</small></span></div>'
     + '<div class="ss">'+nm.map((x,i) => '<button type="button" data-s="'+i+'" class="'+(st(i)?"ok":"")+'"><i>'+ic[i]+'</i>'+x+'<em>'+(st(i)?"✓ تم":i===0&&p.i>0&&!(p.s>0)?"الفقرة "+AR(p.i+1):"—")+'</em></button>').join("")+'</div>'
     + '<div class="info"><span>🎧 '+AR(scenes(l).length)+' فقرة شرح</span><span>🎯 '+AR(all.length-hz)+' سؤال وزاري</span>'+(l.qr?'<span>📌 حفظ آيات '+AR(l.qr.a)+'–'+AR(l.qr.b)+'</span>':hz?'<span>📜 بيه حفظ</span>':'')+(best?'<span>⚡ أفضل نتيجة '+esc(best)+'</span>':'')+'</div>'
     + '<button type="button" class="zBtn" id="stShGo">'+(d ? "↻ راجع الدرس" : (p.s||p.i) ? "▶ كمّل الدرس" : "▶ ابدأ الشرح")+'</button></div>';
@@ -948,6 +1057,7 @@ function boardHTML(S){
   if (k === "f") return '<div class="b-k">'+esc(b[1])+'</div><div class="b-v">'+esc(b[2])+'</div>';
   if (k === "l") return '<div class="b-k">'+esc(b[1])+'</div><ul class="b-l">'+b[2].map((x,i)=>'<li><i>'+AR(i+1)+'</i><span>'+esc(x)+'</span></li>').join("")+'</ul>';
   if (k === "v") return '<div class="b-vr">'+b[1].map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
+  if (k === "y") return '<div class="b-k">🎬 '+esc(b[1])+'</div><div class="ytBox" id="stYt"><div class="ytWait">▶ القصيدة تبدي بعد ما يخلص الأستاذ كلامه</div></div><div class="b-rc">'+esc(b[3])+' · من يوتيوب</div>';
   if (k === "h") return '<div class="b-k">📜 '+esc(b[1])+'</div><div class="b-vr">'+b[2].map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
   if (k === "qv") return (b[3] ? '<div><span class="b-hz">📌 مطلوبة للحفظ</span></div>' : '')
     + '<div class="b-qv">'+esc(qtxt(b[1],b[2])||"…")+' <span class="no">'+AR(b[2])+'</span></div>'
@@ -1017,6 +1127,12 @@ function explain(l){
         if (!ok || !alive || !playing) return;
         await new Promise(z => setTimeout(z, 240));
       }
+      if (S.yt && alive && playing) {
+        const CP = $("stCap"); CP.classList.add("qr"); $("stWho").textContent = "🎬 القصيدة بالإلقاء"; cap(-1);
+        const r = await YT.play($("stYt"), S.yt[0]);
+        if ($("stCap")) { $("stCap").classList.remove("qr"); $("stWho").textContent = "أستاذ بصمة"; }
+        if (r === false || !alive || !playing) return;
+      }
       ci = 0; i++; keep();
       if (i < n) await new Promise(z => setTimeout(z, 480));
     }
@@ -1027,7 +1143,7 @@ function explain(l){
       $("stDn").onclick = () => lesson(l.n, 1);
     }
   }
-  function pause(){ playing = false; TTS.stop(); QA.stop(); W.classList.remove("talk","listen"); const pp = $("stPP"); if (pp) pp.textContent = "▶"; const cp = $("stCap"); if (cp) cp.classList.remove("live","qr"); }
+  function pause(){ playing = false; TTS.stop(); QA.stop(); YT.stop(); W.classList.remove("talk","listen"); const pp = $("stPP"); if (pp) pp.textContent = "▶"; const cp = $("stCap"); if (cp) cp.classList.remove("live","qr"); }
   function go(k){ pause(); i = Math.max(0, Math.min(n-1, k)); ci = 0; keep(); prep(); board(); dots(); cap(-1); $("stEnd").innerHTML = ""; run(); }
   play = { stop(){ alive = false; pause(); }, pause };
   prep(); board(); dots(); cap(-1);
@@ -1082,12 +1198,16 @@ function hifz(l){
   }
   dH.forEach((x,j) => {
     const verse = C.id !== "adab" || /للحفظ/.test(x.q);
-    h += '<div class="paper"><h4>'+esc(x.q)+'</h4><div class="ps">'+esc(verse ? String(x.a).replace(/\s*\.\.\.\s*/g,"\n").replace(/\s*\/\s*/g,"\n") : x.a)+'</div><div class="pf"><button type="button" class="rd" data-j="'+j+'">🔊 اسمع</button></div></div>';
+    const yt = C.id === "adab" && /للحفظ/.test(x.q) && ADAB_YT[l.n];
+    h += '<div class="paper"><h4>'+esc(x.q)+'</h4>'+(yt ? '<div class="ytC"><div class="ytBox" id="ytB'+j+'"><button type="button" class="ytP" data-j="'+j+'" data-v="'+yt[0][0]+'"><span>▶</span>اسمع القصيدة بالإلقاء</button></div><div class="ytAlt">'+yt.map((v,q)=>'<button type="button" class="ytA'+(q?"":" on")+'" data-j="'+j+'" data-v="'+v[0]+'">'+esc(v[1])+'</button>').join("")+'</div></div>' : '')+'<div class="ps">'+esc(verse ? String(x.a).replace(/\s*\.\.\.\s*/g,"\n").replace(/\s*\/\s*/g,"\n") : x.a)+'</div><div class="pf">'+(yt?'':'<button type="button" class="rd" data-j="'+j+'">🔊 اسمع</button>')+'</div></div>';
   });
   h += '<button type="button" class="zBtn" id="stN2" style="margin-top:14px">يلا للوزاري ←</button>';
   const b = body(h), W = b.querySelector(".tip .tchW");
   b.querySelectorAll(".qc .q").forEach(q => q.onclick = () => q.parentNode.classList.toggle("open"));
   b.querySelectorAll(".rd[data-j]").forEach(x => x.onclick = () => readAloud(dH[+x.dataset.j].a, x, W));
+  const ytGo = (j, v) => { stopAll(); const box = $("ytB"+j); if (box) YT.play(box, v); b.querySelectorAll('.ytA[data-j="'+j+'"]').forEach(a => a.classList.toggle("on", a.dataset.v === v)); };
+  b.querySelectorAll(".ytP").forEach(x => x.onclick = () => ytGo(+x.dataset.j, x.dataset.v));
+  b.querySelectorAll(".ytA").forEach(x => x.onclick = () => ytGo(+x.dataset.j, x.dataset.v));
   let rep = 1, hid = false, busy = false;
   function draw(){
     const box = $("stAys"); if (!box) return;
