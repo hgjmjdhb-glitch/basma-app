@@ -221,6 +221,35 @@ function tagsOf(x){
 }
 const cleanA = a => String(a).replace(/\s*\(?(علل|تصلح كتعريف)\s*\/\s*مرشح[^)]*\)?/g, "").trim();
 
+/* الشرح الكامل: كل نقاط الملزمة بالترتيب، بدون الأجوبة المكررة */
+const LEADS_IQ = ["هسة نشوف:", "زين، السؤال الجاي:", "ركّز وياي بهاي:", "وهاي تجي بالوزاري:", "خلّي نفهم هاي:", "وانتبه لهاي النقطة:"];
+const LEADS_MS = ["لننتقل الآن إلى:", "والسؤال التالي:", "ركز معي في هذه النقطة:", "وهذه تأتي في الوزاري:", "لنفهم هذه النقطة:"];
+function shortQ(q){
+  let t = String(q).split(/\s+أو\s*[:–-]|\s*\/\s*/)[0].replace(/^\s*(لماذا|ناقش|علل)\s*(أو|–|-)\s*/,"").trim();
+  return t.length > 110 ? t.slice(0,108)+"…" : t;
+}
+function sayA(a){
+  return cleanA(a).replace(/فائدة(\s*للإطلاع)?\s*:/g, "ومعلومة:").replace(/\s*\/\s*/g, "، ").replace(/\[|\]/g,"").replace(/\s+/g," ").trim();
+}
+function detailScenes(n){
+  const out = [], seen = [];
+  const words = t => new Set(String(t).replace(/[^\u0600-\u06FF0-9\s]/g," ").split(/\s+/).filter(w => w.length > 2));
+  wqOf(n).forEach(x => {
+    if (isHifz(x) || /\.\.\.?\s*إلى\s*\.\.\.?|…\s*إلى/.test(x.a)) return;
+    const w = words(x.a); if (!w.size) return;
+    let covered = 0; w.forEach(k => { if (seen.some(S => S.has(k))) covered++; });
+    if (covered / w.size > 0.85) return;      // مكرر تقريباً
+    seen.push(w);
+    out.push({ q:shortQ(x.q), a:sayA(x.a), hot:/مرشح/.test(x.q+" "+x.a) });
+  });
+  return out.map((d,i) => ({
+    b:["d", d.q, d.a, d.hot],
+    s:LEADS_MS[i % LEADS_MS.length]+" "+d.q+" والجواب: "+d.a,
+    iq:LEADS_IQ[i % LEADS_IQ.length]+" "+d.q+" والجواب: "+d.a+(d.hot?" وهاي النقطة مرشحة للوزاري، فاحفظها زين.":""),
+    lab:d.q
+  }));
+}
+
 /* ---------------- الشاشة ---------------- */
 const CSS = `
 #adPg{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;font-family:var(--fb,inherit);color:#F3F4F7;
@@ -335,6 +364,12 @@ const CSS = `
 #adPg .adPlan button.ok i{background:rgba(61,214,140,.15);color:var(--ok)}
 #adPg .adPlan button.on{background:rgba(246,183,60,.1);color:#fff}
 #adPg .adPlan button.on i{background:#F6B73C;color:#1a1200}
+#adPg .adPlan button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+#adPg .adPlan .pSec{font:700 12px var(--fd,inherit);color:#F6B73C;margin:8px 4px 4px;padding-top:6px;border-top:1px solid #262B36}
+#adPg .adPlan .pSec:first-child{border-top:0;margin-top:0;padding-top:0}
+#adPg .adBin .dq{font:700 14.5px var(--fd,inherit);line-height:1.6;color:#FFE9A8;margin-bottom:8px}
+#adPg .adBin .dq em{font-style:normal;display:inline-block;font-size:11px;background:rgba(246,183,60,.2);color:#FFD98A;border-radius:7px;padding:1px 7px;margin-left:6px}
+#adPg .adBin .da{font:500 13px var(--fb,inherit);line-height:1.75;color:#E6F0E8;max-height:7.2em;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent)}
 #adPg .adWarn{font-size:12.5px;color:#FFCF7A;background:rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.25);border-radius:14px;padding:9px 12px;margin-top:12px;line-height:1.6}
 /* الحفظ والوزاري والاختبار */
 #adPg .adTip{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px}
@@ -435,7 +470,7 @@ function home(){
     const st = d ? 4 : Math.min(3, p.s||0);
     const sub = d ? ("✓ مكتمل · نتيجتك "+p.sc+"/10")
               : p.s ? ("وصلت للخطوة "+(st+1)+" من 4: "+["الشرح","احفظ","الوزاري","اختبار"][st])
-              : (l.sc.length+" فقرات شرح · "+(wq.length-hz)+" سؤال وزاري"+(hz?" · بيه حفظ":""));
+              : ((l.sc.length+detailScenes(l.n).length)+" فقرة شرح · "+(wq.length-hz)+" سؤال وزاري"+(hz?" · بيه حفظ":""));
     h += '<button type="button" class="adL'+(d?" done":"")+(c?" cur":"")+'" data-n="'+l.n+'"><span class="nm">'+(d?"✓":l.n)+'</span><span class="t"><b>'+esc(l.t)+'</b><small>'+esc(sub)+'</small>'+(p.s&&!d?'<div class="mini"><i style="width:'+(st*25)+'%"></i></div>':'')+'</span>'+(c?'<span class="go">'+(p.s?"كمّل":"ابدأ")+' ←</span>':"")+'</button>';
   });
   const b = body(h);
@@ -460,28 +495,30 @@ function reach(n, s){ const p = LP(n); if ((p.s||0) < s) { p.s = s; save(); } }
 
 /* الخطوة ١: الشرح بالصوت */
 function explain(l){
-  const sc = l.sc;
+  const det = detailScenes(l.n), ov = l.sc.length;
+  const sc = l.sc.concat(det);
   let i = 0, ci = 0, playing = false, started = false, alive = true;
-  const lab = j => { const B = sc[j].b; return B[0]==="t" ? "المقدمة" : B[0]==="v" ? "الأبيات" : B[0]==="q" ? "الخلاصة" : B[1]; };
+  const lab = j => { const B = sc[j].b; return sc[j].lab || (B[0]==="t" ? "المقدمة" : B[0]==="v" ? "الأبيات" : B[0]==="q" ? "الخلاصة" : B[1]); };
   const b = body('<div class="adStage"><div class="wall"></div>'
     + '<div class="board"><div class="bHead"><img src="icon-192.png" alt=""><b>'+esc(l.t)+'</b><span id="adCnt">1 / '+sc.length+'</span></div><div class="adBin" id="adBin"></div></div>'
     + '<div class="desk"><b></b></div><div class="nameP"><img src="icon-192.png" alt="">أستاذ بصمة</div>' + tch("")
-    + '<div class="adStart" id="adGo"><button type="button">▶ ابدأ الشرح</button><small>'+sc.length+' فقرات · حوالي '+(m=>m<2?"دقيقة":m+" دقايق")(Math.max(1,Math.round(sc.reduce((a,x)=>a+x.s.length,0)*0.075/60)))+' · علّي الصوت 🔊</small></div></div>'
+    + '<div class="adStart" id="adGo"><button type="button">▶ ابدأ الشرح</button><small>'+sc.length+' فقرات · حوالي '+(m=>m<2?"دقيقة":m+" دقايق")(Math.max(1,Math.round(sc.reduce((a,x)=>a+x.s.length,0)*0.075/60)))+' · فكرة عامة + شرح كامل · علّي الصوت 🔊</small></div></div>'
     + '<div class="adProg"><b id="adPN">الفقرة 1 من '+sc.length+'</b><div class="pb"><i id="adPB"></i></div><small id="adPT"></small></div>'
     + '<div class="adSubW" id="adSW"><div class="who"><img src="icon-192.png" alt="">أستاذ بصمة<i></i></div><div id="adSub"></div></div>'
     + '<div class="adCtl"><button type="button" class="cb" id="adPv" aria-label="الفقرة السابقة">⏭</button><button type="button" class="pp" id="adPP" aria-label="تشغيل">▶</button><button type="button" class="cb" id="adNx" aria-label="الفقرة التالية">⏮</button><button type="button" class="sp" id="adSp">'+TTS.rate+'×</button></div>'
-    + '<div class="adPlan"><h4>خطة الدرس<span id="adPL"></span></h4><div id="adPlanL">'+sc.map((x,j)=>'<button type="button" data-j="'+j+'"><i>'+(j+1)+'</i><span>'+esc(lab(j))+'</span></button>').join("")+'</div></div>'
+    + '<div class="adPlan"><h4>خطة الدرس<span id="adPL"></span></h4><div id="adPlanL">'+sc.map((x,j)=>(j===0?'<div class="pSec">الجزء ١: الفكرة العامة</div>':j===ov?'<div class="pSec">الجزء ٢: الشرح الكامل من الملزمة ('+det.length+' نقطة)</div>':'')+'<button type="button" data-j="'+j+'"><i>'+(j+1)+'</i><span>'+esc(lab(j))+'</span></button>').join("")+'</div></div>'
     + (TTS.useCloud() || (TTS.ok && !TTS.natFail) ? "" : (window.BasmaNative && !BasmaNative.speak) ? '<div class="adWarn">🔇 حتى تسمع صوت الأستاذ، حدّث التطبيق لآخر نسخة. هسة الشرح يطلع مكتوب ويمشي وحده.</div>' : '<div class="adWarn">🔇 ما لگينا صوت عربي بموبايلك، فراح يطلع الشرح مكتوب ويمشي وحده. حتى تسمعه: إعدادات الموبايل ← اللغة ← <b>تحويل النص إلى كلام</b> ← نزّل اللغة العربية.</div>')
     + '<button type="button" class="adNext hide" id="adDone" style="display:none">يلا '+(wqOf(l.n).some(isHifz)?"نحفظ":"للوزاري")+' ←</button>');
   const W = b.querySelector(".adStage .tchW"); TTS.face = W;
   const IQT = window.ADAB_IQ && window.ADAB_IQ[l.n];
-  const say = j => (TTS.iq && IQT && IQT[j]) || sc[j].s;
+  const say = j => j < ov ? ((TTS.iq && IQT && IQT[j]) || sc[j].s) : (TTS.iq ? sc[j].iq : sc[j].s);
   function board(sp){
     const [k,a,c] = sp; let h = "";
     if (k==="t") h = '<div class="bt">'+esc(a)+'</div>'+(c?'<div class="bs">'+esc(c)+'</div>':"");
     else if (k==="f") h = '<div class="bk">'+esc(a)+'</div><div class="bv">'+esc(c)+'</div>';
     else if (k==="l") h = '<div class="bk">'+esc(a)+'</div><ul>'+c.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
     else if (k==="v") h = '<div class="vr">'+a.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
+    else if (k==="d") h = '<div class="dq">'+(sp[3]?'<em>⭐ مرشح</em>':'')+esc(a)+'</div><div class="da">'+esc(c)+'</div>';
     else h = '<div class="qt">'+esc(a)+'</div>';
     const el = $("adBin"); el.style.animation="none"; void el.offsetWidth; el.style.animation=""; el.innerHTML = h;
   }
