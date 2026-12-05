@@ -1887,7 +1887,7 @@ const fillSel = (id, vals, cur, f) => { const s=$(id); s.textContent=""; vals.fo
 fillSel("cg",[1,2,3,4,5,6,8,10,12],cfg.goal,v=>fmtHM(v*25)); fillSel("subj",SUBJ,cfg.subj);
 const DUR = {focus:50,focus50:50,task:60,short:5,long:15};
 const isF = m => m==="focus"||m==="focus50"||m==="task";   // أي وضع دراسة
-const sessN = m => m==="focus50" ? 2 : m==="task" ? Math.max(1,Math.round(DUR.task/25)) : 2;       // جلسة ٥٠ دقيقة = جلستين (٢×٢٥) بالإحصائيات   // الأوقات ثابتة
+const sessN = m => isF(m) ? DUR[m]/25 : 0;   // الوحدة = ٢٥ دقيقة، والكسور مسموحة: الدقائق تنحسب بالضبط
 const secs = m => DUR[m]*60;
 $("cg").onchange = () => { cfg.goal=+$("cg").value; saveCfg(); draw(); renderBadges(); };
 $("subj").onchange = () => { cfg.subj=$("subj").value; saveCfg(); };
@@ -2153,7 +2153,7 @@ function renderBoard(){
     const a = document.createElement("span"); a.className = "rk"+(i<3?" r"+(i+1):""); a.textContent = String(i+1);
     const av = document.createElement("span"); av.className = "fav sm"; setAv(av, x.r.av);
     const n = document.createElement("span"); n.className = "nm"; n.textContent = x.r.name;
-    const c = document.createElement("b"); c.textContent = lb==="pts" ? x.v : fmtHM(x.v*25);
+    const c = document.createElement("b"); c.textContent = lb==="pts" ? Math.round(x.v) : fmtHM(x.v*25);
     const go = document.createElementNS("http://www.w3.org/2000/svg","svg"); go.setAttribute("class","ic go"); go.innerHTML = '<use href="#i-chev"/>';
     li.onclick = () => openProfile(x.r.id, x.r);
     li.append(a,av,n,c,go); ol.appendChild(li);
@@ -2196,7 +2196,7 @@ function drawBadges(G, L){
   });
 }
 function renderStats(){
-  $("pts").textContent = total*10; $("st1").textContent = fmtHM(total*25); $("st2").textContent = streak; $("st3").textContent = mine.best; $("td").textContent = fmtMin(done*25);
+  $("pts").textContent = Math.round(total*10); $("st1").textContent = fmtHM(total*25); $("st2").textContent = streak; $("st3").textContent = mine.best; $("td").textContent = fmtMin(done*25);
   const B=$("wbars"); B.textContent=""; const arr=[]; let max=1;
   for (let k=6;k>=0;k--) { const d=new Date(Date.now()-k*864e5), key=ymd(d), v = key===today ? done : (mine.days[key]||0); arr.push({d,v}); max=Math.max(max,v); }
   arr.forEach(x => {
@@ -2285,16 +2285,17 @@ function renderHouse(){ try{ window.toast=toast; window.confettiFx=confetti; if(
 function renderAll(){ renderBoard(); renderStats(); renderBadges(); renderProfile(); renderHouse(); }
 
 async function addSession(k){
-  k = k||1;
-  if (!db || !user) return;
+  k = Math.round((k||0)*25)/25; if (!(k>0)) return;
+  if (!db || !user) { ls("basma_pendm", String((+ls("basma_pendm")||0)+Math.round(k*25))); return; }
   try {
     const r = doc(db,"board",user.id), s = await getDoc(r), d = s.exists() ? s.data() : {};
-    const n = d.day===today ? (d.n||0)+k : k, t = (d.total||0)+k, wn = d.week===WK ? (d.wn||0)+k : k;
+    const R = x => Math.round(x*25)/25;
+    const n = R(d.day===today ? (d.n||0)+k : k), t = R((d.total||0)+k), wn = R(d.week===WK ? (d.wn||0)+k : k);
     let st = d.streak||0; if (d.day!==today) st = d.day===yesterday ? st+1 : 1; if (st<1) st=1;
-    const subs = Object.assign({}, d.subs||{}); subs[curSubj] = (subs[curSubj]||0)+k;
+    const subs = Object.assign({}, d.subs||{}); subs[curSubj] = R((subs[curSubj]||0)+k);
     const days = Object.assign({}, d.days||{}); days[today] = n;
     Object.keys(days).sort().slice(0,-14).forEach(k => delete days[k]);
-    await setDoc(r, Object.assign({}, d, { name:user.name, day:today, n, total:t, week:WK, wn, streak:st, best:Math.max(d.best||0,st), subs, days, live:0, av:(isPic(UI.avatar)||AVS.includes(UI.avatar))?UI.avatar:"tomato" }));
+    await setDoc(r, Object.assign({}, d, { name:user.name, day:today, n, total:t, week:WK, wn, streak:st, best:Math.max(d.best||0,st), subs, days, live:0, ss:serverTimestamp(), av:(isPic(UI.avatar)||AVS.includes(UI.avatar))?UI.avatar:"tomato" }));
     done=n; total=t; streak=st; mine.subs=subs; mine.days=days; mine.best=Math.max(mine.best,st);
     try { const h=JSON.parse(ls("basma_hist")||"{}"); h[today]=n; Object.keys(h).sort().slice(0,-120).forEach(k=>delete h[k]); ls("basma_hist",JSON.stringify(h)); } catch(e){}
     try{ const me=M.get(user.id)||{id:user.id}; M.set(user.id,Object.assign({},me,{id:user.id,name:user.name,day:today,n,total:t,week:WK,wn,streak:st,subs,av:(isPic(UI.avatar)||AVS.includes(UI.avatar))?UI.avatar:"tomato"})); rows=[...M.values()]; }catch(e){}
@@ -2303,9 +2304,13 @@ async function addSession(k){
     if (Math.floor(t/10)>Math.floor((t-k)/10)) { toast("مبروك! وصلت المستوى "+(Math.floor(t/10)+1)); confetti(); }
     else if (done>=cfg.goal && done-k<cfg.goal) { toast("حققت هدفك اليوم!"); confetti(); }
     try { setTimeout(()=>toast("⏳ انضاف "+fmtHM(k*25)+" لمخزونك. روح ابنِ بمدن العراق 🏛️"),1600); } catch(e){}
-  } catch(e){ ls("basma_pend", String((+ls("basma_pend")||0)+k)); toast("ما كو إنترنت، الجلسة راح تنحفظ لما يرجع"); }
+  } catch(e){ ls("basma_pendm", String((+ls("basma_pendm")||0)+Math.round(k*25))); toast("ما انحفظت هسة، راح تنحفظ تلقائياً بعدين"); }
 }
-async function flushPend(){ const n=+ls("basma_pend")||0; if(!n||!user||!navigator.onLine) return; ls("basma_pend",null); for(let i=0;i<n;i++) await addSession(); }
+async function flushPend(){
+  let m=(+ls("basma_pendm")||0)+(+ls("basma_pend")||0)*25;
+  if(!m||!user||!navigator.onLine) return; ls("basma_pendm",null); ls("basma_pend",null);
+  while(m>0){ const c=Math.min(m,200); m-=c; await addSession(c/25); }
+}
 window.addEventListener("online", () => { toast("رجع الإنترنت"); flushPend(); });
 window.addEventListener("offline", () => toast("انقطع الإنترنت، المؤقت يكمل عادي"));
 function confetti(){
@@ -2476,6 +2481,7 @@ function start(){
   try { ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); ctx.resume && ctx.resume(); } catch(e){}
   try { if("Notification" in window && Notification.permission==="default") Notification.requestPermission(); } catch(e){}
   logEv("start",{mode,secs:left,subj:curSubj});
+  if (isF(mode) && left===secs(mode) && db && user) updateDoc(doc(db,"board",user.id),{ ss:serverTimestamp() }).catch(()=>{});
   if (isF(mode)) { if (UI.voice!==false) vDelay=2800; speak("start"); }
   run(Date.now()+left*1000);
 }
@@ -2557,9 +2563,15 @@ $("go").onclick = () => {
   if (isF(mode) && left===secs(mode)) { openOath(); return; }
   start();
 };
-$("rs").onclick = () => { if (iv) { toast("أوقف المؤقت أولاً حتى تعيده"); return; } setMode(mode); };
+// إذا الطالب وقف بالنص: اللي درسه (١٠ دقائق فأكثر) ينحسبله
+function creditPartial(){
+  if (!isF(mode) || iv) return;
+  const m = Math.floor((secs(mode)-left)/60);
+  if (m >= 10 && m*60 < secs(mode)) { addSession(m/25); toast("انحسبتلك "+fmtHM(m)+" من هاي الجلسة ✅"); try{ logEv("partial",{mode,secs:m*60,subj:curSubj}); }catch(e){} }
+}
+$("rs").onclick = () => { if (iv) { toast("أوقف المؤقت أولاً حتى تعيده"); return; } creditPartial(); setMode(mode); };
 $("stopRing").onclick = stopRing;
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (iv) { toast("المؤقت شغال، أوقفه أولاً إذا تريد تبدّل"); return; } setMode(b.dataset.m); });
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (iv) { toast("المؤقت شغال، أوقفه أولاً إذا تريد تبدّل"); return; } if (b.dataset.m!==mode) creditPartial(); setMode(b.dataset.m); });
 
 
 // ---------- profile & settings ----------
@@ -2647,7 +2659,7 @@ function renderProfile(){
   $("xptxt").textContent = "باقي "+fmtHM((10-L.into)*25)+" دراسة للمستوى "+(L.lv+1);
   const better = rows.filter(r => (r.total||0) > total).length;
   $("pr_rank").textContent = rows.length ? "#"+(better+1) : "-";
-  $("pr_pts").textContent = total*10; $("pr_ses").textContent = fmtHM(total*25); $("pr_str").textContent = streak;
+  $("pr_pts").textContent = Math.round(total*10); $("pr_ses").textContent = fmtHM(total*25); $("pr_str").textContent = streak;
   const e = Object.entries(mine.subs).sort((a,b)=>b[1]-a[1]);
   $("pr_fav").textContent = e.length ? e[0][0] : "لسا ما كو";
   $("pr_time").textContent = fmtMin(total*25);
@@ -3301,7 +3313,7 @@ function renderPf(r, notFound){
 
   // الأرقام
   const k=qaEl("div","kpis");
-  [["pts",t*10,"النقاط","star"],["ses",fmtHM(t*25),"مجموع ساعات الدراسة","book"],["td",fmtHM((r.day===today?(r.n||0):0)*25),"درس اليوم","timer"],["wk",fmtHM((r.week===WK?(r.wn||0):0)*25),"دراسة الأسبوع","chart"],["st",st,"سلسلة الأيام","flame"],["bs",best,"أطول سلسلة","crown"]]
+  [["pts",Math.round(t*10),"النقاط","star"],["ses",fmtHM(t*25),"مجموع ساعات الدراسة","book"],["td",fmtHM((r.day===today?(r.n||0):0)*25),"درس اليوم","timer"],["wk",fmtHM((r.week===WK?(r.wn||0):0)*25),"دراسة الأسبوع","chart"],["st",st,"سلسلة الأيام","flame"],["bs",best,"أطول سلسلة","crown"]]
     .forEach(([,v,l,ic])=>{ const d=qaEl("div","kp"); d.appendChild(qaEl("b",null,v)); const s=qaEl("span"); s.append(svgSm(ic)," "+l); d.appendChild(s); k.appendChild(d); });
   B.appendChild(k);
 
@@ -3891,7 +3903,7 @@ function v82TkUI(){
   sel.onchange=()=>{ if(iv){ toast("أوقف المؤقت أولاً"); v82TkUI(); return; } S82.cur={id:sel.value}; s82save(); v82TkUI(); };
   P.appendChild(sel);
   const row=el82("div"); row.style.cssText="display:flex;gap:8px";
-  [30,60,90].forEach(m=>{ const b=el82("button",m===DUR.task?"btn":"btn alt",MIN82[m]); b.type="button"; b.style.cssText="flex:1;padding:10px 4px;font-size:15px"; b.onclick=()=>{ if(iv){ toast("أوقف المؤقت أولاً"); return; } DUR.task=m; S82.taskMin=m; s82save(); setMode("task"); }; row.appendChild(b); });
+  [30,60,90].forEach(m=>{ const b=el82("button",m===DUR.task?"btn":"btn alt",MIN82[m]); b.type="button"; b.style.cssText="flex:1;padding:10px 4px;font-size:15px"; b.onclick=()=>{ if(iv){ toast("أوقف المؤقت أولاً"); return; } if(mode==="task"&&m!==DUR.task){ try{ creditPartial(); }catch(e){} } DUR.task=m; S82.taskMin=m; s82save(); setMode("task"); }; row.appendChild(b); });
   P.appendChild(row);
 }
 function v82Toggle(id){

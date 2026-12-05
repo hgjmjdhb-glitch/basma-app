@@ -74,7 +74,7 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
       <div><b id="s1">0</b>الطلاب</div>
       <div><b id="s4">0</b>يدرسون الآن</div>
       <div><b id="s2">0</b>نشطين اليوم</div>
-      <div><b id="s3">0</b>جلسات اليوم</div>
+      <div><b id="s3">0</b>دراسة اليوم</div>
     </div>
     <div class="card">
       <div class="lbl">📢 رسالة لكل الطلاب</div>
@@ -168,12 +168,14 @@ const EV = {
   register:()=>"🆕 فتح حساب جديد", login:()=>"🔓 سجّل دخول", open:()=>"📱 فتح التطبيق", logout:()=>"🚪 خرج من حسابه",
   start:e=>"▶️ بدأ "+(ML[e.mode]||"جلسة")+(e.secs?" ("+Math.round(e.secs/60)+" دقيقة)":""),
   pause:e=>"⏸ أوقف المؤقت ("+(ML[e.mode]||"")+")",
+  partial:e=>"⏸ انحسبله جزء من جلسة ("+Math.round((e.secs||0)/60)+" دقيقة)",
   complete:e=>(e.mode==="focus"||e.mode==="focus50")?"✅ أنهى جلسة دراسة":"☕ أنهى استراحة"
 };
 const tm = t => new Date(t).toLocaleString("ar-IQ",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 const ago = t => { const m=Math.round((Date.now()-t)/60000); if(m<1) return "هسة"; if(m<60) return "قبل "+m+" دقيقة"; const h=Math.round(m/60); if(h<24) return "قبل "+h+" ساعة"; return "قبل "+Math.round(h/24)+" يوم"; };
-const hrs = m => Math.floor(m/60)+" ساعة و"+(m%60)+" دقيقة";
-const pts = r => (r.total||0)*10;
+const hrs = m => { m=Math.round(m||0); return Math.floor(m/60)+" ساعة و"+(m%60)+" دقيقة"; };
+const hm = u => { const m=Math.round((u||0)*25), h=Math.floor(m/60), r=m%60; return h?(r?h+"س "+r+"د":h+"س"):r+"د"; };
+const pts = r => Math.round((r.total||0)*10);
 const topSubj = r => { const e=Object.entries(r.subs||{}).sort((a,b)=>b[1]-a[1])[0]; return e ? e[0]+" ("+e[1]+")" : "—"; };
 
 $("in").onclick = async () => { $("err").textContent=""; try { const gp=new GoogleAuthProvider(); gp.addScope("email"); gp.setCustomParameters({prompt:"select_account"}); await signInWithPopup(auth, gp); } catch(e){ $("err").textContent="تعذر الدخول: "+(e.code||""); } };
@@ -196,16 +198,16 @@ function dl(name, data){ const csv="\ufeff"+data.map(r=>r.map(c=>'"'+String(c==n
 function weekInfo(r){ const days=r.days||{}; const wn=r.week===WK?(r.wn||0):0; const active=Object.keys(days).filter(k=>k>=WK&&days[k]>0).length; return { wn, active }; }
 function report(r){
   const w=weekInfo(r);
-  return "📋 تقرير بصمة الأسبوعي\n👤 "+r.name+"\n⏱ جلسات الدراسة هذا الأسبوع: "+w.wn+" ("+hrs(w.wn*25)+")\n📆 أيام الدراسة: "+w.active+"\n🔥 سلسلة الأيام: "+(r.streak||0)+"\n📚 أكثر مادة: "+topSubj(r)+"\n⭐ النقاط: "+pts(r)+"\n📊 مجموع الجلسات: "+(r.total||0);
+  return "📋 تقرير بصمة الأسبوعي\n👤 "+r.name+"\n⏱ دراسة هذا الأسبوع: "+hrs(w.wn*25)+"\n📆 أيام الدراسة: "+w.active+"\n🔥 سلسلة الأيام: "+(r.streak||0)+"\n📚 أكثر مادة: "+topSubj(r)+"\n⭐ النقاط: "+pts(r)+"\n📊 مجموع الدراسة: "+hrs((r.total||0)*25);
 }
 $("ex1").onclick = () => { const subs=[...new Set(rows.flatMap(r=>Object.keys(r.subs||{})))];
-  dl("weekly-"+today+".csv",[["الاسم","جلسات الأسبوع","أيام الدراسة","ساعات الأسبوع","المجموع","اليوم","سلسلة الأيام","النقاط","آخر يوم"].concat(subs)].concat(rows.map(r=>{ const w=weekInfo(r); return [r.name,w.wn,w.active,(w.wn*25/60).toFixed(1),r.total||0,r.day===today?r.n:0,r.streak||0,pts(r),r.day].concat(subs.map(x=>(r.subs||{})[x]||0)); }))); };
+  dl("weekly-"+today+".csv",[["الاسم","دقائق الأسبوع","أيام الدراسة","ساعات الأسبوع","مجموع الساعات","دقائق اليوم","سلسلة الأيام","النقاط","آخر يوم"].concat(subs)].concat(rows.map(r=>{ const w=weekInfo(r); return [r.name,Math.round(w.wn*25),w.active,(w.wn*25/60).toFixed(1),((r.total||0)*25/60).toFixed(1),r.day===today?Math.round((r.n||0)*25):0,r.streak||0,pts(r),r.day].concat(subs.map(x=>Math.round(((r.subs||{})[x]||0)*25))); }))); };
 $("ex2").onclick = () => dl("log-"+today+".csv",[["الوقت","الاسم","الحدث","المادة","الوضع"]].concat(evs.map(e=>[new Date(e.t).toLocaleString("ar-IQ"),e.name,e.type,e.subj||"",e.mode||""])));
 
 function weekTop(){ return rows.filter(r=>r.week===WK && (r.wn||0)>0).sort((a,b)=>(b.wn||0)-(a.wn||0)); }
-$("pann").onclick = async () => { const t=weekTop()[0]; if(!t) return alert("ما كو جلسات هذا الأسبوع بعد"); if(await sendMsg("🎁 مبروك "+t.name+"! أول الأسبوع بـ "+t.wn+" جلسة. شدّوا حيلكم!")) alert("انرسل الإعلان"); };
+$("pann").onclick = async () => { const t=weekTop()[0]; if(!t) return alert("ما كو جلسات هذا الأسبوع بعد"); if(await sendMsg("🎁 مبروك "+t.name+"! أول الأسبوع بـ "+hm(t.wn)+" دراسة. شدّوا حيلكم!")) alert("انرسل الإعلان"); };
 function renderSet(){
-  const t=weekTop(); $("prize").textContent = t.length ? t.slice(0,3).map((r,i)=>["🥇","🥈","🥉"][i]+" "+r.name+" — "+r.wn+" جلسة").join("\n") : "ما كو جلسات هذا الأسبوع بعد.";
+  const t=weekTop(); $("prize").textContent = t.length ? t.slice(0,3).map((r,i)=>["🥇","🥈","🥉"][i]+" "+r.name+" — "+hm(r.wn)).join("\n") : "ما كو جلسات هذا الأسبوع بعد.";
 }
 
 
@@ -362,7 +364,7 @@ function render(){
   const q = $("q").value.trim().toLowerCase();
   const act = rows.filter(r => r.day===today);
   $("s1").textContent = rows.length; $("s2").textContent = act.length;
-  $("s3").textContent = act.reduce((s,r)=>s+(r.n||0),0);
+  $("s3").textContent = hm(act.reduce((s,r)=>s+(r.n||0),0));
   $("s4").textContent = rows.filter(studying).length;
   if (tab===1) renderStudents(q); else if (tab===2) renderLog(q); else if (tab===3) renderSet();
 }
@@ -372,11 +374,11 @@ function renderStudents(q){
     const el = document.createElement("div"); el.className="row";
     const top = document.createElement("div"); top.className="top";
     const nm = document.createElement("span"); nm.className="nm"; nm.textContent=(i+1)+". "+r.name;
-    const t = document.createElement("span"); t.className="tot"; t.textContent=r.total||0;
+    const t = document.createElement("span"); t.className="tot"; t.textContent=hm(r.total);
     top.append(nm,t);
     const m = document.createElement("div"); m.className="meta";
     const le = last(r.id), on = studying(r), w = weekInfo(r);
-    m.textContent = (on?"🟢 يدرس الآن":"⚪ غير نشط")+"  •  اليوم: "+(r.day===today?r.n:0)+"  •  الأسبوع: "+w.wn+"  •  🔥 "+(r.streak||0)+" يوم\n⭐ "+pts(r)+" نقطة  •  أكثر مادة: "+topSubj(r)+"\nآخر نشاط: "+(le ? ago(le.t) : (r.day||"—"));
+    m.textContent = (on?"🟢 يدرس الآن":"⚪ غير نشط")+"  •  اليوم: "+hm(r.day===today?r.n:0)+"  •  الأسبوع: "+hm(w.wn)+"  •  🔥 "+(r.streak||0)+" يوم\n⭐ "+pts(r)+" نقطة  •  أكثر مادة: "+topSubj(r)+"\nآخر نشاط: "+(le ? ago(le.t) : (r.day||"—"));
     if (on) m.className += " on-dot";
     const a = document.createElement("div"); a.className="acts";
     const b0 = document.createElement("button"); b0.className="sm"; b0.textContent="📤 تقرير واتساب";
