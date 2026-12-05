@@ -308,7 +308,7 @@ const QA = {
         if (ay.numberInSurah === 1 && su.number !== 1 && su.number !== 9) t = t.replace(/^بسم الله الرحمن الرحيم\s*/, "");
         map.push([pos, su.number, ay.numberInSurah]); parts.push(t); pos += t.length + 1;
       }));
-      this.idx = { B: parts.join(" "), map };
+      this.idx = { B: parts.join(" "), map, parts };
       return this.idx;
     })();
     this.idxP.catch(() => { this.idxP = null; });
@@ -330,10 +330,92 @@ const QA = {
     for (let i = i0; i <= i1 && refs.length < 12; i++) refs.push([I.map[i][1], I.map[i][2]]);
     return refs;
   },
+  /* كلمات الآية بنفس ترقيم المصحف العثماني (يا/ها النداء تلتصق بالكلمة اللي بعدها) */
+  words(t){
+    const w = this.norm(t).split(" ").filter(Boolean), out = [];
+    for (let i = 0; i < w.length; i++) { if ((w[i] === "يا" || w[i] === "ها") && i+1 < w.length) { out.push(w[i]+w[i+1]); i++; } else out.push(w[i]); }
+    return out;
+  },
+  /* وين يبدي المقطع ووين يخلص بالكلمات (حتى القارئ يقرا بس النص المكتوب) */
+  span(frag, refs){
+    const I = this.idx, key = r => I.map.findIndex(m => m[1] === r[0] && m[2] === r[1]);
+    const A0 = this.words(I.parts[key(refs[0])] || ""), A1 = this.words(I.parts[key(refs[refs.length-1])] || "");
+    const F = this.words(frag); if (!F.length || !A0.length || !A1.length) return null;
+    const k = Math.min(3, F.length), eq = (A, i, B, j, n) => { for (let t = 0; t < n; t++) if (A[i+t] !== B[j+t]) return false; return true; };
+    let st = -1, en = -1;
+    for (let i = 0; i + k <= A0.length; i++) if (eq(A0, i, F, 0, k)) { st = i; break; }
+    for (let i = A1.length - k; i >= 0; i--) if (eq(A1, i, F, F.length-k, k)) { en = i + k - 1; break; }
+    if (st < 0 || en < 0 || (refs.length === 1 && en < st)) return null;
+    return { st, en, n0: A0.length, n1: A1.length };
+  },
+  /* توقيت كلمات تلاوة العفاسي (من quran.com) لكل سورة */
+  chap: {},
+  loadChap(s){
+    if (this.chap[s]) return this.chap[s];
+    return this.chap[s] = (async () => {
+      const U = ["https://api.qurancdn.com/api/qdc/audio/reciters/7/audio_files?chapter="+s+"&segments=true",
+                 "https://api.quran.com/api/v4/chapter_recitations/7/"+s+"?segments=true"];
+      for (const u of U) {
+        try {
+          const j = await (await fetch(u)).json();
+          const af = (j.audio_files && j.audio_files[0]) || j.audio_file;
+          const tl = af && (af.verse_timings || af.timestamps || j.timestamps);
+          if (!af || !af.audio_url || !tl || !tl.length) continue;
+          const T = {};
+          tl.forEach(v => {
+            const a = +String(v.verse_key).split(":")[1], from = +v.timestamp_from, to = +v.timestamp_to;
+            let sg = (v.segments || []).filter(x => Array.isArray(x) && x.length >= 3).map(x => [+x[0], +x[x.length-2], +x[x.length-1]]);
+            if (sg.length && sg[0][1] < from - 50) sg = sg.map(x => [x[0], x[1]+from, x[2]+from]);
+            T[a] = { from, to, sg };
+          });
+          if (Object.values(T).some(t => t.sg.length && t.sg[0][0] === 0)) Object.values(T).forEach(t => t.sg = t.sg.map(x => [x[0]+1, x[1], x[2]]));
+          const url = /^https?:/.test(af.audio_url) ? af.audio_url : "https://verses.quran.com/"+String(af.audio_url).replace(/^\/+/, "");
+          return { url, T };
+        } catch(e){}
+      }
+      return null;
+    })();
+  },
+  playRange(url, st, en, id){
+    this.unlock();
+    return new Promise(res => {
+      const au = this.au; let done = false, iv = null, to = null;
+      const fin = v => { if (done) return; done = true; clearInterval(iv); clearTimeout(to); au.onended = au.onerror = au.onloadedmetadata = null; try { au.pause(); } catch(e){} this._fin = null; res(v); };
+      this._fin = fin;
+      const go = () => {
+        if (done) return;
+        try { au.currentTime = st/1000; } catch(e){}
+        const p = au.play(); if (p && p.catch) p.catch(() => fin(null));
+        iv = setInterval(() => { if (id !== this.seq) return fin(false); if (au.currentTime*1000 >= en) fin(true); }, 50);
+      };
+      au.onerror = () => fin(null); au.onended = () => fin(id === this.seq);
+      au.src = url; au.playbackRate = 1;
+      if (au.readyState >= 1) go(); else au.onloadedmetadata = go;
+      to = setTimeout(() => { if (!done && (au.paused || au.currentTime*1000 < st)) fin(null); }, 15000);
+    });
+  },
   async say(part, hint){
-    let refs = hint || null;
-    if (!refs) { try { refs = await this.find(String(part).replace(/[﴿﴾]/g, "")); } catch(e){ refs = null; } }
+    if (hint) return this.playRefs(hint);
+    const frag = String(part).replace(/[﴿﴾]/g, "");
+    let refs = null; try { refs = await this.find(frag); } catch(e){}
     if (!refs || !refs.length) return null;
+    const sp = this.span(frag, refs), s0 = refs[0][0];
+    const whole = !sp || (sp.st === 0 && sp.en === sp.n1 - 1) || refs.some(r => r[0] !== s0);
+    if (!whole) {
+      // جزء من آية: نشغّل بس الكلمات المكتوبة من تلاوة السورة الكاملة
+      try {
+        const c = await this.loadChap(s0), a0 = refs[0][1], a1 = refs[refs.length-1][1];
+        const t0 = c && c.T[a0], t1 = c && c.T[a1];
+        const ok = t0 && t1 && t0.sg.length === sp.n0 && t1.sg.length === sp.n1;
+        if (ok) {
+          const w0 = t0.sg.find(x => x[0] === sp.st+1), w1 = t1.sg.find(x => x[0] === sp.en+1);
+          if (w0 && w1 && w1[2] > w0[1]) {
+            const id = ++this.seq, r = await this.playRange(c.url, Math.max(0, w0[1]-40), w1[2]+160, id);
+            if (r !== null) return r;
+          }
+        }
+      } catch(e){}
+    }
     return this.playRefs(refs);
   }
 };
@@ -512,7 +594,14 @@ const CSS = `
 #adPg .hTop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #adPg .hTop span{flex:none;background:rgba(111,231,255,.15);border-radius:8px;padding:1px 8px;color:#fff}
 #adPg .hTop b{color:#FFD98A;font-weight:700}
-#adPg .adBin{width:100%;animation:adIn .55s cubic-bezier(.2,.8,.3,1) both}
+#adPg .adBin{width:100%;max-height:100%;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;animation:adIn .55s cubic-bezier(.2,.8,.3,1) both}
+#adPg .adBin::-webkit-scrollbar{display:none}
+#adPg .adBin>*{flex-shrink:0}
+#adPg .adBin>:first-child{margin-top:auto}
+#adPg .adBin>:last-child{margin-bottom:auto}
+#adPg .holo{align-items:stretch!important;padding-top:34px!important}
+#adPg .adBin .dqp{font:600 12.5px var(--fb,inherit);color:#8FEAFF;margin-bottom:2px}
+#adPg .adBin .dqv{font-family:"Amiri Quran","Amiri",serif;font-size:18px;line-height:2;color:#FFF3D0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
 #adPg .adBin .bt{font:800 24px var(--fd,inherit);line-height:1.35;color:#FFD98A}
 #adPg .adBin .bs{font-size:15.5px;margin-top:6px;color:#FFFFFF}
 #adPg .adBin .bk{font-size:13.5px;color:#8FEAFF;margin-bottom:6px;font-weight:700}
@@ -763,7 +852,9 @@ function explain(l){
     else if (k==="v") h = '<div class="vr">'+a.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
     else if (k==="h") h = '<div class="dq">'+esc(a)+'</div><div class="vr">'+c.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
     else if (k==="qv") h = '<div class="qvB"><span class="qvT">'+esc(qtxt(a,c)||"…")+'</span> <span class="qvN">﴿'+arN(c)+'﴾</span></div><div class="qvS">🎧 تلاوة القارئ مشاري العفاسي</div>';
-    else if (k==="d") h = '<div class="dq">'+(sp[3]?'<em>⭐ مرشح</em>':'')+esc(a)+'</div><div class="da">'+esc(c)+'</div>';
+    else if (k==="d") { const m = String(a).match(/^([^﴿]*)(﴿[^﴾]*﴾)([\s\S]*)$/);
+      h = (m ? (m[1].trim() ? '<div class="dqp">'+esc(m[1].trim())+'</div>' : '')+'<div class="dqv">'+esc(m[2])+'</div>'+(m[3].trim() ? '<div class="dq">'+(sp[3]?'<em>⭐ مرشح</em>':'')+esc(m[3].trim())+'</div>' : '')
+             : '<div class="dq">'+(sp[3]?'<em>⭐ مرشح</em>':'')+esc(a)+'</div>') + '<div class="da">'+esc(c)+'</div>'; }
     else h = '<div class="qt">'+esc(a)+'</div>';
     const el = $("adBin"); el.style.animation="none"; void el.offsetWidth; el.style.animation=""; el.innerHTML = h;
   }
