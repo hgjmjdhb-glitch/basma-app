@@ -19,59 +19,139 @@ const TCH = {
   f: { n:"الست",    hi:"هلا حبيبي! أني ستّك بالأدب" }
 };
 function teacherSVG(k){
-  const f = k === "f";
-  const skin = f ? "#F1C29B" : "#D9A074", skinD = f ? "#D9A07E" : "#B97F55";
-  const coat = f ? ["#8E2F4E","#5C1830"] : ["#2E3D63","#18213A"];
-  const g = "ad"+k;
-  return '<svg class="tchS" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'
-   +'<linearGradient id="'+g+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+coat[0]+'"/><stop offset="1" stop-color="'+coat[1]+'"/></linearGradient>'
-   +'<radialGradient id="'+g+'s" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="'+skin+'"/><stop offset="1" stop-color="'+skinD+'"/></radialGradient>'
-   +'<linearGradient id="'+g+'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(f?"#2B8C93":"#3A2A20")+'"/><stop offset="1" stop-color="'+(f?"#13525A":"#1C120C")+'"/></linearGradient>'
-   +'</defs>'
-   +'<ellipse cx="112" cy="311" rx="62" ry="7" fill="#000" opacity=".28"/>'
-   +'<g class="tBody">'
-   // الرجلين
-   +(f ? '<path d="M78 248h64l6 58H72z" fill="url(#'+g+'c)"/><rect x="80" y="300" width="24" height="9" rx="4.5" fill="#1b1b1f"/><rect x="116" y="300" width="24" height="9" rx="4.5" fill="#1b1b1f"/>'
-        : '<rect x="84" y="244" width="22" height="60" rx="8" fill="#23293a"/><rect x="114" y="244" width="22" height="60" rx="8" fill="#23293a"/><rect x="78" y="298" width="30" height="10" rx="5" fill="#141417"/><rect x="112" y="298" width="30" height="10" rx="5" fill="#141417"/>')
-   // الجسم
-   +'<path d="M66 156c10-12 28-18 44-18s34 6 44 18l6 96c-18 6-34 8-50 8s-32-2-50-8z" fill="url(#'+g+'c)"/>'
-   +(f ? '<path d="M96 146h28l-6 50h-16z" fill="#F4E9DC" opacity=".95"/><path d="M110 150l-6 104M110 150l6 104" stroke="#000" stroke-opacity=".18" stroke-width="2"/>'
-        : '<path d="M94 142l16 30 16-30z" fill="#F7F7F7"/><path d="M106 150h8l3 46-7 9-7-9z" fill="#F6B73C"/><path d="M94 142l-14 40 18-8zM126 142l14 40-18-8z" fill="#1F2A47"/>')
-   // اليد اليسرى (نازلة) ماسكة كتاب
-   +'<path d="M150 162c8 20 10 44 6 66" stroke="url(#'+g+'c)" stroke-width="20" stroke-linecap="round" fill="none"/>'
-   +'<g transform="translate(140 222) rotate(-8)"><rect x="0" y="0" width="30" height="38" rx="3" fill="#F6B73C"/><rect x="3" y="3" width="24" height="32" rx="2" fill="#FFF6E0"/><path d="M8 12h14M8 18h14M8 24h10" stroke="#C9A24C" stroke-width="2"/></g>'
-   +'<circle cx="156" cy="232" r="9" fill="url(#'+g+'s)"/>'
-   +'</g>'
-   // اليد اليمنى بالعصا (تأشر على السبورة)
-   +'<g class="tArm"><path d="M70 162c-14 14-26 28-34 44" stroke="url(#'+g+'c)" stroke-width="20" stroke-linecap="round" fill="none"/>'
-   +'<line x1="34" y1="210" x2="-6" y2="150" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="150" r="3.5" fill="#F6B73C"/>'
-   +'<circle cx="35" cy="208" r="9.5" fill="url(#'+g+'s)"/></g>'
-   // الرقبة والراس
-   +'<g class="tHead">'
-   +(f ? '<path d="M58 96c0-40 24-66 52-66s52 26 52 66c0 26-8 46-18 56H76c-10-10-18-30-18-56z" fill="url(#'+g+'h)"/>'
-        : '<rect x="100" y="124" width="20" height="22" rx="8" fill="'+skinD+'"/>')
-   +(f ? '' : '<ellipse cx="70" cy="96" rx="7" ry="10" fill="'+skinD+'"/><ellipse cx="150" cy="96" rx="7" ry="10" fill="'+skinD+'"/>')
-   +'<ellipse cx="110" cy="94" rx="'+(f?34:38)+'" ry="'+(f?40:44)+'" fill="url(#'+g+'s)"/>'
-   +(f ? '<path d="M76 70c8-20 22-28 34-28s26 8 34 28c-12-8-22-10-34-10s-22 2-34 10z" fill="url(#'+g+'h)"/>'
-        : '<path d="M72 84c-2-30 16-46 38-46s42 14 38 46c-4-12-12-22-20-24-8 6-26 8-40 4-6 4-12 10-16 20z" fill="url(#'+g+'h)"/>'
-          +'<path d="M78 104c4 22 16 36 32 36s28-14 32-36c-4 10-12 14-16 12-6 6-26 6-32 0-4 2-12-2-16-12z" fill="#2A1E17" opacity=".85"/>')
-   // الحواجب
-   +'<g class="tBrow"><path d="M84 76q10-6 20 0" stroke="'+(f?"#3a2418":"#1C120C")+'" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M116 76q10-6 20 0" stroke="'+(f?"#3a2418":"#1C120C")+'" stroke-width="4" stroke-linecap="round" fill="none"/></g>'
-   // العيون
-   +'<g class="tEye"><ellipse cx="94" cy="92" rx="5" ry="6" fill="#1b1410"/><ellipse cx="126" cy="92" rx="5" ry="6" fill="#1b1410"/><circle cx="96" cy="90" r="1.8" fill="#fff"/><circle cx="128" cy="90" r="1.8" fill="#fff"/></g>'
-   // النظارة
-   +'<g fill="none" stroke="'+(f?"#6B2A3F":"#2b2b33")+'" stroke-width="3"><rect x="80" y="81" width="27" height="22" rx="9"/><rect x="113" y="81" width="27" height="22" rx="9"/><path d="M107 90q3-3 6 0"/></g>'
-   +'<path d="M110 98q-4 10 0 13" stroke="'+skinD+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
-   +(f ? '<ellipse cx="86" cy="110" rx="6" ry="3.5" fill="#FF8FA3" opacity=".45"/><ellipse cx="134" cy="110" rx="6" ry="3.5" fill="#FF8FA3" opacity=".45"/>' : '')
-   // الحلق: مسدود يبتسم / مفتوح يحچي
-   +'<path class="mC" d="M98 119q12 10 24 0" stroke="#7a2f22" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-   +'<g class="mO"><ellipse cx="110" cy="121" rx="10" ry="7" fill="#5a1d16"/><ellipse cx="110" cy="125" rx="6" ry="3" fill="#E36A6A"/><rect x="102" y="114.5" width="16" height="3.5" rx="1.7" fill="#fff"/></g>'
-   +'</g></svg>';
+  const f = k === "f", g = "adt"+k;
+  const S = f ? ["#F3CDB0","#E2AF8E","#C98F6C"] : ["#DDA57E","#C68A62","#9E6643"];
+  const lid = f ? "#3b2219" : "#24160f";
+  let d = '<defs>'
+   +'<radialGradient id="'+g+'sk" cx=".46" cy=".4" r=".62"><stop offset="0" stop-color="'+S[0]+'"/><stop offset=".72" stop-color="'+S[1]+'"/><stop offset="1" stop-color="'+S[2]+'"/></radialGradient>'
+   +'<linearGradient id="'+g+'nk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+S[2]+'"/><stop offset="1" stop-color="'+S[1]+'"/></linearGradient>'
+   +'<radialGradient id="'+g+'ir" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="'+(f?"#7a4a2a":"#6a4126")+'"/><stop offset="1" stop-color="#1e120b"/></radialGradient>'
+   +'<linearGradient id="'+g+'cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(f?"#8C2F49":"#2B3756")+'"/><stop offset="1" stop-color="'+(f?"#561429":"#141B30")+'"/></linearGradient>'
+   +'<linearGradient id="'+g+'hj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F8A93"/><stop offset=".55" stop-color="#2A6870"/><stop offset="1" stop-color="#174850"/></linearGradient>'
+   +'<linearGradient id="'+g+'hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c221d"/><stop offset="1" stop-color="#120d0a"/></linearGradient>'
+   +'<radialGradient id="'+g+'sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+   +'</defs>';
+  let b = '';
+  if (f) {
+    // ملابس + حجاب
+    b += '<path d="M14 300C20 252 62 232 120 230s100 22 106 70z" fill="url(#'+g+'cl)"/>'
+      +  '<path d="M40 300C34 236 46 150 62 98 76 50 98 26 120 26s44 24 58 72c16 52 28 138 22 202z" fill="url(#'+g+'hj)"/>'
+      +  '<path d="M70 250c16 14 34 22 50 24M170 250c-16 14-34 22-50 24M60 214c20 26 40 36 60 40" stroke="#123b42" stroke-opacity=".55" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      +  '<circle cx="120" cy="262" r="5.5" fill="#E9B949"/><circle cx="120" cy="262" r="2.5" fill="#FFF0C2"/>';
+  } else {
+    b += '<path d="M10 300C16 246 58 222 120 218s104 28 110 82z" fill="url(#'+g+'cl)"/>'
+      +  '<path d="M94 216l26 56 26-56c-8-4-18-6-26-6s-18 2-26 6z" fill="#F2F2F0"/>'
+      +  '<path d="M94 216l12 30 12-28zM146 216l-12 30-12-28z" fill="#fff" stroke="#d8d8d8" stroke-width=".8"/>'
+      +  '<path d="M114 230h12l4 40-10 16-10-16z" fill="#7B1F2E"/><path d="M114 230h12l-2 8h-8z" fill="#5c1420"/>'
+      +  '<path d="M115 248l12 8M113 262l14 9" stroke="#C99A3B" stroke-width="2" opacity=".8"/>'
+      +  '<path d="M94 216L72 228l26 72 14-34zM146 216l22 12-26 72-14-34z" fill="#1B2440"/>'
+      +  '<rect x="148" y="240" width="18" height="3" rx="1.5" fill="#fff" opacity=".7" transform="rotate(-14 157 241)"/>';
+  }
+  // الرقبة
+  if (!f) b += '<path d="M93 166h54v52c-10 9-44 9-54 0z" fill="url(#'+g+'nk)"/><ellipse cx="120" cy="176" rx="30" ry="10" fill="url(#'+g+'sh)"/>';
+  else b += '<path d="M84 140c6 30 20 44 36 48 16-4 30-18 36-48 4 26 2 46-10 60-14 8-38 8-52 0-12-14-14-34-10-60z" fill="#1F5961"/>';
+  if (!f) b += '<ellipse cx="63" cy="118" rx="9" ry="15" fill="'+S[1]+'"/><path d="M62 110c3 4 3 12 0 16" stroke="'+S[2]+'" stroke-width="2" fill="none"/>'
+             + '<ellipse cx="177" cy="118" rx="9" ry="15" fill="'+S[1]+'"/><path d="M178 110c-3 4-3 12 0 16" stroke="'+S[2]+'" stroke-width="2" fill="none"/>';
+  b += '<g class="tHead">';
+  // الوجه
+  b += f ? '<path d="M78 104c0-38 20-58 42-58s42 20 42 58c0 38-16 64-42 70-26-6-42-32-42-70z" fill="url(#'+g+'sk)"/>'
+         : '<path d="M66 100c0-42 26-64 54-64s54 22 54 64c0 42-18 74-54 80-36-6-54-38-54-80z" fill="url(#'+g+'sk)"/>';
+  if (f) b += '<path d="M78 104c0-38 20-58 42-58s42 20 42 58" fill="none" stroke="#4C98A1" stroke-width="5" opacity=".7"/>'
+           +  '<path d="M76 96c4-36 22-56 44-56s40 20 44 56c-10-22-26-30-44-30s-34 8-44 30z" fill="url(#'+g+'hj)"/>';
+  else b += '<path d="M62 104C56 58 86 28 122 28s64 30 56 76c-4-16-10-28-18-36-20 8-56 8-78-2-8 10-14 22-20 38z" fill="url(#'+g+'hr)"/>'
+          + '<path d="M66 92c2-10 6-18 10-22M174 92c-2-10-6-18-10-22" stroke="#8d8680" stroke-width="2.4" opacity=".7" fill="none"/>'
+          + '<path d="M66 110c4 40 26 68 54 70 28-2 50-30 54-70-6 20-14 30-24 34-12 14-48 14-60 0-10-4-18-14-24-34z" fill="#2a1f19" opacity=".82"/>'
+          + '<path d="M66 110c4 40 26 68 54 70 28-2 50-30 54-70" fill="none" stroke="#1c1410" stroke-opacity=".35" stroke-width="3"/>';
+  // تظليل جوانب الوجه
+  b += '<ellipse cx="'+(f?84:72)+'" cy="118" rx="10" ry="26" fill="'+S[2]+'" opacity=".28"/><ellipse cx="'+(f?156:168)+'" cy="118" rx="10" ry="26" fill="'+S[2]+'" opacity=".28"/>';
+  // الحواجب
+  b += f ? '<path d="M90 92q12-8 24-2" stroke="'+lid+'" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M126 90q12-6 24 2" stroke="'+lid+'" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+         : '<path d="M84 92q14-9 30-3l-1 4q-14-4-29 3z" fill="#1c1410"/><path d="M156 92q-14-9-30-3l1 4q14-4 29 3z" fill="#1c1410"/>';
+  // العيون
+  const ex = f ? [102,138] : [100,140], ey = f ? 106 : 106;
+  b += '<g class="tEye">';
+  ex.forEach((x,i) => {
+    b += '<ellipse cx="'+x+'" cy="'+ey+'" rx="'+(f?9:8.5)+'" ry="'+(f?5.6:5)+'" fill="#F7F2EC"/>'
+      +  '<circle cx="'+x+'" cy="'+(ey+.5)+'" r="'+(f?4.6:4.2)+'" fill="url(#'+g+'ir)"/><circle cx="'+x+'" cy="'+(ey+.5)+'" r="2" fill="#0b0705"/><circle cx="'+(x+1.6)+'" cy="'+(ey-1.2)+'" r="1.3" fill="#fff"/>'
+      +  '<path d="M'+(x-9.5)+' '+(ey+.5)+'q9.5-8 19 0" stroke="'+lid+'" stroke-width="'+(f?2.6:2.1)+'" fill="none" stroke-linecap="round"/>'
+      +  (f ? '<path d="M'+(i?x+9:x-9)+' '+(ey-1)+'l'+(i?3:-3)+' -3" stroke="'+lid+'" stroke-width="1.8" stroke-linecap="round"/>' : '')
+      +  '<path d="M'+(x-7)+' '+(ey+5)+'q7 3 14 0" stroke="'+S[2]+'" stroke-width="1.2" fill="none" opacity=".7"/>';
+  });
+  b += '</g>';
+  // الأنف
+  b += f ? '<path d="M120 108c-1 9-4 15-6 18 3 3 9 3 12 0-2-3-5-9-6-18" fill="none" stroke="'+S[2]+'" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="116" cy="126" rx="2" ry="1.2" fill="#9a5f45" opacity=".6"/><ellipse cx="124" cy="126" rx="2" ry="1.2" fill="#9a5f45" opacity=".6"/>'
+         : '<path d="M118 104c-1 12-6 20-9 24 4 4 18 4 22 0-3-4-8-12-9-24" fill="'+S[1]+'" stroke="'+S[2]+'" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="114" cy="127" rx="2.6" ry="1.5" fill="#6d3f29" opacity=".7"/><ellipse cx="126" cy="127" rx="2.6" ry="1.5" fill="#6d3f29" opacity=".7"/><path d="M119 106v14" stroke="#fff" stroke-opacity=".22" stroke-width="2.5" stroke-linecap="round"/>';
+  if (f) b += '<ellipse cx="96" cy="128" rx="9" ry="5" fill="#E88C8C" opacity=".22"/><ellipse cx="144" cy="128" rx="9" ry="5" fill="#E88C8C" opacity=".22"/>';
+  else b += '<path d="M102 138c5-5 15-6 18-3 3-3 13-2 18 3-5 2-11 2-18 1-7 1-13 1-18-1z" fill="#2e211a"/>';
+  // الشفايف: مسدودة / مفتوحة (تفتح حسب الصوت)
+  const my = f ? 141 : 145;
+  b += '<g class="mC"><path d="M'+(f?106:104)+' '+my+'q7-4 14-2q7-2 14 2q-7 3-14 3t-14-3z" fill="'+(f?"#B2525E":"#7d3e30")+'"/><path d="M'+(f?107:105)+' '+(my+.5)+'q13 9 26 0q-13 4-26 0z" fill="'+(f?"#C96A75":"#9b5442")+'"/></g>'
+    +  '<g class="mO" style="transform-origin:120px '+(my-2)+'px"><path d="M'+(f?106:104)+' '+my+'q14-6 28 0q-2 14-14 15-12-1-14-15z" fill="#3a1110"/><path d="M'+(f?109:107)+' '+(my+.5)+'q11-3 22 0v3h-22z" fill="#F4F1EA"/><ellipse cx="120" cy="'+(my+10)+'" rx="7" ry="3" fill="#C8545A"/>'
+    +  '<path d="M'+(f?106:104)+' '+my+'q7-4 14-2q7-2 14 2" stroke="'+(f?"#B2525E":"#7d3e30")+'" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
+  // النظارة
+  const fr = f ? "#7A2E44" : "#3a3a42";
+  b += '<g fill="#fff" fill-opacity=".05" stroke="'+fr+'" stroke-width="'+(f?2:2.2)+'"><rect x="'+(ex[0]-16)+'" y="94" width="32" height="23" rx="9"/><rect x="'+(ex[1]-16)+'" y="94" width="32" height="23" rx="9"/></g>'
+    +  '<path d="M'+(ex[0]+16)+' 103q4-3 8 0" stroke="'+fr+'" stroke-width="2" fill="none"/>'
+    +  '<path d="M'+(ex[0]-11)+' 98l6-2M'+(ex[1]-11)+' 98l6-2" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>';
+  b += '</g>';
+  return '<svg class="tchS" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+d+'<g class="tBody">'+b+'</g></svg>';
 }
 
 /* ---------------- الصوت ---------------- */
+const TTS_URL = "https://basma-push.hgjmjdhb.workers.dev/tts";
+const SILENT = "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq";
 const TTS = {
   mode:"", ok:false, voice:null, rate:1, seq:0, timer:null,
+  cloud:true, cloudFail:0, au:null, ac:null, an:null, buf:null, face:null, raf:0, blobs:new Map(),
+  unlock(){
+    try {
+      if (!this.au) { this.au = new Audio(); this.au.preload = "auto"; this.au.setAttribute("playsinline",""); }
+      if (!this.au.src) { this.au.src = SILENT; const p = this.au.play(); if (p && p.catch) p.catch(()=>{}); }
+      if (!this.ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { this.ac = new AC(); const src = this.ac.createMediaElementSource(this.au); this.an = this.ac.createAnalyser(); this.an.fftSize = 512; src.connect(this.an); this.an.connect(this.ac.destination); this.buf = new Uint8Array(this.an.fftSize); }
+      }
+      if (this.ac && this.ac.state === "suspended") this.ac.resume();
+    } catch(e){}
+  },
+  url(t){ return TTS_URL+"?v="+(tk==="f"?"f":"m")+"&t="+encodeURIComponent(t); },
+  fetchBlob(t){
+    const k = (tk==="f"?"f":"m")+"|"+t;
+    if (this.blobs.has(k)) return this.blobs.get(k);
+    const p = fetch(this.url(t)).then(r => { if (!r.ok || !/audio/.test(r.headers.get("content-type")||"")) throw new Error("tts "+r.status); return r.blob(); })
+      .then(b => URL.createObjectURL(b));
+    p.catch(()=>this.blobs.delete(k));
+    this.blobs.set(k, p); return p;
+  },
+  prefetch(t){ if (this.useCloud()) this.fetchBlob(t).catch(()=>{}); },
+  useCloud(){ return this.cloud && this.cloudFail < 3 && navigator.onLine !== false; },
+  lip(on){
+    const W = this.face; cancelAnimationFrame(this.raf);
+    if (!W) return;
+    if (!on || !this.an) { W.classList.remove("amp"); return; }
+    W.classList.add("amp");
+    const tick = () => {
+      this.an.getByteTimeDomainData(this.buf); let s = 0;
+      for (let i=0;i<this.buf.length;i+=4){ const v=(this.buf[i]-128)/128; s+=v*v; }
+      const rms = Math.sqrt(s/(this.buf.length/4)); W.style.setProperty("--o", Math.min(1, .08 + rms*5.5).toFixed(2));
+      this.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  },
+  async sayCloud(text, id){
+    const u = await this.fetchBlob(text);
+    if (id !== this.seq) return false;
+    return new Promise(res => {
+      const a = this.au; let fin = false;
+      const end = ok => { if (fin) return; fin = true; a.onended = a.onerror = null; this.lip(false); res(ok); };
+      a.onended = () => end(id === this.seq);
+      a.onerror = () => { this.cloudFail++; end(null); };
+      a.src = u; a.playbackRate = this.rate; try{ a.preservesPitch = true; }catch(e){}
+      const p = a.play(); if (p && p.catch) p.catch(() => { this.cloudFail++; end(null); });
+      this.lip(true);
+      this._end = end;
+    });
+  },
   init(){
     if (window.BasmaNative && BasmaNative.speak) { this.mode="nat"; this.ok=true; return; }
     if ("speechSynthesis" in window) {
@@ -87,6 +167,13 @@ const TTS = {
   // يحچي جملة وحدة، ويرجع Promise تخلص من يخلص
   say(text){
     const id = ++this.seq;
+    if (this.useCloud()) {
+      return this.sayCloud(text, id).then(r => r === null ? (this.seq === id ? this.sayLocal(text, ++this.seq) : false) : r)
+        .catch(() => { this.cloudFail++; return this.seq === id ? this.sayLocal(text, ++this.seq) : false; });
+    }
+    return this.sayLocal(text, id);
+  },
+  sayLocal(text, id){
     return new Promise(res => {
       const done = () => { if (id === this.seq) res(true); else res(false); };
       if (this.mode==="nat") {
@@ -112,6 +199,8 @@ const TTS = {
   fake(text, done){ this.timer = setTimeout(done, Math.max(2200, text.length*62/this.rate)); },
   stop(){
     this.seq++; clearTimeout(this.timer);
+    try{ if (this.au) { this.au.pause(); if (this._end) this._end(false); } }catch(e){}
+    this.lip(false);
     try{ if (this.mode==="nat") BasmaNative.stopSpeak && BasmaNative.stopSpeak(); }catch(e){}
     try{ if ("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
   }
@@ -159,27 +248,28 @@ const CSS = `
 #adPg .adSteps button.ok{color:var(--ok,#34C759)}
 /* الشخصيات */
 .tchS{width:100%;height:100%;overflow:visible;display:block}
-.tchW .tBody,.tchW .tHead{transform-origin:110px 300px;animation:adBr 3.6s ease-in-out infinite}
-.tchW .tArm{transform-origin:68px 160px;transition:transform .5s cubic-bezier(.3,1.4,.5,1);transform:rotate(18deg)}
-.tchW.point .tArm{transform:rotate(-6deg)}
-.tchW .tEye{transform-origin:110px 92px;animation:adBlink 4.2s infinite}
-.tchW .mO{opacity:0;transform-origin:110px 121px}
+.tchW .tBody{transform-origin:120px 300px;animation:adBr 4s ease-in-out infinite}
+.tchW .tHead{transform-origin:120px 170px;transition:transform .6s ease}
+.tchW.point .tHead{transform:rotate(-4deg) translateX(-2px)}
+.tchW.talk .tHead{animation:adNod 2.4s ease-in-out infinite}
+.tchW .tEye{transform-origin:120px 106px;animation:adBlink 4.6s infinite}
+.tchW .mO{opacity:0}
 .tchW.talk .mC{opacity:0}
-.tchW.talk .mO{opacity:1;animation:adTalk .22s ease-in-out infinite alternate}
-.tchW.talk .tBrow{animation:adBrow 1.6s ease-in-out infinite}
+.tchW.talk .mO{opacity:1;animation:adTalk .2s ease-in-out infinite alternate}
+.tchW.talk.amp .mO{animation:none;transform:scaleY(var(--o,.15));transition:transform .06s linear}
 .tchW.cheer .tHead{animation:adHop .5s ease 2}
 @keyframes adBr{50%{transform:translateY(-2px) scale(1.006)}}
 @keyframes adBlink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes adTalk{from{transform:scaleY(.35)}to{transform:scaleY(1.05)}}
-@keyframes adBrow{50%{transform:translateY(-2px)}}
+@keyframes adTalk{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@keyframes adNod{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.4deg) translateY(1px)}70%{transform:rotate(1.2deg)}}
 @keyframes adHop{50%{transform:translateY(-10px)}}
 /* اختيار الأستاذ */
 #adPg .adPick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 #adPg .adPick button{border:1px solid var(--hair,#2a2a2f);background:linear-gradient(180deg,var(--card,#141416),var(--card2,#1d1d21));border-radius:22px;padding:14px 8px 12px;color:var(--tx,#fff);cursor:pointer;font:700 16px var(--fd,inherit)}
-#adPg .adPick .tchW{height:200px;margin-bottom:8px}
+#adPg .adPick .tchW{height:210px;margin:-6px 0 8px;border-radius:16px;overflow:hidden;background:radial-gradient(90% 70% at 50% 30%,#2f5a45,#1b3529)}
 /* الرئيسية */
 #adPg .adHero{display:flex;gap:10px;align-items:flex-end;border-radius:24px;padding:14px 14px 0;background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--ac,#F6B73C) 22%,transparent),transparent 60%),var(--card,#141416);border:1px solid var(--hair,#2a2a2f);overflow:hidden;margin-bottom:12px}
-#adPg .adHero .tchW{width:110px;height:150px;flex:none;margin-bottom:-4px}
+#adPg .adHero .tchW{width:118px;height:148px;flex:none;margin-bottom:-1px}
 #adPg .adHero .tx{flex:1;padding-bottom:14px}
 #adPg .adHero h2{font:700 18px var(--fd,inherit);margin:0 0 6px}
 #adPg .adHero p{margin:0;font-size:13px;line-height:1.7;color:var(--mut,#aaa)}
@@ -212,7 +302,7 @@ const CSS = `
 #adPg .adBin .vr{font:600 15.5px var(--fd,inherit);line-height:2;color:#FFF3CF}
 #adPg .adBin .vr span{display:block}
 #adPg .adBin .qt{font:700 17px var(--fd,inherit);line-height:1.6;color:#FFF3CF}
-#adPg .adStage .tchW{position:absolute;bottom:0;right:2%;width:44%;height:60%}
+#adPg .adStage .tchW{position:absolute;bottom:0;right:0;width:50%;height:56%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 #adPg .adStage .desk{position:absolute;left:0;bottom:0;width:52%;height:13%;background:linear-gradient(180deg,#9a6a3c,#6d4524);border-top-right-radius:10px}
 #adPg .adStage .desk:before{content:"📚";position:absolute;left:14px;top:-22px;font-size:26px}
 #adPg .adSub{margin:12px 2px 0;min-height:84px;background:var(--card,#141416);border:1px solid var(--hair,#2a2a2f);border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.85;color:var(--mut,#9a9aa3)}
@@ -232,7 +322,7 @@ const CSS = `
 #adPg .adWarn{font-size:12.5px;color:var(--warn,#FF9F0A);background:color-mix(in srgb,var(--warn,#FF9F0A) 12%,transparent);border-radius:12px;padding:9px 12px;margin-top:10px;line-height:1.6}
 /* الحفظ والوزاري */
 #adPg .adTip{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px}
-#adPg .adTip .tchW{width:62px;height:84px;flex:none}
+#adPg .adTip .tchW{width:64px;height:80px;flex:none;border-radius:16px;overflow:hidden;background:radial-gradient(90% 70% at 50% 30%,#2f5a45,#1b3529)}
 #adPg .adTip .bub{flex:1;background:var(--card,#141416);border:1px solid var(--hair,#2a2a2f);border-radius:18px 18px 6px 18px;padding:11px 13px;font-size:14px;line-height:1.7}
 #adPg .adTip .bub b{color:var(--ac,#F6B73C)}
 #adPg .adC{background:var(--card,#141416);border:1px solid var(--hair,#2a2a2f);border-radius:18px;padding:13px 14px;margin-bottom:9px}
@@ -260,7 +350,7 @@ const CSS = `
 #adPg .adQ .ex{font-size:13.5px;line-height:1.75;color:var(--mut,#bbb);background:var(--card2,#1d1d21);border-radius:12px;padding:10px 12px;margin-top:4px}
 #adPg .adRes{text-align:center;padding:10px 0}
 #adPg .adRes .big{font:800 46px var(--fd,inherit);color:var(--ac,#F6B73C)}
-#adPg .adRes .tchW{width:140px;height:190px;margin:0 auto}
+#adPg .adRes .tchW{width:170px;height:200px;margin:0 auto}
 `;
 
 let pg = null, tk = P.t || "", cur = 0, step = 0, play = null;
@@ -272,6 +362,7 @@ function mount(){
   pg = document.createElement("div"); pg.id = "adPg";
   pg.innerHTML = '<div class="adH"><button class="adX" id="adX" type="button" aria-label="رجوع">✕</button><b id="adHt"></b></div><div id="adSt"></div><div class="adB" id="adB"></div>';
   document.body.appendChild(pg);
+  pg.addEventListener("pointerdown", () => TTS.unlock(), true);
   $("adX").onclick = () => { stopAll(); try{ history.back(); }catch(e){ back(); } };
 }
 function head(t, sub){ $("adHt").innerHTML = esc(t) + (sub ? '<small>'+esc(sub)+'</small>' : ""); }
@@ -341,9 +432,9 @@ function explain(l){
     + '<div class="adSub" id="adSub"></div>'
     + '<div class="adCtl"><button type="button" class="cb" id="adPv" aria-label="السابق">⏭</button><button type="button" class="pp" id="adPP" aria-label="تشغيل">▶</button><button type="button" class="cb" id="adNx" aria-label="التالي">⏮</button><button type="button" class="sp" id="adSp">'+TTS.rate+'×</button></div>'
     + '<div class="adDots" id="adDots">'+sc.map(()=>"<i></i>").join("")+'</div>'
-    + (TTS.ok && !TTS.natFail ? "" : (window.BasmaNative && !BasmaNative.speak) ? '<div class="adWarn">🔇 حتى تسمع صوت الأستاذ، حدّث التطبيق لآخر نسخة. هسة الشرح يطلع مكتوب ويمشي وحده.</div>' : '<div class="adWarn">🔇 ما لگينا صوت عربي بموبايلك، فراح يطلع الشرح مكتوب ويمشي وحده. حتى تسمعه: إعدادات الموبايل ← اللغة ← <b>تحويل النص إلى كلام</b> ← نزّل اللغة العربية.</div>')
+    + (TTS.useCloud() || (TTS.ok && !TTS.natFail) ? "" : (window.BasmaNative && !BasmaNative.speak) ? '<div class="adWarn">🔇 حتى تسمع صوت الأستاذ، حدّث التطبيق لآخر نسخة. هسة الشرح يطلع مكتوب ويمشي وحده.</div>' : '<div class="adWarn">🔇 ما لگينا صوت عربي بموبايلك، فراح يطلع الشرح مكتوب ويمشي وحده. حتى تسمعه: إعدادات الموبايل ← اللغة ← <b>تحويل النص إلى كلام</b> ← نزّل اللغة العربية.</div>')
     + '<button type="button" class="adNext hide" id="adDone" style="display:none">يلا '+(wqOf(l.n).some(isHifz)?"نحفظ":"للوزاري")+' ←</button>');
-  const W = b.querySelector(".adStage .tchW");
+  const W = b.querySelector(".adStage .tchW"); TTS.face = W;
   function board(sp){
     const [k,a,c] = sp; let h = "";
     if (k==="t") h = '<div class="bt">'+esc(a)+'</div>'+(c?'<div class="bs">'+esc(c)+'</div>':"");
@@ -364,6 +455,7 @@ function explain(l){
       for (; ci < parts.length; ci++) {
         if (!alive || !playing) return;
         sub(parts, ci); W.classList.add("talk");
+        const nx = parts[ci+1] || (sc[i+1] && chunks(sc[i+1].s)[0]); if (nx) TTS.prefetch(nx);
         const ok = await TTS.say(parts[ci]);
         W.classList.remove("talk");
         if (!ok || !alive || !playing) return;
@@ -381,7 +473,8 @@ function explain(l){
   function go(k){ pause(); i = Math.max(0, Math.min(sc.length-1, k)); ci = 0; board(sc[i].b); dots(); sub(chunks(sc[i].s), -1); run(); }
   play = { stop(){ alive = false; pause(); }, pause };
   board(sc[0].b); dots(); sub(chunks(sc[0].s), -1);
-  $("adGo").onclick = () => { $("adGo").remove(); started = true; run(); };
+  TTS.prefetch(chunks(sc[0].s)[0]);
+  $("adGo").onclick = () => { TTS.unlock(); $("adGo").remove(); started = true; run(); };
   $("adPP").onclick = () => { if ($("adGo")) { $("adGo").remove(); started = true; } if (playing) pause(); else { if (i >= sc.length) { i = 0; ci = 0; } run(); } };
   $("adNx").onclick = () => { if ($("adGo")) $("adGo").remove(); go(i+1); };
   $("adPv").onclick = () => { if ($("adGo")) $("adGo").remove(); go(i-1); };
@@ -394,8 +487,9 @@ let readBtn = null;
 async function readAloud(text, btn, W){
   if (readBtn === btn) { TTS.stop(); return; }
   TTS.stop(); if (readBtn) readBtn.textContent = "🔊 اسمع";
-  readBtn = btn; btn.textContent = "⏹ وقّف"; if (W) W.classList.add("talk");
-  for (const c of chunks(String(text).replace(/\.\.\./g,"، ").replace(/\n+/g,". "))) { const ok = await TTS.say(c); if (!ok) break; }
+  readBtn = btn; btn.textContent = "⏹ وقّف"; if (W) { W.classList.add("talk"); TTS.face = W; }
+  const cs = chunks(String(text).replace(/\.\.\./g,"، ").replace(/\n+/g,". "));
+  for (let k = 0; k < cs.length; k++) { if (cs[k+1]) TTS.prefetch(cs[k+1]); const ok = await TTS.say(cs[k]); if (!ok) break; }
   if (W) W.classList.remove("talk");
   if (readBtn === btn) { btn.textContent = "🔊 اسمع"; readBtn = null; }
 }
@@ -468,7 +562,7 @@ function quiz(l){
       $("adSay").textContent = say;
       if (q.e) $("adEx").innerHTML = '<div class="ex">💡 '+esc(q.e)+'</div>';
       $("adQn").style.display = "block";
-      W.classList.add("talk"); TTS.say(say).then(()=>W.classList.remove("talk"));
+      W.classList.add("talk"); TTS.face = W; TTS.say(say).then(()=>W.classList.remove("talk"));
     });
     $("adQn").onclick = () => { TTS.stop(); k++; if (k < Q.length) show(); else end(); };
   }
@@ -479,7 +573,7 @@ function quiz(l){
     const b = body('<div class="adRes">'+tch(score>=7?"cheer":"")+'<div class="big">'+score+'/10</div><div class="adTip" style="justify-content:center"><div class="bub" style="border-radius:18px;text-align:center">'+msg+'</div></div></div>'
       + (nx ? '<button type="button" class="adNext" id="adNl">الدرس الجاي: '+esc(nx.sh)+' ←</button>' : '<button type="button" class="adNext" id="adNl">🎉 خلصت كل دروس الأدب! رجوع للقائمة</button>')
       + '<button type="button" class="adNext alt" id="adRq">عيد الاختبار</button>');
-    const W = b.querySelector(".tchW"); W.classList.add("talk"); TTS.say(msg.replace(/[^؀-ۿ\s،!.]/g,"")).then(()=>W.classList.remove("talk"));
+    const W = b.querySelector(".tchW"); W.classList.add("talk"); TTS.face = W; TTS.say(msg.replace(/[^؀-ۿ\s،!.]/g,"")).then(()=>W.classList.remove("talk"));
     $("adNl").onclick = () => nx ? lesson(nx.n, 0) : history.back();
     $("adRq").onclick = () => quiz(l);
     try { window.toast && toast("🎯 نتيجتك "+score+"/10 بدرس "+l.sh); } catch(e){}
