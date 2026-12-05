@@ -772,6 +772,7 @@ body.st-view #stPrint{display:block!important;max-width:200mm;margin:0 auto;padd
 #stTb{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;align-items:center;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:#0B1236;color:#fff;direction:rtl;font-family:"Readex Pro",sans-serif;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
 #stTb b{flex:1;font-size:13px;line-height:1.5}
 #stTb b small{display:block;font:400 11px "IBM Plex Sans Arabic",sans-serif;color:#B8BEDF}
+#stTb .x{width:44px;height:44px;flex:none;padding:0;border-radius:14px;background:rgba(255,255,255,.1)!important;color:#fff!important;font-size:18px}
 #stTb button{border:0;border-radius:14px;padding:13px 18px;font:800 15px "Readex Pro",sans-serif;background:linear-gradient(135deg,#FFE29A,#F5A524);color:#231500;cursor:pointer}
 @media print{#stTb{display:none!important}}`;
 /* نجهز صفحات الملف (بدون طباعة) */
@@ -786,7 +787,7 @@ async function prPrep(l){
 }
 async function printTopic(l){
   // تطبيق قديم ما بيه طباعة: نفتح الملف بالمتصفح (هناك ينحفظ PDF)
-  if (window.BasmaNative && !BasmaNative.printPage) { stopAll(); location.href = PDF_GO + C.id + "-" + l.n; return; }
+  if (window.BasmaNative && !BasmaNative.printPage) { stopAll(); openView(l, true); return; }
   try { window.toast && toast("⏳ جاي نجهز ملف PDF…"); } catch(e){}
   await prPrep(l);
   document.body.classList.remove("wq-print"); document.body.classList.add("st-print");
@@ -803,22 +804,35 @@ async function printTopic(l){
 }
 
 /* صفحة عرض الملف بالمتصفح (?pdf=isl-1) ويا زر الحفظ */
+let viewOn = false, viewOff = null;
 async function pdfView(id, n){
   C = SUBJECTS[id] || SUBJECTS.isl; loadP();
-  const l = LOF(n); if (!l.n) return;
+  const l = LOF(n); if (l.n) await openView(l, false);
+}
+/* عرض الملف داخل التطبيق/المتصفح ويا زر الحفظ */
+async function openView(l, inApp){
   await prPrep(l);
   let pc = $("stPvCss"); if (!pc) { pc = document.createElement("style"); pc.id = "stPvCss"; pc.textContent = PV_CSS; document.head.appendChild(pc); }
+  const rs = document.documentElement.style, old = document.title;
   document.body.classList.add("st-print", "st-view");
-  document.documentElement.style.setProperty("background", "#E6E8F0", "important"); document.documentElement.style.setProperty("color-scheme", "light", "important");
+  rs.setProperty("background", "#E6E8F0", "important"); rs.setProperty("color-scheme", "light", "important");
   document.title = "بصمة - "+C.name+" - "+l.sh;
   let tb = $("stTb"); if (!tb) { tb = document.createElement("div"); tb.id = "stTb"; document.body.appendChild(tb); }
-  tb.innerHTML = '<b>ملف «'+esc(l.sh)+'» جاهز<small>دوس «احفظ PDF» واختار «حفظ بصيغة PDF» من الطابعة</small></b><button type="button" id="stTbGo">📥 احفظ PDF</button>';
+  const canSave = !window.BasmaNative || !!BasmaNative.printPage;
+  tb.innerHTML = (inApp ? '<button type="button" id="stTbX" class="x">→</button>' : '')
+    + '<b>ملف «'+esc(l.sh)+'»<small id="stTbS">'+(canSave ? 'دوس «احفظ PDF» واختار «حفظ بصيغة PDF»' : 'تگدر تقرا الملف هنا كامل')+'</small></b><button type="button" id="stTbGo">📥 احفظ PDF</button>';
   const el = $("stPrint"), fit = () => { el.style.setProperty("width","196mm","important"); el.style.setProperty("min-width","196mm","important"); el.style.setProperty("max-width","none","important"); el.style.zoom = 1; el.style.zoom = Math.min(1, (window.innerWidth - 8) / el.offsetWidth); };
-  fit(); window.addEventListener("resize", fit);
-  window.addEventListener("beforeprint", () => { el.style.zoom = ""; el.style.removeProperty("width"); el.style.removeProperty("min-width"); el.style.removeProperty("max-width"); });
-  window.addEventListener("afterprint", fit);
-  $("stTbGo").onclick = () => { try { window.print(); } catch(e){} };
+  const unfit = () => { el.style.zoom = ""; el.style.removeProperty("width"); el.style.removeProperty("min-width"); el.style.removeProperty("max-width"); };
+  fit(); window.addEventListener("resize", fit); window.addEventListener("beforeprint", unfit); window.addEventListener("afterprint", fit);
+  $("stTbGo").onclick = () => {
+    if (window.BasmaNative && BasmaNative.printPage) { unfit(); BasmaNative.printPage(document.title); setTimeout(fit, 1500); }
+    else if (window.BasmaNative) { const s = $("stTbS"); if (s) s.innerHTML = '<span style="color:#FFD57A">الحفظ يحتاج النسخة الجديدة من التطبيق</span>'; }
+    else { try { window.print(); } catch(e){} }
+  };
   window.scrollTo(0,0);
+  viewOff = () => { viewOn = false; viewOff = null; window.removeEventListener("resize", fit); window.removeEventListener("beforeprint", unfit); window.removeEventListener("afterprint", fit);
+    unfit(); document.body.classList.remove("st-print", "st-view"); rs.removeProperty("background"); rs.removeProperty("color-scheme"); document.title = old; const t = $("stTb"); if (t) t.remove(); };
+  if (inApp) { viewOn = true; try { history.pushState({st:4}, ""); } catch(e){} $("stTbX").onclick = () => { try { history.back(); } catch(e){ viewOff && viewOff(); } }; }
 }
 /* ================= فقرات الشرح =================
    كل فقرة: {b: السبورة, s: فصحى, iq: عراقي, qr: [سورة، آية] إذا آية, pn: اسم الجزء, lab: عنوانها بالخطة} */
@@ -1576,6 +1590,7 @@ window.addEventListener("popstate", () => {
   const t = window.__exPopT || 0;
   if (t && (Date.now() - t < 400 || Date.now() < t)) { window.__exPopT = 0; return; }
   if (ignorePop) { ignorePop = 0; return; }
+  if (viewOn) { viewOff && viewOff(); return; }
   if (sheetOn) { hideSheet(false); return; }
   stopAll(); if (cur) { cur = 0; home(); } else close();
 });
