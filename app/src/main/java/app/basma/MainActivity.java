@@ -1,7 +1,11 @@
 package app.basma;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -269,5 +273,20 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface public void speak(String id, String text, String rate) { runOnUiThread(() -> ttsSpeak(id, text, rate)); }
         @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
         @JavascriptInterface public boolean ttsOk() { return ttsReady; }
+        /** يطبع الصفحة الحالية (حسب ستايل الطباعة) — منها «حفظ بصيغة PDF» */
+        @JavascriptInterface public void printPage(String title) {
+            runOnUiThread(() -> {
+                try {
+                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    String name = (title == null || title.isEmpty()) ? "Basma" : title;
+                    PrintDocumentAdapter ad = web.createPrintDocumentAdapter(name);
+                    pm.print(name, ad, new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                } catch (Exception ignored) {}
+            });
+        }
+        /** يفتح رابط بالمتصفح الخارجي */
+        @JavascriptInterface public void openUrl(String url) {
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {} });
+        }
     }
 }
