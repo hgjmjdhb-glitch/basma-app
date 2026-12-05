@@ -231,23 +231,52 @@ function shortQ(q){
 function sayA(a){
   return cleanA(a).replace(/فائدة(\s*للإطلاع)?\s*:/g, "ومعلومة:").replace(/\s*\/\s*/g, "، ").replace(/\[|\]/g,"").replace(/\s+/g," ").trim();
 }
-function detailScenes(n){
-  const out = [], seen = [];
-  const words = t => new Set(String(t).replace(/[^\u0600-\u06FF0-9\s]/g," ").split(/\s+/).filter(w => w.length > 2));
-  wqOf(n).forEach(x => {
-    if (isHifz(x) || /\.\.\.?\s*إلى\s*\.\.\.?|…\s*إلى/.test(x.a)) return;
-    const w = words(x.a); if (!w.size) return;
-    let covered = 0; w.forEach(k => { if (seen.some(S => S.has(k))) covered++; });
-    if (covered / w.size > 0.85) return;      // مكرر تقريباً
-    seen.push(w);
-    out.push({ q:shortQ(x.q), a:sayA(x.a), hot:/مرشح/.test(x.q+" "+x.a) });
+/* يكمّل الأجوبة المختصرة بالملزمة («كذا ... إلى ... كذا») من الجواب الكامل اللي قبلها */
+function expandA(a, prev){
+  return String(a).replace(/([^.\n…]{0,60}?)\s*(?:\.{2,3}|…)\s*إلى\s*(?:\.{2,3}|…)\s*([^.\n…]{0,60})/g, (m, x, y) => {
+    const xw = x.trim().split(/\s+/).filter(Boolean), Y = y.trim().replace(/[.،]+$/,"").slice(-18);
+    // نجرب بداية الجملة، وإذا ما لگيناها نشيل كلمة من أولها (مثل «هو أشهر…» ← «أشهر…»)
+    for (let w = 0; w < Math.max(1, xw.length-1); w++) {
+      const X = xw.slice(w).join(" ").slice(0, 18);
+      for (let k = prev.length-1; k >= 0; k--) {
+        const t = prev[k], p1 = X ? t.indexOf(X) : -1, p2 = Y ? t.indexOf(Y, Math.max(0,p1)) : -1;
+        if (p1 >= 0 && p2 > p1) return (w ? xw.slice(0,w).join(" ")+" " : "") + t.slice(p1, p2 + Y.length);
+      }
+    }
+    return (x+" "+y).trim();
   });
-  return out.map((d,i) => ({
+}
+function detailScenes(n){
+  const out = [], prev = [], seen = new Set();
+  const all = wqOf(n);
+  all.forEach(x => prev.push(String(x.a)));
+  all.forEach((x, idx) => {
+    if (isHifz(x)) return;
+    const full = expandA(x.a, prev.slice(0, idx));
+    const a = sayA(full); if (!a) return;
+    const key = a.replace(/\s+/g,"");
+    const same = seen.has(key); seen.add(key);
+    out.push({ q:shortQ(x.q), a, hot:/مرشح/.test(x.q+" "+x.a), same });
+  });
+  const det = out.map((d,i) => ({
     b:["d", d.q, d.a, d.hot],
     s:LEADS_MS[i % LEADS_MS.length]+" "+d.q+" والجواب: "+d.a,
-    iq:LEADS_IQ[i % LEADS_IQ.length]+" "+d.q+" والجواب: "+d.a+(d.hot?" وهاي النقطة مرشحة للوزاري، فاحفظها زين.":""),
-    lab:d.q
+    iq:(d.same ? "وهذا السؤال جوابه نفس اللي گلناه، بس بصيغة ثانية: " : LEADS_IQ[i % LEADS_IQ.length]+" ")+d.q+" والجواب: "+d.a+(d.hot?" وهاي النقطة مرشحة للوزاري، فاحفظها زين.":""),
+    lab:d.q, part:2
   }));
+  // الجزء ٣: الأبيات ومعاني المفردات المطلوبة للحفظ
+  all.filter(isHifz).forEach(x => {
+    const verse = /للحفظ/.test(x.q);
+    const lines = String(x.a).split(/\n|\s*\.\.\.\s*|\s*…\s*/).map(t=>t.trim()).filter(Boolean);
+    const spoken = String(x.a).replace(/\s*(\.\.\.|…)\s*/g, "، ").replace(/\n+/g, ". ").replace(/\s*\/\s*/g,"، ");
+    det.push({
+      b: verse ? ["h", shortQ(x.q), lines.slice(0, 8)] : ["d", shortQ(x.q), sayA(x.a), false],
+      s: (verse ? "والآن نقرأ النص المطلوب للحفظ. اقرأ معي بتركيز: " : "وهذه معاني المفردات المطلوبة: ")+spoken,
+      iq:(verse ? "هسة نقرا النص المطلوب للحفظ. اقرا وياي بصوت، وعيده لحد ما يثبت: " : "وهاي معاني الكلمات المطلوبة، احفظها لأن تجي بالامتحان: ")+spoken,
+      lab:(verse ? "📜 " : "📖 ")+shortQ(x.q), part:3
+    });
+  });
+  return det;
 }
 
 /* ---------------- الشاشة ---------------- */
@@ -549,7 +578,7 @@ function explain(l){
     + '<div class="adProg"><b id="adPN">الفقرة 1 من '+sc.length+'</b><div class="pb"><i id="adPB"></i></div><small id="adPT"></small></div>'
     + '<div class="adSubW" id="adSW"><div class="who"><img src="icon-192.png" alt="">أستاذ بصمة<i></i></div><div id="adSub"></div></div>'
     + '<div class="adCtl"><button type="button" class="cb" id="adPv" aria-label="الفقرة السابقة">⏭</button><button type="button" class="pp" id="adPP" aria-label="تشغيل">▶</button><button type="button" class="cb" id="adNx" aria-label="الفقرة التالية">⏮</button><button type="button" class="sp" id="adSp">'+TTS.rate+'×</button></div>'
-    + '<div class="adPlan"><h4>خطة الدرس<span id="adPL"></span></h4><div id="adPlanL">'+sc.map((x,j)=>(j===0?'<div class="pSec">الجزء ١: الفكرة العامة</div>':j===ov?'<div class="pSec">الجزء ٢: الشرح الكامل من الملزمة ('+det.length+' نقطة)</div>':'')+'<button type="button" data-j="'+j+'"><i>'+(j+1)+'</i><span>'+esc(lab(j))+'</span></button>').join("")+'</div></div>'
+    + '<div class="adPlan"><h4>خطة الدرس<span id="adPL"></span></h4><div id="adPlanL">'+sc.map((x,j)=>(j===0?'<div class="pSec">الجزء ١: الفكرة العامة</div>':j===ov?'<div class="pSec">الجزء ٢: الشرح الكامل من الملزمة ('+det.filter(d=>d.part===2).length+' نقطة)</div>':(sc[j].part===3&&sc[j-1].part!==3)?'<div class="pSec">الجزء ٣: الحفظ والمعاني</div>':'')+'<button type="button" data-j="'+j+'"><i>'+(j+1)+'</i><span>'+esc(lab(j))+'</span></button>').join("")+'</div></div>'
     + (TTS.useCloud() || (TTS.ok && !TTS.natFail) ? "" : (window.BasmaNative && !BasmaNative.speak) ? '<div class="adWarn">🔇 حتى تسمع صوت الأستاذ، حدّث التطبيق لآخر نسخة. هسة الشرح يطلع مكتوب ويمشي وحده.</div>' : '<div class="adWarn">🔇 ما لگينا صوت عربي بموبايلك، فراح يطلع الشرح مكتوب ويمشي وحده. حتى تسمعه: إعدادات الموبايل ← اللغة ← <b>تحويل النص إلى كلام</b> ← نزّل اللغة العربية.</div>')
     + '<button type="button" class="adNext hide" id="adDone" style="display:none">يلا '+(wqOf(l.n).some(isHifz)?"نحفظ":"للوزاري")+' ←</button>');
   const W = b.querySelector(".adStage .tchW"); TTS.face = W;
@@ -561,6 +590,7 @@ function explain(l){
     else if (k==="f") h = '<div class="bk">'+esc(a)+'</div><div class="bv">'+esc(c)+'</div>';
     else if (k==="l") h = '<div class="bk">'+esc(a)+'</div><ul>'+c.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
     else if (k==="v") h = '<div class="vr">'+a.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
+    else if (k==="h") h = '<div class="dq">'+esc(a)+'</div><div class="vr">'+c.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';
     else if (k==="d") h = '<div class="dq">'+(sp[3]?'<em>⭐ مرشح</em>':'')+esc(a)+'</div><div class="da">'+esc(c)+'</div>';
     else h = '<div class="qt">'+esc(a)+'</div>';
     const el = $("adBin"); el.style.animation="none"; void el.offsetWidth; el.style.animation=""; el.innerHTML = h;
@@ -722,6 +752,7 @@ window.ADAB = {
     home();
   },
   close, back,
-  _tts: TTS
+  _tts: TTS,
+  _det: n => detailScenes(n)
 };
 })();
