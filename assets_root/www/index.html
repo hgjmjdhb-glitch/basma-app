@@ -2063,7 +2063,7 @@ async function enter(u){
       if (bd.av && !UI.avatarSet && (isPic(bd.av)||AVS.includes(bd.av))) { UI.avatar=bd.av; UI.avatarSet=true; window.saveUI(); renderAvatar(); }
       else if (UI.avatarSet && bd.av!==UI.avatar) syncAv();
     }
-    else { await setDoc(r,Object.assign({ name:u.name, day:"", n:0, total:0, week:"", wn:0, streak:0, subs:{}, days:{}, tt:0, av:UI.avatar||"tomato" }, u.gd?{gd:u.gd}:{})); mine.gd=u.gd||""; }
+    else { await setDoc(r, bNew(u.name, u.gd)); mine.gd=(u.gd==="b"||u.gd==="g")?u.gd:""; }
   } catch(e){}
   draw(); listen(); restoreRun(); renderAll(); flushPend();
   if (!UI.avatarSet) openAvPick();
@@ -2318,11 +2318,21 @@ function cityHTML(k,st,mini){
 function renderHouse(){ try{ window.toast=toast; window.confettiFx=confetti; if(window.iqRender) window.iqRender(total, user&&user.id); }catch(e){} }
 function renderAll(){ renderBoard(); renderStats(); renderBadges(); renderProfile(); renderHouse(); }
 
+// سجل جديد بالمتصدرين بقيم مضمونة تقبلها القواعد
+function bName(x){ let n=String(x||"").trim().slice(0,30); return n.length<2 ? "طالب" : n; }
+function bNew(name, gd){
+  const av=(typeof UI!=="undefined" && UI.avatar && String(UI.avatar).length<=12) ? String(UI.avatar) : "tomato";
+  return Object.assign({ name:bName(name), day:"", n:0, total:0, week:"", wn:0, streak:0, subs:{}, days:{}, tt:0, av }, (gd==="b"||gd==="g")?{gd}:{});
+}
+let pendT=null;
+function pendLater(){ clearTimeout(pendT); pendT=setTimeout(()=>{ try{ flushPend(); }catch(e){} }, 3*60*1000); }
 async function addSession(k){
   k = Math.round((k||0)*25)/25; if (!(k>0)) return;
   if (!db || !user) { ls("basma_pendm", String((+ls("basma_pendm")||0)+Math.round(k*25))); return; }
   try {
-    const r = doc(db,"board",user.id), s = await getDoc(r), d = s.exists() ? s.data() : {};
+    const r = doc(db,"board",user.id), s = await getDoc(r);
+    if (!s.exists()) await setDoc(r, bNew(user.name, mine.gd));
+    const d = s.exists() ? s.data() : bNew(user.name, mine.gd);
     const R = x => Math.round(x*25)/25;
     const n = R(d.day===today ? (d.n||0)+k : k), t = R((d.total||0)+k), wn = R(d.week===WK ? (d.wn||0)+k : k);
     let st = d.streak||0; if (d.day!==today) st = d.day===yesterday ? st+1 : 1; if (st<1) st=1;
@@ -2332,7 +2342,7 @@ async function addSession(k){
     const OKK=['name','day','n','total','week','wn','streak','best','subs','live','days','tk','tt','gd','av','fid','liar','ll','ss'], d0={};
     OKK.forEach(x=>{ if (d[x]!==undefined) d0[x]=d[x]; });
     if (d0.gd!==undefined && d0.gd!=="b" && d0.gd!=="g") delete d0.gd;
-    let nm=String(user.name||"").trim().slice(0,30); if (nm.length<2) nm="طالب";
+    const nm=bName(user.name);
     await setDoc(r, Object.assign(d0, { name:nm, day:today, n, total:t, week:WK, wn, streak:st, best:Math.max(d.best||0,st), subs, days, live:0, ss:serverTimestamp(), av:(isPic(UI.avatar)||AVS.includes(UI.avatar))?UI.avatar:"tomato" }));
     done=n; total=t; streak=st; mine.subs=subs; mine.days=days; mine.best=Math.max(mine.best,st);
     try { const h=JSON.parse(ls("basma_hist")||"{}"); h[today]=n; Object.keys(h).sort().slice(0,-120).forEach(k=>delete h[k]); ls("basma_hist",JSON.stringify(h)); } catch(e){}
@@ -2342,14 +2352,15 @@ async function addSession(k){
     if (Math.floor(t/10)>Math.floor((t-k)/10)) { toast("مبروك! وصلت المستوى "+(Math.floor(t/10)+1)); confetti(); }
     else if (done>=cfg.goal && done-k<cfg.goal) { toast("حققت هدفك اليوم!"); confetti(); }
     try { setTimeout(()=>toast("⏳ انضاف "+fmtHM(k*25)+" لمخزونك. روح ابنِ بمدن العراق 🏛️"),1600); } catch(e){}
-  } catch(e){ ls("basma_pendm", String((+ls("basma_pendm")||0)+Math.round(k*25))); toast("ما انحفظت هسة، راح تنحفظ تلقائياً بعدين"); }
+  } catch(e){ ls("basma_pendm", String((+ls("basma_pendm")||0)+Math.round(k*25))); pendLater(); toast("راح تنحفظ دراستك تلقائياً خلال دقائق"); }
 }
 async function flushPend(){
   let m=(+ls("basma_pendm")||0)+(+ls("basma_pend")||0)*25;
   if(!m||!user||!navigator.onLine) return; ls("basma_pendm",null); ls("basma_pend",null);
-  while(m>0){ const c=Math.min(m,200); m-=c; await addSession(c/25); }
+  while(m>0){ const c=Math.min(m,200); m-=c; await addSession(c/25); if (+ls("basma_pendm")>0 && m>0) { ls("basma_pendm", String((+ls("basma_pendm")||0)+m)); break; } }
 }
 window.addEventListener("online", () => { toast("رجع الإنترنت"); flushPend(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && (+ls("basma_pendm")||+ls("basma_pend"))) setTimeout(flushPend, 4000); });
 window.addEventListener("offline", () => toast("انقطع الإنترنت، المؤقت يكمل عادي"));
 function confetti(){
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -2519,7 +2530,7 @@ function start(){
   try { ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); ctx.resume && ctx.resume(); } catch(e){}
   try { if("Notification" in window && Notification.permission==="default") Notification.requestPermission(); } catch(e){}
   logEv("start",{mode,secs:left,subj:curSubj});
-  if (isF(mode) && left===secs(mode) && db && user) updateDoc(doc(db,"board",user.id),{ ss:serverTimestamp() }).catch(()=>{});
+  if (isF(mode) && left===secs(mode) && db && user) updateDoc(doc(db,"board",user.id),{ ss:serverTimestamp() }).catch(async()=>{ try{ const r=doc(db,"board",user.id); if(!(await getDoc(r)).exists()){ await setDoc(r,bNew(user.name,mine.gd)); await updateDoc(r,{ ss:serverTimestamp() }); } }catch(e){} });
   if (isF(mode)) { if (UI.voice!==false) vDelay=2800; speak("start"); }
   run(Date.now()+left*1000);
 }
