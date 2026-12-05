@@ -3,7 +3,7 @@ name: بناء التطبيق
 on:
   push:
     branches: [ main ]
-    paths-ignore: [ 'ios/**', '.github/workflows/ios.yml' ]
+    paths: [ 'app/**', 'build.gradle', 'settings.gradle', 'gradle.properties', '.github/workflows/build.yml' ]
   workflow_dispatch:
 
 permissions:

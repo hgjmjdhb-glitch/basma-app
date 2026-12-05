@@ -1,10 +1,7 @@
 name: بناء نسخة الآيفون
 
 on:
-  push:
-    branches: [ main ]
-    paths: [ 'ios/**', 'assets_root/**', '.github/workflows/ios.yml' ]
-  workflow_dispatch:
+  workflow_dispatch:   # يدوي فقط: أجهزة ماك تستهلك دقائق GitHub ×10
 
 permissions:
   contents: write
