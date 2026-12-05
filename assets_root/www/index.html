@@ -868,6 +868,7 @@ body.focusing header.hero{display:none!important}
 .hdr .who b{font-size:30px!important;font-weight:800!important;letter-spacing:-.6px;line-height:1.15}
 
 .hdr .lvl{background:var(--card)!important;color:var(--ac)!important;border:0!important;padding:8px 13px!important;font-weight:700!important;box-shadow:var(--sh1)}
+#blist li.bsep{justify-content:center;color:var(--mut);background:none!important;box-shadow:none!important;border:0!important;min-height:0;padding:2px 0;letter-spacing:4px}
 #livepill{background:var(--card);border:0;color:var(--mut);box-shadow:var(--sh1);margin-bottom:14px}
 #livepill .dot{background:#34D17A;box-shadow:0 0 8px #34D17A}
 
@@ -1858,7 +1859,7 @@ window.QLOAD=new Promise(function(res){function go(){L.forEach(function(f){var s
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, query, orderBy, limit, where, getDocs, documentId } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, query, orderBy, limit, where, getDocs, documentId, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, OAuthProvider, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import * as FC from "./firebase-config.js";
 const firebaseConfig = FC.firebaseConfig, VAPID = FC.vapidKey || "";
@@ -2116,8 +2117,16 @@ async function pull(force){
   try {
     const B=collection(db,"board"), onTimer=!$("vTimer").classList.contains("hide")||!$("vLead").classList.contains("hide");
     const qs=[getDocs(query(B,where("live",">",t),limit(25)))];
-    if (onTimer) qs.push(getDocs(lb==="day" ? query(B,where("day","==",today),limit(15)) : lb==="week" ? query(B,where("week","==",WK),limit(15)) : query(B,orderBy("total","desc"),limit(10))));
+    if (onTimer) {
+      const top = lb==="day" ? query(B,where("day","==",today),orderBy("n","desc"),limit(20))
+                : lb==="week" ? query(B,where("week","==",WK),orderBy("wn","desc"),limit(20))
+                : query(B,orderBy("total","desc"),limit(20));
+      const old = lb==="day" ? query(B,where("day","==",today),limit(30)) : lb==="week" ? query(B,where("week","==",WK),limit(30)) : null;
+      qs.push(getDocs(top).catch(e => old ? getDocs(old) : Promise.reject(e)));   // إذا الفهرس بعده ما انسوّى بـ Firebase
+      qs.push(getDocs(query(B,where(documentId(),"==",user.id))));               // الطالب نفسه دائماً
+    }
     const res=await Promise.all(qs);
+    if (onTimer) myRank(B);
     M.forEach(r=>{ r.live=(liveOn&&user&&r.id===user.id)?r.live:0; });
     res.forEach(sn=>sn.forEach(d=>{ const o=M.get(d.id), x={id:d.id,...d.data()}; if(liveOn&&user&&d.id===user.id&&o&&o.live>x.live) x.live=o.live; M.set(d.id,x); }));
     rows=[...M.values()]; renderBoard();
@@ -2144,8 +2153,19 @@ async function pullLive(){
 }
 setInterval(()=>{ if(curView==="timer"||curView==="lead") pullLive(); }, 60*1000);
 const val = r => lb==="day" ? (r.day===today ? r.n||0 : 0) : lb==="week" ? (r.week===WK ? r.wn||0 : 0) : lb==="pts" ? pts(r) : (r.total||0);
+let rkCache={};
+async function myRank(B){
+  try{
+    const me=M.get(user.id), v=me?val(me):0, k=lb+"|"+today+"|"+WK;
+    if(!(v>0) || lb==="pts"){ rkCache[k]=null; return; }
+    const q = lb==="day" ? query(B,where("day","==",today),where("n",">",v),orderBy("n","desc"))
+            : lb==="week" ? query(B,where("week","==",WK),where("wn",">",v),orderBy("wn","desc"))
+            : query(B,where("total",">",v));
+    const c=await getCountFromServer(q); rkCache[k]={v, r:c.data().count+1}; renderBoard();
+  }catch(e){}
+}
 function renderBoard(){
-  const list = rows.map(r=>({r,v:val(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,20);
+  const all = rows.map(r=>({r,v:val(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v), list = all.slice(0,20);
   const ol = $("blist"); ol.textContent = "";
   $("bst").textContent = list.length ? "" : "ما أحد درس بعد، كون الأول!";
   list.forEach((x,i) => {
@@ -2158,6 +2178,20 @@ function renderBoard(){
     li.onclick = () => openProfile(x.r.id, x.r);
     li.append(a,av,n,c,go); ol.appendChild(li);
   });
+  // الطالب خارج أول ٢٠: يطلع اسمه وترتيبه الحقيقي آخر القائمة
+  if (user && !list.some(x=>x.r.id===user.id)) {
+    const me=M.get(user.id), v=me?val(me):0;
+    if (v>0) {
+      const ck=rkCache[lb+"|"+today+"|"+WK], rk = ck && ck.v===v ? ck.r : (all.findIndex(x=>x.r.id===user.id)+1 || "…");
+      const sep=document.createElement("li"); sep.className="bsep"; sep.textContent="⋯"; ol.appendChild(sep);
+      const li=document.createElement("li"); li.className="me";
+      const a=document.createElement("span"); a.className="rk"; a.textContent=String(rk);
+      const av=document.createElement("span"); av.className="fav sm"; setAv(av, me.av||UI.avatar);
+      const n=document.createElement("span"); n.className="nm"; n.textContent=(me.name||user.name)+" (أنت)";
+      const c=document.createElement("b"); c.textContent = lb==="pts" ? Math.round(v) : fmtHM(v*25);
+      li.onclick=()=>openProfile(user.id, me); li.append(a,av,n,c); ol.appendChild(li);
+    }
+  }
   // يدرسون الآن
   const now=Date.now(), L=rows.filter(r=>r.live>now).map(r=>r.name+((user&&r.id===user.id)?" (أنت)":""));
   const lp=$("livepill"); lp.textContent = ""; { const dt=document.createElement("span"); dt.className="dot"; lp.append(dt, L.length ? L.length+" يدرسون الآن" : "ما أحد يدرس هسة"); } lp.classList.toggle("on", L.length>0);
@@ -2295,7 +2329,11 @@ async function addSession(k){
     const subs = Object.assign({}, d.subs||{}); subs[curSubj] = R((subs[curSubj]||0)+k);
     const days = Object.assign({}, d.days||{}); days[today] = n;
     Object.keys(days).sort().slice(0,-14).forEach(k => delete days[k]);
-    await setDoc(r, Object.assign({}, d, { name:user.name, day:today, n, total:t, week:WK, wn, streak:st, best:Math.max(d.best||0,st), subs, days, live:0, ss:serverTimestamp(), av:(isPic(UI.avatar)||AVS.includes(UI.avatar))?UI.avatar:"tomato" }));
+    const OKK=['name','day','n','total','week','wn','streak','best','subs','live','days','tk','tt','gd','av','fid','liar','ll','ss'], d0={};
+    OKK.forEach(x=>{ if (d[x]!==undefined) d0[x]=d[x]; });
+    if (d0.gd!==undefined && d0.gd!=="b" && d0.gd!=="g") delete d0.gd;
+    let nm=String(user.name||"").trim().slice(0,30); if (nm.length<2) nm="طالب";
+    await setDoc(r, Object.assign(d0, { name:nm, day:today, n, total:t, week:WK, wn, streak:st, best:Math.max(d.best||0,st), subs, days, live:0, ss:serverTimestamp(), av:(isPic(UI.avatar)||AVS.includes(UI.avatar))?UI.avatar:"tomato" }));
     done=n; total=t; streak=st; mine.subs=subs; mine.days=days; mine.best=Math.max(mine.best,st);
     try { const h=JSON.parse(ls("basma_hist")||"{}"); h[today]=n; Object.keys(h).sort().slice(0,-120).forEach(k=>delete h[k]); ls("basma_hist",JSON.stringify(h)); } catch(e){}
     try{ const me=M.get(user.id)||{id:user.id}; M.set(user.id,Object.assign({},me,{id:user.id,name:user.name,day:today,n,total:t,week:WK,wn,streak:st,subs,av:(isPic(UI.avatar)||AVS.includes(UI.avatar))?UI.avatar:"tomato"})); rows=[...M.values()]; }catch(e){}
