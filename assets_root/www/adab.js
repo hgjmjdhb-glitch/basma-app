@@ -114,9 +114,11 @@ const TTS = {
       if (this.ac && this.ac.state === "suspended") this.ac.resume();
     } catch(e){}
   },
-  url(t){ return TTS_URL+"?v="+(tk==="f"?"f":"m")+"&t="+encodeURIComponent(t); },
+  iq:false,
+  url(t){ return TTS_URL+"?v="+(tk==="f"?"f":"m")+(this.iq?"&d=iq":"")+"&t="+encodeURIComponent(t); },
+  info(){ if (this._info) return this._info; this._info = fetch(TTS_URL+"/info").then(r=>r.json()).then(j=>{ this.iq = !!(j && j.iq); }).catch(()=>{}); return this._info; },
   fetchBlob(t){
-    const k = (tk==="f"?"f":"m")+"|"+t;
+    const k = (tk==="f"?"f":"m")+(this.iq?"q":"")+"|"+t;
     if (this.blobs.has(k)) return this.blobs.get(k);
     const p = fetch(this.url(t)).then(r => { if (!r.ok || !/audio/.test(r.headers.get("content-type")||"")) throw new Error("tts "+r.status); return r.blob(); })
       .then(b => URL.createObjectURL(b));
@@ -435,6 +437,8 @@ function explain(l){
     + (TTS.useCloud() || (TTS.ok && !TTS.natFail) ? "" : (window.BasmaNative && !BasmaNative.speak) ? '<div class="adWarn">🔇 حتى تسمع صوت الأستاذ، حدّث التطبيق لآخر نسخة. هسة الشرح يطلع مكتوب ويمشي وحده.</div>' : '<div class="adWarn">🔇 ما لگينا صوت عربي بموبايلك، فراح يطلع الشرح مكتوب ويمشي وحده. حتى تسمعه: إعدادات الموبايل ← اللغة ← <b>تحويل النص إلى كلام</b> ← نزّل اللغة العربية.</div>')
     + '<button type="button" class="adNext hide" id="adDone" style="display:none">يلا '+(wqOf(l.n).some(isHifz)?"نحفظ":"للوزاري")+' ←</button>');
   const W = b.querySelector(".adStage .tchW"); TTS.face = W;
+  const IQT = window.ADAB_IQ && window.ADAB_IQ[l.n];
+  const say = j => (TTS.iq && IQT && IQT[j]) || sc[j].s;
   function board(sp){
     const [k,a,c] = sp; let h = "";
     if (k==="t") h = '<div class="bt">'+esc(a)+'</div>'+(c?'<div class="bs">'+esc(c)+'</div>':"");
@@ -450,12 +454,12 @@ function explain(l){
     if (!alive) return;
     playing = true; $("adPP").textContent = "⏸";
     while (alive && playing && i < sc.length) {
-      const S = sc[i], parts = chunks(S.s);
+      const S = sc[i], parts = chunks(say(i));
       if (ci === 0) { board(S.b); dots(); W.classList.add("point"); setTimeout(()=>W.classList.remove("point"), 1400); }
       for (; ci < parts.length; ci++) {
         if (!alive || !playing) return;
         sub(parts, ci); W.classList.add("talk");
-        const nx = parts[ci+1] || (sc[i+1] && chunks(sc[i+1].s)[0]); if (nx) TTS.prefetch(nx);
+        const nx = parts[ci+1] || (sc[i+1] && chunks(say(i+1))[0]); if (nx) TTS.prefetch(nx);
         const ok = await TTS.say(parts[ci]);
         W.classList.remove("talk");
         if (!ok || !alive || !playing) return;
@@ -470,10 +474,10 @@ function explain(l){
     }
   }
   function pause(){ playing = false; TTS.stop(); W.classList.remove("talk"); const pp=$("adPP"); if(pp) pp.textContent = "▶"; }
-  function go(k){ pause(); i = Math.max(0, Math.min(sc.length-1, k)); ci = 0; board(sc[i].b); dots(); sub(chunks(sc[i].s), -1); run(); }
+  function go(k){ pause(); i = Math.max(0, Math.min(sc.length-1, k)); ci = 0; board(sc[i].b); dots(); sub(chunks(say(i)), -1); run(); }
   play = { stop(){ alive = false; pause(); }, pause };
-  board(sc[0].b); dots(); sub(chunks(sc[0].s), -1);
-  TTS.prefetch(chunks(sc[0].s)[0]);
+  board(sc[0].b); dots(); sub(chunks(say(0)), -1);
+  TTS.prefetch(chunks(say(0))[0]);
   $("adGo").onclick = () => { TTS.unlock(); $("adGo").remove(); started = true; run(); };
   $("adPP").onclick = () => { if ($("adGo")) { $("adGo").remove(); started = true; } if (playing) pause(); else { if (i >= sc.length) { i = 0; ci = 0; } run(); } };
   $("adNx").onclick = () => { if ($("adGo")) $("adGo").remove(); go(i+1); };
@@ -587,7 +591,7 @@ window.ADAB = {
   isOpen:false,
   open(){
     if (this.isOpen) return;
-    this.isOpen = true; TTS.init(); mount();
+    this.isOpen = true; TTS.init(); TTS.info(); mount();
     document.addEventListener("visibilitychange", onVis);
     try{ history.pushState({ad:1}, ""); }catch(e){}
     if (!tk) pick(); else home();
