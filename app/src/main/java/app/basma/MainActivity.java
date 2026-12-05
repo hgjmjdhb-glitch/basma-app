@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.View;
@@ -49,6 +52,38 @@ public class MainActivity extends AppCompatActivity {
     static final String HOST = "lucky-firefly-19aa.hgjmjdhb.workers.dev";
     static final String HOME = "https://" + HOST + "/index.html";
     private WebView web;
+    // ---- القراءة بالصوت (الأستاذ بقسم الأدب) ----
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+    private String[] ttsPending = null;
+
+    private void ttsInit() {
+        if (tts != null) return;
+        tts = new TextToSpeech(this, st -> {
+            if (st == TextToSpeech.SUCCESS) {
+                int r = tts.setLanguage(new Locale("ar"));
+                ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+            String[] p = ttsPending; ttsPending = null;
+            if (p != null) runOnUiThread(() -> ttsSpeak(p[0], p[1], p[2]));
+        });
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { ttsEv(id, "start"); }
+            @Override public void onDone(String id) { ttsEv(id, "done"); }
+            @Override public void onError(String id) { ttsEv(id, "err"); }
+            @Override public void onStop(String id, boolean interrupted) { ttsEv(id, "done"); }
+        });
+    }
+    private void ttsEv(String id, String ev) {
+        final String safe = id == null ? "0" : id.replaceAll("[^0-9]", "");
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__ttsEv&&window.__ttsEv('" + safe + "','" + ev + "')", null); });
+    }
+    private void ttsSpeak(String id, String text, String rate) {
+        if (tts == null) { ttsPending = new String[]{id, text, rate}; ttsInit(); return; }
+        if (!ttsReady) { ttsEv(id, "err"); return; }
+        try { tts.setSpeechRate(Math.max(0.5f, Math.min(2f, Float.parseFloat(rate) * 0.95f))); } catch (Exception ignored) {}
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id);
+    }
 
     static final Map<String, String> MIME = new HashMap<>();
     static {
@@ -85,6 +120,7 @@ public class MainActivity extends AppCompatActivity {
         s.setUserAgentString(s.getUserAgentString() + " BasmaApp/10");
 
         web.addJavascriptInterface(new Bridge(), "BasmaNative");
+        ttsInit();
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -208,6 +244,12 @@ public class MainActivity extends AppCompatActivity {
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
 
+    @Override
+    protected void onDestroy() {
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        super.onDestroy();
+    }
+
     class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
         @JavascriptInterface public String version() { return "10.0 · " + Updater.currentVersion(MainActivity.this); }
@@ -223,5 +265,9 @@ public class MainActivity extends AppCompatActivity {
         /** تسجيل الدخول بجوجل الأصلي: يطلع نافذة اختيار الحساب، ويرجع التوكن للموقع */
         @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::doGoogle); }
         @JavascriptInterface public void keepScreenOn(boolean on) { runOnUiThread(() -> web.setKeepScreenOn(on)); }
+        /** يقرا النص بصوت عربي من محرك الموبايل، ويبلّغ الموقع عبر window.__ttsEv(id, "start"|"done"|"err") */
+        @JavascriptInterface public void speak(String id, String text, String rate) { runOnUiThread(() -> ttsSpeak(id, text, rate)); }
+        @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
+        @JavascriptInterface public boolean ttsOk() { return ttsReady; }
     }
 }
