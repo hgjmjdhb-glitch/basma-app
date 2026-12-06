@@ -291,7 +291,7 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
  /* المراحل */
  h+='<div class="iq2H"><h4>مراحل البناء</h4><small>'+ar(b.length)+' من '+ar(c.parts.length)+' · درست '+hm(st.earned)+'</small></div><div class="iq2St">'+c.parts.map(function(x,n){var on=b.indexOf(x[0])>=0,can=w>=x[2]*60;
    return '<button type="button" class="iq2Row'+(on?" done":can?" can":" lock")+(st.sel===x[0]?" sel":"")+'" data-b="'+x[0]+'"><span class="qDt">'+(on?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':ar(n+1))+'</span><span class="qNm"><b>'+x[1]+'</b><small>'+(on?"انبنى ✓":ar(x[2])+" ساعة دراسة")+'</small></span>'+(on?'':can?'<span class="qGo">ابنِ</span>':'<span class="qLk">'+hm(x[2]*60-w)+'</span>')+'</button>';}).join("")+'</div>';
- h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div>'+(dk?'<div class="iq2Dock">'+dk+'</div>':'')+'</div>';
+ h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div>'+'</div>';
  T.innerHTML=h; st.fresh=null;
  var car=document.getElementById("iq2Car"),on=car&&car.querySelector(".on");if(on)try{car.scrollLeft=on.offsetLeft-car.clientWidth/2+on.clientWidth/2}catch(e){}
  T.querySelectorAll("[data-sg]").forEach(function(btn){btn.onclick=function(){SEG=btn.dataset.sg;render();}});
