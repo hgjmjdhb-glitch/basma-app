@@ -111,6 +111,12 @@ function pdf(imgs){var enc=new TextEncoder(),parts=[],off=0,xref=[],n=2+imgs.len
  var xo=off;w("xref\n0 "+(n+1)+"\n0000000000 65535 f \n");for(var i=1;i<=n;i++)w(("000000000"+xref[i]).slice(-10)+" 00000 n \n");
  w("trailer\n<< /Size "+(n+1)+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF");
  return new Blob(parts,{type:"application/pdf"});}
+/* أدوات مشتركة لدفتر الأخطاء */
+async function saveBlob(blob,name,msg,title){
+  var file=null;try{file=new File([blob],name,{type:"application/pdf"})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:title||name});return "ok";}catch(e){if(e&&e.name==="AbortError")return "abort";}}
+  var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);return "dl";}
+window.nbKit={pdf:pdf,TH:TH,deco:deco,wrap:wrap,PW:PW,PH:PH,FONT:FONT,save:saveBlob,theme:function(){load();return D.theme},setTheme:function(k){load();D.theme=k;save();try{applyTh()}catch(e){}}};
 window.nbPdfBlob=function(keys){return pdf(keys.map(function(k,i){return page(k,i+1,keys.length)}));};
 
 $("nbPdfB").onclick=async function(){var r=$("nbRange").value,keys=[];

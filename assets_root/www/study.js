@@ -1565,6 +1565,7 @@ function quick(l){
       let s;
       if (o.ok) { score++; vib(15); s = praise[Math.floor(Math.random()*praise.length)]; W.classList.add("cheer"); setTimeout(()=>W.classList.remove("cheer"),1000); }
       else { btn.classList.add("no"); vib([30,40,30]); s = "لا، الجواب الصحيح: "+right.t; }
+      try { window.elAns && window.elAns({q:q.q,o:q.o.map(z=>z.t),a:q.o.findIndex(z=>z.ok),e:q.e||""}, o.ok, {sub:C.id==="isl"?"التربية الإسلامية":"اللغة العربية",src:(C.id==="isl"?"ادرس إسلامية":"ادرس أدب")+" · "+(l.t||""),my:o.t}); } catch(e){}
       $("stSay").textContent = s;
       if (q.e) $("stEx").innerHTML = '<div class="ex">💡 '+esc(q.e)+'</div>';
       $("stQn").style.display = "flex";
