@@ -268,6 +268,8 @@ function photo(k,pc,fresh,mini){return "";var P=PH[k];if(!P||!P.src)return "";va
   (pc>0&&pc<100?'<div class="pl" style="top:'+top+'%"></div>':'')+(pc<100?'<div class="pgr"></div>':'')+
   (!mini?'<a class="pcr" href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(P.file||"")+'" target="_blank" rel="noopener">📷 '+(P.cr||"Wikimedia Commons")+'</a>':'')+'</div>';}
 var SEG=null;
+function hmA(m){return ar(hm(m));}
+function hrs(n){return n===1?"ساعة وحدة":n===2?"ساعتين":n<=10?ar(n)+" ساعات":ar(n)+" ساعة";}
 function ar(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
 function render(){var T=document.getElementById("cityT"),P=document.getElementById("cityP");if(!T)return;
  var k=st.cur,c=C[k],b=built(k),w=wallet(),pc=pct(k),world=!!WORLD[k];if(SEG===null)SEG=world?"w":"i";
@@ -280,17 +282,17 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
    return '<button type="button" data-c="'+x+'" class="iq2Cd'+(x===k?" on":"")+(q>=100?" full":"")+'"><span class="qSc">'+scene(x,"t",null,true)+'</span><span class="qSh"></span><span class="qTx"><b>'+C[x].n+'</b><small>'+(q>=100?"✓ اكتمل":q?ar(q)+"٪ مبني":"ما بديت")+'</small></span><span class="qRb"><i style="width:'+q+'%"></i></span></button>';}).join("")+'</div>';
  /* الهيرو */
  h+='<section class="iq2Hero'+(b.length?"":" bp")+'" id="iqStage"><div class="qSc">'+scene(k,"m",st.fresh)+'</div><span class="qVg"></span>'+
-   '<div class="qTp"><span class="qCh qWl">⏳ مخزونك <b>'+hm(w)+'</b></span><span class="qCh">'+(world?"🌍 "+(c.city||"العالم"):"🇮🇶 العراق")+'</span>'+(pc>=100?'<span class="qCh qGd">🏆 اكتمل</span>':(!b.length?'<span class="qCh qBl">📐 مخطط البناء</span>':''))+'</div>'+
+   '<div class="qTp"><span class="qCh qWl">⏳ مخزونك <b>'+hmA(w)+'</b></span><span class="qCh">'+(world?"🌍 "+(c.city||"العالم"):"🇮🇶 العراق")+'</span>'+(pc>=100?'<span class="qCh qGd">🏆 اكتمل</span>':(!b.length?'<span class="qCh qBl">📐 مخطط البناء</span>':''))+'</div>'+
    '<div class="qOv"><small>'+c.era+'</small><h2>'+c.n+'</h2><div class="qPr"><span class="qBr"><i style="width:'+pc+'%"></i></span><b>'+ar(pc)+'٪</b></div></div></section>';
  /* زر البناء — ثابت بالأسفل دايماً */
  var dk='';
  if(pc<100&&nextP){var need=nextP[2]*60,cn=w>=need;
    dk=cn?'<button type="button" class="iq2Cta" data-b="'+nextP[0]+'"><span class="qIc">🏗️</span><span class="qT"><small>جاهز'+(canN>1?' · وعندك '+ar(canN-1)+' أجزاء ثانية':'')+'</small><b>ابنِ «'+nextP[1]+'»</b></span><em>'+ar(nextP[2])+' س</em></button>'
-     :'<div class="iq2Need"><span class="qIc">🔒</span><span class="qT"><small>الجزء الجاي: <b>'+nextP[1]+'</b></small><span class="qBr"><i style="width:'+Math.min(100,Math.round(w/need*100))+'%"></i></span><small>باقيلك <b>'+hm(need-w)+'</b> دراسة</small></span></div>';
+     :'<div class="iq2Need"><span class="qIc">🔒</span><span class="qT"><small>الجزء الجاي: <b>'+nextP[1]+'</b></small><span class="qBr"><i style="width:'+Math.min(100,Math.round(w/need*100))+'%"></i></span><small>باقيلك <b>'+hmA(need-w)+'</b> دراسة</small></span></div>';
  } else if(pc>=100) dk='<div class="iq2Fin"><b>🏆 كملت '+c.n+'!</b><small>اختار معلم ثاني من فوق.</small></div>';
  /* المراحل */
- h+='<div class="iq2H"><h4>مراحل البناء</h4><small>'+ar(b.length)+' من '+ar(c.parts.length)+' · درست '+hm(st.earned)+'</small></div><div class="iq2St">'+c.parts.map(function(x,n){var on=b.indexOf(x[0])>=0,can=w>=x[2]*60;
-   return '<button type="button" class="iq2Row'+(on?" done":can?" can":" lock")+(st.sel===x[0]?" sel":"")+'" data-b="'+x[0]+'"><span class="qDt">'+(on?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':ar(n+1))+'</span><span class="qNm"><b>'+x[1]+'</b><small>'+(on?"انبنى ✓":ar(x[2])+" ساعة دراسة")+'</small></span>'+(on?'':can?'<span class="qGo">ابنِ</span>':'<span class="qLk">'+hm(x[2]*60-w)+'</span>')+'</button>';}).join("")+'</div>';
+ h+='<div class="iq2H"><h4>مراحل البناء</h4><small>'+ar(b.length)+' من '+ar(c.parts.length)+' · درست '+hmA(st.earned)+'</small></div><div class="iq2St">'+c.parts.map(function(x,n){var on=b.indexOf(x[0])>=0,can=w>=x[2]*60;
+   return '<button type="button" class="iq2Row'+(on?" done":can?" can":" lock")+(st.sel===x[0]?" sel":"")+'" data-b="'+x[0]+'"><span class="qDt">'+(on?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':ar(n+1))+'</span><span class="qNm"><b>'+x[1]+'</b><small>'+(on?"انبنى ✓":hrs(x[2])+" دراسة")+'</small></span>'+(on?'':can?'<span class="qGo">ابنِ</span>':'<span class="qLk">'+hmA(x[2]*60-w)+'</span>')+'</button>';}).join("")+'</div>';
  h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div>'+'</div>';
  T.innerHTML=h; st.fresh=null;
  var car=document.getElementById("iq2Car"),on=car&&car.querySelector(".on");if(on)try{car.scrollLeft=on.offsetLeft-car.clientWidth/2+on.clientWidth/2}catch(e){}
@@ -298,12 +300,12 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
  T.querySelectorAll("[data-c]").forEach(function(btn){btn.onclick=function(){st.cur=btn.dataset.c;st.sel=null;save();render();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}});
  T.querySelectorAll("[data-b]").forEach(function(btn){btn.onclick=function(){var id=btn.dataset.b,x=c.parts.find(function(z){return z[0]===id});if(!x)return;
    if(b.indexOf(id)>=0){st.sel=id;render();setTimeout(function(){st.sel=null;render();},1200);return;}
-   if(wallet()<x[2]*60){st.sel=id;render();setTimeout(function(){st.sel=null;render();},1200);if(typeof window.toast==="function")window.toast("تحتاج "+hm(x[2]*60-wallet())+" دراسة بعد حتى تبني «"+x[1]+"»");return;}
+   if(wallet()<x[2]*60){st.sel=id;render();setTimeout(function(){st.sel=null;render();},1200);if(typeof window.toast==="function")window.toast("تحتاج "+hmA(x[2]*60-wallet())+" دراسة بعد حتى تبني «"+x[1]+"»");return;}
    st.prev=pct(k);st.b[k]=b.concat([id]);save();st.fresh=id;render();st.prev=null;try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}
    var s=document.getElementById("iqStage");if(s)s.scrollIntoView({behavior:"smooth",block:"center"});
    if(pct(k)>=100){if(typeof window.toast==="function")window.toast("🎉 كملت بناء "+c.n+"!");if(window.confettiFx)confettiFx();}else if(typeof window.toast==="function")window.toast("🏗️ انبنى: "+x[1]);
  }});
- if(P){P.innerHTML='<button type="button" class="iq2Mini" id="iqGo"><span class="qSc">'+scene(k,"p")+'</span><span class="qVg"></span><span class="qTp"><span class="qCh">🏛️ معالم العراق والعالم</span></span><span class="qOv"><span><small>'+(canN?"تگدر تبني "+ar(canN)+" أجزاء هسة":"مخزونك "+hm(w))+'</small><b>'+c.n+'</b></span><em>'+ar(pc)+'٪</em></span><span class="qBr"><i style="width:'+pc+'%"></i></span></button>';
+ if(P){P.innerHTML='<button type="button" class="iq2Mini" id="iqGo"><span class="qSc">'+scene(k,"p")+'</span><span class="qVg"></span><span class="qTp"><span class="qCh">🏛️ معالم العراق والعالم</span></span><span class="qOv"><span><small>'+(canN?"تگدر تبني "+ar(canN)+" أجزاء هسة":"مخزونك "+hmA(w))+'</small><b>'+c.n+'</b></span><em>'+ar(pc)+'٪</em></span><span class="qBr"><i style="width:'+pc+'%"></i></span></button>';
   var g=document.getElementById("iqGo");if(g)g.onclick=function(){if(window.bkOpen)window.bkOpen("cityT","معالم العراق والعالم");};}
 }
 (function(){var st2=document.createElement("style");st2.textContent=`
