@@ -65,7 +65,6 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
 #pwOv .pwR button{border:0;border-radius:14px;width:52px;background:var(--tone);font-size:22px}
 #pwOv .pwN{display:block;color:var(--mut);font-size:12px;margin:6px 2px 12px}
 #pwOv .pwGo{width:100%;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:700;background:var(--ac);color:var(--onac)}
-#pwOv .pwErr{margin-top:12px;text-align:center;font-weight:700;color:var(--red,#E5484D);font-size:14px}
 #pwOv .pwOk{margin-top:12px;text-align:center;font-weight:700;color:var(--grn,#2EA866)}
 #pwOv .pwA{display:flex;gap:8px;margin-top:10px}#pwOv .pwA button{flex:1;border:0;border-radius:14px;padding:12px;font-weight:700;background:var(--tone);color:var(--tx)}
 </style>
@@ -253,7 +252,7 @@ async function pwOpen(r){
   o=document.createElement("div"); o.id="pwOv";
   o.innerHTML='<div class="pwBox"><div class="pwH"><b>🔑 كلمة مرور '+esc(r.name)+'</b><button type="button" class="pwX" aria-label="إغلاق">✕</button></div>'+
     '<div class="pwI" id="pwInfo">⏳ جاري جلب معلومات الحساب…</div>'+
-    '<label>كلمة المرور الجديدة</label><div class="pwR"><input id="pwIn" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+pwGen()+'"><button type="button" id="pwGen" title="ولّد وحدة">🎲</button></div>'+
+    '<label>كلمة المرور الجديدة</label><div class="pwR"><input id="pwIn" dir="ltr" autocomplete="off" spellcheck="false" value="'+pwGen()+'"><button type="button" id="pwGen" title="ولّد وحدة">🎲</button></div>'+
     '<small class="pwN">٦ حروف أو أكثر. بعد التغيير ابعثها للطالب، وهو يگدر يغيّرها بعدين.</small>'+
     '<button type="button" class="pwGo" id="pwGo">غيّر كلمة المرور</button><div id="pwDone"></div></div>';
   document.body.appendChild(o);
@@ -262,15 +261,10 @@ async function pwOpen(r){
   let email="";
   try{ const u=await pnCall("/admin/user",{uid:r.id}); if(u.error) throw new Error(u.error); email=u.email||"";
     const g=(u.prov||[]).includes("google.com"), pw=(u.prov||[]).includes("password");
-    $("pwInfo").innerHTML='📧 <b dir="ltr">'+esc(email||"—")+'</b><br>'+(g&&!pw?'🟢 هذا الطالب يدخل بزر <b>Google</b>، يعني ما عنده كلمة مرور حتى ينساها. خليه يدوس «الدخول بـ Google» ويختار نفس الإيميل.':(pw?'يدخل بالإيميل وكلمة المرور':''))+(u.last?'<br><span style="color:var(--mut)">آخر دخول: '+new Date(u.last).toLocaleString("ar-IQ")+'</span>':'')+(u.disabled?'<br>⛔ الحساب موقوف':'');
-    if(g&&!pw){ ["pwIn","pwGen","pwGo"].forEach(i=>{ const x=$(i); if(x) x.closest(".pwR")?x.closest(".pwR").style.display="none":x.style.display="none"; }); o.querySelector("label").style.display="none"; o.querySelector(".pwN").style.display="none"; }
+    $("pwInfo").innerHTML='📧 <b dir="ltr">'+esc(email||"—")+'</b><br>'+(g&&!pw?'⚠️ هذا الطالب يدخل بحساب Google، ما يحتاج كلمة مرور (إذا غيرتها يگدر يدخل بالإيميل وكلمة المرور هم).':(pw?'يدخل بالإيميل وكلمة المرور':''))+(u.last?'<br><span style="color:var(--mut)">آخر دخول: '+new Date(u.last).toLocaleString("ar-IQ")+'</span>':'')+(u.disabled?'<br>⛔ الحساب موقوف':'');
   }catch(e){ $("pwInfo").innerHTML='⚠️ ما گدرت أجيب الحساب: '+esc(e.message||e)+'<br><span style="color:var(--mut)">تأكد إنك حدّثت كود سيرفر الإشعارات (push-worker.js) بـ Cloudflare.</span>'; }
-  let armed=0;
-  $("pwIn").oninput=()=>{ armed=0; $("pwGo").textContent="غيّر كلمة المرور"; $("pwDone").innerHTML=""; };
-  $("pwIn").onkeydown=e=>{ if(e.key==="Enter") $("pwGo").click(); };
-  $("pwGo").onclick=async()=>{ const pw=$("pwIn").value.trim();
-    if(pw.length<6){ $("pwDone").innerHTML='<div class="pwErr">كلمة المرور لازم ٦ حروف أو أكثر (هسة '+pw.length+')</div>'; $("pwIn").focus(); return; }
-    if(Date.now()-armed>5000){ armed=Date.now(); $("pwGo").textContent="أكيد؟ دوس مرة ثانية ✓"; $("pwDone").innerHTML='<div class="pwN" style="text-align:center">راح تصير كلمة المرور: <b dir="ltr">'+esc(pw)+'</b></div>'; return; }
+  $("pwGo").onclick=async()=>{ const pw=$("pwIn").value.trim(); if(pw.length<6) return alert("كلمة المرور لازم ٦ حروف أو أكثر");
+    if(!confirm("تغيّر كلمة مرور "+r.name+" إلى: "+pw+" ؟")) return;
     $("pwGo").disabled=true; $("pwGo").textContent="⏳ جاري التغيير…";
     try{ const j=await pnCall("/admin/setpw",{uid:r.id,pw}); if(j.error) throw new Error(j.error);
       const msg="هلا "+r.name+" 👋\nكلمة مرورك الجديدة بتطبيق بصمة السادس:\n📧 "+(j.email||email)+"\n🔑 "+pw+"\nتگدر تدخل بيها هسة.";
@@ -278,7 +272,7 @@ async function pwOpen(r){
       $("pwWa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
       $("pwCp").onclick=async()=>{ try{ await navigator.clipboard.writeText(msg); $("pwCp").textContent="✓ اننسخ"; }catch(e){ prompt("انسخ:",msg); } };
       $("pwGo").textContent="تم ✓";
-    }catch(e){ armed=0; $("pwGo").disabled=false; $("pwGo").textContent="غيّر كلمة المرور"; $("pwDone").innerHTML='<div class="pwErr">❌ ما تغيّرت: '+esc(e.message||e)+'</div>'; } };
+    }catch(e){ $("pwGo").disabled=false; $("pwGo").textContent="غيّر كلمة المرور"; alert("ما تغيّرت: "+(e.message||e)); } };
 }
 const pnUrl=()=>(localStorage.getItem("basma_push_url")||"").replace(/\/+$/,"");
 $("pnUrl").value=pnUrl(); $("pnUrl").onchange=()=>localStorage.setItem("basma_push_url",$("pnUrl").value.trim());
