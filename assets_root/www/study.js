@@ -82,7 +82,7 @@ const TTS_URL = "https://basma-push.hgjmjdhb.workers.dev/tts";
 const SILENT = "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq";
 const TTS = {
   mode:"", ok:false, voice:null, rate:1, seq:0, timer:null,
-  cloud:true, cloudFail:0, au:null, ac:null, an:null, buf:null, face:null, raf:0, blobs:new Map(),
+  cloud:true, cloudFail:0, err:"", au:null, ac:null, an:null, buf:null, face:null, raf:0, blobs:new Map(),
   unlock(){
     try {
       if (!this.au) { this.au = new Audio(); this.au.preload = "auto"; this.au.setAttribute("playsinline",""); }
@@ -107,6 +107,12 @@ const TTS = {
   },
   prefetch(t){ if (t && t[0] !== "﴿" && this.useCloud()) this.fetchBlob(spk(t)).catch(()=>{}); },
   useCloud(){ return this.cloud && this.cloudFail < 3 && navigator.onLine !== false; },
+  // رسالة واضحة إذا الصوت ما اشتغل، وتنشال أول ما يرجع يشتغل
+  hint(){ const h = document.getElementById("stNoV"); if (!h) return;
+    const bad = !(this.ok && !this.natFail) && (!!this.err || !this.useCloud());
+    h.style.display = bad ? "" : "none";
+    if (bad) h.innerHTML = '🔇 الصوت ما اشتغل'+(this.err ? ' <small style="opacity:.7">('+this.err+')</small>' : '')+'<br>تأكد من النت ودوس ▶ حتى نجرب مرة ثانية. لحد ذاك الشرح يمشي مكتوب.'; },
+  retry(){ if (this.cloudFail >= 3) { this.cloudFail = 0; this.err = ""; } this.hint(); },
   lip(on){
     const W = this.face; cancelAnimationFrame(this.raf);
     if (!W) return;
@@ -131,9 +137,9 @@ const TTS = {
       const a = this.au; let fin = false;
       const end = ok => { if (fin) return; fin = true; a.onended = a.onerror = null; this.lip(false); res(ok); };
       a.onended = () => end(id === this.seq);
-      a.onerror = () => { this.cloudFail++; end(null); };
+      a.onerror = () => { this.cloudFail++; this.err = "تشغيل الصوت"; end(null); };
       a.src = u; a.playbackRate = this.rate; try{ a.preservesPitch = true; }catch(e){}
-      const p = a.play(); if (p && p.catch) p.catch(() => { this.cloudFail++; end(null); });
+      const p = a.play(); if (p && p.catch) p.catch(e => { this.cloudFail++; this.err = "الجهاز منع تشغيل الصوت"+(e&&e.name?" ("+e.name+")":""); end(null); });
       this.lip(true);
       this._end = end;
     });
@@ -155,8 +161,8 @@ const TTS = {
     text = spk(text);
     const id = ++this.seq;
     if (this.useCloud()) {
-      return this.sayCloud(text, id).then(r => r === null ? (this.seq === id ? this.sayLocal(text, ++this.seq) : false) : r)
-        .catch(() => { this.cloudFail++; return this.seq === id ? this.sayLocal(text, ++this.seq) : false; });
+      return this.sayCloud(text, id).then(r => { if (r === null) { this.hint(); return this.seq === id ? this.sayLocal(text, ++this.seq) : false; } if (r) { this.cloudFail = 0; this.err = ""; this.hint(); } return r; })
+        .catch(e => { this.cloudFail++; this.err = navigator.onLine === false ? "ما كو نت" : "السيرفر ما رد"+(e&&e.message?" ("+String(e.message).slice(0,30)+")":""); this.hint(); return this.seq === id ? this.sayLocal(text, ++this.seq) : false; });
     }
     return this.sayLocal(text, id);
   },
@@ -1339,7 +1345,7 @@ function explain(l){
     + '<div class="ctl"><button type="button" class="sm" id="stSp" aria-label="السرعة">'+TTS.rate+'×</button><button type="button" id="stPv" aria-label="السابق">⏭</button><button type="button" class="pp" id="stPP" aria-label="تشغيل">▶</button><button type="button" id="stNx" aria-label="التالي">⏮</button><button type="button" id="stPl" aria-label="خطة الدرس">☰</button></div>'
     + '<div class="zHint" id="stHint">'+(i > 0 ? "دوس ▶ وتكمّل من الفقرة "+AR(i+1) : "دوس ▶ وعلّي الصوت 🔊")+' · '+AR(n)+' فقرة · حوالي '+AR(Math.max(1, Math.round(len*0.072/60)))+' دقيقة</div>'
     + '<div id="stEnd"></div></div>'
-    + (TTS.useCloud() || (TTS.ok && !TTS.natFail) ? "" : '<div class="zHint" style="margin-top:12px">🔇 ما لگينا صوت عربي بجهازك، الشرح يطلع مكتوب ويمشي وحده.</div>'));
+    + '<div class="zHint" id="stNoV" style="margin-top:12px;display:none"></div>');
   const W = b.querySelector(".tAv .tchW"); TTS.face = W;
   if (l.qr) qLoad(l.qr.s, l.qr.ta || l.qr.a, l.qr.tb || l.qr.b).then(() => { if (alive && sc[i] && sc[i].qr) board(); });
   function board(){ const el = $("stBd"); if (!el) return; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; el.innerHTML = boardHTML(sc[Math.min(i, n-1)]); el.scrollTop = 0; }
@@ -1404,7 +1410,8 @@ function explain(l){
   play = { stop(){ alive = false; pause(); }, pause };
   prep(); board(); dots(); cap(-1);
   TTS.prefetch(parts[0]);
-  $("stPP").onclick = () => { TTS.unlock(); QA.unlock(); if (playing) pause(); else { if (i >= n) { i = 0; ci = 0; $("stEnd").innerHTML = ""; } run(); } };
+  setTimeout(() => TTS.hint(), 0);
+  $("stPP").onclick = () => { TTS.unlock(); QA.unlock(); if (!playing) TTS.retry(); if (playing) pause(); else { if (i >= n) { i = 0; ci = 0; $("stEnd").innerHTML = ""; } run(); } };
   $("stNx").onclick = () => go(i+1);
   $("stPv").onclick = () => go(i-1);
   $("stSp").onclick = () => { TTS.rate = TTS.rate >= 1.5 ? 0.8 : +(TTS.rate+0.25).toFixed(2); $("stSp").textContent = TTS.rate+"×"; if (playing) { pause(); run(); } };
