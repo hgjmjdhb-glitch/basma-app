@@ -130,19 +130,36 @@ const TTS = {
     };
     tick();
   },
-  async sayCloud(text, id){
+  // طرق تشغيل الصوت: blob ← الرابط مباشرة ← data:  (بعض أجهزة أندرويد ما تشغّل blob وتطلع NotSupportedError)
+  srcMode: (function(){ try{ return +localStorage.getItem("basma_tts_src")||0; }catch(e){ return 0; } })(),
+  async srcFor(text, m){
+    if (m === 1) return this.url(text);
     const u = await this.fetchBlob(text);
-    if (id !== this.seq) return false;
-    return new Promise(res => {
-      const a = this.au; let fin = false;
-      const end = ok => { if (fin) return; fin = true; a.onended = a.onerror = null; this.lip(false); res(ok); };
-      a.onended = () => end(id === this.seq);
-      a.onerror = () => { this.cloudFail++; this.err = "تشغيل الصوت"; end(null); };
-      a.src = u; a.playbackRate = this.rate; try{ a.preservesPitch = true; }catch(e){}
-      const p = a.play(); if (p && p.catch) p.catch(e => { this.cloudFail++; this.err = "الجهاز منع تشغيل الصوت"+(e&&e.name?" ("+e.name+")":""); end(null); });
-      this.lip(true);
-      this._end = end;
-    });
+    if (m === 0) return u;
+    const b = await fetch(u).then(r => r.blob());
+    return await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); });
+  },
+  async sayCloud(text, id){
+    for (let m = this.srcMode; m < 3; m++) {
+      const u = await this.srcFor(text, m);
+      if (id !== this.seq) return false;
+      const r = await new Promise(res => {
+        const a = this.au; let fin = false;
+        const end = ok => { if (fin) return; fin = true; a.onended = a.onerror = null; this.lip(false); res(ok); };
+        a.onended = () => end(id === this.seq);
+        a.onerror = () => { this.err = "تشغيل الصوت"+(a.error&&a.error.code?" ("+a.error.code+")":""); end("bad"); };
+        try{ if (m === 1) a.crossOrigin = "anonymous"; else a.removeAttribute("crossorigin"); }catch(e){}
+        a.src = u; a.playbackRate = this.rate; try{ a.preservesPitch = true; }catch(e){}
+        const p = a.play(); if (p && p.catch) p.catch(e => { this.err = "الجهاز منع تشغيل الصوت"+(e&&e.name?" ("+e.name+")":""); end(e && e.name === "NotAllowedError" ? null : "bad"); });
+        this.lip(true);
+        this._end = end;
+      });
+      if (r === "bad") { if (id !== this.seq) return false; continue; }   // جرّب الطريقة الجاية
+      if (r && m !== this.srcMode) { this.srcMode = m; try{ localStorage.setItem("basma_tts_src", String(m)); }catch(e){} }
+      if (r === null) this.cloudFail++;
+      return r;
+    }
+    this.cloudFail++; return null;
   },
   init(){
     if (window.BasmaNative && BasmaNative.speak) { this.mode="nat"; this.ok=true; return; }
