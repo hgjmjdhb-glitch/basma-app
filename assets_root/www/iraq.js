@@ -291,8 +291,12 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
      :'<div class="iq2Need"><span class="qIc">🔒</span><span class="qT"><small>الجزء الجاي: <b>'+nextP[1]+'</b></small><span class="qBr"><i style="width:'+Math.min(100,Math.round(w/need*100))+'%"></i></span><small>باقيلك <b>'+hmA(need-w)+'</b> دراسة</small></span></div>';
  } else if(pc>=100) dk='<div class="iq2Fin"><b>🏆 كملت '+c.n+'!</b><small>اختار معلم ثاني من فوق.</small></div>';
  /* المراحل */
- if(pc<100&&nextP){var nd=nextP[2]*60;
-   h+='<div class="iq2Sum'+(w>=nd?' ok':'')+'"><span>'+(w>=nd?'✅':'⏳')+'</span><p>مخزونك <b>'+hmA(w)+'</b>'+(w>=nd?'، تگدر تبني «'+nextP[1]+'» هسة'+(canN>1?' (وعندك '+ar(canN-1)+' أجزاء ثانية جاهزة)':'')+'. دوس «ابنِ» 👇':'، فباقيلك <b>'+hmA(nd-w)+'</b> دراسة حتى تبني «'+nextP[1]+'».')+'</p></div>';}
+ if(pc<100&&nextP){var nd=nextP[2]*60,ok=w>=nd,pp=Math.min(100,Math.round(w/nd*100)),CC=2*Math.PI*42;
+   h+='<section class="iq2Nx'+(ok?' ok':'')+'"><div class="rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="t"/><circle cx="50" cy="50" r="42" class="p" style="stroke-dasharray:'+CC+';stroke-dashoffset:'+(CC*(1-pp/100))+'"/></svg><b>'+(ok?'✓':ar(pp)+'٪')+'</b></div>'+
+     '<div class="tx"><small>الجزء الجاي</small><h3>'+nextP[1]+'</h3>'+
+     (ok?'<p class="big">جاهز! تگدر تبنيه هسة 🎉</p>':'<p class="big">باقيلك <b>'+hmA(nd-w)+'</b> دراسة</p>')+
+     '<p class="sm">'+(ok?'مخزونك '+hmA(w)+' · يحتاج '+hrs(nextP[2]):'جمعت '+hmA(w)+' من '+hrs(nextP[2]))+'</p></div></section>'+
+     (ok?'<button type="button" class="iq2Go" data-b="'+nextP[0]+'">🏗️ ابنِ «'+nextP[1]+'» هسة</button>':'');}
  h+='<div class="iq2H"><h4>مراحل البناء</h4><small>'+ar(b.length)+' من '+ar(c.parts.length)+' · درست '+hmA(st.earned)+'</small></div><div class="iq2St">'+c.parts.map(function(x,n){var on=b.indexOf(x[0])>=0,can=w>=x[2]*60;
    return '<button type="button" class="iq2Row'+(on?" done":can?" can":" lock")+(st.sel===x[0]?" sel":"")+'" data-b="'+x[0]+'"><span class="qDt">'+(on?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':ar(n+1))+'</span><span class="qNm"><b>'+x[1]+'</b><small>'+(on?"انبنى ✓":can?"يحتاج "+hrs(x[2])+" · تگدر تبنيه هسة ✓":"يحتاج "+hrs(x[2])+" · باقيلك "+hmA(x[2]*60-w))+'</small></span>'+(on?'':can?'<span class="qGo">ابنِ</span>':'<span class="qLk">🔒</span>')+'</button>';}).join("")+'</div>';
  h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div>'+'</div>';
@@ -419,6 +423,20 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
 .iq2Need .qBr{display:block;height:7px;border-radius:7px;background:var(--card2);margin:6px 0;overflow:hidden}
 .iq2Need .qBr i{display:block;height:100%;margin-left:auto;border-radius:7px;background:linear-gradient(90deg,#FF9A3C,#FFD66B)}
 .iq2Info{margin-bottom:4px}
+.iq2Nx{display:flex;align-items:center;gap:16px;margin-top:12px;padding:16px;border-radius:24px;background:var(--card);border:1px solid var(--hair);box-shadow:var(--sh1)}
+.iq2Nx .rg{position:relative;flex:none;width:92px;height:92px;display:grid;place-items:center}
+.iq2Nx .rg svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.iq2Nx .rg circle{fill:none;stroke-width:9;stroke-linecap:round}
+.iq2Nx .rg .t{stroke:var(--card2)}.iq2Nx .rg .p{stroke:#F0A020;transition:stroke-dashoffset 1s}
+.iq2Nx .rg b{font:900 20px var(--fd);color:var(--tx)}
+.iq2Nx .tx{flex:1;min-width:0}
+.iq2Nx small{font:700 12px var(--fb);color:var(--mut)}
+.iq2Nx h3{margin:2px 0 6px;font:900 20px/1.3 var(--fd);color:var(--tx)}
+.iq2Nx .big{margin:0;font:700 16px/1.5 var(--fd);color:var(--tx)}.iq2Nx .big b{color:#F0A020;font-size:19px}
+.iq2Nx .sm{margin:4px 0 0;font:500 12.5px var(--fb);color:var(--mut)}
+.iq2Nx.ok{border-color:rgba(34,160,107,.5);background:color-mix(in srgb,#22A06B 10%,var(--card))}
+.iq2Nx.ok .rg .p{stroke:#22A06B}.iq2Nx.ok .rg b{color:#22A06B;font-size:30px}.iq2Nx.ok .big{color:#22A06B}
+.iq2Go{width:100%;margin-top:10px;border:0;border-radius:18px;padding:15px;font:900 16px var(--fd);background:linear-gradient(135deg,#FFE7A6,#F0A020);color:#2a1a04;box-shadow:0 14px 28px -16px #F0A020}
 .iq2Sum{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--hair)}
 .iq2Sum span{font-size:20px;line-height:1.4}.iq2Sum p{margin:0;font:500 14px/1.7 var(--fb);color:var(--tx)}.iq2Sum b{font-family:var(--fd)}
 .iq2Sum.ok{border-color:rgba(34,160,107,.45);background:color-mix(in srgb,#22A06B 10%,var(--card))}
