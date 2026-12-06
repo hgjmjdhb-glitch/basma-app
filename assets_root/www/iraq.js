@@ -291,8 +291,10 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
      :'<div class="iq2Need"><span class="qIc">🔒</span><span class="qT"><small>الجزء الجاي: <b>'+nextP[1]+'</b></small><span class="qBr"><i style="width:'+Math.min(100,Math.round(w/need*100))+'%"></i></span><small>باقيلك <b>'+hmA(need-w)+'</b> دراسة</small></span></div>';
  } else if(pc>=100) dk='<div class="iq2Fin"><b>🏆 كملت '+c.n+'!</b><small>اختار معلم ثاني من فوق.</small></div>';
  /* المراحل */
+ if(pc<100&&nextP){var nd=nextP[2]*60;
+   h+='<div class="iq2Sum'+(w>=nd?' ok':'')+'"><span>'+(w>=nd?'✅':'⏳')+'</span><p>مخزونك <b>'+hmA(w)+'</b>'+(w>=nd?'، تگدر تبني «'+nextP[1]+'» هسة'+(canN>1?' (وعندك '+ar(canN-1)+' أجزاء ثانية جاهزة)':'')+'. دوس «ابنِ» 👇':'، فباقيلك <b>'+hmA(nd-w)+'</b> دراسة حتى تبني «'+nextP[1]+'».')+'</p></div>';}
  h+='<div class="iq2H"><h4>مراحل البناء</h4><small>'+ar(b.length)+' من '+ar(c.parts.length)+' · درست '+hmA(st.earned)+'</small></div><div class="iq2St">'+c.parts.map(function(x,n){var on=b.indexOf(x[0])>=0,can=w>=x[2]*60;
-   return '<button type="button" class="iq2Row'+(on?" done":can?" can":" lock")+(st.sel===x[0]?" sel":"")+'" data-b="'+x[0]+'"><span class="qDt">'+(on?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':ar(n+1))+'</span><span class="qNm"><b>'+x[1]+'</b><small>'+(on?"انبنى ✓":hrs(x[2])+" دراسة")+'</small></span>'+(on?'':can?'<span class="qGo">ابنِ</span>':'<span class="qLk">'+hmA(x[2]*60-w)+'</span>')+'</button>';}).join("")+'</div>';
+   return '<button type="button" class="iq2Row'+(on?" done":can?" can":" lock")+(st.sel===x[0]?" sel":"")+'" data-b="'+x[0]+'"><span class="qDt">'+(on?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':ar(n+1))+'</span><span class="qNm"><b>'+x[1]+'</b><small>'+(on?"انبنى ✓":can?"يحتاج "+hrs(x[2])+" · تگدر تبنيه هسة ✓":"يحتاج "+hrs(x[2])+" · باقيلك "+hmA(x[2]*60-w))+'</small></span>'+(on?'':can?'<span class="qGo">ابنِ</span>':'<span class="qLk">🔒</span>')+'</button>';}).join("")+'</div>';
  h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div>'+'</div>';
  T.innerHTML=h; st.fresh=null;
  var car=document.getElementById("iq2Car"),on=car&&car.querySelector(".on");if(on)try{car.scrollLeft=on.offsetLeft-car.clientWidth/2+on.clientWidth/2}catch(e){}
@@ -417,6 +419,10 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
 .iq2Need .qBr{display:block;height:7px;border-radius:7px;background:var(--card2);margin:6px 0;overflow:hidden}
 .iq2Need .qBr i{display:block;height:100%;margin-left:auto;border-radius:7px;background:linear-gradient(90deg,#FF9A3C,#FFD66B)}
 .iq2Info{margin-bottom:4px}
+.iq2Sum{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--hair)}
+.iq2Sum span{font-size:20px;line-height:1.4}.iq2Sum p{margin:0;font:500 14px/1.7 var(--fb);color:var(--tx)}.iq2Sum b{font-family:var(--fd)}
+.iq2Sum.ok{border-color:rgba(34,160,107,.45);background:color-mix(in srgb,#22A06B 10%,var(--card))}
+.iq2Row .qLk{background:none!important;font-size:14px}
 `;document.head.appendChild(st2);})();
 window.iqRender=function(totalUnits,uid){try{ORDER.forEach(function(x,i){setTimeout(function(){phLoad(x)},400*i)});}catch(e){}var u=uid||"";if(u!==st.uid){st.uid=u;load();}st.earned=(totalUnits||0)*25;render();};
 window.iqWallet=function(){return wallet()};
