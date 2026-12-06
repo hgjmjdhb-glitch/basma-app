@@ -615,7 +615,7 @@ const PR_CSS = `
 #stPrint{display:none}
 @media print{
   @page{size:A4;margin:16mm 14mm 18mm;
-    @bottom-center{content:"بصمة السادس  ·  " counter(page);font:700 8.5pt "Readex Pro",sans-serif;color:#9A8350}
+    @bottom-center{content:"بصمة  ·  " counter(page);font:700 8.5pt "Readex Pro",sans-serif;color:#9A8350}
     @top-right{content:var(--x);font:600 8pt "IBM Plex Sans Arabic",sans-serif;color:#9AA0B8}}
   @page:first{@bottom-center{content:none}@top-right{content:none}}
   html:has(body.st-print),html[data-mode]:has(body.st-print),body.st-print{background:#fff!important;color-scheme:light}
@@ -777,7 +777,7 @@ function prDoc(l){
   // الغلاف
   const nQ = QQ.length;
   let h = '<section class="p-cover">'+prPat+'<div class="orb"></div><div class="ring"></div><div class="frm"></div><div class="in">'
-    + '<div class="brand"><img src="icon-192.png" alt=""><span><b>بصمة السادس</b><small>مدرسين بصمة · منصة طلاب السادس الإعدادي</small></span></div>'
+    + '<div class="brand"><img src="icon-192.png" alt=""><span><b>بصمة</b><small>مدرسين بصمة · منصة طلاب السادس الإعدادي</small></span></div>'
     + '<div class="mid"><span class="eye">ملزمة بصمة · '+esc(C.subj)+'</span>'+sym(l, "sym")+'<h1>'+esc(title)+'</h1><div class="sub">'+esc(g[0])+' · '+esc(kd[1])+' · المحطة '+AR(l.n)+'</div><div class="bar"></div>'
     + '<div class="stats"><div><b>'+AR(nQ)+'</b><span>سؤال وزاري مشروح</span></div>'+(l.qr?'<div><b>'+AR((l.qr.tb||l.qr.b)-(l.qr.ta||l.qr.a)+1)+'</b><span>آية بمعناها</span></div><div><b>'+AR(l.qr.a)+'–'+AR(l.qr.b)+'</b><span>آيات الحفظ</span></div>':all.some(isH)?'<div><b>✓</b><span>النص المطلوب للحفظ</span></div>':'')+'</div>'
     + '<div class="toc"><b>محتويات الملزمة</b><ol>'+secs.map(s=>'<li>'+esc(s[0])+'</li>').join("")+'</ol></div></div>'

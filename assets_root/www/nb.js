@@ -81,7 +81,7 @@ function page(k,pn,pt){var t=TH[D.theme]||TH.classic,d=day(k),c=document.createE
  deco(x,t);
  x.strokeStyle=t.margin;x.lineWidth=3;x.beginPath();x.moveTo(PW-150,0);x.lineTo(PW-150,PH);x.stroke();
  x.direction="rtl";x.textAlign="right";x.textBaseline="alphabetic";
- x.fillStyle=t.sub;x.font="500 30px "+FONT;x.fillText("دفتر المهام · بصمة السادس",PW-180,110);
+ x.fillStyle=t.sub;x.font="500 30px "+FONT;x.fillText("دفتر المهام · بصمة",PW-180,110);
  x.fillStyle=t.ink;x.font="800 56px "+FONT;x.fillText(nice(fromKey(k)),PW-180,190);
  var done=d.t.filter(function(z){return z.d}).length;x.fillStyle=t.ac;x.font="600 30px "+FONT;x.fillText(d.t.length?("أنجزت "+done+" من "+d.t.length+" مهام"):"ما كو مهام لهذا اليوم",PW-180,250);
  var y=TOP-18;x.font="500 38px "+FONT;

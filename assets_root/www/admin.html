@@ -267,7 +267,7 @@ async function pwOpen(r){
     if(!confirm("تغيّر كلمة مرور "+r.name+" إلى: "+pw+" ؟")) return;
     $("pwGo").disabled=true; $("pwGo").textContent="⏳ جاري التغيير…";
     try{ const j=await pnCall("/admin/setpw",{uid:r.id,pw}); if(j.error) throw new Error(j.error);
-      const msg="هلا "+r.name+" 👋\nكلمة مرورك الجديدة بتطبيق بصمة السادس:\n📧 "+(j.email||email)+"\n🔑 "+pw+"\nتگدر تدخل بيها هسة.";
+      const msg="هلا "+r.name+" 👋\nكلمة مرورك الجديدة بتطبيق بصمة:\n📧 "+(j.email||email)+"\n🔑 "+pw+"\nتگدر تدخل بيها هسة.";
       $("pwDone").innerHTML='<div class="pwOk">✅ تغيّرت كلمة المرور</div><div class="pwA"><button type="button" id="pwWa">📤 ابعثها واتساب</button><button type="button" id="pwCp">📋 نسخ</button></div>';
       $("pwWa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
       $("pwCp").onclick=async()=>{ try{ await navigator.clipboard.writeText(msg); $("pwCp").textContent="✓ اننسخ"; }catch(e){ prompt("انسخ:",msg); } };

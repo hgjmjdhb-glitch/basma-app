@@ -393,7 +393,7 @@ function pages(list){const K2=kit(),TH=K2.TH,t=TH[K2.theme()]||TH.classic,PW=K2.
    else{x.strokeStyle=t.line;x.lineWidth=2.5;for(let ly=290;ly<PH-80;ly+=62){x.beginPath();x.moveTo(60,ly);x.lineTo(PW-60,ly);x.stroke();}}
    K2.deco(x,t); x.strokeStyle=t.margin;x.lineWidth=3;x.beginPath();x.moveTo(PW-150,0);x.lineTo(PW-150,PH);x.stroke();
    x.direction="rtl";x.textAlign="right";x.textBaseline="alphabetic";
-   x.fillStyle=t.sub;x.font="500 30px "+F;x.fillText("دفتر الأخطاء · بصمة السادس",PW-180,100);
+   x.fillStyle=t.sub;x.font="500 30px "+F;x.fillText("دفتر الأخطاء · بصمة",PW-180,100);
    x.fillStyle="#C62828";x.font="800 56px "+F;x.fillText("أخطائي"+(pn>1?"":" — "+ar(list.length)+" غلطة"),PW-180,180);
    x.fillStyle=t.ac;x.font="600 28px "+F;x.fillText(new Date().toLocaleDateString("ar-IQ",{day:"numeric",month:"long",year:"numeric"}),PW-180,235);
    y=300;}
