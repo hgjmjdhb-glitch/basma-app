@@ -280,19 +280,18 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
    return '<button type="button" data-c="'+x+'" class="iq2Cd'+(x===k?" on":"")+(q>=100?" full":"")+'"><span class="qSc">'+scene(x,"t",null,true)+'</span><span class="qSh"></span><span class="qTx"><b>'+C[x].n+'</b><small>'+(q>=100?"✓ اكتمل":q?ar(q)+"٪ مبني":"ما بديت")+'</small></span><span class="qRb"><i style="width:'+q+'%"></i></span></button>';}).join("")+'</div>';
  /* الهيرو */
  h+='<section class="iq2Hero'+(b.length?"":" bp")+'" id="iqStage"><div class="qSc">'+scene(k,"m",st.fresh)+'</div><span class="qVg"></span>'+
-   '<div class="qTp"><span class="qCh">'+(world?"🌍 "+(c.city||"العالم"):"🇮🇶 العراق")+'</span>'+(pc>=100?'<span class="qCh qGd">🏆 اكتمل</span>':(!b.length?'<span class="qCh qBl">📐 مخطط البناء</span>':''))+'</div>'+
+   '<div class="qTp"><span class="qCh qWl">⏳ مخزونك <b>'+hm(w)+'</b></span><span class="qCh">'+(world?"🌍 "+(c.city||"العالم"):"🇮🇶 العراق")+'</span>'+(pc>=100?'<span class="qCh qGd">🏆 اكتمل</span>':(!b.length?'<span class="qCh qBl">📐 مخطط البناء</span>':''))+'</div>'+
    '<div class="qOv"><small>'+c.era+'</small><h2>'+c.n+'</h2><div class="qPr"><span class="qBr"><i style="width:'+pc+'%"></i></span><b>'+ar(pc)+'٪</b></div></div></section>';
- /* المحفظة */
- h+='<div class="iq2Wal"><div class="qMn"><span class="qHg">⏳</span><div><small>مخزون ساعاتك</small><b>'+hm(w)+'</b></div></div><div class="qSb"><div><b>'+hm(st.earned)+'</b><small>درست</small></div><div><b>'+hm(spent())+'</b><small>بنيت بيها</small></div></div></div>';
- /* الخطوة الجاية */
+ /* زر البناء — ثابت بالأسفل دايماً */
+ var dk='';
  if(pc<100&&nextP){var need=nextP[2]*60,cn=w>=need;
-   h+=cn?'<button type="button" class="iq2Cta" data-b="'+nextP[0]+'"><span><small>جاهز تبني'+(canN>1?' · و'+ar(canN-1)+' أجزاء ثانية':'')+'</small><b>ابنِ «'+nextP[1]+'»</b></span><em>'+ar(nextP[2])+' س</em></button>'
-     :'<div class="iq2Need"><div class="qHd"><span>🔒 الجزء الجاي: <b>'+nextP[1]+'</b></span><em>'+hm(w)+' / '+hm(need)+'</em></div><span class="qBr"><i style="width:'+Math.min(100,Math.round(w/need*100))+'%"></i></span><small>ادرس '+hm(need-w)+' بعد وتگدر تبنيه 💪</small></div>';
- } else if(pc>=100){ h+='<div class="iq2Fin"><b>🏆 كملت '+c.n+'!</b><small>اختار معلم جديد من فوق وكمّل البناء.</small></div>'; }
+   dk=cn?'<button type="button" class="iq2Cta" data-b="'+nextP[0]+'"><span class="qIc">🏗️</span><span class="qT"><small>جاهز'+(canN>1?' · وعندك '+ar(canN-1)+' أجزاء ثانية':'')+'</small><b>ابنِ «'+nextP[1]+'»</b></span><em>'+ar(nextP[2])+' س</em></button>'
+     :'<div class="iq2Need"><span class="qIc">🔒</span><span class="qT"><small>الجزء الجاي: <b>'+nextP[1]+'</b></small><span class="qBr"><i style="width:'+Math.min(100,Math.round(w/need*100))+'%"></i></span><small>باقيلك <b>'+hm(need-w)+'</b> دراسة</small></span></div>';
+ } else if(pc>=100) dk='<div class="iq2Fin"><b>🏆 كملت '+c.n+'!</b><small>اختار معلم ثاني من فوق.</small></div>';
  /* المراحل */
- h+='<div class="iq2H"><h4>مراحل البناء</h4><small>'+ar(b.length)+' من '+ar(c.parts.length)+'</small></div><div class="iq2St">'+c.parts.map(function(x,n){var on=b.indexOf(x[0])>=0,can=w>=x[2]*60;
+ h+='<div class="iq2H"><h4>مراحل البناء</h4><small>'+ar(b.length)+' من '+ar(c.parts.length)+' · درست '+hm(st.earned)+'</small></div><div class="iq2St">'+c.parts.map(function(x,n){var on=b.indexOf(x[0])>=0,can=w>=x[2]*60;
    return '<button type="button" class="iq2Row'+(on?" done":can?" can":" lock")+(st.sel===x[0]?" sel":"")+'" data-b="'+x[0]+'"><span class="qDt">'+(on?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':ar(n+1))+'</span><span class="qNm"><b>'+x[1]+'</b><small>'+(on?"انبنى ✓":ar(x[2])+" ساعة دراسة")+'</small></span>'+(on?'':can?'<span class="qGo">ابنِ</span>':'<span class="qLk">'+hm(x[2]*60-w)+'</span>')+'</button>';}).join("")+'</div>';
- h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div></div>';
+ h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div>'+(dk?'<div class="iq2Dock">'+dk+'</div>':'')+'</div>';
  T.innerHTML=h; st.fresh=null;
  var car=document.getElementById("iq2Car"),on=car&&car.querySelector(".on");if(on)try{car.scrollLeft=on.offsetLeft-car.clientWidth/2+on.clientWidth/2}catch(e){}
  T.querySelectorAll("[data-sg]").forEach(function(btn){btn.onclick=function(){SEG=btn.dataset.sg;render();}});
@@ -392,6 +391,30 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
 .iq2Mini .qOv em{font-style:normal;font:800 15px var(--fd);background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:13px}
 .iq2Mini .qBr{position:absolute;right:16px;left:16px;bottom:9px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
 .iq2Mini .qBr i{display:block;height:100%;margin-left:auto;background:#FFD66B}
+
+.iq2Car{margin-bottom:10px!important}
+.iq2Cd{width:104px!important;height:112px!important;border-radius:18px!important}
+.iq2Cd .qTx{bottom:12px!important;right:8px!important;left:8px!important}
+.iq2Cd .qTx b{font-size:12.5px!important}.iq2Cd .qTx small{font-size:10.5px!important}
+.iq2Cd .qRb{bottom:6px!important}
+.iq2Hero{aspect-ratio:4/3.15!important;border-radius:26px!important}
+.iq2Hero .qOv h2{font-size:28px!important;margin-bottom:8px!important}
+.iq2Hero .qVg{background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 45%,rgba(0,0,0,.88) 100%)!important}
+.iq2Hero .qWl{background:linear-gradient(135deg,rgba(255,214,107,.95),rgba(240,160,32,.95))!important;color:#2a1a04!important;border-color:transparent!important}
+.iq2Hero .qWl b{font-weight:900;margin-inline-start:2px}
+.iq2Dock{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;margin-top:14px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45))}
+.iq2Dock .iq2Cta,.iq2Dock .iq2Need,.iq2Dock .iq2Fin{margin-top:0!important}
+.iq2Cta{align-items:center!important;padding:12px 14px!important;background:linear-gradient(135deg,#FFE7A6,#F0A020)!important;color:#2a1a04!important}
+.iq2Cta .qIc,.iq2Need .qIc{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.45)}
+.iq2Cta .qT{flex:1}.iq2Cta small{opacity:.7!important}
+.iq2Cta em{background:#2a1a04!important;color:#FFD66B!important}
+.iq2Need{display:flex;align-items:center;gap:12px;padding:12px 14px!important;background:color-mix(in srgb,var(--card2) 92%,transparent)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--ac) 35%,var(--hair))!important}
+.iq2Need .qIc{background:var(--card)!important}
+.iq2Need .qIc{background:var(--card2)}
+.iq2Need .qT{flex:1;min-width:0}.iq2Need small{display:block;font:500 12px var(--fb);color:var(--mut)}.iq2Need small b{color:var(--tx);font-family:var(--fd)}
+.iq2Need .qBr{display:block;height:7px;border-radius:7px;background:var(--card2);margin:6px 0;overflow:hidden}
+.iq2Need .qBr i{display:block;height:100%;margin-left:auto;border-radius:7px;background:linear-gradient(90deg,#FF9A3C,#FFD66B)}
+.iq2Info{margin-bottom:4px}
 `;document.head.appendChild(st2);})();
 window.iqRender=function(totalUnits,uid){try{ORDER.forEach(function(x,i){setTimeout(function(){phLoad(x)},400*i)});}catch(e){}var u=uid||"";if(u!==st.uid){st.uid=u;load();}st.earned=(totalUnits||0)*25;render();};
 window.iqWallet=function(){return wallet()};
