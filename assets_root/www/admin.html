@@ -54,6 +54,19 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
 .ex-c .ex-c{background:var(--card)}
 .ex-u{direction:ltr!important;text-align:left!important;font-size:12px!important}
 @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
+#pwOv{position:fixed;inset:0;z-index:999;background:rgba(5,8,20,.55);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#pwOv .pwBox{width:100%;max-width:460px;background:var(--card);color:var(--tx);border-radius:24px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pwUp .25s ease-out}
+@keyframes pwUp{from{transform:translateY(30px);opacity:0}}
+#pwOv .pwH{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#pwOv .pwH b{font-size:17px}
+#pwOv .pwX{border:0;background:var(--tone);color:var(--tx);width:34px;height:34px;border-radius:10px;font-size:15px}
+#pwOv .pwI{background:var(--tone);border-radius:14px;padding:11px 12px;font-size:13.5px;line-height:1.8;margin-bottom:12px}
+#pwOv label{display:block;font-size:12.5px;color:var(--mut);margin:4px 2px 6px}
+#pwOv .pwR{display:flex;gap:8px}#pwOv .pwR input{flex:1;min-width:0;font-size:20px;font-weight:700;letter-spacing:2px;padding:12px;border-radius:14px;border:1.5px solid var(--ring);background:var(--bg);color:var(--tx);text-align:center}
+#pwOv .pwR button{border:0;border-radius:14px;width:52px;background:var(--tone);font-size:22px}
+#pwOv .pwN{display:block;color:var(--mut);font-size:12px;margin:6px 2px 12px}
+#pwOv .pwGo{width:100%;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:700;background:var(--ac);color:var(--onac)}
+#pwOv .pwOk{margin-top:12px;text-align:center;font-weight:700;color:var(--grn,#2EA866)}
+#pwOv .pwA{display:flex;gap:8px;margin-top:10px}#pwOv .pwA button{flex:1;border:0;border-radius:14px;padding:12px;font-weight:700;background:var(--tone);color:var(--tx)}
 </style>
 </head>
 <body>
@@ -230,6 +243,37 @@ setInterval(() => { if(!$("panel").classList.contains("hide")) render(); }, 3000
 
 
 // ---------- 📣 الإشعارات ----------
+/* ---------- تغيير كلمة مرور الطالب (عن طريق سيرفر الإشعارات) ---------- */
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pwGen(){ const a="abcdefghjkmnpqrstuvwxyz", d="23456789"; let s=""; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; for(let i=0;i<4;i++) s+=d[Math.floor(Math.random()*d.length)]; return s; }
+async function pwOpen(r){
+  if(!pnUrl()) return alert("أول شي حط رابط سيرفر الإشعارات بتبويب الإشعارات (نفس السيرفر يغيّر كلمات المرور).");
+  let o=document.getElementById("pwOv"); if(o) o.remove();
+  o=document.createElement("div"); o.id="pwOv";
+  o.innerHTML='<div class="pwBox"><div class="pwH"><b>🔑 كلمة مرور '+esc(r.name)+'</b><button type="button" class="pwX" aria-label="إغلاق">✕</button></div>'+
+    '<div class="pwI" id="pwInfo">⏳ جاري جلب معلومات الحساب…</div>'+
+    '<label>كلمة المرور الجديدة</label><div class="pwR"><input id="pwIn" dir="ltr" autocomplete="off" spellcheck="false" value="'+pwGen()+'"><button type="button" id="pwGen" title="ولّد وحدة">🎲</button></div>'+
+    '<small class="pwN">٦ حروف أو أكثر. بعد التغيير ابعثها للطالب، وهو يگدر يغيّرها بعدين.</small>'+
+    '<button type="button" class="pwGo" id="pwGo">غيّر كلمة المرور</button><div id="pwDone"></div></div>';
+  document.body.appendChild(o);
+  const close=()=>o.remove(); o.querySelector(".pwX").onclick=close; o.onclick=e=>{ if(e.target===o) close(); };
+  $("pwGen").onclick=()=>{ $("pwIn").value=pwGen(); };
+  let email="";
+  try{ const u=await pnCall("/admin/user",{uid:r.id}); if(u.error) throw new Error(u.error); email=u.email||"";
+    const g=(u.prov||[]).includes("google.com"), pw=(u.prov||[]).includes("password");
+    $("pwInfo").innerHTML='📧 <b dir="ltr">'+esc(email||"—")+'</b><br>'+(g&&!pw?'⚠️ هذا الطالب يدخل بحساب Google، ما يحتاج كلمة مرور (إذا غيرتها يگدر يدخل بالإيميل وكلمة المرور هم).':(pw?'يدخل بالإيميل وكلمة المرور':''))+(u.last?'<br><span style="color:var(--mut)">آخر دخول: '+new Date(u.last).toLocaleString("ar-IQ")+'</span>':'')+(u.disabled?'<br>⛔ الحساب موقوف':'');
+  }catch(e){ $("pwInfo").innerHTML='⚠️ ما گدرت أجيب الحساب: '+esc(e.message||e)+'<br><span style="color:var(--mut)">تأكد إنك حدّثت كود سيرفر الإشعارات (push-worker.js) بـ Cloudflare.</span>'; }
+  $("pwGo").onclick=async()=>{ const pw=$("pwIn").value.trim(); if(pw.length<6) return alert("كلمة المرور لازم ٦ حروف أو أكثر");
+    if(!confirm("تغيّر كلمة مرور "+r.name+" إلى: "+pw+" ؟")) return;
+    $("pwGo").disabled=true; $("pwGo").textContent="⏳ جاري التغيير…";
+    try{ const j=await pnCall("/admin/setpw",{uid:r.id,pw}); if(j.error) throw new Error(j.error);
+      const msg="هلا "+r.name+" 👋\nكلمة مرورك الجديدة بتطبيق بصمة السادس:\n📧 "+(j.email||email)+"\n🔑 "+pw+"\nتگدر تدخل بيها هسة.";
+      $("pwDone").innerHTML='<div class="pwOk">✅ تغيّرت كلمة المرور</div><div class="pwA"><button type="button" id="pwWa">📤 ابعثها واتساب</button><button type="button" id="pwCp">📋 نسخ</button></div>';
+      $("pwWa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+      $("pwCp").onclick=async()=>{ try{ await navigator.clipboard.writeText(msg); $("pwCp").textContent="✓ اننسخ"; }catch(e){ prompt("انسخ:",msg); } };
+      $("pwGo").textContent="تم ✓";
+    }catch(e){ $("pwGo").disabled=false; $("pwGo").textContent="غيّر كلمة المرور"; alert("ما تغيّرت: "+(e.message||e)); } };
+}
 const pnUrl=()=>(localStorage.getItem("basma_push_url")||"").replace(/\/+$/,"");
 $("pnUrl").value=pnUrl(); $("pnUrl").onchange=()=>localStorage.setItem("basma_push_url",$("pnUrl").value.trim());
 document.querySelectorAll(".pnT").forEach(b=>b.onclick=()=>{ $("pnTitle").value=b.dataset.t; $("pnBody").value=b.dataset.b; });
@@ -385,8 +429,8 @@ function renderStudents(q){
     b0.onclick = () => window.open("https://wa.me/?text="+encodeURIComponent(report(r)),"_blank");
     const b0b = document.createElement("button"); b0b.className="sm"; b0b.textContent="📋 نسخ التقرير";
     b0b.onclick = async () => { try{ await navigator.clipboard.writeText(report(r)); alert("اننسخ"); }catch(e){ prompt("انسخ التقرير:", report(r)); } };
-    const b1 = document.createElement("button"); b1.className="sm"; b1.textContent="🔑 نسي كلمة المرور؟";
-    b1.onclick = () => alert("كلمة المرور محفوظة بـ Firebase Authentication ولا أحد يكدر يشوفها.\n\nإذا الطالب نسيها: افتح Firebase ← Authentication ← Users، احذف حسابه، وخليه يسوي «حساب جديد» (نقاطه القديمة تبقى بالمتصدرين، احذفها من هنا إذا تريد).");
+    const b1 = document.createElement("button"); b1.className="sm"; b1.textContent="🔑 كلمة المرور";
+    b1.onclick = () => pwOpen(r);
     const b2 = document.createElement("button"); b2.className="sm red"; b2.textContent="🗑 حذف الطالب";
     b2.onclick = async () => { if(confirm("حذف "+r.name+" نهائياً مع كل جلساته؟")) { try{ await deleteDoc(doc(db,"board",r.id)); adminLoad(); }catch(e){ alert("ما كدرت: "+(e.code||"")); } } };
     a.append(b0,b0b,b1,b2); el.append(top,m,a); L.appendChild(el);
