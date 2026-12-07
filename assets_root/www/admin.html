@@ -94,7 +94,7 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
       <input id="mt" placeholder="اكتب الرسالة (مثلاً: الامتحان يوم الأحد)" maxlength="140">
       <div class="acts" style="margin-top:8px"><button class="btn" id="send" style="flex:1">إرسال</button><button class="sm" id="mclr">مسح الرسالة</button></div>
     </div>
-    <div class="tabs"><button id="t1" class="on">👥 الطلاب</button><button id="t2">📜 السجل</button><button id="t4">💬 محادثات</button><button id="t3">⚙️ أدوات</button><button id="t5">📝 اختبارات</button><button id="t6">🎬 دروس</button><button id="t7">📣 إشعارات</button></div>
+    <div class="tabs"><button id="t1" class="on">👥 الطلاب</button><button id="t2">📜 السجل</button><button id="t4">💬 محادثات</button><button id="t3">⚙️ أدوات</button><button id="t5">📝 اختبارات</button><button id="t6">🎬 دروس</button><button id="t7">📣 إشعارات</button><button id="t8">📺 يوتيوب</button></div>
     <input id="q" placeholder="🔍 ابحث بالاسم">
     <div id="list" style="margin-top:12px"></div>
     <div id="logwrap" class="hide" style="margin-top:12px">
@@ -147,6 +147,27 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
         <div class="meta">يشتغل تلقائياً من السيرفر كل يوم الساعة ٦ المسا للطلاب اللي ما درسوا بذاك اليوم. ما يحتاج منك شي.</div>
       </div>
     </div>
+    <div id="ytwrap" class="hide" style="margin-top:12px">
+      <div class="card" style="text-align:right">
+        <div class="lbl">📺 مكتبة الفيديو (قنوات الأساتذة)</div>
+        <div class="meta">القنوات تنضاف تلقائياً من روابط تبويب «🎬 دروس»، والسيرفر يجيب كل فيديوهاتها ويحدثها كل يوم بعد التذكير (٦ المسا). الطلاب يبحثون بيها داخل التطبيق من «المزيد ← مكتبة الفيديو».</div>
+        <button class="btn" id="ytSync" style="width:100%">🔄 حدّث المكتبة هسة</button>
+        <div class="err" id="ytMsg" style="text-align:center;margin-top:8px;color:var(--mut)"></div>
+      </div>
+      <div class="card" style="text-align:right">
+        <div class="lbl">➕ أضف قناة</div>
+        <input id="ytU" placeholder="رابط القناة: youtube.com/@... أو رابط أي فيديو منها" style="direction:ltr;width:100%">
+        <div class="acts" style="margin-top:8px;gap:8px">
+          <select id="ytS" style="flex:1"><option value="-1">مادة عامة</option></select>
+          <select id="ytB" style="flex:1"><option value="-1">الفرع تلقائي</option><option value="1">علمي</option><option value="2">أدبي</option><option value="0">الاثنين</option></select>
+        </div>
+        <button class="btn" id="ytAdd" style="width:100%;margin-top:8px">➕ أضف</button>
+      </div>
+      <div class="card" style="text-align:right">
+        <div class="lbl">📋 القنوات</div>
+        <div id="ytList" class="meta">...</div>
+      </div>
+    </div>
     <div id="setwrap" class="hide" style="margin-top:12px">
       <div class="card">
         <div class="lbl">🎁 جائزة الأسبوع</div>
@@ -194,8 +215,8 @@ const topSubj = r => { const e=Object.entries(r.subs||{}).sort((a,b)=>b[1]-a[1])
 $("in").onclick = async () => { $("err").textContent=""; try { const gp=new GoogleAuthProvider(); gp.addScope("email"); gp.setCustomParameters({prompt:"select_account"}); await signInWithPopup(auth, gp); } catch(e){ $("err").textContent="تعذر الدخول: "+(e.code||""); } };
 $("out").onclick = () => signOut(auth); $("rfr").onclick = () => adminLoad();
 $("q").oninput = render;
-$("t1").onclick = () => setTab(1); $("t2").onclick = () => setTab(2); $("t3").onclick = () => setTab(3); $("t4").onclick = () => setTab(4); $("t5").onclick = () => setTab(5); $("t6").onclick = () => setTab(6); $("t7").onclick = () => setTab(7);
-function setTab(n){ tab=n; $("pnwrap").classList.toggle("hide",n!==7); [1,2,3,4,5,6,7].forEach(i=>$("t"+i).classList.toggle("on",n===i)); $("exwrap").classList.toggle("hide",n!==5&&n!==6); if(n===5||n===6){ const d=n===6?"videos":"exams"; if(d!==EXDOC){ EXDOC=d; exLoaded=false; } $("exTitle").textContent=n===6?"🎬 دروس الأساتذة (روابط يوتيوب)":"📝 الاختبارات"; if(!window.__f0) window.__f0=$("exFmt").innerHTML; $("exFmt").innerHTML=n===6?"الصيغة: مادة | أستاذ | فصل | رابط<br>كل رابط جديد بنفس الفصل يصير المحاضرة التالية تلقائياً (الأولى، الثانية، الثالثة...)":window.__f0; $("exBulk").placeholder=n===6?"الفيزياء | أ. محمد | الفصل الأول | https://youtu.be/xxxx":"الفيزياء | الفصل الأول | السرعة | https://xxx.netlify.app/q1"; exLoad(); }
+$("t1").onclick = () => setTab(1); $("t2").onclick = () => setTab(2); $("t3").onclick = () => setTab(3); $("t4").onclick = () => setTab(4); $("t5").onclick = () => setTab(5); $("t6").onclick = () => setTab(6); $("t7").onclick = () => setTab(7); $("t8").onclick = () => setTab(8);
+function setTab(n){ tab=n; $("pnwrap").classList.toggle("hide",n!==7); $("ytwrap").classList.toggle("hide",n!==8); if(n===8) ytLoad(); [1,2,3,4,5,6,7,8].forEach(i=>$("t"+i).classList.toggle("on",n===i)); $("exwrap").classList.toggle("hide",n!==5&&n!==6); if(n===5||n===6){ const d=n===6?"videos":"exams"; if(d!==EXDOC){ EXDOC=d; exLoaded=false; } $("exTitle").textContent=n===6?"🎬 دروس الأساتذة (روابط يوتيوب)":"📝 الاختبارات"; if(!window.__f0) window.__f0=$("exFmt").innerHTML; $("exFmt").innerHTML=n===6?"الصيغة: مادة | أستاذ | فصل | رابط<br>كل رابط جديد بنفس الفصل يصير المحاضرة التالية تلقائياً (الأولى، الثانية، الثالثة...)":window.__f0; $("exBulk").placeholder=n===6?"الفيزياء | أ. محمد | الفصل الأول | https://youtu.be/xxxx":"الفيزياء | الفصل الأول | السرعة | https://xxx.netlify.app/q1"; exLoad(); }
   $("qawrap").classList.toggle("hide",n!==4); if (n===4 && !qaLoaded) loadQa();
   $("list").classList.toggle("hide",n!==1); $("logwrap").classList.toggle("hide",n!==2); $("setwrap").classList.toggle("hide",n!==3);
   $("q").classList.toggle("hide",n>=3); render(); }
@@ -277,6 +298,41 @@ async function pwOpen(r){
 const pnUrl=()=>(localStorage.getItem("basma_push_url")||"").replace(/\/+$/,"");
 $("pnUrl").value=pnUrl(); $("pnUrl").onchange=()=>localStorage.setItem("basma_push_url",$("pnUrl").value.trim());
 document.querySelectorAll(".pnT").forEach(b=>b.onclick=()=>{ $("pnTitle").value=b.dataset.t; $("pnBody").value=b.dataset.b; });
+
+/* ---------- 📺 مكتبة يوتيوب ---------- */
+const YT_SJ=["الفيزياء","الكيمياء","الأحياء","الرياضيات","اللغة العربية","اللغة الإنكليزية","التربية الإسلامية","التاريخ","الجغرافية","الاقتصاد"];
+const ytW=()=>pnUrl()||"https://basma-push.hgjmjdhb.workers.dev";
+YT_SJ.forEach((s,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=s; $("ytS").appendChild(o); });
+let YTC={add:[],hide:[]};
+async function ytCfg(){ try{ const s=await getDoc(doc(db,"config","ytch")); YTC=s.exists()?JSON.parse(s.data().json||"{}"):{}; }catch(e){ YTC={}; } YTC.add=YTC.add||[]; YTC.hide=YTC.hide||[]; }
+async function ytSave(){ await setDoc(doc(db,"config","ytch"),{json:JSON.stringify(YTC),t:Date.now()}); }
+const ytEsc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function ytLoad(){
+  await ytCfg(); let m=null;
+  try{ m=await (await fetch(ytW()+"/ytlib/v",{cache:"no-store"})).json(); }catch(e){}
+  const L=$("ytList"); const BR=["الاثنين","علمي","أدبي"];
+  let h="";
+  if(!m||!m.ch) h+="المكتبة بعدها ما تجهزت. تأكد إن YT_KEY مضاف بالسيرفر واضغط «حدّث المكتبة هسة».";
+  else { h+="<b>"+m.n+"</b> فيديو من <b>"+m.ch.length+"</b> قناة · آخر تحديث: "+new Date(m.v).toLocaleString("ar-IQ")+"<br>";
+    h+=m.ch.map(c=>'<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--hair)"><div style="flex:1;min-width:0"><b style="color:var(--tx)">'+ytEsc(c.n)+'</b><br><small>'+(c.s>=0?YT_SJ[c.s]:"عام")+' · '+(c.br>=0?BR[c.br]:"حسب المادة")+' · '+c.k+' فيديو · '+(c.man?"مضافة":"تلقائي")+'</small></div><button class="sm red" data-yh="'+ytEsc(c.id)+'">إخفاء</button></div>').join(""); }
+  if(YTC.hide.length) h+='<div style="margin-top:10px"><b>المخفية</b> ('+YTC.hide.length+') <button class="sm" id="ytUnh">رجّعها كلها</button></div>';
+  if(YTC.add.length) h+='<div style="margin-top:10px"><b>اللي ضفتها</b>'+YTC.add.map((a,i)=>'<div style="display:flex;gap:8px;align-items:center;padding:6px 0"><small style="flex:1;direction:ltr;text-align:left;word-break:break-all">'+ytEsc(a.u)+'</small><button class="sm red" data-yd="'+i+'">حذف</button></div>').join("")+'</div>';
+  L.innerHTML=h;
+  L.querySelectorAll("[data-yh]").forEach(b=>b.onclick=async()=>{ YTC.hide.push(b.dataset.yh); await ytSave(); $("ytMsg").textContent="انخفت. اضغط «حدّث المكتبة هسة» حتى تنشال من عند الطلاب."; b.closest("div").remove(); });
+  L.querySelectorAll("[data-yd]").forEach(b=>b.onclick=async()=>{ YTC.add.splice(+b.dataset.yd,1); await ytSave(); $("ytMsg").textContent="انحذفت. اضغط «حدّث المكتبة هسة»."; ytLoad(); });
+  if($("ytUnh")) $("ytUnh").onclick=async()=>{ YTC.hide=[]; await ytSave(); $("ytMsg").textContent="رجعت. اضغط «حدّث المكتبة هسة»."; ytLoad(); };
+}
+$("ytAdd").onclick=async()=>{ const u=$("ytU").value.trim(); if(!/youtu|^@|^UC/.test(u)){ $("ytMsg").textContent="حط رابط يوتيوب صحيح"; return; }
+  await ytCfg(); YTC.add.push({u,s:+$("ytS").value,br:+$("ytB").value}); await ytSave(); $("ytU").value=""; $("ytMsg").textContent="✅ انضافت. هسة اضغط «حدّث المكتبة هسة»."; ytLoad(); };
+$("ytSync").onclick=async()=>{ const b=$("ytSync"); b.disabled=true; const M=$("ytMsg"); let force=true;
+  const PH={seed:"يقرا القنوات",resolve:"يتعرف على القنوات",info:"يجيب معلومات القنوات",fetch:"يجيب الفيديوهات",build:"يرتب المكتبة"};
+  try{ for(let k=0;k<400;k++){ const tk=await auth.currentUser.getIdToken();
+      const r=await fetch(ytW()+"/admin/ytsync",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({force})}); force=false;
+      const j=await r.json().catch(()=>({})); if(j.error) throw new Error(j.error);
+      if(j.done){ M.textContent="✅ خلصت: "+j.n+" فيديو من "+j.chs+" قناة. توصل للطلاب خلال نص ساعة."; break; }
+      M.textContent="⏳ "+(PH[j.ph]||j.ph)+(j.ph==="fetch"?" ("+(j.i+1)+" من "+j.chs+")":"")+"…"; }
+    ytLoad();
+  }catch(e){ M.textContent="❌ "+(e.message||e); } b.disabled=false; };
 async function pnCall(path,body){ const tk=await auth.currentUser.getIdToken(); const r=await fetch(pnUrl()+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||("HTTP "+r.status)); return j; }
 async function pnBroadcast(title,body,target,show){
   let page=null, sent=0, dead=0, fail=0, k=0, found=0, err="";
