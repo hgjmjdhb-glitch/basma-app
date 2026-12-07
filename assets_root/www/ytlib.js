@@ -225,6 +225,8 @@ function ago(d){ if(!d) return ""; const s=String(d), t=Date.UTC(+s.slice(0,4),+
   if(n<365){const m=Math.floor(n/30);return m===1?"قبل شهر":m===2?"قبل شهرين":"قبل "+ar(m)+" "+(m<=10?"أشهر":"شهر");}
   const y=Math.floor(n/365); return y===1?"قبل سنة":y===2?"قبل سنتين":"قبل "+ar(y)+" سنوات"; }
 const inBr=x=>x[5]===0||x[5]===S.br;
+const chSj=ci=>{const c=L.ch[ci];return c?c[2]:-1;};
+const inSj=x=>S.sj==="all"||(x[4]===S.sj&&(chSj(x[2])===S.sj||chSj(x[2])<0));
 const thumb=id=>"https://i.ytimg.com/vi/"+encodeURIComponent(id)+"/mqdefault.jpg";
 function avH(ci){ const c=L.ch[ci]||[], m=sjOf(c[2]), t=(String(c[1]||"").replace(/^(ال)?(استاذ|أستاذ|الأستاذ|الاستاذ|أ\.|د\.|الدكتور|دكتور|ست|الست|مس)\s*/,"")||"؟").trim()[0]||"؟";
   return '<span class="ylAv" style="--c:'+m[1]+'">'+esc(t)+(c[4]?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(c[4])+'" alt="" onerror="this.remove()">':"")+'</span>'; }
@@ -239,7 +241,7 @@ function results(){
   const toks=norm(S.q).split(" ").filter(Boolean), out=[];
   for(let i=0;i<L.it.length;i++){ const x=L.it[i];
     if(!inBr(x)) continue;
-    if(S.sj!=="all" && x[4]!==S.sj) continue;
+    if(!inSj(x)) continue;
     if(toks.length){ const t=IX[i]; let ok=true; for(const k of toks) if(t.indexOf(k)<0){ok=false;break;} if(!ok) continue; }
     out.push(i);
   }
@@ -311,7 +313,7 @@ function render(){
   drawBody();
 }
 function chipsDraw(){
-  const have=new Set(); L.it.forEach(x=>{ if(inBr(x)) have.add(x[4]); });
+  const have=new Set(); L.it.forEach(x=>{ if(inBr(x)&&(chSj(x[2])===x[4]||chSj(x[2])<0)) have.add(x[4]); });
   const list=BR_SJ[S.br].filter(s=>have.has(s)); if(have.has(-1)) list.push(-1);
   if(S.sj!=="all" && !list.includes(S.sj)) S.sj="all";
   $("ylSj").innerHTML='<button class="ylChip'+(S.sj==="all"?" on":"")+'" data-s="all" type="button">الكل</button>'+list.map(s=>{const m=sjOf(s);return '<button class="ylChip'+(S.sj===s?" on":"")+'" data-s="'+s+'" type="button" style="--c:'+m[1]+'"><i></i>'+esc(m[0])+'</button>';}).join("");
@@ -333,9 +335,9 @@ function drawBody(){
     if($("ylSub")) $("ylSub").textContent=arN(vis.length)+" فيديو من "+ar(chs.size)+" "+(chs.size>10||chs.size<3?"أستاذ":"أساتذة");
     const R=results();
     if(!S.q){
-      const T=[...chs].filter(ci=>S.sj==="all"||L.it.some(x=>x[2]===ci&&x[4]===S.sj&&inBr(x))).sort((a,b)=>(L.ch[b][5]||0)-(L.ch[a][5]||0));
+      const T=[...chs].filter(ci=>S.sj==="all"||chSj(ci)===S.sj||(chSj(ci)<0&&L.it.some(x=>x[2]===ci&&x[4]===S.sj&&inBr(x)))).sort((a,b)=>(L.ch[b][5]||0)-(L.ch[a][5]||0));
       if(T.length) h+='<div class="ylH"><b>الأساتذة</b><small>اضغط على أستاذ حتى تشوف قناته</small></div><div class="ylTch">'+T.map(ci=>{const c=L.ch[ci];return '<button class="ylT" type="button" data-c="'+ci+'">'+avH(ci)+'<span class="ylTn">'+esc(c[1])+'</span><small>'+esc(sjOf(c[2])[0])+'</small></button>';}).join("")+'</div>';
-      const HV=hist().map(id=>POS[id]).filter(i=>i!==undefined && inBr(L.it[i]) && (S.sj==="all"||L.it[i][4]===S.sj) && !done(L.it[i][0])).slice(0,4);
+      const HV=hist().map(id=>POS[id]).filter(i=>i!==undefined && inBr(L.it[i]) && inSj(L.it[i]) && !done(L.it[i][0])).slice(0,4);
       if(HV.length) h+='<div class="ylH"><b>كمّل المشاهدة</b></div><div class="ylList">'+HV.map(i=>vH(i)).join("")+'</div>';
       h+='<div class="ylH"><b>أحدث الفيديوهات</b><small>'+arN(R.length)+'</small></div>';
     } else {
