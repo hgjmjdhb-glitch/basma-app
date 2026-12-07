@@ -408,7 +408,7 @@ function play(i,q,k){
   P={i,q:q||null,k:k||0,rate:(P&&P.rate)||1,t:0,d:0};
   o.innerHTML='<div class="ylPh"><button type="button" id="ylPb" aria-label="رجوع">'+ICO.back+'</button><b id="ylPhT"></b></div>'
    +'<div class="ylFr" id="ylFr"><iframe id="ylIf" src="'+src(x[0],resumeAt(x[0]))+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="فيديو"></iframe><button type="button" class="ylLx" id="ylLx" aria-label="رجوع للوضع العادي">'+ICO.exit+'</button></div>'
-   +'<div class="ylCt" id="ylCt"></div><a class="ylYt" id="ylYt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+encodeURIComponent(x[0])+'">الفيديو ما يشتغل أو يطلب تسجيل دخول؟ <b>افتحه بيوتيوب</b></a><div id="ylPd"></div>';
+   +'<div class="ylCt" id="ylCt"></div><div id="ylPd"></div>';
   $("ylPb").onclick=()=>plClose();
   $("ylLx").onclick=()=>land(false);
   $("ylIf").addEventListener("load",listen);
@@ -424,7 +424,7 @@ function play(i,q,k){
   info(); o.scrollTop=0;
 }
 function load(i){ // يبدّل الفيديو بنفس المشغّل (حتى يشتغل تلقائي بدون ضغطة)
-  const x=L.it[i]; if(!x) return; P.i=i; P.t=0; P.d=0; pushHist(x[0]); const yl=$("ylYt"); if(yl) yl.href="https://www.youtube.com/watch?v="+encodeURIComponent(x[0]);
+  const x=L.it[i]; if(!x) return; P.i=i; P.t=0; P.d=0; pushHist(x[0]);
   post("loadVideoById",[{videoId:x[0],startSeconds:resumeAt(x[0])}]);
   setTimeout(()=>{ if(P&&P.rate!==1) post("setPlaybackRate",[P.rate]); },1200);
   info(); const o=$("ylPl"); if(o) o.scrollTo({top:0,behavior:"smooth"});
