@@ -162,6 +162,8 @@ const st=document.createElement("style"); st.textContent=`
 .ylCt button svg{width:18px!important;height:18px!important}
 .ylCt button.hot{background:#E5484D;border-color:#E5484D;color:#fff}
 .ylCt button:disabled{opacity:.4}
+.ylYt{display:block;margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:var(--card2);color:var(--mut);font:500 12px/1.6 var(--fb);text-decoration:none;text-align:center}
+.ylYt b{color:#E5484D;font-weight:700}
 .ylPi{padding:12px 16px 4px}
 .ylPi h3{margin:0;font:700 17px/1.55 var(--fd);color:var(--tx)}
 .ylPm{display:flex;align-items:center;gap:10px;margin-top:12px;border:0;background:none;padding:0;width:100%;text-align:right;color:var(--tx)}
@@ -394,7 +396,7 @@ function ended(){
     setTimeout(()=>{ t.remove(); if(P) step(1); },1800);
   }
 }
-function src(id,start){ return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1&fs="+(NATIVE?0:1)+(start?"&start="+start:"")+"&origin="+encodeURIComponent(location.origin); }
+function src(id,start){ return "https://www.youtube.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1&fs="+(NATIVE?0:1)+(start?"&start="+start:"")+"&origin="+encodeURIComponent(location.origin); }
 function resumeAt(id){ const w=WP[id]; return w&&w[1]&&w[0]>15&&w[0]<w[1]-20?w[0]:0; }
 function play(i,q,k){
   const x=L.it[i]; if(!x) return;
@@ -404,7 +406,7 @@ function play(i,q,k){
   P={i,q:q||null,k:k||0,rate:(P&&P.rate)||1,t:0,d:0};
   o.innerHTML='<div class="ylPh"><button type="button" id="ylPb" aria-label="رجوع">'+ICO.back+'</button><b id="ylPhT"></b></div>'
    +'<div class="ylFr" id="ylFr"><iframe id="ylIf" src="'+src(x[0],resumeAt(x[0]))+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="فيديو"></iframe><button type="button" class="ylLx" id="ylLx" aria-label="رجوع للوضع العادي">'+ICO.exit+'</button></div>'
-   +'<div class="ylCt" id="ylCt"></div><div id="ylPd"></div>';
+   +'<div class="ylCt" id="ylCt"></div><a class="ylYt" id="ylYt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+encodeURIComponent(x[0])+'">الفيديو ما يشتغل أو يطلب تسجيل دخول؟ <b>افتحه بيوتيوب</b></a><div id="ylPd"></div>';
   $("ylPb").onclick=()=>plClose();
   $("ylLx").onclick=()=>land(false);
   $("ylIf").addEventListener("load",listen);
@@ -420,7 +422,7 @@ function play(i,q,k){
   info(); o.scrollTop=0;
 }
 function load(i){ // يبدّل الفيديو بنفس المشغّل (حتى يشتغل تلقائي بدون ضغطة)
-  const x=L.it[i]; if(!x) return; P.i=i; P.t=0; P.d=0; pushHist(x[0]);
+  const x=L.it[i]; if(!x) return; P.i=i; P.t=0; P.d=0; pushHist(x[0]); const yl=$("ylYt"); if(yl) yl.href="https://www.youtube.com/watch?v="+encodeURIComponent(x[0]);
   post("loadVideoById",[{videoId:x[0],startSeconds:resumeAt(x[0])}]);
   setTimeout(()=>{ if(P&&P.rate!==1) post("setPlaybackRate",[P.rate]); },1200);
   info(); const o=$("ylPl"); if(o) o.scrollTo({top:0,behavior:"smooth"});
