@@ -324,12 +324,15 @@ async function ytLoad(){
 }
 $("ytAdd").onclick=async()=>{ const u=$("ytU").value.trim(); if(!/youtu|^@|^UC/.test(u)){ $("ytMsg").textContent="حط رابط يوتيوب صحيح"; return; }
   await ytCfg(); YTC.add.push({u,s:+$("ytS").value,br:+$("ytB").value}); await ytSave(); $("ytU").value=""; $("ytMsg").textContent="✅ انضافت. هسة اضغط «حدّث المكتبة هسة»."; ytLoad(); };
-$("ytSync").onclick=async()=>{ const b=$("ytSync"); b.disabled=true; const M=$("ytMsg"); let force=true;
+let ytHalf=false;
+$("ytSync").onclick=async()=>{ const b=$("ytSync"); b.disabled=true; const M=$("ytMsg"); let force=!ytHalf; ytHalf=true;
   const PH={seed:"يقرا القنوات",resolve:"يتعرف على القنوات",info:"يجيب معلومات القنوات",fetch:"يجيب الفيديوهات",build:"يرتب المكتبة"};
   try{ for(let k=0;k<400;k++){ const tk=await auth.currentUser.getIdToken();
-      const r=await fetch(ytW()+"/admin/ytsync",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({force})}); force=false;
-      const j=await r.json().catch(()=>({})); if(j.error) throw new Error(j.error);
-      if(j.done){ M.textContent="✅ خلصت: "+j.n+" فيديو من "+j.chs+" قناة. توصل للطلاب خلال نص ساعة."; break; }
+      let j=null, fails=0;
+      while(!j){ try{ const r=await fetch(ytW()+"/admin/ytsync",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({force})}); j=await r.json().catch(()=>({error:"رد غريب من السيرفر ("+r.status+")"})); }
+        catch(e){ if(++fails>5) throw new Error("انقطع الاتصال بالسيرفر. تأكد من النت واضغط الزر مرة ثانية، يكمّل من وين وقف"); M.textContent="⏳ انقطع الاتصال، دا أعيد المحاولة ("+fails+")…"; await new Promise(z=>setTimeout(z,2500*fails)); } }
+      force=false; if(j.error) throw new Error(j.error);
+      if(j.done){ ytHalf=false; M.textContent="✅ خلصت: "+j.n+" فيديو من "+j.chs+" قناة. توصل للطلاب خلال نص ساعة."; break; }
       M.textContent="⏳ "+(PH[j.ph]||j.ph)+(j.ph==="fetch"?" ("+(j.i+1)+" من "+j.chs+")":"")+"…"; }
     ytLoad();
   }catch(e){ M.textContent="❌ "+(e.message||e); } b.disabled=false; };
