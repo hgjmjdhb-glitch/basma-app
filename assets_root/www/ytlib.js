@@ -251,7 +251,7 @@ function results(){
 let pg=null;
 function build(){
   pg=document.createElement("div"); pg.id="ylPg"; pg.className="hide";
-  pg.innerHTML='<div class="ylTop"><button type="button" id="ylBk" aria-label="رجوع">'+ICO.back+'</button><b id="ylTt">مكتبة الفيديو</b></div><div class="ylIn" id="ylIn"></div>';
+  pg.innerHTML='<div class="ylTop"><button type="button" id="ylBk" aria-label="رجوع">'+ICO.back+'</button><b id="ylTt">يوتيوب السادس</b></div><div class="ylIn" id="ylIn"></div>';
   document.body.appendChild(pg);
   $("ylBk").onclick=()=>goBack();
   $("ylIn").addEventListener("click",onClick);
@@ -286,7 +286,7 @@ function render(){
   if(!pg||pg.classList.contains("hide")) return;
   const In=$("ylIn"); let h="";
   if(V.v==="home"){
-    $("ylTt").textContent="مكتبة الفيديو";
+    $("ylTt").textContent="يوتيوب السادس";
     h='<section class="ylHero"><div class="ylHt"><span class="ylHi">'+ICO.lib+'</span><div><b>شنو تريد تفهم اليوم؟</b><small id="ylSub">كل شروحات أساتذة السادس بمكان واحد</small></div></div>'
      +'<div class="ylS"><i>'+ICO.search+'</i><input id="ylQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث: قانون نيوتن، الخلية، المتسلسلات…" value="'+esc(S.q)+'"><button id="ylX" type="button" class="'+(S.q?"":"hide")+'" aria-label="مسح">'+ICO.x+'</button></div>'
      +'<div class="ylSeg" id="ylBr"><button type="button" data-b="1" class="'+(S.br===1?"on":"")+'">السادس العلمي</button><button type="button" data-b="2" class="'+(S.br===2?"on":"")+'">السادس الأدبي</button></div></section>'
