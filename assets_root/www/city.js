@@ -1,5 +1,5 @@
 /* مدينتي — يبني الطالب مدينة عراقية قديمة (طراز أور) بدقائق دراسته.
-   يختار بناية، والعامل يبنيها تدريجياً بس والمؤقت شغّال بوضع الدراسة. كل دقيقة دراسة = دقيقة بناء.
+   الدراسة تجمع رصيد، يدفعه على بناية، والعامل يبنيها بوقت حقيقي (نص ساعة أو أكثر حسب صعوبتها).
    الحالة محفوظة بالجوال: localStorage basma_city */
 (function(){
 "use strict";
@@ -38,41 +38,47 @@ const SL=[
 ];
 const SLM={}; SL.forEach(s=>SLM[s.id]=s);
 
-/* ===== الحالة ===== */
+/* ===== الحالة =====
+   الدراسة تجمع «رصيد» (دقائق دراسة). البناء يكلّف رصيد، وبعدها العامل ياخذ وقت حقيقي حتى يخلّص (يكمل حتى لو التطبيق مسدود). */
+const BT={house:30,palm:20,well:30,market:45,school:60,lib:90,gate:120,zig:180};   // دقائق البناء للمستوى الأول
 let S={}; try{S=JSON.parse(ls("basma_city")||"{}")||{};}catch(e){S={};}
-S.b=S.b||{}; S.tot=+S.tot||0;
+S.b=S.b||{}; S.tot=+S.tot||0; S.bank=+S.bank||0;
+if(typeof S.cur==="string"||S.cur&&!S.cur.e){ S.cur=null; }
+Object.keys(S.b).forEach(k=>{ const b=S.b[k]; if(b&&b.p){ S.bank+=b.p; delete b.p; } });
 const lv=id=>(S.b[id]&&S.b[id].l)||0;
-const pr=id=>(S.b[id]&&S.b[id].p)||0;
-const cost=id=>T[SLM[id].t].c*(lv(id)+1)*60;            // ثواني المستوى الجاي
+const cost=id=>T[SLM[id].t].c*(lv(id)+1);                 // دقائق دراسة
+const btime=id=>Math.round(BT[SLM[id].t]*(1+0.5*lv(id))); // دقائق بناء
 const cityLv=()=>SL.reduce((a,s)=>a+lv(s.id),0);
 const locked=id=>{const k=T[SLM[id].t].lock||0;return cityLv()<k?k:0;};
+const bankM=()=>Math.floor(S.bank/60);
+const curId=()=>S.cur&&SLM[S.cur.id]?S.cur.id:null;
+const frac=()=>S.cur?Math.max(0,Math.min(1,(Date.now()-S.cur.s)/(S.cur.e-S.cur.s))):0;
+const left=()=>S.cur?Math.max(0,S.cur.e-Date.now()):0;
+const hms=ms=>{let t=Math.ceil(ms/1000);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return ar((h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0"));};
 let lastSave=0, RUN=false;
 const save=()=>{lastSave=Date.now();ls("basma_city",JSON.stringify(S));};
 
-/* ===== العدّاد: يجي من المؤقت ===== */
+/* ===== الرصيد: يجي من المؤقت (كل دقيقة دراسة = دقيقة رصيد) ===== */
 window.cityTick=function(e){
   const now=Date.now();
   if(!e){ if(RUN){RUN=false;S.lt=0;save();paint();} return; }
   if(!RUN){RUN=true;paint();}
   const upto=Math.min(now,e);
-  if(S.re===e && S.lt>0 && upto>S.lt){
-    const d=Math.min(upto-S.lt,4*3600e3)/1000;
-    S.tot+=d;
-    if(S.cur && SLM[S.cur] && lv(S.cur)<MAXL){
-      const b=S.b[S.cur]=S.b[S.cur]||{l:0,p:0};
-      b.p=(b.p||0)+d;
-      if(b.p>=cost(S.cur)){ b.l++; b.p=0; const done=S.cur; S.cur=null; S.lt=upto; S.re=e; save(); celebrate(done); return; }
-    }
-  }
+  if(S.re===e && S.lt>0 && upto>S.lt){ const d=Math.min(upto-S.lt,4*3600e3)/1000; S.tot+=d; S.bank+=d; }
   S.lt=upto; S.re=e;
   if(now-lastSave>5000) save();
-  if(now-(window.cityTick.pt||0)>1000){ window.cityTick.pt=now; paint(); }
 };
-
+/* البناء يخلص؟ */
+function check(){
+  if(!S.cur) return false;
+  if(!SLM[S.cur.id]){ S.cur=null; save(); return true; }
+  if(Date.now()<S.cur.e) return false;
+  const id=S.cur.id, b=S.b[id]=S.b[id]||{l:0}; b.l=Math.min(MAXL,(b.l||0)+1); S.cur=null; save(); celebrate(id); return true;
+}
 function celebrate(id){
   const n=T[SLM[id].t].n, l=lv(id);
   vib([60,40,120]);
-  say("🎉 خلص البناء: "+n+(l>1?" (مستوى "+ar(l)+")":"")+"! اختار بناية جديدة");
+  say("🎉 العامل خلّص: "+n+(l>1?" (مستوى "+ar(l)+")":"")+"!");
   try{ window.confettiFx&&window.confettiFx(); }catch(e){}
   JUST=id; paint();
   setTimeout(()=>{JUST=null;paint();},2600);
@@ -152,7 +158,7 @@ function scene(){
 <path d="M30 420q20-4 40 0M190 426q24-5 48 0" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
 <path d="M98 300q82 10 164 0M180 200v200" stroke="var(--ctP)" stroke-width="10" fill="none" stroke-linecap="round" opacity=".55"/>`;
   SL.forEach(sl=>{
-    const l=lv(sl.id), t=sl.t, cur=S.cur===sl.id, sel=SEL===sl.id, lk=locked(sl.id);
+    const l=lv(sl.id), t=sl.t, cur=curId()===sl.id, sel=SEL===sl.id, lk=locked(sl.id);
     s+=`<g class="ctSl${sel?" sel":""}${JUST===sl.id?" pop":""}" data-s="${sl.id}" transform="translate(${sl.x} ${sl.y})"><g class="in">`;
     s+=`<ellipse cx="0" cy="2" rx="${t==="zig"?66:t==="gate"?48:36}" ry="${t==="zig"?12:9}" fill="#000" opacity=".1"/>`;
     if(!l && !cur){
@@ -162,14 +168,14 @@ function scene(){
     } else {
       if(l) s+=`<g>${draw(t,l)}</g>`;
       if(cur){
-        const nl=l+1, h=zH(t,nl), f=Math.min(1,pr(sl.id)/cost(sl.id)), cid="ctc"+sl.id;
-        s+=`<clipPath id="${cid}"><rect x="-80" y="${-h*f-2}" width="160" height="${h*f+6}"/></clipPath>`;
+        const nl=l+1, h=zH(t,nl), f=frac(), cid="ctc"+sl.id;
+        s+=`<clipPath id="${cid}"><rect id="ctClipR" data-h="${h}" x="-80" y="${-h*f-2}" width="160" height="${h*f+6}"/></clipPath>`;
         if(!l) s+=`<g opacity=".16">${draw(t,nl)}</g>`;
         s+=`<g clip-path="url(#${cid})">${draw(t,nl)}</g>`;
-        s+=scaffold(t==="zig"?118:t==="gate"?88:t==="market"?70:56,h)+worker(t==="zig"?-72:-38,0,RUN);
+        s+=scaffold(t==="zig"?118:t==="gate"?88:t==="market"?70:56,h)+worker(t==="zig"?-72:-38,0,true);
       }
     }
-    if(sel) s+=`<path d="M0 ${-zH(t,Math.max(1,l))-18}l-6-8h12z" fill="var(--ac)" class="ctPin"/>`;
+    if(sel) s+=`<path d="M0 ${l?-zH(t,l)-18:-30}l-6-8h12z" fill="var(--ac)" class="ctPin"/>`;
     s+=`</g></g>`;
   });
   return s+"</svg>";
@@ -229,26 +235,28 @@ function build(){
     const a=ev.target.closest("[data-a]"); if(!a) return;
     const k=a.dataset.a;
     if(k==="back") close();
-    else if(k==="build"&&SEL){ if(locked(SEL)||lv(SEL)>=MAXL) return; S.cur=SEL; save(); vib(20); say("🔨 العامل جاهز، ابدأ الدراسة حتى يبني"); paint(); }
+    else if(k==="build"&&SEL){ if(locked(SEL)||lv(SEL)>=MAXL||S.cur||S.bank<cost(SEL)*60) return; const bt=btime(SEL); S.bank-=cost(SEL)*60; S.cur={id:SEL,s:Date.now(),e:Date.now()+bt*60000}; save(); vib(20); say("👷 العامل بدأ يبني، يخلص بعد "+fmtM(bt)); paint(); }
     else if(k==="study"){ close(); setTimeout(()=>{ try{ const g=$("go"); if(g && /ابدأ/.test(g.textContent)) g.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} },150); }
   });
 }
 function card(){
-  const id=SEL||S.cur; if(!id||!SLM[id]) return `<div class="ctCard"><h3>اختار مكان بالمدينة</h3><p>دوس على أي أرض فاضية (＋) أو بناية حتى تبنيها أو تطوّرها. العامل يبني بس والمؤقت شغّال بوضع الدراسة: كل دقيقة دراسة = دقيقة بناء.</p></div>`;
-  const t=SLM[id].t, I=T[t], l=lv(id), lk=locked(id), cur=S.cur===id, c=l<MAXL?cost(id):0, p=pr(id);
+  const id=SEL||curId(); if(!id||!SLM[id]) return `<div class="ctCard"><h3>اختار مكان بالمدينة</h3><p>ادرس بالمؤقت حتى تجمع رصيد (كل دقيقة دراسة = دقيقة رصيد). بعدين دوس على أرض فاضية (＋) أو بناية، ادفع الرصيد، والعامل يجي يبنيها. البناء ياخذ وقت، والصعبة تطوّل أكثر.</p></div>`;
+  const t=SLM[id].t, I=T[t], l=lv(id), lk=locked(id), cur=curId()===id;
   let h=`<div class="ctCard"><h3>${I.n}${l?` · مستوى ${ar(l)}`:""}</h3><p>${I.d}</p>`;
+  if(cur) return h+`<div class="ctBar"><i id="ctBarI" style="width:${(frac()*100).toFixed(1)}%"></i></div><div class="ctRow"><span class="ctLive"><i></i>العامل يبني ${l?"مستوى "+ar(l+1):""}</span><span>باقي <b id="ctTm">${hms(left())}</b></span></div><p style="margin-top:8px;font-size:12px">البناء يكمل حتى لو سديت التطبيق.</p></div>`;
   if(l>=MAXL) return h+`<p style="margin-top:8px;color:var(--ac)">✨ وصلت أعلى مستوى</p></div>`;
   if(lk) return h+`<p style="margin-top:8px">🔒 تنفتح لما توصل مدينتك مستوى ${ar(lk)} (هسة ${ar(cityLv())})</p></div>`;
-  const f=Math.min(1,p/c);
-  h+=`<div class="ctBar"><i style="width:${(f*100).toFixed(1)}%"></i></div><div class="ctRow"><span>${l?"تطوير لمستوى "+ar(l+1):"بناء جديد"}</span><span>باقي <b>${fmtM((c-p)/60)}</b> دراسة</span></div>`;
-  if(cur) h+= RUN?`<div class="ctRow" style="margin-top:8px"><span class="ctLive"><i></i>العامل يبني هسة</span></div>`:`<div class="ctBtns"><button data-a="study">▶️ ابدأ الدراسة حتى يبني</button></div>`;
-  else h+=`<div class="ctBtns"><button data-a="build">🔨 ${l?"طوّرها":"ابنيها"}</button></div>`+(S.cur&&S.cur!==id?`<p style="margin-top:8px;font-size:12px">العامل هسة يبني «${T[SLM[S.cur].t].n}». إذا بدّلت، شغله هناك يبقى محفوظ.</p>`:"");
+  const c=cost(id), need=c-bankM();
+  h+=`<div class="ctRow" style="margin-top:12px"><span>💰 الكلفة <b>${fmtM(c)} دراسة</b></span><span>👷 البناء <b>${fmtM(btime(id))}</b></span></div>`;
+  if(S.cur) h+=`<div class="ctBtns"><button disabled>العامل مشغول بـ«${T[SLM[S.cur.id].t].n}»</button></div>`;
+  else if(need>0) h+=`<div class="ctBtns"><button data-a="study">▶️ ادرس ${fmtM(need)} بعد</button></div>`;
+  else h+=`<div class="ctBtns"><button data-a="build">🔨 ${l?"طوّرها لمستوى "+ar(l+1):"ابنيها"}</button></div>`;
   return h+"</div>";
 }
 function list(){
   return `<div class="ctH">البنايات</div><div class="ctList">`+SL.map(sl=>{
     const I=T[sl.t], l=lv(sl.id), lk=locked(sl.id);
-    return `<button class="ctIt${SEL===sl.id?" on":""}${lk?" lk":""}" data-s="${sl.id}"><b>${I.n}</b><small>${lk?"🔒 مستوى المدينة "+ar(lk):l>=MAXL?"✨ مكتملة":S.cur===sl.id?"🔨 قيد البناء":fmtM(I.c*(l+1))}</small><span class="st">${[1,2,3].map(k=>`<i class="${l>=k?"on":""}"></i>`).join("")}</span></button>`;
+    return `<button class="ctIt${SEL===sl.id?" on":""}${lk?" lk":""}" data-s="${sl.id}"><b>${I.n}</b><small>${lk?"🔒 مستوى المدينة "+ar(lk):l>=MAXL?"✨ مكتملة":curId()===sl.id?"👷 قيد البناء":"💰 "+fmtM(I.c*(l+1))+" · 👷 "+fmtM(Math.round(BT[sl.t]*(1+0.5*l)))}</small><span class="st">${[1,2,3].map(k=>`<i class="${l>=k?"on":""}"></i>`).join("")}</span></button>`;
   }).join("")+"</div>";
 }
 function paint(){
@@ -257,7 +265,7 @@ function paint(){
   const y=pg.scrollTop;
   pg.innerHTML=`<div class="ctHd"><button data-a="back" aria-label="رجوع">${ICO.back}</button><h2>مدينتي</h2><span class="ctLv">مستوى ${ar(cityLv())}</span></div>
 <div class="ctBox">${scene()}</div>${card()}
-<div class="ctCard" style="display:flex;justify-content:space-around;text-align:center"><div><b style="font:800 20px var(--fd);color:var(--ac)">${ar(Math.floor(S.tot/3600))}</b><p>ساعة بنيتها</p></div><div><b style="font:800 20px var(--fd);color:var(--ac)">${ar(SL.filter(s=>lv(s.id)).length)}/${ar(SL.length)}</b><p>بناية</p></div><div><b style="font:800 20px var(--fd);color:var(--ac)">${ar(cityLv())}/${ar(SL.length*MAXL)}</b><p>مستوى</p></div></div>
+<div class="ctCard" style="display:flex;justify-content:space-around;text-align:center"><div><b style="font:800 20px var(--fd);color:var(--ac)">${ar(bankM())}</b><p>${RUN?'<span class="ctLive"><i></i>رصيدك يزيد</span>':"دقيقة رصيدك"}</p></div><div><b style="font:800 20px var(--fd);color:var(--ac)">${ar(SL.filter(s=>lv(s.id)).length)}/${ar(SL.length)}</b><p>بناية</p></div><div><b style="font:800 20px var(--fd);color:var(--ac)">${ar(cityLv())}/${ar(SL.length*MAXL)}</b><p>مستوى</p></div></div>
 ${list()}`;
   pg.scrollTop=y;
 }
@@ -270,14 +278,25 @@ function home(){
     anc.insertAdjacentElement("afterend",b); b.onclick=()=>window.cityOpen();
   }
   let sub;
-  if(S.cur&&SLM[S.cur]){ const f=Math.floor(Math.min(1,pr(S.cur)/cost(S.cur))*100); sub=(RUN?"<i></i>":"🔨 ")+"يبني "+T[SLM[S.cur].t].n+" · "+ar(f)+"٪"; }
-  else sub=cityLv()?"اختار بنايتك الجاية":"ابنِ مدينة أور بدقائق دراستك";
+  if(curId()) sub="<i></i>العامل يبني "+T[SLM[S.cur.id].t].n+" · باقي <span id=\"ctHmT\">"+hms(left())+"</span>";
+  else { const can=SL.some(x=>!locked(x.id)&&lv(x.id)<MAXL&&cost(x.id)<=bankM()); sub="💰 رصيدك "+fmtM(bankM())+(can?" · تكدر تبني هسة":" · ادرس حتى تبني"); }
   b.innerHTML=`<span class="bi ct"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-5h14v5M7 16v-4h10v4M9.5 12V8.5h5V12"/></svg></span><span class="bt"><b>مدينتي</b><small>${sub}</small></span><span class="n" style="font-size:18px">${ar(cityLv())}</span>`;
 }
-function close(fromPop){ if(!pg) return; pg.classList.add("hide"); document.documentElement.style.overflow=""; if(!fromPop&&history.state&&history.state.ct){ try{history.back()}catch(e){} } }
-window.addEventListener("popstate",()=>{ if(pg&&!pg.classList.contains("hide")&&!(history.state&&history.state.ct)) close(true); });
-window.cityOpen=()=>{ if(!pg) build(); SEL=S.cur||null; pg.classList.remove("hide"); try{history.pushState({ct:1},"")}catch(e){} paint(); pg.scrollTop=0; };
+function close(fromPop){ if(!pg) return; pg.classList.add("hide"); document.documentElement.style.overflow=""; if(!fromPop&&history.state&&history.state.ct===TOK){ try{history.back()}catch(e){} } }
+let TOK=0;
+window.addEventListener("popstate",()=>{ if(pg&&!pg.classList.contains("hide")&&!(history.state&&history.state.ct===TOK)) close(true); });
+window.cityOpen=()=>{ if(!pg) build(); check(); SEL=curId(); pg.classList.remove("hide"); TOK=Date.now(); try{history.pushState({ct:TOK},"")}catch(e){} paint(); pg.scrollTop=0; };
 window.cityState=()=>JSON.parse(JSON.stringify(S));
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",home); else home();
 setTimeout(home,1500);
+/* كل ثانية: نحدّث العداد والشريط بدون ما نعيد رسم المشهد */
+setInterval(()=>{
+  if(check()) return;
+  if(!S.cur) return;
+  const f=frac(), r=$("ctClipR"), bi=$("ctBarI"), tm=$("ctTm"), ht=$("ctHmT");
+  if(r){ const h=+r.dataset.h; r.setAttribute("y",-h*f-2); r.setAttribute("height",h*f+6); }
+  if(bi) bi.style.width=(f*100).toFixed(1)+"%";
+  if(tm) tm.textContent=hms(left());
+  if(ht) ht.textContent=hms(left());
+},1000);
 })();
