@@ -1633,6 +1633,7 @@ window.STUDY = {
     home();
   },
   close, back, pdfView,
+  _svg: teacherSVG,
   _tts: TTS, _qa: QA, _segs: t => segs(t), _det: (id, n) => { const o = C; C = SUBJECTS[id]; loadP(); const r = scenes(LOF(n)); C = o; return r; }
 };
 window.ADAB = { open(){ window.STUDY.open("adab"); }, close, get isOpen(){ return window.STUDY.isOpen; } };

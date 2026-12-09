@@ -140,8 +140,33 @@ L3.Scene3=function(stage){
         ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(b[0]-ux*hs-uy*hs*0.55,b[1]-uy*hs+ux*hs*0.55); ctx.lineTo(b[0]-ux*hs+uy*hs*0.55,b[1]-uy*hs-ux*hs*0.55); ctx.closePath(); ctx.fill(); ctx.shadowBlur=0; }
       else if(it.k===5){ const r=Math.max(2,it.r), gr=ctx.createRadialGradient(it.p[0],it.p[1],0,it.p[0],it.p[1],r); const c=L3.rgb(it.c); gr.addColorStop(0,"rgba("+c+","+clamp(it.a,0,1)+")"); gr.addColorStop(1,"rgba("+c+",0)"); ctx.globalAlpha=1; ctx.globalCompositeOperation="lighter"; ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(it.p[0],it.p[1],r,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation="source-over"; } }
     ctx.globalAlpha=1;
+    drawLabels();
     const ms=performance.now()-t0; if(ms>34){ if(++slowT>40&&S.slow<4){ S.slow=4; R.shadowMap.enabled=false; S.resize(); } } else slowT=Math.max(0,slowT-1);
   };
+  /* ===== التأشير على الأدوات: نقطة + خط + بطاقة اسم، بدون تداخل ===== */
+  S.labels=null; let labA=0;
+  const lbBox=new THREE.Box3(), lbV=new THREE.Vector3();
+  const short=n=>{ let t=String(n).replace(/\s*\(.*?\)\s*/g," ").replace(/\s+/g," ").trim(); const w=t.split(" "); if(w.length>4) t=w.slice(0,4).join(" "); return t; };
+  function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function drawLabels(){ const L=S.labels; labA=Math.min(1,labA+0.06); if(!L||!L.length){ labA=0; return; }
+    const placed=[], list=[];
+    for(const id of L){ const o=S.O[id]; if(!o||!o.vis||!o._g||!o.name||!o._m.length) continue; lbBox.setFromObject(o._g); if(lbBox.isEmpty()) continue;
+      lbBox.getCenter(lbV); const top=new THREE.Vector3(lbV.x,lbBox.max.y,lbV.z), q=top.clone().project(cam); if(q.z>1) continue;
+      list.push({o,ax:(q.x+1)/2*S.w,ay:(1-q.y)/2*S.h}); }
+    list.sort((a,b)=>a.ay-b.ay);
+    ctx.font="700 12.5px 'IBM Plex Sans Arabic',system-ui,sans-serif"; ctx.textBaseline="middle"; ctx.textAlign="center";
+    /* عمودين على جانبي المشهد: كل بطاقة تحت اللي قبلها فما تتداخل أبداً */
+    const bottom={l:86,r:86}, H=26, maxY=S.h-34;
+    for(const it of list){ const t=it.o.short||short(it.o.name), w=Math.min(S.w*0.42,ctx.measureText(t).width+22), side=it.ax<S.w/2?"l":"r";
+      let y=Math.max(bottom[side],Math.min(maxY-H,it.ay-H/2-30)); if(y+H>maxY){ const o=side==="l"?"r":"l"; if(bottom[o]+H<maxY) { y=Math.max(bottom[o],Math.min(maxY-H,it.ay-H/2-30)); it.sd=o; } else continue; }
+      const sd=it.sd||side; bottom[sd]=y+H+6; const x=sd==="l"?58:S.w-w-10;
+      const cx=x+w/2, cy=y+H/2, ex=sd==="l"?x+w:x;
+      ctx.globalAlpha=labA;
+      ctx.strokeStyle="rgba(255,211,107,.85)"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(it.ax,it.ay); ctx.lineTo(ex+(sd==="l"?8:-8),cy); ctx.lineTo(ex,cy); ctx.stroke();
+      ctx.fillStyle="#FFD36B"; ctx.beginPath(); ctx.arc(it.ax,it.ay,4.2,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="rgba(10,14,22,.9)"; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=8; rr(x,y,w,H,13); ctx.fillStyle="rgba(14,19,30,.92)"; ctx.fill(); ctx.shadowBlur=0; ctx.strokeStyle="rgba(255,211,107,.55)"; ctx.lineWidth=1; ctx.stroke();
+      ctx.fillStyle="#fff"; ctx.save(); ctx.beginPath(); ctx.rect(x+6,y,w-12,H); ctx.clip(); ctx.fillText(t,cx,cy+1); ctx.restore(); }
+    ctx.globalAlpha=1; }
   S.dispose=()=>{ try{ ctl.dispose(); }catch(e){} scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose()); } }); try{ envRT.dispose(); R.dispose(); R.forceContextLoss(); }catch(e){} };
   S.resize();
   return S;

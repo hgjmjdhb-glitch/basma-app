@@ -199,6 +199,33 @@ const CSS=`
 .lbCard ul,.lbCard ol{margin:0;padding-inline-start:20px}
 .lbCard .m{color:var(--mut)}
 .lbStepN{font:700 12px var(--fd);color:var(--ac);margin-bottom:4px}
+.lbTeach{padding:14px 14px 14px}
+.lbTH{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.lbTF{width:58px;height:58px;flex:none;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2D3B5C,#111725);box-shadow:inset 0 0 0 1.5px rgba(255,201,60,.45)}
+.lbTF svg{width:100%;height:100%;display:block;transform:translateY(4px) scale(1.12)}
+.lbTFx{display:grid;place-items:center;font-size:30px}
+.lbTeach.talking .lbTF{box-shadow:inset 0 0 0 2px var(--ac),0 0 0 4px rgba(255,201,60,.18);animation:lbPulse 1.4s ease-in-out infinite}
+@keyframes lbPulse{50%{box-shadow:inset 0 0 0 2px var(--ac),0 0 0 8px rgba(255,201,60,.08)}}
+.lbTN{flex:1;min-width:0}.lbTN b{display:block;font:800 15px var(--fd)}.lbTN small{display:block;font:600 12px var(--fb);color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbSay{flex:none;height:38px;padding:0 12px;border:0;border-radius:12px;background:var(--acs);color:var(--tx);font:700 12.5px var(--fd)}
+.lbSay.on{background:var(--ac);color:var(--onac)}
+.lbBub{position:relative;padding:12px 14px;border-radius:16px;background:var(--card2);margin-bottom:6px}
+.lbBub:before{content:"";position:absolute;top:-7px;right:24px;width:14px;height:14px;background:var(--card2);transform:rotate(45deg);border-radius:3px}
+.lbBub .lbStepT{min-height:0}
+.lbAuto{display:block;width:100%;height:46px;margin-top:10px;border:1.5px dashed rgba(255,201,60,.5);border-radius:14px;background:none;color:var(--ac);font:800 14px var(--fd)}
+.lbAuto.on{border-style:solid;background:var(--acs)}
+.lbTools button.on{background:rgba(255,201,60,.9);color:#1a1408;border-color:transparent}
+.tchW .tBody{transform-origin:120px 300px;animation:stBr 4s ease-in-out infinite}
+.tchW .tHead{transform-origin:120px 170px;transition:transform .6s ease}
+.tchW.talk .tHead{animation:stNod 2.4s ease-in-out infinite}
+.tchW .tEye{transform-origin:120px 104px;animation:stBlink 4.6s infinite}
+.tchW .mO{opacity:0}.tchW.talk .mC{opacity:0}
+.tchW.talk .mO{opacity:1;animation:stTalk .19s ease-in-out infinite alternate}
+.tchW.talk.amp .mO{animation:none;transform:scaleY(var(--o,.2));transition:transform .06s linear}
+@keyframes stBr{50%{transform:translateY(-2px) scale(1.006)}}
+@keyframes stBlink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes stTalk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes stNod{0%,100%{transform:rotate(0)}30%{transform:rotate(-1.4deg) translateY(1px)}70%{transform:rotate(1.2deg)}}
 .lbStepT{font-size:15px;line-height:1.9;min-height:80px}
 .lbDots{display:flex;gap:4px;margin:10px 0}
 .lbDots i{flex:1;height:4px;border-radius:3px;background:var(--card2)}.lbDots i.on{background:var(--ac)}
@@ -237,6 +264,7 @@ const CSS=`
 `;
 let pg=null, CUR=null, RAF=0, TAB="tour";
 const ICO={back:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'};
+L3.labelsOn=ls("basma_lab_lbl")==="1";
 const PROG=()=>{try{return JSON.parse(ls("basma_lab")||"{}")||{}}catch(e){return{}}};
 const setProg=(id,k,v)=>{const p=PROG();p[id]=p[id]||{};p[id][k]=v;ls("basma_lab",JSON.stringify(p));};
 
@@ -261,7 +289,7 @@ function open(i){
   drop(); TAB="tour";
   pg.innerHTML=`<div class="lbHd"><button data-a="home" aria-label="رجوع">${ICO.back}</button><h2>${esc(a.t)}<small>${esc(a.ch)}</small></h2></div>
 <div class="lbStage" id="lbStage"><canvas id="lbCv"></canvas><div class="lbHud" id="lbHud"></div>
-<div class="lbTools"><button data-a="cam" aria-label="رجّع الكاميرا">⟲</button><button data-a="zin" aria-label="تكبير">＋</button><button data-a="zout" aria-label="تصغير">－</button></div>
+<div class="lbTools"><button data-a="lbl" class="${L3.labelsOn?"on":""}" aria-label="أسماء الأدوات">🏷️</button><button data-a="cam" aria-label="رجّع الكاميرا">⟲</button><button data-a="zin" aria-label="تكبير">＋</button><button data-a="zout" aria-label="تصغير">－</button></div>
 <div class="lbHint" id="lbHint">اسحب للتدوير · إصبعين للتكبير · دوس على أداة</div><div class="lbTip hide" id="lbTip"></div></div>
 <div class="lbTabs" id="lbTabs"><button data-t="tour" class="on">▶ الشرح</button><button data-t="lab">🧪 المختبر</button><button data-t="info">📘 المحتوى</button><button data-t="quiz">✅ اختبر</button></div>
 <div class="lbP" id="lbP"></div>`;
@@ -301,7 +329,7 @@ function hud(st){ const now=performance.now(); if(now-hudT<250) return; hudT=now
   if(st.warnT && now>st.warnT){ st.warnT=0; const w=$("lbWarn"); if(w) w.classList.add("hide"); }
 }
 function stop(){ if(RAF) cancelAnimationFrame(RAF); RAF=0; }
-function drop(){ stop(); if(CUR&&CUR.S&&CUR.S.dispose){ try{ CUR.S.dispose(); }catch(e){} } }
+function drop(){ stop(); if(CUR){ CUR.k.auto=0; hush(CUR); } if(CUR&&CUR.S&&CUR.S.dispose){ try{ CUR.S.dispose(); }catch(e){} } }
 
 /* ===== اللمس: تدوير، تكبير، سحب أدوات، اختيار ===== */
 function bindPtr(st){
@@ -341,17 +369,44 @@ function applyFocus(st){ if(TAB==="tour"){ const s=st.a.tour[st.step]; L3.setFoc
 function tab(t){ const st=CUR; if(!st) return; TAB=t;
   document.querySelectorAll("#lbTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const P=$("lbP"); $("lbTip").classList.add("hide");
+  if(t!=="tour"){ st.k.auto=0; hush(st); st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
   if(t==="tour") tourShow(st,st.step,true);
   else { st.k.tourFocus=0; L3.setFocus(st,null); }
   if(t==="lab") labShow(st);
   if(t==="info") infoShow(st);
   if(t==="quiz") quizShow(st,0);
 }
-function tourShow(st,i,first){ const a=st.a, T=a.tour||[]; i=clamp(i,0,T.length-1); st.step=i; const s=T[i]; if(!s) return;
+/* ===== أستاذ بصمة: يشرح كل خطوة بالصوت ===== */
+const T_=()=>window.STUDY&&window.STUDY._tts;
+let tInit=0;
+function sayText(st,i){ const s=st.a.tour[i]; let t=s.say||s.t;
+  t=String(t).replace(/<sub>(.*?)<\/sub>/g,"$1").replace(/<br\s*\/?>/g,". ").replace(/<[^>]+>/g,"");
+  const M=[[/ΔV_?k|ΔVk/g,"فرق الجهد بوجود العازل"],[/ΔV_?AB|ΔVAB/g,"فرق الجهد بين الصفيحتين"],[/ΔV_?battery|ΔVbattery/g,"فرق جهد البطارية"],[/ΔΦ_?B\s*\/\s*Δt|ΔΦBΔt/g,"المعدل الزمني لتغير الفيض"],[/ΔV/g,"فرق الجهد"],[/C_?k\s*=\s*k\s*C|Ck\s*=\s*kC/g,"السعة بوجود العازل تساوي كَيْ ضرب السعة"],[/X_?L/g,"رادة الحث"],[/X_?C/g,"رادة السعة"],[/ε_?ind|εind/g,"القوة الدافعة المحتثة"],[/I_?ind|Iind/g,"التيار المحتث"],[/F_?B|FB/g,"القوة المغناطيسية"],[/V_?s\b|Vs\b/g,"جهد القطع"],[/ℓ\s*sinθ/g,"عرض الشق في جيب الزاوية"],[/mλ/g,"إم لامدا"],[/λ/g,"الطول الموجي"],[/θ/g,"الزاوية"],[/∝/g,"تتناسب مع"],[/\+Q/g,"موجب كيو"],[/−Q|-Q/g,"سالب كيو"],[/S₁/g,"إس واحد"],[/S₂/g,"إس اثنين"],[/L₁/g,"إل واحد"],[/L₂/g,"إل اثنين"],[/E cosθ/g,"إي في جتا الزاوية"],[/1\/f/g,"واحد على التردد"],[/1\/C/g,"واحد على السعة"],[/(\d+)V\b/g,"$1 فولت"],[/(\d+)\s*Hz/g,"$1 هيرتز"],[/=/g," يساوي "],[/\s\/\s/g," على "],[/×/g," ضرب "],[/[←→↔↕⟲✓✗]/g," "],[/[\u{1F300}-\u{1FAFF}☀-➿]/gu,""],[/\s+/g," "]];
+  M.forEach(([r,v])=>{ t=t.replace(r,v); });
+  if(i===0) t="هلا بيك! أني أستاذ بصمة، وهسة راح نسوي سوية نشاط "+st.a.t.replace(/\(.*?\)/g,"").replace(/_/g,"")+". "+t;
+  if(i===st.a.tour.length-1) t+=" هسة دورك، روح للمختبر وجرّب بنفسك.";
+  return t.trim(); }
+function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>260&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
+async function narrate(st,i){ const tts=T_(); if(!tts) return false; if(!tInit){ tInit=1; try{ tts.init(); tts.info(); }catch(e){} }
+  const my=++st.k.nseq; teachUI(st,true); const face=document.querySelector("#lbP .tchW"); tts.face=face;
+  for(const c of chunks(sayText(st,i))){ if(my!==st.k.nseq||CUR!==st) return false; face&&face.classList.add("talk"); const r=await tts.say(c); face&&face.classList.remove("talk"); if(!r||my!==st.k.nseq) return false; }
+  if(my!==st.k.nseq) return false; teachUI(st,false); return true; }
+function hush(st){ if(!st) return; st.k.nseq=(st.k.nseq||0)+1; try{ const t=T_(); t&&t.stop(); }catch(e){} const f=document.querySelector("#lbP .tchW"); f&&f.classList.remove("talk"); teachUI(st,false); }
+function teachUI(st,on){ const b=$("lbSay"); if(b){ b.classList.toggle("on",on); b.innerHTML=on?"⏸ وقّف الأستاذ":"🔊 اسمع الأستاذ"; } const w=document.querySelector("#lbP .lbTeach"); if(w) w.classList.toggle("talking",on); }
+async function autoRun(st){ st.k.auto=1; for(;;){ const i=st.step; const ok=await narrate(st,i); if(!ok||!st.k.auto||CUR!==st||TAB!=="tour") break; if(i>=st.a.tour.length-1){ st.k.auto=0; break; } await new Promise(r=>setTimeout(r,700)); if(!st.k.auto||CUR!==st||TAB!=="tour") break; tourShow(st,i+1,false,true); } st.k.auto=0; autoUI(st); }
+function autoUI(st){ const b=$("lbAuto"); if(b){ b.classList.toggle("on",!!st.k.auto); b.innerHTML=st.k.auto?"⏹ وقّف الدرس":"▶ شغّل الدرس كامل ويا الأستاذ"; } }
+function tourShow(st,i,first,fromAuto){ const a=st.a, T=a.tour||[]; i=clamp(i,0,T.length-1); st.step=i; const s=T[i]; if(!s) return;
+  if(!fromAuto){ st.k.auto=0; hush(st); }
   if(s.p) Object.assign(st.p,s.p); if(s.run) s.run(st); st.k.tourFocus=1; L3.setFocus(st,s.f); if(st.S.gl) view(st,s.cam,s.f); else if(s.cam) camTo(st,s.cam);
-  $("lbP").innerHTML=`<div class="lbCard"><div class="lbStepN">الخطوة ${i+1} من ${T.length}${s.h?" · "+esc(s.h):""}</div><div class="lbStepT">${s.t}</div>
+  st.S.labels=L3.labelsOn||!s.f||!s.f.length?(s.f&&s.f.length&&!L3.labelsOn?s.f:st.S.objs.filter(o=>o.name&&o.pick!==false).map(o=>o.id)):s.f;
+  const svg=window.STUDY&&window.STUDY._svg?window.STUDY._svg():"";
+  $("lbP").innerHTML=`<div class="lbCard lbTeach">
+<div class="lbTH">${svg?`<div class="tchW lbTF">${svg}</div>`:`<div class="lbTF lbTFx">👨‍🏫</div>`}<div class="lbTN"><b>أستاذ بصمة</b><small>الخطوة ${i+1} من ${T.length}${s.h?" · "+esc(s.h):""}</small></div><button class="lbSay" id="lbSay" data-a="say">🔊 اسمع الأستاذ</button></div>
+<div class="lbBub"><div class="lbStepT">${s.t}</div></div>
 <div class="lbDots">${T.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
-<div class="lbBtns"><button data-a="prev" ${i?"":"disabled"}>السابق</button><button data-a="pause">${st.play?"⏸ إيقاف":"▶ تشغيل"}</button><button data-a="re">↺ إعادة</button><button data-a="next" class="pr">${i<T.length-1?"التالي":"🧪 جرّب بنفسك"}</button></div></div>`;
+<div class="lbBtns"><button data-a="prev" ${i?"":"disabled"}>السابق</button><button data-a="pause">${st.play?"⏸ إيقاف":"▶ تشغيل"}</button><button data-a="re">↺ إعادة</button><button data-a="next" class="pr">${i<T.length-1?"التالي":"🧪 جرّب بنفسك"}</button></div>
+<button class="lbAuto" id="lbAuto" data-a="auto">▶ شغّل الدرس كامل ويا الأستاذ</button></div>`;
+  autoUI(st); teachUI(st,false);
 }
 function labShow(st){ const a=st.a, C=(a.lab||[]);
   let h=`<div class="lbWarn hide" id="lbWarn"></div><div class="lbWhy hide" id="lbWhy"></div><div class="lbCard">`;
@@ -424,6 +479,9 @@ function onClick(ev){
   else if(a==="cam"){ if(st.S.gl) st.S.frame(null,st.cam0.yaw,st.cam0.pitch,false); else camTo(st,[st.cam0.yaw,st.cam0.pitch,st.cam0.dist,st.cam0.tg]); }
   else if(a==="zin"){ if(st.S.gl) st.S.zoom(0.8); else { st.S.cam.dist=clamp(st.S.cam.dist*0.85,2.5,30); st.camT=null; } }
   else if(a==="zout"){ if(st.S.gl) st.S.zoom(1.25); else { st.S.cam.dist=clamp(st.S.cam.dist*1.18,2.5,30); st.camT=null; } }
+  else if(a==="say"){ if(st.k.nseq&&b.classList.contains("on")){ st.k.auto=0; hush(st); autoUI(st); } else { st.k.auto=0; autoUI(st); narrate(st,st.step); } }
+  else if(a==="auto"){ if(st.k.auto){ st.k.auto=0; hush(st); autoUI(st); } else { hush(st); if(st.step>=st.a.tour.length-1) tourShow(st,0,false,true); autoRun(st); autoUI(st); } }
+  else if(a==="lbl"){ L3.labelsOn=!L3.labelsOn; ls("basma_lab_lbl",L3.labelsOn?"1":""); b.classList.toggle("on",L3.labelsOn); if(TAB==="tour"){ const s=st.a.tour[st.step]; st.S.labels=L3.labelsOn||!s.f||!s.f.length?st.S.objs.filter(o=>o.name).map(o=>o.id):s.f; } else st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
   else if(a==="next"){ if(st.step<st.a.tour.length-1) tourShow(st,st.step+1); else tab("lab"); }
   else if(a==="prev"){ tourShow(st,st.step-1); }
   else if(a==="pause"){ st.play=!st.play; b.textContent=st.play?"⏸ إيقاف":"▶ تشغيل"; }
