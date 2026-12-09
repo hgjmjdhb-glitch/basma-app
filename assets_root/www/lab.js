@@ -20,6 +20,16 @@ function card(){
   b.innerHTML=`<span class="bi lb"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><span class="bt"><b>مختبر الفيزياء 3D</b><small>١٧ نشاط تفاعلي · جرّب التجربة بيدك</small></span><span class="n" style="font-size:18px">←</span>`;
   anc.insertAdjacentElement("afterend",b); b.onclick=()=>window.labOpen();
 }
-if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",card); else card();
-setTimeout(card,1600);
+/* رسومات الأحياء */
+const DWF=["dw.js","dw_b1.js"]; let DP=null;
+function dwLoad(){ if(DP) return DP; DP=DWF.reduce((pr,f)=>pr.then(()=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=f; s.onload=ok; s.onerror=()=>{DP=null;no(new Error(f));}; document.head.appendChild(s); })),Promise.resolve()).then(teacher); return DP; }
+window.dwOpen=id=>{ const b=document.getElementById("dwHome"); if(b) b.classList.add("ld"); dwLoad().then(()=>window.DW.open(id)).catch(()=>{ try{ window.toast&&window.toast("ما تحمّلت الرسومات، تأكد من النت"); }catch(e){} }).finally(()=>{ if(b) b.classList.remove("ld"); }); };
+function card2(){ if(document.getElementById("dwHome")) return; const anc=document.getElementById("lbHome"); if(!anc) return;
+  const st=document.createElement("style"); st.textContent=`.bhome .dwHome{margin-top:12px}.brank .bi.dw{background:#16301F;color:#5FD38D}html[data-mode=light] .brank .bi.dw{background:#E2F6E9;color:#1E8E5A}.dwHome.ld .bi{animation:lbSp 1s linear infinite}`; document.head.appendChild(st);
+  const b=document.createElement("button"); b.id="dwHome"; b.type="button"; b.className="brank dwHome";
+  b.innerHTML=`<span class="bi dw"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="bt"><b>رسومات الأحياء الوزارية</b><small>الأستاذ يرسم ويشرح · أشّر وارسم بنفسك</small></span><span class="n" style="font-size:18px">←</span>`;
+  anc.insertAdjacentElement("afterend",b); b.onclick=()=>window.dwOpen(); }
+function cards(){ card(); card2(); }
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cards); else cards();
+setTimeout(cards,1600);
 })();
