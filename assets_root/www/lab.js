@@ -21,7 +21,7 @@ function card(){
   anc.insertAdjacentElement("afterend",b); b.onclick=()=>window.labOpen();
 }
 /* رسومات الأحياء */
-const DWF=["dw.js","dw_b1.js","dw_b2.js"]; let DP=null;
+const DWF=["dw.js","dw_b1.js","dw_b2.js","dw_b3.js"]; let DP=null;
 function dwLoad(){ if(DP) return DP; DP=DWF.reduce((pr,f)=>pr.then(()=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=f; s.onload=ok; s.onerror=()=>{DP=null;no(new Error(f));}; document.head.appendChild(s); })),Promise.resolve()).then(teacher); return DP; }
 window.dwOpen=id=>{ const b=document.getElementById("dwHome"); if(b) b.classList.add("ld"); dwLoad().then(()=>window.DW.open(id)).catch(()=>{ try{ window.toast&&window.toast("ما تحمّلت الرسومات، تأكد من النت"); }catch(e){} }).finally(()=>{ if(b) b.classList.remove("ld"); }); };
 function card2(){ if(document.getElementById("dwHome")) return; const anc=document.getElementById("lbHome"); if(!anc) return;

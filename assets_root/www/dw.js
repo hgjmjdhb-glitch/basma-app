@@ -198,6 +198,7 @@ function tip(i){ const t=$("dwTip"), svg=$("dwB").querySelector("svg"); svg.quer
 /* ----- اختبار التأشير ----- */
 function quiz(){ const svg=$("dwB").querySelector("svg"); svg.querySelectorAll(".lb").forEach(g=>g.style.display="none");
   const Q=D.parts.map((p,i)=>i).filter(i=>D.parts[i].l); ST.q={ans:{},list:Q};
+  if(!Q.length){ $("dwBt").innerHTML=`<div class="dwNo" style="padding:10px;text-align:center;color:var(--mut);font-weight:700;font-size:13px">هاي الرسمة بدون تأشيرات بالملزمة — جرّب وضع «ارسم» أو «تعلّم» عليها.</div>`; return; }
   const mk=Q.map((i,k)=>{ const L=D.parts[i].l; return `<g class="qm" data-i="${i}"><line x1="${L[0]}" y1="${L[1]}" x2="${L[2]}" y2="${L[3]}" stroke="#1d2230" stroke-width="1"/><circle cx="${L[2]}" cy="${L[3]}" r="8.5"/><text x="${L[2]}" y="${L[3]+3.8}" text-anchor="middle">${k+1}</text></g>`; }).join("");
   svg.insertAdjacentHTML("beforeend",`<g id="dwQM">${mk}</g>`);
   $("dwBt").innerHTML=`<button data-a="qre">↺ من جديد</button>`;
