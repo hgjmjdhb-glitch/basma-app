@@ -8,7 +8,7 @@ function three(){ try{ return Promise.all([import("./lib3d/three.js"),import("./
   .then(([T,O,R,B])=>{ window.L3.T={THREE:T,OrbitControls:O.OrbitControls,RoomEnvironment:R.RoomEnvironment,RoundedBoxGeometry:B.RoundedBoxGeometry}; }).catch(()=>{}); }catch(e){ return Promise.resolve(); } }
 function load(){ if(P) return P; P=FILES.reduce((pr,f)=>pr.then(()=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=f; s.onload=ok; s.onerror=()=>{P=null;no(new Error(f));}; document.head.appendChild(s); })),Promise.resolve()).then(three).then(teacher); return P; }
 /* أستاذ بصمة (الصوت والشخصية) من study.js إذا بعده ما تحمّل */
-function teacher(){ if(window.STUDY) return; return new Promise(ok=>{ const s=document.createElement("script"); s.src="study.js"; s.onload=ok; s.onerror=ok; document.head.appendChild(s); }); }
+function teacher(){ if(window.STUDY){ try{ window.STUDY._tts.info(); }catch(e){} return; } return new Promise(ok=>{ const s=document.createElement("script"); s.src="study.js"; s.onload=ok; s.onerror=ok; document.head.appendChild(s); }); }
 window.labOpen=id=>{ const b=document.getElementById("lbHome"); if(b) b.classList.add("ld");
   load().then(()=>{ window.L3.open(id); }).catch(()=>{ try{ window.toast&&window.toast("ما تحمّل المختبر، تأكد من النت وجرّب مرة ثانية"); }catch(e){} }).finally(()=>{ if(b) b.classList.remove("ld"); }); };
 function card(){

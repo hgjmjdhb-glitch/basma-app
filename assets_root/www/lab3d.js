@@ -387,7 +387,9 @@ function sayText(st,i){ const s=st.a.tour[i]; let t=s.say||s.t;
   if(i===st.a.tour.length-1) t+=" هسة دورك، روح للمختبر وجرّب بنفسك.";
   return t.trim(); }
 function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>260&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
-async function narrate(st,i){ const tts=T_(); if(!tts) return false; if(!tInit){ tInit=1; try{ tts.init(); tts.info(); }catch(e){} }
+async function narrate(st,i){ const tts=T_(); if(!tts) return false; if(!tInit){ tInit=1; try{ tts.init(); }catch(e){} }
+  /* لازم ننتظر معلومات السيرفر حتى يطلع صوت أستاذ بصمة العراقي (Azure) مو الصوت الاحتياطي */
+  try{ await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); if(!tts.iq){ tts._info=null; await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); } }catch(e){}
   const my=++st.k.nseq; teachUI(st,true); const face=document.querySelector("#lbP .tchW"); tts.face=face;
   for(const c of chunks(sayText(st,i))){ if(my!==st.k.nseq||CUR!==st) return false; face&&face.classList.add("talk"); const r=await tts.say(c); face&&face.classList.remove("talk"); if(!r||my!==st.k.nseq) return false; }
   if(my!==st.k.nseq) return false; teachUI(st,false); return true; }
