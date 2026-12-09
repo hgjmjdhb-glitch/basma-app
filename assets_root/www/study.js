@@ -1096,10 +1096,10 @@ const CSS = `#stPg{position:fixed;inset:0;z-index:9000;display:flex;flex-directi
 #stPg .cap.live .who .wv i,#stPg .cap.qr .who .wv i{animation:stWave .8s ease-in-out infinite;opacity:1}
 #stPg .cap .who .wv i:nth-child(2){animation-delay:.15s!important}#stPg .cap .who .wv i:nth-child(3){animation-delay:.3s!important}#stPg .cap .who .wv i:nth-child(4){animation-delay:.45s!important}
 #stPg .cap.qr .who{color:var(--cy)}
-#stPg .capT{height:112px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent)}
-#stPg .capT>div{transition:transform .45s cubic-bezier(.2,.8,.3,1);padding:14px 0}
-#stPg .capT span{display:block;font:500 14.5px/1.75 var(--fb,inherit);color:var(--dim);margin:2px 0;transition:color .3s}
-#stPg .capT span.on{color:#fff;font-weight:700;font-size:15.5px}
+#stPg .capT{min-height:88px;display:flex;align-items:center}
+#stPg .capT>div{width:100%}
+#stPg .capT span{display:none}
+#stPg .capT span.on{display:block;color:#fff;font:700 15px/1.8 var(--fb,inherit);animation:stIn .3s both}
 #stPg .capT span.qs{font-family:"Amiri Quran","Amiri",serif;font-size:16px;line-height:2}
 #stPg .capT span.qs.on{color:#FFE9B0}
 /* التقدّم والتحكم */
@@ -1387,7 +1387,7 @@ function explain(l){
   function cap(k){
     const T = $("stCT"); if (!T) return;
     T.innerHTML = parts.map((x,j) => '<span class="'+(j===k?"on":"")+(x[0]==="﴿"?" qs":"")+'">'+esc(x)+'</span>').join("");
-    const on = T.children[Math.max(0,k)]; T.style.transform = on ? "translateY("+(-Math.max(0, on.offsetTop - 30))+"px)" : "";
+    if (k < 0 && T.children[0]) T.children[0].classList.add("on");
   }
   function dots(){
     const k = Math.min(i, n-1), fin = i >= n;

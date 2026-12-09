@@ -153,19 +153,23 @@ L3.Scene3=function(stage){
     for(const id of L){ const o=S.O[id]; if(!o||!o.vis||!o._g||!o.name||!o._m.length) continue; lbBox.setFromObject(o._g); if(lbBox.isEmpty()) continue;
       lbBox.getCenter(lbV); const top=new THREE.Vector3(lbV.x,lbBox.max.y,lbV.z), q=top.clone().project(cam); if(q.z>1) continue;
       list.push({o,ax:(q.x+1)/2*S.w,ay:(1-q.y)/2*S.h}); }
-    list.sort((a,b)=>a.ay-b.ay);
     ctx.font="700 12.5px 'IBM Plex Sans Arabic',system-ui,sans-serif"; ctx.textBaseline="middle"; ctx.textAlign="center";
-    /* عمودين على جانبي المشهد: كل بطاقة تحت اللي قبلها فما تتداخل أبداً */
-    const bottom={l:86,r:86}, H=26, maxY=S.h-34;
-    for(const it of list){ const t=it.o.short||short(it.o.name), w=Math.min(S.w*0.42,ctx.measureText(t).width+22), side=it.ax<S.w/2?"l":"r";
-      let y=Math.max(bottom[side],Math.min(maxY-H,it.ay-H/2-30)); if(y+H>maxY){ const o=side==="l"?"r":"l"; if(bottom[o]+H<maxY) { y=Math.max(bottom[o],Math.min(maxY-H,it.ay-H/2-30)); it.sd=o; } else continue; }
-      const sd=it.sd||side; bottom[sd]=y+H+6; const x=sd==="l"?58:S.w-w-10;
-      const cx=x+w/2, cy=y+H/2, ex=sd==="l"?x+w:x;
-      ctx.globalAlpha=labA;
-      ctx.strokeStyle="rgba(255,211,107,.85)"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(it.ax,it.ay); ctx.lineTo(ex+(sd==="l"?8:-8),cy); ctx.lineTo(ex,cy); ctx.stroke();
-      ctx.fillStyle="#FFD36B"; ctx.beginPath(); ctx.arc(it.ax,it.ay,4.2,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="rgba(10,14,22,.9)"; ctx.lineWidth=1.5; ctx.stroke();
-      ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=8; rr(x,y,w,H,13); ctx.fillStyle="rgba(14,19,30,.92)"; ctx.fill(); ctx.shadowBlur=0; ctx.strokeStyle="rgba(255,211,107,.55)"; ctx.lineWidth=1; ctx.stroke();
-      ctx.fillStyle="#fff"; ctx.save(); ctx.beginPath(); ctx.rect(x+6,y,w-12,H); ctx.clip(); ctx.fillText(t,cx,cy+1); ctx.restore(); }
+    /* عمودان منتظمان: كل جهة بطاقاتها مرتبة حسب ارتفاع الأداة، متباعدة بالتساوي وبدون تقاطع خطوط */
+    const H=26, G=8, top=88, bot=S.h-30, cols={l:[],r:[]};
+    list.forEach(it=>{ it.t=it.o.short||short(it.o.name); it.w=Math.min(S.w*0.4,ctx.measureText(it.t).width+22); (it.ax<S.w/2?cols.l:cols.r).push(it); });
+    const cap=Math.max(1,Math.floor((bot-top+G)/(H+G)));
+    while(cols.l.length>cap&&cols.r.length<cap) cols.r.push(cols.l.pop()); while(cols.r.length>cap&&cols.l.length<cap) cols.l.push(cols.r.pop());
+    for(const sd of ["l","r"]){ const C=cols[sd].sort((a,b)=>a.ay-b.ay).slice(0,cap), n=C.length; if(!n) continue;
+      C.forEach(it=>{ it.y=clamp(it.ay-H/2,top,bot-H); });
+      for(let k=1;k<n;k++) C[k].y=Math.max(C[k].y,C[k-1].y+H+G);
+      if(C[n-1].y>bot-H){ C[n-1].y=bot-H; for(let k=n-2;k>=0;k--) C[k].y=Math.min(C[k].y,C[k+1].y-H-G); }
+      const xs=sd==="l"?58:null;
+      C.forEach(it=>{ const w=it.w, x=sd==="l"?58:S.w-w-10, y=it.y, cy=y+H/2, ex=sd==="l"?x+w:x, kx=ex+(sd==="l"?14:-14);
+        ctx.globalAlpha=labA;
+        ctx.strokeStyle="rgba(255,211,107,.8)"; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(it.ax,it.ay); ctx.lineTo(kx,cy); ctx.lineTo(ex,cy); ctx.stroke();
+        ctx.fillStyle="#FFD36B"; ctx.beginPath(); ctx.arc(it.ax,it.ay,4,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="rgba(10,14,22,.9)"; ctx.lineWidth=1.5; ctx.stroke();
+        ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=8; rr(x,y,w,H,13); ctx.fillStyle="rgba(14,19,30,.92)"; ctx.fill(); ctx.shadowBlur=0; ctx.strokeStyle="rgba(255,211,107,.55)"; ctx.lineWidth=1; ctx.stroke();
+        ctx.fillStyle="#fff"; ctx.save(); ctx.beginPath(); ctx.rect(x+6,y,w-12,H); ctx.clip(); ctx.fillText(it.t,x+w/2,cy+1); ctx.restore(); }); }
     ctx.globalAlpha=1; }
   /* عصا الأستاذ: خط مضيء من يده إلى الأداة اللي يشرح عنها */
   S.point=null; let ptA=0, ptT=0;

@@ -213,7 +213,7 @@ const CSS=`
 .lbBub:before{content:"";position:absolute;top:-7px;right:24px;width:14px;height:14px;background:var(--card2);transform:rotate(45deg);border-radius:3px}
 .lbBub .lbStepT{min-height:0}
 #lbPg.tm{overflow:hidden;display:flex;flex-direction:column}
-#lbPg.tm .lbStage canvas.lbGl,#lbPg.tm .lbStage>canvas:first-child{height:calc(100dvh - 392px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:210px}
+#lbPg.tm .lbStage canvas.lbGl,#lbPg.tm .lbStage>canvas:first-child{height:calc(100dvh - 430px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:200px}
 #lbPg.tm .lbTabs{position:static;margin-top:8px}
 #lbPg.tm .lbP{margin:8px 12px calc(8px + env(safe-area-inset-bottom))}
 .lbLes{border-radius:24px;padding:10px 12px 8px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025)),var(--card);border:1px solid rgba(255,255,255,.08);box-shadow:var(--sh1)}
@@ -230,10 +230,10 @@ const CSS=`
 .lbLes .cap.live .wv i{animation:stWave .8s ease-in-out infinite;opacity:1}
 .lbLes .wv i:nth-child(2){animation-delay:.15s!important}.lbLes .wv i:nth-child(3){animation-delay:.3s!important}.lbLes .wv i:nth-child(4){animation-delay:.45s!important}
 @keyframes stWave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-.lbLes .capT{height:84px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 16%,#000 80%,transparent)}
-.lbLes .capT>div{transition:transform .45s cubic-bezier(.2,.8,.3,1);padding:12px 0}
-.lbLes .capT span{display:block;font:500 14px/1.7 var(--fb);color:var(--mut);margin:2px 0;transition:color .3s}
-.lbLes .capT span.on{color:var(--tx);font-weight:700;font-size:15px}
+.lbLes .capT{min-height:76px;display:flex;align-items:center}
+.lbLes .capT>div{width:100%}
+.lbLes .capT span{display:none}
+.lbLes .capT span.on{display:block;color:var(--tx);font:700 14.5px/1.75 var(--fb);animation:fin .3s}
 .lbLes .prg{margin:8px 4px 0}
 .lbLes .prg .tx{display:flex;justify-content:space-between;font:700 12px var(--fb);color:var(--mut);margin-bottom:5px}
 .lbLes .prg .tx b{color:var(--tx);font-family:var(--fd)}
@@ -422,7 +422,7 @@ function tab(t){ const st=CUR; if(!st) return; TAB=t;
 function clean(t){ t=String(t).replace(/<sub>(.*?)<\/sub>/g,"$1").replace(/<br\s*\/?>/g,". ").replace(/<[^>]+>/g,"");
   const M=[[/ΔV_?k|ΔVk/g,"فرق الجهد بوجود العازل"],[/ΔV_?AB|ΔVAB/g,"فرق الجهد بين الصفيحتين"],[/ΔV_?battery|ΔVbattery/g,"فرق جهد البطارية"],[/ΔV/g,"فرق الجهد"],[/X_?L/g,"رادة الحث"],[/X_?C/g,"رادة السعة"],[/λ/g,"لامدا"],[/θ/g,"الزاوية"],[/∝/g,"تتناسب مع"],[/=/g," يساوي "],[/×/g," ضرب "],[/[←→↔↕⟲✓✗•]/g," "],[/[\u{1F300}-\u{1FAFF}☀-➿]/gu,""],[/\s+/g," "]];
   M.forEach(([r,v])=>{ t=t.replace(r,v); }); return t.trim(); }
-function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>150&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
+function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>115&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
 
 /* ===== الدرس: أستاذ بصمة يعرّف الأدوات، ثم الخطوات، ثم الملاحظة والاستنتاج (مثل دروس الأدب والإسلامية) ===== */
 function lesson(a){ if(a._L) return a._L; const T=a.tour||[], I=a.info||{}, Q=(L3.IQ||{})[a.id]||{}, items=[];
@@ -450,7 +450,7 @@ function hush(st){ if(!st) return; st.k.nseq=(st.k.nseq||0)+1; st.k.playing=0; t
 function ppUI(st){ const b=$("lbPP"); if(b) b.innerHTML=st.k.playing?"⏸":"▶"; const c=$("lbCap"); if(c) c.classList.toggle("live",!!st.k.playing); }
 /* الكلام الحالي يتلوّن جملة بجملة */
 function cap(st,k){ const it=lesson(st.a)[st.li||0], T=$("lbCT"); if(!T||!it) return; T.innerHTML=it.parts.map((x,j)=>`<span class="${j===k?"on":""}">${esc(x)}</span>`).join("");
-  const on=T.children[Math.max(0,k)], f0=T.children[0]; T.style.transform=on&&f0?"translateY("+(-Math.max(0,on.offsetTop-f0.offsetTop-14))+"px)":""; }
+  }
 async function play(st){ const my=++st.k.nseq; st.k.playing=1; ppUI(st); const tts=await ready(); if(my!==st.k.nseq) return;
   const face=$("lbTFace"); if(tts) tts.face=face;
   for(;;){ const L=lesson(st.a), it=L[st.li||0];
