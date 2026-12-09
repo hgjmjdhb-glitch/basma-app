@@ -493,7 +493,11 @@ function tagsOf(x){
   return t.slice(0,2);
 }
 const cleanA = a => String(a).replace(/\s*\(?(علل|تصلح كتعريف)\s*\/\s*مرشح[^)]*\)?/g, "").trim();
-const LEADS_IQ = ["هسة نشوف:", "زين، السؤال الجاي:", "ركّز وياي بهاي:", "وهاي تجي بالوزاري:", "خلّي نفهم هاي:", "وانتبه لهاي النقطة:"];
+const LEADS_IQ = ["هسة سؤال مهم:", "زين، وهسة:", "ركّز وياي بهاي:", "شوف هاي النقطة:", "خلّي نفهمها سوة:", "انتبه لهاي:"];
+const ANS_IQ = ["الجواب:", "وجوابها:", "والجواب ببساطة:", "شوف الجواب:"];
+const END_IQ = ["", " فهمتها؟ زين، نكمل.", "", " سهلة، صح؟ خلّي نكمل."];
+/* انتقال واضح بين مراحل الدرس، مثل شرح نشاطات الفيزياء */
+const STAGE_IQ = { "الشرح الكامل من الملزمة":"زين، خلصنا الفكرة. هسة نمر على أسئلة الملزمة وحدة وحدة، وأشرحلك كل جواب بطريقة سهلة.", "أسئلة الملزمة وشرحها":"زين، خلصنا الفكرة. هسة نمر على أسئلة الملزمة وحدة وحدة، وأشرحلك كل جواب بطريقة سهلة.", "الحفظ":"وهسة وصلنا لمرحلة الحفظ، ركّز وياي زين." };
 const LEADS_MS = ["لننتقل الآن إلى:", "والسؤال التالي:", "ركز معي في هذه النقطة:", "وهذه تأتي في الوزاري:", "لنفهم هذه النقطة:"];
 function shortQ(q){
   let t = String(q).split(/\s+أو\s*[:–-]|\s*\/\s*/)[0].replace(/^\s*(لماذا|ناقش|علل)\s*(أو|–|-)\s*/,"").trim();
@@ -884,7 +888,9 @@ function scenes(l){
     const ex = C.ex(l, idx), q = shortQ(x.q), hot = /مرشح/.test(x.q+" "+x.a) || /وزاري/.test(x.k||"");
     out.push({ b:["d", q, a, hot], pn:pnQ, lab:q,
       s:LEADS_MS[k % LEADS_MS.length]+" "+q+(ex ? " "+ex+" وفي الامتحان تكتبها هكذا: " : " والجواب: ")+a,
-      iq:(same && !ex ? "وهذا السؤال جوابه نفس اللي گلناه، بس بصيغة ثانية: " : LEADS_IQ[k % LEADS_IQ.length]+" ")+q+(ex ? " "+ex+" وبالامتحان تكتبها هيچ: " : " والجواب: ")+a+(/مرشح/.test(x.q+" "+x.a)?" وهاي النقطة مرشحة للوزاري، فاحفظها زين.":"") });
+      iq:(same && !ex ? "وهذا السؤال جوابه نفس اللي گلناه، بس بصيغة ثانية. " : LEADS_IQ[k % LEADS_IQ.length]+" ")+q+(/[؟?]$/.test(q)?"":"؟")
+        +(ex ? " "+ex+" وبالامتحان تكتبها هيچ: " : " "+ANS_IQ[k % ANS_IQ.length]+" ")+a
+        +(hot ? " وهاي مرشحة للوزاري، فاحفظها زين." : END_IQ[k % END_IQ.length]) });
     k++;
   });
   // الحفظ: الأبيات ومعاني المفردات (أدب) والأحاديث (إسلامية)
@@ -902,6 +908,11 @@ function scenes(l){
       iq:(verse ? "هسة النص المطلوب للحفظ. اسمعه وعيده وياي بصوت لحد ما يثبت: " : "وهاي معاني الكلمات المطلوبة، احفظها لأن تجي بالامتحان: ")+spoken,
       pn:"الحفظ", lab:(verse ? "📜 " : "📖 ")+shortQ(x.q) });
   });
+  /* بداية كل مرحلة: الأستاذ يعلن عنها */
+  out.forEach((x,j) => { if (j && x.pn !== out[j-1].pn && STAGE_IQ[x.pn] && x.iq) x.iq = STAGE_IQ[x.pn]+" "+x.iq; });
+  /* الخاتمة */
+  out.push({ b:["t","✅ خلصنا الدرس","راجع الخطة ☰ إذا تريد تعيد أي فقرة"], pn:"الخاتمة", lab:"✅ الخاتمة",
+    s:"وبهذا انتهى الدرس. إن أردت التأكد من فهمك فانتقل إلى الاختبار.", iq:"وبهذا خلصنا الدرس يا بطل. إذا تريد تتأكد إنك فاهم كلشي، روح للاختبار وجرّب نفسك، وأني متأكد راح تطلع عليه." });
   return out;
 }
 
@@ -1031,6 +1042,12 @@ const CSS = `#stPg{position:fixed;inset:0;z-index:9000;display:flex;flex-directi
 #stPg .zSeg button.ok:not(.on):after{content:"";position:absolute;top:7px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
 /* ====== مشغّل الشرح ====== */
 #stPg .zStg{border-radius:28px;padding:12px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+#stPg .stPhs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 2px 8px}
+#stPg .stPhs::-webkit-scrollbar{display:none}
+#stPg .stPhs span{flex:none;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);font:700 11.5px var(--fd,inherit)}
+#stPg .stPhs span.on{background:var(--gg);color:#231500;border-color:transparent}
+#stPg .stPhs span.ok{color:var(--ok)}
+#stPg .stPhs span.ok:before{content:"✓ "}
 #stPg .stTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 10px}
 #stPg .chip{display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--fb,inherit);padding:5px 11px;border-radius:99px;background:rgba(94,231,255,.1);color:var(--cy);border:1px solid rgba(94,231,255,.2);max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stPg .cnt{font:800 12px var(--fd,inherit);color:#fff;background:rgba(255,255,255,.08);padding:5px 10px;border-radius:99px}
@@ -1355,7 +1372,8 @@ function explain(l){
   const say = j => { const S = sc[j]; if (S.qr) return "﴿"+(qtxt(S.qr[0],S.qr[1])||"")+"﴾ "+((TTS.iq && S.iq) || S.s || ""); return (TTS.iq && S.iq) || S.s; };
   const len = sc.reduce((a,x) => a + (x.s||"").length + (x.qr ? 160 : 0), 0);
   const bounds = []; sc.forEach((x,j) => { if (j && x.pn !== sc[j-1].pn) bounds.push(j); });
-  const b = body('<div class="zStg"><div class="stTop"><span class="chip" id="stPn"></span><span class="cnt" id="stCn"></span></div>'
+  const phs = []; sc.forEach(x => { if (!phs.includes(x.pn)) phs.push(x.pn); });
+  const b = body('<div class="zStg"><div class="stPhs" id="stPhs">'+phs.map((p,j)=>'<span data-ph="'+j+'">'+esc(p)+'</span>').join("")+'</div><div class="stTop"><span class="chip" id="stPn"></span><span class="cnt" id="stCn"></span></div>'
     + '<div class="zBrd"><div class="bIn" id="stBd"></div></div>'
     + '<div class="tRow"><div class="tAv">'+tch("")+'</div><div class="cap" id="stCap"><div class="who"><span id="stWho">أستاذ بصمة</span><span class="wv"><i></i><i></i><i></i><i></i></span></div><div class="capT"><div id="stCT"></div></div></div></div>'
     + '<div class="prg"><div class="tx"><b id="stPN"></b><span id="stPT"></span></div><div class="tr"><i id="stPB"></i>'+bounds.map(j=>'<em style="right:'+(j/n*100).toFixed(2)+'%"></em>').join("")+'</div></div>'
@@ -1374,6 +1392,7 @@ function explain(l){
   function dots(){
     const k = Math.min(i, n-1), fin = i >= n;
     $("stCn").textContent = AR(k+1)+" / "+AR(n); $("stPn").textContent = sc[k].pn;
+    { const P = $("stPhs"); if (P) { const cur = phs.indexOf(sc[k].pn); [...P.children].forEach((e,j) => { e.className = j===cur ? "on" : j<cur || fin ? "ok" : ""; }); const on = P.children[cur]; if (on) P.scrollLeft = on.offsetLeft-(P.clientWidth-on.offsetWidth)/2; } }
     $("stPN").textContent = fin ? "خلص الشرح ✓" : "الفقرة "+AR(k+1)+" من "+AR(n);
     $("stPB").style.width = Math.round((fin ? n : k)/n*100)+"%";
     let rem = 0; for (let j = k; j < n; j++) rem += say(j).length;
