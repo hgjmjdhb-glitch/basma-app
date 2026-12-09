@@ -212,21 +212,47 @@ const CSS=`
 .lbBub{position:relative;padding:12px 14px;border-radius:16px;background:var(--card2);margin-bottom:6px}
 .lbBub:before{content:"";position:absolute;top:-7px;right:24px;width:14px;height:14px;background:var(--card2);transform:rotate(45deg);border-radius:3px}
 .lbBub .lbStepT{min-height:0}
-.lbTIn{position:absolute;left:8px;bottom:6px;width:96px;text-align:center;pointer-events:none;transition:transform .3s,opacity .3s;animation:lbTIn .5s cubic-bezier(.2,1.3,.4,1) both}
-.lbTIn.hide{opacity:0;transform:translateY(30px)}
-.lbTIn .tchW{width:96px;height:112px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
-.lbTIn .tchW svg{width:100%;height:100%}
-.lbTIn span{display:inline-block;margin-top:-6px;padding:3px 9px;border-radius:9px;background:rgba(255,201,60,.95);color:#1a1408;font:800 11px var(--fd)}
-.lbTIn.talking span{box-shadow:0 0 0 3px rgba(255,201,60,.3)}
-@keyframes lbTIn{from{opacity:0;transform:translateY(40px)}}
-.lbPh{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
-.lbPh::-webkit-scrollbar{display:none}
-.lbPh span{flex:none;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--mut);font:700 12px var(--fd)}
-.lbPh span.on{background:var(--ac);color:var(--onac)}
-.lbPh span.ok{color:var(--ok,#34D17A)}
-.lbProg{height:4px;border-radius:3px;background:var(--card2);margin:10px 0;overflow:hidden}.lbProg i{display:block;height:100%;background:var(--ac);transition:width .4s}
-.lbPlay{display:block;width:100%;height:50px;margin:0 0 10px;border:0;border-radius:15px;background:linear-gradient(135deg,#FFD66B,#F2A93B);color:#1a1408;font:800 15px var(--fd);box-shadow:0 6px 18px rgba(242,169,59,.28)}
-.lbPlay.on{background:var(--card2);color:var(--tx);box-shadow:none}
+#lbPg.tm{overflow:hidden;display:flex;flex-direction:column}
+#lbPg.tm .lbStage canvas.lbGl,#lbPg.tm .lbStage>canvas:first-child{height:calc(100dvh - 392px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:210px}
+#lbPg.tm .lbTabs{position:static;margin-top:8px}
+#lbPg.tm .lbP{margin:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.lbLes{border-radius:24px;padding:10px 12px 8px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025)),var(--card);border:1px solid rgba(255,255,255,.08);box-shadow:var(--sh1)}
+.lbLes .tRow{display:flex;align-items:flex-end;gap:10px}
+.lbLes .tAv{position:relative;width:86px;height:100px;flex:none}
+.lbLes .tAv:before{content:"";position:absolute;left:50%;bottom:0;width:86px;height:86px;margin-left:-43px;border-radius:50%;background:radial-gradient(circle,rgba(245,165,36,.35),rgba(156,140,255,.15) 55%,transparent 70%)}
+.lbLes .tAv .tchW{position:absolute;inset:0}.lbLes .tAv svg{width:100%;height:100%}
+.lbLes .cap{flex:1;min-width:0;border-radius:18px;padding:8px 11px 9px;background:rgba(5,8,26,.45);border:1px solid rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s}
+.lbLes .cap.live{border-color:rgba(245,165,36,.45);box-shadow:0 10px 30px -12px rgba(245,165,36,.4)}
+.lbLes .who{display:flex;align-items:center;gap:7px;font:800 12px var(--fd);color:#FFD57A;margin-bottom:3px}
+.lbLes .who em{font-style:normal;font-weight:700;color:var(--mut);font-size:11px}
+.lbLes .who .wv{display:inline-flex;gap:2px;height:12px;align-items:center;margin-right:auto}
+.lbLes .who .wv i{width:3px;height:100%;border-radius:2px;background:currentColor;transform:scaleY(.3);opacity:.5}
+.lbLes .cap.live .wv i{animation:stWave .8s ease-in-out infinite;opacity:1}
+.lbLes .wv i:nth-child(2){animation-delay:.15s!important}.lbLes .wv i:nth-child(3){animation-delay:.3s!important}.lbLes .wv i:nth-child(4){animation-delay:.45s!important}
+@keyframes stWave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.lbLes .capT{height:84px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 16%,#000 80%,transparent)}
+.lbLes .capT>div{transition:transform .45s cubic-bezier(.2,.8,.3,1);padding:12px 0}
+.lbLes .capT span{display:block;font:500 14px/1.7 var(--fb);color:var(--mut);margin:2px 0;transition:color .3s}
+.lbLes .capT span.on{color:var(--tx);font-weight:700;font-size:15px}
+.lbLes .prg{margin:8px 4px 0}
+.lbLes .prg .tx{display:flex;justify-content:space-between;font:700 12px var(--fb);color:var(--mut);margin-bottom:5px}
+.lbLes .prg .tx b{color:var(--tx);font-family:var(--fd)}
+.lbLes .prg .tr{position:relative;height:6px;border-radius:9px;background:rgba(255,255,255,.08)}
+.lbLes .prg .tr i{position:absolute;top:0;bottom:0;right:0;border-radius:9px;background:linear-gradient(90deg,#5EE7FF,#F5A524);transition:width .4s}
+.lbLes .prg .tr em{position:absolute;top:-3px;width:2px;height:12px;border-radius:2px;background:rgba(255,255,255,.35)}
+.lbLes .ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px}
+.lbLes .ctl button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.055);color:var(--tx);font-size:16px;display:grid;place-items:center}
+.lbLes .ctl .pp{width:66px;height:66px;border:0;background:linear-gradient(135deg,#FFE29A,#F5A524);color:#231500;font-size:24px;box-shadow:0 12px 30px -8px rgba(245,165,36,.7),inset 0 2px 0 rgba(255,255,255,.5)}
+.lbLes .ctl .sm{font:800 12.5px var(--fd)}
+.lbHint2{text-align:center;font-size:11.5px;color:var(--mut);margin-top:4px}
+.lbPlan{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;animation:fin .2s}
+.lbPlanB{width:100%;max-height:72vh;overflow-y:auto;border-radius:26px 26px 0 0;background:var(--bg);padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.lbPlanH{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.lbPlanH b{font:800 16px var(--fd)}.lbPlanH button{width:36px;height:36px;border-radius:12px;border:0;background:var(--card2);color:var(--tx)}
+.pl-s{font:800 12.5px var(--fd);color:#FFD57A;margin:12px 4px 6px}
+.pl-i{display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border:0;border-radius:14px;background:none;color:var(--mut);text-align:right;font:500 13px/1.6 var(--fb)}
+.pl-i i{flex:none;width:24px;height:24px;border-radius:8px;background:var(--card2);font:800 11px/24px var(--fd);font-style:normal;text-align:center}
+.pl-i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-i.on{background:rgba(245,165,36,.12);color:var(--tx)}.pl-i.on i{background:#F5A524;color:#231500}
 .lbAuto{display:block;width:100%;height:46px;margin-top:10px;border:1.5px dashed rgba(255,201,60,.5);border-radius:14px;background:none;color:var(--ac);font:800 14px var(--fd)}
 .lbAuto.on{border-style:solid;background:var(--acs)}
 .lbTools button.on{background:rgba(255,201,60,.9);color:#1a1408;border-color:transparent}
@@ -344,7 +370,7 @@ function hud(st){ const now=performance.now(); if(now-hudT<250) return; hudT=now
   if(st.warnT && now>st.warnT){ st.warnT=0; const w=$("lbWarn"); if(w) w.classList.add("hide"); }
 }
 function stop(){ if(RAF) cancelAnimationFrame(RAF); RAF=0; }
-function drop(){ stop(); if(CUR){ CUR.k.auto=0; hush(CUR); } if(CUR&&CUR.S&&CUR.S.dispose){ try{ CUR.S.dispose(); }catch(e){} } }
+function drop(){ stop(); if(CUR){ hush(CUR); } pg&&pg.classList.remove("tm"); if(CUR&&CUR.S&&CUR.S.dispose){ try{ CUR.S.dispose(); }catch(e){} } }
 
 /* ===== اللمس: تدوير، تكبير، سحب أدوات، اختيار ===== */
 function bindPtr(st){
@@ -384,70 +410,75 @@ function applyFocus(st){ if(TAB==="tour"){ const it=lesson(st.a)[st.li||0]; L3.s
 function tab(t){ const st=CUR; if(!st) return; TAB=t;
   document.querySelectorAll("#lbTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const P=$("lbP"); $("lbTip").classList.add("hide");
-  if(t!=="tour"){ st.k.lk=null; st.k.auto=0; hush(st); st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
+  if(t!=="tour"){ st.k.lk=null; hush(st); st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
+  pg.classList.toggle("tm",t==="tour"); setTimeout(()=>{ if(CUR===st) st.S.resize(); },30);
   if(t==="tour") tourShow(st,st.li||0,true);
-  else { teacherIn(st,false); st.k.tourFocus=0; L3.setFocus(st,null); }
+  else { st.S.point=null; st.k.tourFocus=0; L3.setFocus(st,null); }
   if(t==="lab") labShow(st);
   if(t==="info") infoShow(st);
   if(t==="quiz") quizShow(st,0);
 }
 /* نص الكلام: نحوّل الرموز إلى كلمات حتى يقراها الأستاذ صح */
 function clean(t){ t=String(t).replace(/<sub>(.*?)<\/sub>/g,"$1").replace(/<br\s*\/?>/g,". ").replace(/<[^>]+>/g,"");
-  const M=[[/ΔV_?k|ΔVk/g,"فرق الجهد بوجود العازل"],[/ΔV_?AB|ΔVAB/g,"فرق الجهد بين الصفيحتين"],[/ΔV_?battery|ΔVbattery/g,"فرق جهد البطارية"],[/ΔΦ_?B\s*\/\s*Δt|ΔΦBΔt|\(ΔΦB\/Δt\)/g,"المعدل الزمني لتغير الفيض"],[/ΔV/g,"فرق الجهد"],[/C_?k\s*=\s*k\s*C|Ck\s*=\s*kC/g,"السعة بوجود العازل تساوي كَيْ ضرب السعة"],[/C\s*=\s*Q\s*\/\s*ΔV|C = Q \/ فرق الجهد/g,"السعة تساوي الشحنة على فرق الجهد"],[/I\s*=\s*ΔV.*?\/\s*R/g,"التيار يساوي فرق الجهد على المقاومة"],[/X_?L/g,"رادة الحث"],[/X_?C/g,"رادة السعة"],[/ε_?ind|εind/g,"القوة الدافعة المحتثة"],[/I_?ind|Iind/g,"التيار المحتث"],[/F_?B|FB/g,"القوة المغناطيسية"],[/V_?s\b|Vs\b/g,"جهد القطع"],[/ℓ\s*sinθ/g,"عرض الشق في جيب الزاوية"],[/mλ/g,"إم لامدا"],[/λ/g,"الطول الموجي"],[/θ/g,"الزاوية"],[/∝/g,"تتناسب مع"],[/\+Q/g,"موجب كيو"],[/−Q|-Q/g,"سالب كيو"],[/S₁/g,"إس واحد"],[/S₂/g,"إس اثنين"],[/L₁/g,"إل واحد"],[/L₂/g,"إل اثنين"],[/E cosθ/g,"إي في جتا الزاوية"],[/1\/f/g,"واحد على التردد"],[/1\/C/g,"واحد على السعة"],[/(\d+)V\b/g,"$1 فولت"],[/(\d+)\s*Hz/g,"$1 هيرتز"],[/=/g," يساوي "],[/\s\/\s/g," على "],[/×/g," ضرب "],[/[←→↔↕⟲✓✗•]/g," "],[/[\u{1F300}-\u{1FAFF}☀-➿]/gu,""],[/\s+/g," "]];
+  const M=[[/ΔV_?k|ΔVk/g,"فرق الجهد بوجود العازل"],[/ΔV_?AB|ΔVAB/g,"فرق الجهد بين الصفيحتين"],[/ΔV_?battery|ΔVbattery/g,"فرق جهد البطارية"],[/ΔV/g,"فرق الجهد"],[/X_?L/g,"رادة الحث"],[/X_?C/g,"رادة السعة"],[/λ/g,"لامدا"],[/θ/g,"الزاوية"],[/∝/g,"تتناسب مع"],[/=/g," يساوي "],[/×/g," ضرب "],[/[←→↔↕⟲✓✗•]/g," "],[/[\u{1F300}-\u{1FAFF}☀-➿]/gu,""],[/\s+/g," "]];
   M.forEach(([r,v])=>{ t=t.replace(r,v); }); return t.trim(); }
-function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>260&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
+function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>150&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
 
-/* ===== الدرس: أستاذ بصمة يعرّف الأدوات، ثم الخطوات، ثم الملاحظة والاستنتاج ===== */
-function lesson(a){ if(a._L) return a._L; const T=a.tour||[], I=a.info||{}, items=[];
+/* ===== الدرس: أستاذ بصمة يعرّف الأدوات، ثم الخطوات، ثم الملاحظة والاستنتاج (مثل دروس الأدب والإسلامية) ===== */
+function lesson(a){ if(a._L) return a._L; const T=a.tour||[], I=a.info||{}, Q=(L3.IQ||{})[a.id]||{}, items=[];
   const act=T.map((s,k)=>k).filter(k=>k>0&&!/الاستنتاج|التفسير|سؤال|فكّر|تذكّر|علل|المخطط|ثالثاً: جهد|تفسير/.test(T[k].h||""));
   const A=act.length?act:[0], R=Math.max(0,T.findIndex(s=>/الاستنتاج/.test(s.h||"")));
   const title=a.t.replace(/\s*\(.*?\)/g,"").replace(/_/g," ");
-  items.push({ph:0,k:0,f:[],t:"<b>الهدف من النشاط:</b> "+(I.goal||title),say:"هلا بيك! أني أستاذ بصمة، وهسة راح نسوي سوية نشاط: "+title+". الهدف منه: "+(I.goal||"")+" خلّي نتعرف أول شي على أدوات النشاط."});
-  (I.tools||[]).forEach(x=>{ const ids=(x[2]||"").split(",").filter(Boolean); items.push({ph:1,k:0,f:ids,tool:x,t:"<b>"+x[0]+"</b>"+(x[1]?"<br><span class='m'>"+x[1]+"</span>":""),say:"هذا "+x[0]+(x[1]?"، "+x[1]:"")+"."}); });
-  const S=I.steps||[]; S.forEach((t,j)=>{ const k=A[Math.round(j*(A.length-1)/Math.max(1,S.length-1))]; items.push({ph:2,k,f:T[k]&&T[k].f||[],t:"<b>"+(j+1)+".</b> "+t,say:(j===0?"هسة نبدي بخطوات العمل. ":"")+"الخطوة "+["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة"][j]+": "+t}); });
-  if(I.obs) items.push({ph:3,k:A[A.length-1],f:T[A[A.length-1]].f||[],t:I.obs,say:"شنو نلاحظ؟ "+I.obs});
-  items.push({ph:4,k:R||T.length-1,f:(T[R]||{}).f||[],t:I.res||"",say:"نستنتج من النشاط: "+(I.res||"")+" هسة دورك، روح للمختبر وجرّب بنفسك."});
+  items.push({ph:0,k:0,f:[],say:Q.i||("هلا بيك! أني أستاذ بصمة، وهسة راح نسوي سوية نشاط: "+title+". خلّي نشوف الأدوات.")});
+  (I.tools||[]).forEach((x,j)=>{ const ids=(x[2]||"").split(",").filter(Boolean); items.push({ph:1,k:0,f:ids,say:(Q.t&&Q.t[j])||("هذا "+x[0]+(x[1]?"، "+x[1]:"")+".")}); });
+  const S=I.steps||[]; S.forEach((t,j)=>{ const k=A[Math.round(j*(A.length-1)/Math.max(1,S.length-1))]; items.push({ph:2,k,f:T[k]&&T[k].f||[],say:(Q.s&&Q.s[j])||clean(t)}); });
+  if(I.obs) items.push({ph:3,k:A[A.length-1],f:T[A[A.length-1]].f||[],say:Q.o||clean(I.obs)});
+  items.push({ph:4,k:R||T.length-1,f:(T[R]||{}).f||[],say:Q.r||clean(I.res||"")});
+  items.forEach(it=>{ it.parts=chunks(clean(it.say)); });
   return a._L=items; }
 const PH=["المقدمة","الأدوات","الخطوات","الملاحظة","الاستنتاج"];
-/* نطبّق حالة التجربة لخطوة الشرح المطابقة */
+/* نطبّق حالة التجربة للخطوة المطابقة */
 function applyK(st,k){ const T=st.a.tour||[]; if(st.k.lk===k) return; const back=st.k.lk!=null&&k<st.k.lk;
   if(back||st.k.lk==null){ st.p=Object.assign({},st.a.p0||{}); st.a.reset&&st.a.reset(st); for(let j=0;j<k;j++){ const s=T[j]; if(s&&s.p) Object.assign(st.p,s.p); if(s&&s.run&&j===0) s.run(st); } }
   else for(let j=st.k.lk+1;j<k;j++){ const s=T[j]; if(s&&s.p) Object.assign(st.p,s.p); }
   const s=T[k]; if(s){ if(s.p) Object.assign(st.p,s.p); if(s.run) s.run(st); } st.k.lk=k; }
 const T_=()=>window.STUDY&&window.STUDY._tts;
 let tInit=0;
-async function speak(st,text){ const tts=T_(); if(!tts) return false; if(!tInit){ tInit=1; try{ tts.init(); }catch(e){} }
-  /* ننتظر معلومات السيرفر حتى يطلع صوت أستاذ بصمة العراقي */
-  try{ await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); if(!tts.iq){ tts._info=null; await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); } }catch(e){}
-  const my=++st.k.nseq, face=$("lbTFace"); tts.face=face; teachUI(st,true);
-  for(const c of chunks(clean(text))){ if(my!==st.k.nseq||CUR!==st) return false; face&&face.classList.add("talk"); const r=await tts.say(c); face&&face.classList.remove("talk"); if(!r||my!==st.k.nseq) return false; }
-  if(my!==st.k.nseq) return false; teachUI(st,false); return true; }
-function hush(st){ if(!st) return; st.k.nseq=(st.k.nseq||0)+1; try{ const t=T_(); t&&t.stop(); }catch(e){} const f=$("lbTFace"); f&&f.classList.remove("talk"); teachUI(st,false); }
-function teachUI(st,on){ const w=$("lbTIn"); if(w) w.classList.toggle("talking",on); const b=$("lbPlay"); if(b){ b.classList.toggle("on",!!st.k.auto); b.innerHTML=st.k.auto?"⏸ وقّف الأستاذ":"▶ خلّي الأستاذ يشرح"; } }
-async function autoRun(st){ st.k.auto=1; teachUI(st,false);
-  for(;;){ const L=lesson(st.a), i=st.li||0; const ok=await speak(st,L[i].say); if(!ok||!st.k.auto||CUR!==st||TAB!=="tour") break;
-    if(i>=L.length-1) break; await new Promise(r=>setTimeout(r,600)); if(!st.k.auto||CUR!==st||TAB!=="tour") break; tourShow(st,i+1,false,true); }
-  st.k.auto=0; teachUI(st,false); }
-/* الأستاذ داخل المشهد */
-function teacherIn(st,show){ let w=$("lbTIn"); if(!show){ if(w) w.classList.add("hide"); st.S.point=null; return; }
-  if(!w){ const svg=window.STUDY&&window.STUDY._svg?window.STUDY._svg():""; w=document.createElement("div"); w.id="lbTIn"; w.className="lbTIn"; w.innerHTML=`<div class="tchW" id="lbTFace">${svg||'<div style="font-size:44px;text-align:center">👨‍🏫</div>'}</div><span>أستاذ بصمة</span>`; $("lbStage").appendChild(w); }
-  w.classList.remove("hide"); }
-function tourShow(st,i,first,fromAuto){ const L=lesson(st.a); i=clamp(i,0,L.length-1); st.li=i; const it=L[i];
-  if(!fromAuto){ st.k.auto=0; hush(st); }
+async function ready(){ const tts=T_(); if(!tts) return null; if(!tInit){ tInit=1; try{ tts.init(); }catch(e){} }
+  try{ await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); if(!tts.iq){ tts._info=null; await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); } }catch(e){} return tts; }
+function hush(st){ if(!st) return; st.k.nseq=(st.k.nseq||0)+1; st.k.playing=0; try{ const t=T_(); t&&t.stop(); }catch(e){} const f=$("lbTFace"); f&&f.classList.remove("talk"); ppUI(st); }
+function ppUI(st){ const b=$("lbPP"); if(b) b.innerHTML=st.k.playing?"⏸":"▶"; const c=$("lbCap"); if(c) c.classList.toggle("live",!!st.k.playing); }
+/* الكلام الحالي يتلوّن جملة بجملة */
+function cap(st,k){ const it=lesson(st.a)[st.li||0], T=$("lbCT"); if(!T||!it) return; T.innerHTML=it.parts.map((x,j)=>`<span class="${j===k?"on":""}">${esc(x)}</span>`).join("");
+  const on=T.children[Math.max(0,k)], f0=T.children[0]; T.style.transform=on&&f0?"translateY("+(-Math.max(0,on.offsetTop-f0.offsetTop-14))+"px)":""; }
+async function play(st){ const my=++st.k.nseq; st.k.playing=1; ppUI(st); const tts=await ready(); if(my!==st.k.nseq) return;
+  const face=$("lbTFace"); if(tts) tts.face=face;
+  for(;;){ const L=lesson(st.a), it=L[st.li||0];
+    for(let c=st.k.ci||0;c<it.parts.length;c++){ st.k.ci=c; cap(st,c); if(!tts) break; face&&face.classList.add("talk"); const r=await tts.say(it.parts[c]); face&&face.classList.remove("talk"); if(my!==st.k.nseq||CUR!==st) return; if(!r){ st.k.playing=0; ppUI(st); return; } }
+    st.k.ci=0; if((st.li||0)>=L.length-1){ st.k.playing=0; ppUI(st); const h=$("lbHint2"); if(h) h.innerHTML="✅ خلص الشرح · روح للمختبر 🧪 وجرّب بنفسك"; return; }
+    await new Promise(r=>setTimeout(r,550)); if(my!==st.k.nseq||CUR!==st) return; tourShow(st,(st.li||0)+1,false,true); }
+}
+/* واجهة الدرس: المشهد فوق، والأستاذ وأزرار التشغيل ثابتة تحت (بدون نزول بالشاشة) */
+function tourShow(st,i,first,keep){ const L=lesson(st.a); i=clamp(i,0,L.length-1); const ch=i!==st.li; st.li=i; const it=L[i];
+  if(!keep){ hush(st); st.k.ci=0; } else st.k.ci=0;
   applyK(st,it.k); st.k.tourFocus=1; L3.setFocus(st,it.f); if(st.S.gl) view(st,(st.a.tour[it.k]||{}).cam,it.f); else { const c=(st.a.tour[it.k]||{}).cam; if(c) camTo(st,c); }
   const all=st.S.objs.filter(o=>o.name&&o.pick!==false).map(o=>o.id);
   st.S.labels=L3.labelsOn||!it.f.length?all:it.f; st.S.point=it.f.length?it.f[0]:null;
-  teacherIn(st,true);
-  const done=i/(L.length-1)*100;
-  $("lbP").innerHTML=`<div class="lbCard lbTeach">
-<div class="lbPh">${PH.map((n,k)=>L.some(x=>x.ph===k)?`<span class="${k===it.ph?"on":k<it.ph?"ok":""}">${k<it.ph?"✓ ":""}${n}</span>`:"").join("")}</div>
-<div class="lbBub"><div class="lbStepN">${PH[it.ph]}${it.ph===1?" · "+(L.filter(x=>x.ph===1).indexOf(it)+1)+" من "+L.filter(x=>x.ph===1).length:""}</div><div class="lbStepT">${it.t}</div></div>
-<div class="lbProg"><i style="width:${done.toFixed(1)}%"></i></div>
-<button class="lbPlay" id="lbPlay" data-a="auto">▶ خلّي الأستاذ يشرح</button>
-<div class="lbBtns"><button data-a="prev" ${i?"":"disabled"}>السابق</button><button data-a="pause">${st.play?"⏸ إيقاف":"▶ تشغيل"}</button><button data-a="re">↺ البداية</button><button data-a="next" class="pr">${i<L.length-1?"التالي":"🧪 جرّب بنفسك"}</button></div></div>`;
-  teachUI(st,false);
-  try{ const c=document.querySelector("#lbP .lbPh .on"); if(c){ const P=c.parentElement; P.scrollLeft=c.offsetLeft-(P.clientWidth-c.offsetWidth)/2; } }catch(e){}
+  const n=L.length, bounds=[]; L.forEach((x,j)=>{ if(j&&x.ph!==L[j-1].ph) bounds.push(j); });
+  if(!$("lbLes")){ const svg=window.STUDY&&window.STUDY._svg?window.STUDY._svg():"";
+    $("lbP").innerHTML=`<div class="lbLes" id="lbLes">
+<div class="tRow"><div class="tAv"><div class="tchW" id="lbTFace">${svg||'<div style="font-size:54px;text-align:center;padding-top:30px">👨‍🏫</div>'}</div></div>
+<div class="cap" id="lbCap"><div class="who"><span>أستاذ بصمة</span><em id="lbPhN"></em><span class="wv"><i></i><i></i><i></i><i></i></span></div><div class="capT"><div id="lbCT"></div></div></div></div>
+<div class="prg"><div class="tx"><b id="lbPN"></b><span id="lbPT"></span></div><div class="tr"><i id="lbPB"></i>${bounds.map(j=>`<em style="right:${(j/n*100).toFixed(2)}%"></em>`).join("")}</div></div>
+<div class="ctl"><button class="sm" data-a="spd" id="lbSp">${(T_()&&T_().rate)||1}×</button><button data-a="prev" aria-label="السابق">⏭</button><button class="pp" id="lbPP" data-a="pp" aria-label="تشغيل">▶</button><button data-a="next" aria-label="التالي">⏮</button><button data-a="plan" aria-label="خطة الدرس">☰</button></div>
+<div class="lbHint2" id="lbHint2">دوس ▶ وعلّي الصوت 🔊 · ${n} فقرة</div></div>`; }
+  $("lbPhN").textContent=PH[it.ph]; $("lbPN").textContent=PH[it.ph]; $("lbPT").textContent=(i+1)+" / "+n; $("lbPB").style.width=((i+1)/n*100).toFixed(1)+"%";
+  cap(st,0); ppUI(st);
 }
+function planShow(st){ const L=lesson(st.a); let h=`<div class="lbPlan" id="lbPlan"><div class="lbPlanB"><div class="lbPlanH"><b>خطة الشرح</b><button data-a="planx">✕</button></div>`; let ph=-1;
+  L.forEach((it,j)=>{ if(it.ph!==ph){ ph=it.ph; h+=`<div class="pl-s">${PH[ph]}</div>`; } h+=`<button class="pl-i ${j===st.li?"on":""}" data-pl="${j}"><i>${j+1}</i><span>${esc(it.parts[0]||"")}</span></button>`; });
+  h+="</div></div>"; const d=document.createElement("div"); d.innerHTML=h; pg.appendChild(d.firstChild); }
+
 function labShow(st){ const a=st.a, C=(a.lab||[]);
   let h=`<div class="lbWarn hide" id="lbWarn"></div><div class="lbWhy hide" id="lbWhy"></div><div class="lbCard">`;
   C.forEach((c,i)=>{ if(c.show&&!c.show(st)) return;
@@ -509,6 +540,7 @@ function onClick(ev){
   const st=CUR, t=ev.target;
   const o=t.closest("[data-o]"); if(o){ open(+o.dataset.o); return; }
   const tb=t.closest("[data-t]"); if(tb&&st){ tab(tb.dataset.t); return; }
+  const pl=t.closest("[data-pl]"); if(pl&&st){ const x=$("lbPlan"); x&&x.remove(); const w=st.k.playing; tourShow(st,+pl.dataset.pl); if(w) play(st); return; }
   const op=t.closest("[data-op]"); if(op&&st){ quizAns(st,+op.dataset.op); return; }
   const tl=t.closest("[data-tool]"); if(tl&&st){ const id=tl.dataset.tool; if(id){ const ob=st.S.O[id.split(",")[0]]; L3.setFocus(st,id.split(",")); if(ob) tip(st,ob); window.scrollTo&&pg.scrollTo({top:0,behavior:"smooth"}); } return; }
   const c=t.closest("[data-c]"); if(c&&st){ const i=+c.dataset.c, C=st.a.lab[i]; if(C.type==="seg") setCtl(st,i,JSON.parse(c.dataset.v)); else if(C.type==="btn") setCtl(st,i); return; }
@@ -519,10 +551,13 @@ function onClick(ev){
   else if(a==="cam"){ if(st.S.gl) st.S.frame(null,st.cam0.yaw,st.cam0.pitch,false); else camTo(st,[st.cam0.yaw,st.cam0.pitch,st.cam0.dist,st.cam0.tg]); }
   else if(a==="zin"){ if(st.S.gl) st.S.zoom(0.8); else { st.S.cam.dist=clamp(st.S.cam.dist*0.85,2.5,30); st.camT=null; } }
   else if(a==="zout"){ if(st.S.gl) st.S.zoom(1.25); else { st.S.cam.dist=clamp(st.S.cam.dist*1.18,2.5,30); st.camT=null; } }
-  else if(a==="auto"){ if(st.k.auto){ st.k.auto=0; hush(st); } else { hush(st); if((st.li||0)>=lesson(st.a).length-1) tourShow(st,0,false,true); autoRun(st); } }
+  else if(a==="pp"){ try{ T_()&&T_().unlock(); }catch(e){} if(st.k.playing) hush(st); else { if((st.li||0)>=lesson(st.a).length-1&&!st.k.ci) tourShow(st,0); play(st); } }
+  else if(a==="spd"){ const t=T_(); if(t){ const R=[1,1.25,1.5,0.85]; t.rate=R[(R.indexOf(t.rate)+1)%R.length]; b.textContent=t.rate+"×"; try{ localStorage.setItem("basma_tts_rate",String(t.rate)); }catch(e){} } }
+  else if(a==="plan"){ planShow(st); }
+  else if(a==="planx"){ const x=$("lbPlan"); x&&x.remove(); }
   else if(a==="lbl"){ L3.labelsOn=!L3.labelsOn; ls("basma_lab_lbl",L3.labelsOn?"1":""); b.classList.toggle("on",L3.labelsOn); if(TAB==="tour"){ const it=lesson(st.a)[st.li||0]; st.S.labels=L3.labelsOn||!it.f.length?st.S.objs.filter(o=>o.name).map(o=>o.id):it.f; } else st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
-  else if(a==="next"){ if((st.li||0)<lesson(st.a).length-1) tourShow(st,(st.li||0)+1); else tab("lab"); }
-  else if(a==="prev"){ tourShow(st,(st.li||0)-1); }
+  else if(a==="next"){ const pl=st.k.playing; if((st.li||0)<lesson(st.a).length-1){ tourShow(st,(st.li||0)+1); if(pl) play(st); } else tab("lab"); }
+  else if(a==="prev"){ const pl=st.k.playing; tourShow(st,(st.li||0)-1); if(pl) play(st); }
   else if(a==="pause"){ st.play=!st.play; b.textContent=st.play?"⏸ إيقاف":"▶ تشغيل"; }
   else if(a==="re"){ st.p=Object.assign({},st.a.p0||{}); st.t=0; st.a.reset&&st.a.reset(st); st.k.lk=null; tourShow(st,0); }
   else if(a==="reset"){ st.p=Object.assign({},st.a.p0||{}); st.t=0; st.a.reset&&st.a.reset(st); labShow(st); }
@@ -537,7 +572,7 @@ window.addEventListener("popstate",()=>{ if(!pg||pg.classList.contains("hide")) 
 window.addEventListener("resize",()=>{ if(CUR){ CUR.S.resize(); } });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) stop(); else if(CUR&&!RAF){ const st=CUR; let last=performance.now(); const loop=now=>{ RAF=requestAnimationFrame(loop); const dt=Math.min(0.05,(now-last)/1000); last=now; if(st.camT&&!st.S.gl) camStep(st,dt); if(st.play){ st.t+=dt; st.a.tick&&st.a.tick(st,dt); } st.S.render(); hud(st); }; RAF=requestAnimationFrame(loop); } });
 
-L3.open=id=>{ if(!pg){ build(); pg.addEventListener("click",onClick); pg.addEventListener("input",onInput); }
+L3.open=id=>{ if(!pg){ build(); pg.addEventListener("click",onClick); pg.addEventListener("input",onInput); pg.addEventListener("pointerdown",()=>{ try{ const t=T_(); t&&t.unlock(); }catch(e){} },true); }
   pg.classList.remove("hide"); TOK=Date.now(); try{history.pushState({lb:TOK},"")}catch(e){}
   const i=id?ACTS.findIndex(a=>a.id===id):-1; if(i>=0){ home(); open(i); } else home(); };
 L3._st=()=>CUR;

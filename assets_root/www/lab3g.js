@@ -169,9 +169,9 @@ L3.Scene3=function(stage){
     ctx.globalAlpha=1; }
   /* عصا الأستاذ: خط مضيء من يده إلى الأداة اللي يشرح عنها */
   S.point=null; let ptA=0, ptT=0;
-  function drawPointer(){ const id=S.point, o=id&&S.O[id]; ptT+=0.016; if(!o||!o._g||!o.vis||!document.getElementById("lbTIn")||document.getElementById("lbTIn").classList.contains("hide")){ ptA=0; return; } ptA=Math.min(1,ptA+0.05);
+  function drawPointer(){ const id=S.point, o=id&&S.O[id]; ptT+=0.016; if(!o||!o._g||!o.vis){ ptA=0; return; } ptA=Math.min(1,ptA+0.05);
     lbBox.setFromObject(o._g); if(lbBox.isEmpty()) return; lbBox.getCenter(lbV); const q=lbV.clone().project(cam); if(q.z>1) return;
-    const tx=(q.x+1)/2*S.w, ty=(1-q.y)/2*S.h, hx=86, hy=S.h-84, mx=(hx+tx)/2, my=Math.min(hy,ty)-40;
+    const tx=(q.x+1)/2*S.w, ty=(1-q.y)/2*S.h, hx=S.w-52, hy=S.h+6, mx=(hx+tx)/2, my=Math.min(hy,ty)-40;
     ctx.globalAlpha=ptA; ctx.lineCap="round";
     ctx.strokeStyle="rgba(255,201,60,.25)"; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.quadraticCurveTo(mx,my,tx,ty); ctx.stroke();
     ctx.strokeStyle="#FFD36B"; ctx.lineWidth=2.2; ctx.setLineDash([7,6]); ctx.lineDashOffset=-ptT*40; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.quadraticCurveTo(mx,my,tx,ty); ctx.stroke(); ctx.setLineDash([]);
