@@ -1051,7 +1051,7 @@ const CSS = `#stPg{position:fixed;inset:0;z-index:9000;display:flex;flex-directi
 #stPg .stTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 10px}
 #stPg .chip{display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--fb,inherit);padding:5px 11px;border-radius:99px;background:rgba(94,231,255,.1);color:var(--cy);border:1px solid rgba(94,231,255,.2);max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stPg .cnt{font:800 12px var(--fd,inherit);color:#fff;background:rgba(255,255,255,.08);padding:5px 10px;border-radius:99px}
-#stPg .zBrd{position:relative;height:clamp(220px,36vh,320px);border-radius:22px;padding:18px 16px;overflow:hidden;
+#stPg .zBrd{position:relative;height:clamp(150px,calc(100dvh - 590px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),320px);border-radius:22px;padding:18px 16px;overflow:hidden;
   background:radial-gradient(120% 90% at 50% 0%,rgba(94,231,255,.10),transparent 60%),linear-gradient(180deg,#0E1638,#0A1030);border:1px solid rgba(94,231,255,.18);box-shadow:inset 0 0 40px rgba(94,231,255,.06)}
 #stPg .zBrd:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 28px,rgba(255,255,255,.018) 28px 29px);pointer-events:none}
 #stPg .bIn{position:relative;height:100%;overflow-y:auto;display:flex;flex-direction:column;text-align:center;scrollbar-width:none;animation:stIn .5s cubic-bezier(.2,.8,.3,1) both}
