@@ -140,7 +140,7 @@ L3.Scene3=function(stage){
         ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(b[0]-ux*hs-uy*hs*0.55,b[1]-uy*hs+ux*hs*0.55); ctx.lineTo(b[0]-ux*hs+uy*hs*0.55,b[1]-uy*hs-ux*hs*0.55); ctx.closePath(); ctx.fill(); ctx.shadowBlur=0; }
       else if(it.k===5){ const r=Math.max(2,it.r), gr=ctx.createRadialGradient(it.p[0],it.p[1],0,it.p[0],it.p[1],r); const c=L3.rgb(it.c); gr.addColorStop(0,"rgba("+c+","+clamp(it.a,0,1)+")"); gr.addColorStop(1,"rgba("+c+",0)"); ctx.globalAlpha=1; ctx.globalCompositeOperation="lighter"; ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(it.p[0],it.p[1],r,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation="source-over"; } }
     ctx.globalAlpha=1;
-    drawLabels();
+    drawPointer(); drawLabels();
     const ms=performance.now()-t0; if(ms>34){ if(++slowT>40&&S.slow<4){ S.slow=4; R.shadowMap.enabled=false; S.resize(); } } else slowT=Math.max(0,slowT-1);
   };
   /* ===== التأشير على الأدوات: نقطة + خط + بطاقة اسم، بدون تداخل ===== */
@@ -167,6 +167,16 @@ L3.Scene3=function(stage){
       ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=8; rr(x,y,w,H,13); ctx.fillStyle="rgba(14,19,30,.92)"; ctx.fill(); ctx.shadowBlur=0; ctx.strokeStyle="rgba(255,211,107,.55)"; ctx.lineWidth=1; ctx.stroke();
       ctx.fillStyle="#fff"; ctx.save(); ctx.beginPath(); ctx.rect(x+6,y,w-12,H); ctx.clip(); ctx.fillText(t,cx,cy+1); ctx.restore(); }
     ctx.globalAlpha=1; }
+  /* عصا الأستاذ: خط مضيء من يده إلى الأداة اللي يشرح عنها */
+  S.point=null; let ptA=0, ptT=0;
+  function drawPointer(){ const id=S.point, o=id&&S.O[id]; ptT+=0.016; if(!o||!o._g||!o.vis||!document.getElementById("lbTIn")||document.getElementById("lbTIn").classList.contains("hide")){ ptA=0; return; } ptA=Math.min(1,ptA+0.05);
+    lbBox.setFromObject(o._g); if(lbBox.isEmpty()) return; lbBox.getCenter(lbV); const q=lbV.clone().project(cam); if(q.z>1) return;
+    const tx=(q.x+1)/2*S.w, ty=(1-q.y)/2*S.h, hx=86, hy=S.h-84, mx=(hx+tx)/2, my=Math.min(hy,ty)-40;
+    ctx.globalAlpha=ptA; ctx.lineCap="round";
+    ctx.strokeStyle="rgba(255,201,60,.25)"; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.quadraticCurveTo(mx,my,tx,ty); ctx.stroke();
+    ctx.strokeStyle="#FFD36B"; ctx.lineWidth=2.2; ctx.setLineDash([7,6]); ctx.lineDashOffset=-ptT*40; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.quadraticCurveTo(mx,my,tx,ty); ctx.stroke(); ctx.setLineDash([]);
+    const r=10+3*Math.sin(ptT*6); ctx.strokeStyle="rgba(255,211,107,.9)"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(tx,ty,r,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle="rgba(255,211,107,.35)"; ctx.beginPath(); ctx.arc(tx,ty,r*0.55,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; }
   S.dispose=()=>{ try{ ctl.dispose(); }catch(e){} scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose()); } }); try{ envRT.dispose(); R.dispose(); R.forceContextLoss(); }catch(e){} };
   S.resize();
   return S;

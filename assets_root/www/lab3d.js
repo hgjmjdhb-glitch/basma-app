@@ -212,6 +212,21 @@ const CSS=`
 .lbBub{position:relative;padding:12px 14px;border-radius:16px;background:var(--card2);margin-bottom:6px}
 .lbBub:before{content:"";position:absolute;top:-7px;right:24px;width:14px;height:14px;background:var(--card2);transform:rotate(45deg);border-radius:3px}
 .lbBub .lbStepT{min-height:0}
+.lbTIn{position:absolute;left:8px;bottom:6px;width:96px;text-align:center;pointer-events:none;transition:transform .3s,opacity .3s;animation:lbTIn .5s cubic-bezier(.2,1.3,.4,1) both}
+.lbTIn.hide{opacity:0;transform:translateY(30px)}
+.lbTIn .tchW{width:96px;height:112px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.lbTIn .tchW svg{width:100%;height:100%}
+.lbTIn span{display:inline-block;margin-top:-6px;padding:3px 9px;border-radius:9px;background:rgba(255,201,60,.95);color:#1a1408;font:800 11px var(--fd)}
+.lbTIn.talking span{box-shadow:0 0 0 3px rgba(255,201,60,.3)}
+@keyframes lbTIn{from{opacity:0;transform:translateY(40px)}}
+.lbPh{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.lbPh::-webkit-scrollbar{display:none}
+.lbPh span{flex:none;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--mut);font:700 12px var(--fd)}
+.lbPh span.on{background:var(--ac);color:var(--onac)}
+.lbPh span.ok{color:var(--ok,#34D17A)}
+.lbProg{height:4px;border-radius:3px;background:var(--card2);margin:10px 0;overflow:hidden}.lbProg i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.lbPlay{display:block;width:100%;height:50px;margin:0 0 10px;border:0;border-radius:15px;background:linear-gradient(135deg,#FFD66B,#F2A93B);color:#1a1408;font:800 15px var(--fd);box-shadow:0 6px 18px rgba(242,169,59,.28)}
+.lbPlay.on{background:var(--card2);color:var(--tx);box-shadow:none}
 .lbAuto{display:block;width:100%;height:46px;margin-top:10px;border:1.5px dashed rgba(255,201,60,.5);border-radius:14px;background:none;color:var(--ac);font:800 14px var(--fd)}
 .lbAuto.on{border-style:solid;background:var(--acs)}
 .lbTools button.on{background:rgba(255,201,60,.9);color:#1a1408;border-color:transparent}
@@ -363,52 +378,75 @@ function bindPtr3(st){ const S=st.S, el=S.stage, cv=S.cv; let start=null, drag=n
 function tip(st,o){ const t=$("lbTip"); if(!o||!o.name){ t.classList.add("hide"); st.S.sel=null; if(!st.k.tourFocus) L3.setFocus(st,null); return; }
   t.innerHTML=`<b>${esc(o.name)}</b><br>${esc(o.info||"")}${o.drag?`<br><span style="color:#9FD0FF">↔ اسحبها بإصبعك حتى تحرّكها</span>`:""}`; t.classList.remove("hide"); vib(8);
   L3.setFocus(st,[o.id]); clearTimeout(tip.t); tip.t=setTimeout(()=>{ t.classList.add("hide"); if(CUR===st) applyFocus(st); },4500); }
-function applyFocus(st){ if(TAB==="tour"){ const s=st.a.tour[st.step]; L3.setFocus(st,s&&s.f); } else L3.setFocus(st,null); }
+function applyFocus(st){ if(TAB==="tour"){ const it=lesson(st.a)[st.li||0]; L3.setFocus(st,it&&it.f); } else L3.setFocus(st,null); }
 
 /* ===== التبويبات ===== */
 function tab(t){ const st=CUR; if(!st) return; TAB=t;
   document.querySelectorAll("#lbTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const P=$("lbP"); $("lbTip").classList.add("hide");
-  if(t!=="tour"){ st.k.auto=0; hush(st); st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
-  if(t==="tour") tourShow(st,st.step,true);
-  else { st.k.tourFocus=0; L3.setFocus(st,null); }
+  if(t!=="tour"){ st.k.lk=null; st.k.auto=0; hush(st); st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
+  if(t==="tour") tourShow(st,st.li||0,true);
+  else { teacherIn(st,false); st.k.tourFocus=0; L3.setFocus(st,null); }
   if(t==="lab") labShow(st);
   if(t==="info") infoShow(st);
   if(t==="quiz") quizShow(st,0);
 }
-/* ===== أستاذ بصمة: يشرح كل خطوة بالصوت ===== */
+/* نص الكلام: نحوّل الرموز إلى كلمات حتى يقراها الأستاذ صح */
+function clean(t){ t=String(t).replace(/<sub>(.*?)<\/sub>/g,"$1").replace(/<br\s*\/?>/g,". ").replace(/<[^>]+>/g,"");
+  const M=[[/ΔV_?k|ΔVk/g,"فرق الجهد بوجود العازل"],[/ΔV_?AB|ΔVAB/g,"فرق الجهد بين الصفيحتين"],[/ΔV_?battery|ΔVbattery/g,"فرق جهد البطارية"],[/ΔΦ_?B\s*\/\s*Δt|ΔΦBΔt|\(ΔΦB\/Δt\)/g,"المعدل الزمني لتغير الفيض"],[/ΔV/g,"فرق الجهد"],[/C_?k\s*=\s*k\s*C|Ck\s*=\s*kC/g,"السعة بوجود العازل تساوي كَيْ ضرب السعة"],[/C\s*=\s*Q\s*\/\s*ΔV|C = Q \/ فرق الجهد/g,"السعة تساوي الشحنة على فرق الجهد"],[/I\s*=\s*ΔV.*?\/\s*R/g,"التيار يساوي فرق الجهد على المقاومة"],[/X_?L/g,"رادة الحث"],[/X_?C/g,"رادة السعة"],[/ε_?ind|εind/g,"القوة الدافعة المحتثة"],[/I_?ind|Iind/g,"التيار المحتث"],[/F_?B|FB/g,"القوة المغناطيسية"],[/V_?s\b|Vs\b/g,"جهد القطع"],[/ℓ\s*sinθ/g,"عرض الشق في جيب الزاوية"],[/mλ/g,"إم لامدا"],[/λ/g,"الطول الموجي"],[/θ/g,"الزاوية"],[/∝/g,"تتناسب مع"],[/\+Q/g,"موجب كيو"],[/−Q|-Q/g,"سالب كيو"],[/S₁/g,"إس واحد"],[/S₂/g,"إس اثنين"],[/L₁/g,"إل واحد"],[/L₂/g,"إل اثنين"],[/E cosθ/g,"إي في جتا الزاوية"],[/1\/f/g,"واحد على التردد"],[/1\/C/g,"واحد على السعة"],[/(\d+)V\b/g,"$1 فولت"],[/(\d+)\s*Hz/g,"$1 هيرتز"],[/=/g," يساوي "],[/\s\/\s/g," على "],[/×/g," ضرب "],[/[←→↔↕⟲✓✗•]/g," "],[/[\u{1F300}-\u{1FAFF}☀-➿]/gu,""],[/\s+/g," "]];
+  M.forEach(([r,v])=>{ t=t.replace(r,v); }); return t.trim(); }
+function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>260&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
+
+/* ===== الدرس: أستاذ بصمة يعرّف الأدوات، ثم الخطوات، ثم الملاحظة والاستنتاج ===== */
+function lesson(a){ if(a._L) return a._L; const T=a.tour||[], I=a.info||{}, items=[];
+  const act=T.map((s,k)=>k).filter(k=>k>0&&!/الاستنتاج|التفسير|سؤال|فكّر|تذكّر|علل|المخطط|ثالثاً: جهد|تفسير/.test(T[k].h||""));
+  const A=act.length?act:[0], R=Math.max(0,T.findIndex(s=>/الاستنتاج/.test(s.h||"")));
+  const title=a.t.replace(/\s*\(.*?\)/g,"").replace(/_/g," ");
+  items.push({ph:0,k:0,f:[],t:"<b>الهدف من النشاط:</b> "+(I.goal||title),say:"هلا بيك! أني أستاذ بصمة، وهسة راح نسوي سوية نشاط: "+title+". الهدف منه: "+(I.goal||"")+" خلّي نتعرف أول شي على أدوات النشاط."});
+  (I.tools||[]).forEach(x=>{ const ids=(x[2]||"").split(",").filter(Boolean); items.push({ph:1,k:0,f:ids,tool:x,t:"<b>"+x[0]+"</b>"+(x[1]?"<br><span class='m'>"+x[1]+"</span>":""),say:"هذا "+x[0]+(x[1]?"، "+x[1]:"")+"."}); });
+  const S=I.steps||[]; S.forEach((t,j)=>{ const k=A[Math.round(j*(A.length-1)/Math.max(1,S.length-1))]; items.push({ph:2,k,f:T[k]&&T[k].f||[],t:"<b>"+(j+1)+".</b> "+t,say:(j===0?"هسة نبدي بخطوات العمل. ":"")+"الخطوة "+["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة"][j]+": "+t}); });
+  if(I.obs) items.push({ph:3,k:A[A.length-1],f:T[A[A.length-1]].f||[],t:I.obs,say:"شنو نلاحظ؟ "+I.obs});
+  items.push({ph:4,k:R||T.length-1,f:(T[R]||{}).f||[],t:I.res||"",say:"نستنتج من النشاط: "+(I.res||"")+" هسة دورك، روح للمختبر وجرّب بنفسك."});
+  return a._L=items; }
+const PH=["المقدمة","الأدوات","الخطوات","الملاحظة","الاستنتاج"];
+/* نطبّق حالة التجربة لخطوة الشرح المطابقة */
+function applyK(st,k){ const T=st.a.tour||[]; if(st.k.lk===k) return; const back=st.k.lk!=null&&k<st.k.lk;
+  if(back||st.k.lk==null){ st.p=Object.assign({},st.a.p0||{}); st.a.reset&&st.a.reset(st); for(let j=0;j<k;j++){ const s=T[j]; if(s&&s.p) Object.assign(st.p,s.p); if(s&&s.run&&j===0) s.run(st); } }
+  else for(let j=st.k.lk+1;j<k;j++){ const s=T[j]; if(s&&s.p) Object.assign(st.p,s.p); }
+  const s=T[k]; if(s){ if(s.p) Object.assign(st.p,s.p); if(s.run) s.run(st); } st.k.lk=k; }
 const T_=()=>window.STUDY&&window.STUDY._tts;
 let tInit=0;
-function sayText(st,i){ const s=st.a.tour[i]; let t=s.say||s.t;
-  t=String(t).replace(/<sub>(.*?)<\/sub>/g,"$1").replace(/<br\s*\/?>/g,". ").replace(/<[^>]+>/g,"");
-  const M=[[/ΔV_?k|ΔVk/g,"فرق الجهد بوجود العازل"],[/ΔV_?AB|ΔVAB/g,"فرق الجهد بين الصفيحتين"],[/ΔV_?battery|ΔVbattery/g,"فرق جهد البطارية"],[/ΔΦ_?B\s*\/\s*Δt|ΔΦBΔt/g,"المعدل الزمني لتغير الفيض"],[/ΔV/g,"فرق الجهد"],[/C_?k\s*=\s*k\s*C|Ck\s*=\s*kC/g,"السعة بوجود العازل تساوي كَيْ ضرب السعة"],[/X_?L/g,"رادة الحث"],[/X_?C/g,"رادة السعة"],[/ε_?ind|εind/g,"القوة الدافعة المحتثة"],[/I_?ind|Iind/g,"التيار المحتث"],[/F_?B|FB/g,"القوة المغناطيسية"],[/V_?s\b|Vs\b/g,"جهد القطع"],[/ℓ\s*sinθ/g,"عرض الشق في جيب الزاوية"],[/mλ/g,"إم لامدا"],[/λ/g,"الطول الموجي"],[/θ/g,"الزاوية"],[/∝/g,"تتناسب مع"],[/\+Q/g,"موجب كيو"],[/−Q|-Q/g,"سالب كيو"],[/S₁/g,"إس واحد"],[/S₂/g,"إس اثنين"],[/L₁/g,"إل واحد"],[/L₂/g,"إل اثنين"],[/E cosθ/g,"إي في جتا الزاوية"],[/1\/f/g,"واحد على التردد"],[/1\/C/g,"واحد على السعة"],[/(\d+)V\b/g,"$1 فولت"],[/(\d+)\s*Hz/g,"$1 هيرتز"],[/=/g," يساوي "],[/\s\/\s/g," على "],[/×/g," ضرب "],[/[←→↔↕⟲✓✗]/g," "],[/[\u{1F300}-\u{1FAFF}☀-➿]/gu,""],[/\s+/g," "]];
-  M.forEach(([r,v])=>{ t=t.replace(r,v); });
-  if(i===0) t="هلا بيك! أني أستاذ بصمة، وهسة راح نسوي سوية نشاط "+st.a.t.replace(/\(.*?\)/g,"").replace(/_/g,"")+". "+t;
-  if(i===st.a.tour.length-1) t+=" هسة دورك، روح للمختبر وجرّب بنفسك.";
-  return t.trim(); }
-function chunks(t){ const out=[]; let cur=""; t.split(/(?<=[.؟!:،])\s+/).forEach(p=>{ if((cur+" "+p).length>260&&cur){ out.push(cur); cur=p; } else cur=(cur?cur+" ":"")+p; }); if(cur) out.push(cur); return out; }
-async function narrate(st,i){ const tts=T_(); if(!tts) return false; if(!tInit){ tInit=1; try{ tts.init(); }catch(e){} }
-  /* لازم ننتظر معلومات السيرفر حتى يطلع صوت أستاذ بصمة العراقي (Azure) مو الصوت الاحتياطي */
+async function speak(st,text){ const tts=T_(); if(!tts) return false; if(!tInit){ tInit=1; try{ tts.init(); }catch(e){} }
+  /* ننتظر معلومات السيرفر حتى يطلع صوت أستاذ بصمة العراقي */
   try{ await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); if(!tts.iq){ tts._info=null; await Promise.race([tts.info(),new Promise(r=>setTimeout(r,4000))]); } }catch(e){}
-  const my=++st.k.nseq; teachUI(st,true); const face=document.querySelector("#lbP .tchW"); tts.face=face;
-  for(const c of chunks(sayText(st,i))){ if(my!==st.k.nseq||CUR!==st) return false; face&&face.classList.add("talk"); const r=await tts.say(c); face&&face.classList.remove("talk"); if(!r||my!==st.k.nseq) return false; }
+  const my=++st.k.nseq, face=$("lbTFace"); tts.face=face; teachUI(st,true);
+  for(const c of chunks(clean(text))){ if(my!==st.k.nseq||CUR!==st) return false; face&&face.classList.add("talk"); const r=await tts.say(c); face&&face.classList.remove("talk"); if(!r||my!==st.k.nseq) return false; }
   if(my!==st.k.nseq) return false; teachUI(st,false); return true; }
-function hush(st){ if(!st) return; st.k.nseq=(st.k.nseq||0)+1; try{ const t=T_(); t&&t.stop(); }catch(e){} const f=document.querySelector("#lbP .tchW"); f&&f.classList.remove("talk"); teachUI(st,false); }
-function teachUI(st,on){ const b=$("lbSay"); if(b){ b.classList.toggle("on",on); b.innerHTML=on?"⏸ وقّف الأستاذ":"🔊 اسمع الأستاذ"; } const w=document.querySelector("#lbP .lbTeach"); if(w) w.classList.toggle("talking",on); }
-async function autoRun(st){ st.k.auto=1; for(;;){ const i=st.step; const ok=await narrate(st,i); if(!ok||!st.k.auto||CUR!==st||TAB!=="tour") break; if(i>=st.a.tour.length-1){ st.k.auto=0; break; } await new Promise(r=>setTimeout(r,700)); if(!st.k.auto||CUR!==st||TAB!=="tour") break; tourShow(st,i+1,false,true); } st.k.auto=0; autoUI(st); }
-function autoUI(st){ const b=$("lbAuto"); if(b){ b.classList.toggle("on",!!st.k.auto); b.innerHTML=st.k.auto?"⏹ وقّف الدرس":"▶ شغّل الدرس كامل ويا الأستاذ"; } }
-function tourShow(st,i,first,fromAuto){ const a=st.a, T=a.tour||[]; i=clamp(i,0,T.length-1); st.step=i; const s=T[i]; if(!s) return;
+function hush(st){ if(!st) return; st.k.nseq=(st.k.nseq||0)+1; try{ const t=T_(); t&&t.stop(); }catch(e){} const f=$("lbTFace"); f&&f.classList.remove("talk"); teachUI(st,false); }
+function teachUI(st,on){ const w=$("lbTIn"); if(w) w.classList.toggle("talking",on); const b=$("lbPlay"); if(b){ b.classList.toggle("on",!!st.k.auto); b.innerHTML=st.k.auto?"⏸ وقّف الأستاذ":"▶ خلّي الأستاذ يشرح"; } }
+async function autoRun(st){ st.k.auto=1; teachUI(st,false);
+  for(;;){ const L=lesson(st.a), i=st.li||0; const ok=await speak(st,L[i].say); if(!ok||!st.k.auto||CUR!==st||TAB!=="tour") break;
+    if(i>=L.length-1) break; await new Promise(r=>setTimeout(r,600)); if(!st.k.auto||CUR!==st||TAB!=="tour") break; tourShow(st,i+1,false,true); }
+  st.k.auto=0; teachUI(st,false); }
+/* الأستاذ داخل المشهد */
+function teacherIn(st,show){ let w=$("lbTIn"); if(!show){ if(w) w.classList.add("hide"); st.S.point=null; return; }
+  if(!w){ const svg=window.STUDY&&window.STUDY._svg?window.STUDY._svg():""; w=document.createElement("div"); w.id="lbTIn"; w.className="lbTIn"; w.innerHTML=`<div class="tchW" id="lbTFace">${svg||'<div style="font-size:44px;text-align:center">👨‍🏫</div>'}</div><span>أستاذ بصمة</span>`; $("lbStage").appendChild(w); }
+  w.classList.remove("hide"); }
+function tourShow(st,i,first,fromAuto){ const L=lesson(st.a); i=clamp(i,0,L.length-1); st.li=i; const it=L[i];
   if(!fromAuto){ st.k.auto=0; hush(st); }
-  if(s.p) Object.assign(st.p,s.p); if(s.run) s.run(st); st.k.tourFocus=1; L3.setFocus(st,s.f); if(st.S.gl) view(st,s.cam,s.f); else if(s.cam) camTo(st,s.cam);
-  st.S.labels=L3.labelsOn||!s.f||!s.f.length?(s.f&&s.f.length&&!L3.labelsOn?s.f:st.S.objs.filter(o=>o.name&&o.pick!==false).map(o=>o.id)):s.f;
-  const svg=window.STUDY&&window.STUDY._svg?window.STUDY._svg():"";
+  applyK(st,it.k); st.k.tourFocus=1; L3.setFocus(st,it.f); if(st.S.gl) view(st,(st.a.tour[it.k]||{}).cam,it.f); else { const c=(st.a.tour[it.k]||{}).cam; if(c) camTo(st,c); }
+  const all=st.S.objs.filter(o=>o.name&&o.pick!==false).map(o=>o.id);
+  st.S.labels=L3.labelsOn||!it.f.length?all:it.f; st.S.point=it.f.length?it.f[0]:null;
+  teacherIn(st,true);
+  const done=i/(L.length-1)*100;
   $("lbP").innerHTML=`<div class="lbCard lbTeach">
-<div class="lbTH">${svg?`<div class="tchW lbTF">${svg}</div>`:`<div class="lbTF lbTFx">👨‍🏫</div>`}<div class="lbTN"><b>أستاذ بصمة</b><small>الخطوة ${i+1} من ${T.length}${s.h?" · "+esc(s.h):""}</small></div><button class="lbSay" id="lbSay" data-a="say">🔊 اسمع الأستاذ</button></div>
-<div class="lbBub"><div class="lbStepT">${s.t}</div></div>
-<div class="lbDots">${T.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
-<div class="lbBtns"><button data-a="prev" ${i?"":"disabled"}>السابق</button><button data-a="pause">${st.play?"⏸ إيقاف":"▶ تشغيل"}</button><button data-a="re">↺ إعادة</button><button data-a="next" class="pr">${i<T.length-1?"التالي":"🧪 جرّب بنفسك"}</button></div>
-<button class="lbAuto" id="lbAuto" data-a="auto">▶ شغّل الدرس كامل ويا الأستاذ</button></div>`;
-  autoUI(st); teachUI(st,false);
+<div class="lbPh">${PH.map((n,k)=>L.some(x=>x.ph===k)?`<span class="${k===it.ph?"on":k<it.ph?"ok":""}">${k<it.ph?"✓ ":""}${n}</span>`:"").join("")}</div>
+<div class="lbBub"><div class="lbStepN">${PH[it.ph]}${it.ph===1?" · "+(L.filter(x=>x.ph===1).indexOf(it)+1)+" من "+L.filter(x=>x.ph===1).length:""}</div><div class="lbStepT">${it.t}</div></div>
+<div class="lbProg"><i style="width:${done.toFixed(1)}%"></i></div>
+<button class="lbPlay" id="lbPlay" data-a="auto">▶ خلّي الأستاذ يشرح</button>
+<div class="lbBtns"><button data-a="prev" ${i?"":"disabled"}>السابق</button><button data-a="pause">${st.play?"⏸ إيقاف":"▶ تشغيل"}</button><button data-a="re">↺ البداية</button><button data-a="next" class="pr">${i<L.length-1?"التالي":"🧪 جرّب بنفسك"}</button></div></div>`;
+  teachUI(st,false);
+  try{ const c=document.querySelector("#lbP .lbPh .on"); if(c){ const P=c.parentElement; P.scrollLeft=c.offsetLeft-(P.clientWidth-c.offsetWidth)/2; } }catch(e){}
 }
 function labShow(st){ const a=st.a, C=(a.lab||[]);
   let h=`<div class="lbWarn hide" id="lbWarn"></div><div class="lbWhy hide" id="lbWhy"></div><div class="lbCard">`;
@@ -481,13 +519,12 @@ function onClick(ev){
   else if(a==="cam"){ if(st.S.gl) st.S.frame(null,st.cam0.yaw,st.cam0.pitch,false); else camTo(st,[st.cam0.yaw,st.cam0.pitch,st.cam0.dist,st.cam0.tg]); }
   else if(a==="zin"){ if(st.S.gl) st.S.zoom(0.8); else { st.S.cam.dist=clamp(st.S.cam.dist*0.85,2.5,30); st.camT=null; } }
   else if(a==="zout"){ if(st.S.gl) st.S.zoom(1.25); else { st.S.cam.dist=clamp(st.S.cam.dist*1.18,2.5,30); st.camT=null; } }
-  else if(a==="say"){ if(st.k.nseq&&b.classList.contains("on")){ st.k.auto=0; hush(st); autoUI(st); } else { st.k.auto=0; autoUI(st); narrate(st,st.step); } }
-  else if(a==="auto"){ if(st.k.auto){ st.k.auto=0; hush(st); autoUI(st); } else { hush(st); if(st.step>=st.a.tour.length-1) tourShow(st,0,false,true); autoRun(st); autoUI(st); } }
-  else if(a==="lbl"){ L3.labelsOn=!L3.labelsOn; ls("basma_lab_lbl",L3.labelsOn?"1":""); b.classList.toggle("on",L3.labelsOn); if(TAB==="tour"){ const s=st.a.tour[st.step]; st.S.labels=L3.labelsOn||!s.f||!s.f.length?st.S.objs.filter(o=>o.name).map(o=>o.id):s.f; } else st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
-  else if(a==="next"){ if(st.step<st.a.tour.length-1) tourShow(st,st.step+1); else tab("lab"); }
-  else if(a==="prev"){ tourShow(st,st.step-1); }
+  else if(a==="auto"){ if(st.k.auto){ st.k.auto=0; hush(st); } else { hush(st); if((st.li||0)>=lesson(st.a).length-1) tourShow(st,0,false,true); autoRun(st); } }
+  else if(a==="lbl"){ L3.labelsOn=!L3.labelsOn; ls("basma_lab_lbl",L3.labelsOn?"1":""); b.classList.toggle("on",L3.labelsOn); if(TAB==="tour"){ const it=lesson(st.a)[st.li||0]; st.S.labels=L3.labelsOn||!it.f.length?st.S.objs.filter(o=>o.name).map(o=>o.id):it.f; } else st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
+  else if(a==="next"){ if((st.li||0)<lesson(st.a).length-1) tourShow(st,(st.li||0)+1); else tab("lab"); }
+  else if(a==="prev"){ tourShow(st,(st.li||0)-1); }
   else if(a==="pause"){ st.play=!st.play; b.textContent=st.play?"⏸ إيقاف":"▶ تشغيل"; }
-  else if(a==="re"){ st.p=Object.assign({},st.a.p0||{}); st.t=0; st.a.reset&&st.a.reset(st); tourShow(st,0); }
+  else if(a==="re"){ st.p=Object.assign({},st.a.p0||{}); st.t=0; st.a.reset&&st.a.reset(st); st.k.lk=null; tourShow(st,0); }
   else if(a==="reset"){ st.p=Object.assign({},st.a.p0||{}); st.t=0; st.a.reset&&st.a.reset(st); labShow(st); }
   else if(a==="qnext"){ quizShow(st,st.k._qz.i+1,st.k._qs); }
   else if(a==="qre"){ quizShow(st,0,0); }
