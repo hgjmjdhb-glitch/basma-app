@@ -26,6 +26,12 @@ const CSS=`
 .dwHd button{width:40px;height:40px;flex:none;border-radius:13px;border:0;background:var(--card);color:var(--tx);display:grid;place-items:center;box-shadow:var(--sh1);font-size:18px}
 .dwIntro{margin:2px 16px 6px;padding:16px;border-radius:22px;background:linear-gradient(135deg,rgba(46,184,114,.18),rgba(46,184,114,0) 65%),var(--card);box-shadow:var(--sh1)}
 .dwIntro b{font:700 16px var(--fd)}.dwIntro p{margin:6px 0 0;color:var(--mut);font-size:13px;line-height:1.7}
+.dwChT{display:flex;gap:6px;margin:14px 16px 0;padding:4px;border-radius:16px;background:var(--card);box-shadow:var(--sh1);position:sticky;top:0;z-index:2}
+.dwChT button{flex:1;border:0;border-radius:12px;background:none;color:var(--mut);font:700 13px var(--fd);padding:7px 4px;line-height:1.25}
+.dwChT button small{display:block;font:600 10.5px var(--fb);opacity:.85}
+.dwChT button.on{background:var(--ac);color:var(--onac)}
+.dwNote{margin:16px 16px 0;padding:12px 14px;border-radius:var(--r-md,14px);background:var(--card);border:1px dashed var(--hair);box-shadow:var(--sh1)}
+.dwNote b{font:700 13px var(--fd)}.dwNote p{margin:4px 0 0;font:500 12.5px/1.7 var(--fb);color:var(--mut)}
 .dwCh{margin:18px 20px 8px;font:700 14px var(--fd);color:var(--mut)}
 .dwGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}
 .dwIt{display:flex;flex-direction:column;gap:6px;padding:8px;border:0;border-radius:18px;background:var(--card);color:var(--tx);box-shadow:var(--sh1);text-align:right;font-family:var(--fb)}
@@ -140,13 +146,17 @@ function chunks(t){ const out=[]; let cur=""; String(t).split(/(?<=[.؟!:،])\s+
 function build(){ const st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);
   pg=document.createElement("div"); pg.id="dwPg"; pg.className="hide"; document.body.appendChild(pg);
   pg.addEventListener("click",onClick); pg.addEventListener("pointerdown",()=>{ try{ T_()&&T_().unlock(); }catch(e){} },true); }
+let CUR=null; try{ CUR=localStorage.getItem('basma_dw_ch'); }catch(e){}
 function home(){ hush(); D=null; const P=PROG();
   let h=`<div class="dwHd"><button data-a="close" aria-label="رجوع">›</button><h2>رسومات الأحياء الوزارية<small style="color:var(--mut)">${LIST.length} رسمة · أستاذ بصمة يرسم ويشرح</small></h2></div><div class="sc">
 <div class="dwIntro"><b>✏️ تعلّم ترسمها مثل الامتحان</b><p>الأستاذ يرسم كل رسمة جزء جزء ويشرح بالصوت. دوس على أي جزء تعرف اسمه ووظيفته، واختبر نفسك بالتأشير، وارسمها بإيدك وخذ درجة.</p></div>`;
-  let ch="";
-  LIST.forEach((d,i)=>{ if(d.ch!==ch){ if(ch) h+="</div>"; ch=d.ch; h+=`<div class="dwCh">${esc(ch)}</div><div class="dwGrid">`; }
+  const CHS=[...new Set(LIST.map(d=>d.ch))]; if(CHS.indexOf(CUR)<0) CUR=CHS[0];
+  const nm=c=>(c||"").split("·")[0].trim(), sub=c=>((c||"").split("·")[1]||"").trim();
+  h+=`<div class="dwChT">${CHS.map(c=>`<button data-ch="${esc(c)}" class="${c===CUR?"on":""}">${esc(nm(c))}<small>${esc(sub(c))}</small></button>`).join("")}</div>`;
+  h+=`<div class="dwCh">${esc(CUR)} · ${LIST.filter(d=>d.ch===CUR).length} رسمة</div><div class="dwGrid">`;
+  LIST.forEach((d,i)=>{ if(d.ch!==CUR) return;
     const pr=P[d.id]||{}; h+=`<button class="dwIt" data-o="${i}"><span class="th">${svgOf(d,{noLabels:1})}</span><b>${esc(d.t)}</b><small>${pr.q!=null?`<i>✓ تأشير ${pr.q}%</i> · `:""}${pr.dr!=null?`<i>✓ رسم ${pr.dr}%</i>`:esc(d.y||"")}</small></button>`; });
-  h+="</div><div style='height:30px'></div></div>";
+  h+=`</div><div class="dwNote"><b>ℹ️ ملاحظة</b><p>الفصل الرابع والخامس ما بيهم رسومات وزارية مطلوبة، فالرسومات بس للفصول الأول والثاني والثالث.</p></div><div style='height:30px'></div></div>`;
   pg.innerHTML=h; }
 function open(i){ hush(); D=LIST[i]; if(!D) return; MODE="learn"; ST={i:0,ci:0,playing:0,seq:0,spd:1};
   pg.innerHTML=`<div class="dwHd"><button data-a="home" aria-label="رجوع">›</button><h2>${esc(D.t)}<small>${esc(D.y||"")}</small></h2></div>
@@ -250,6 +260,7 @@ function grade(){ const R=ST.dr; if(!R||!R.strokes.length){ const t=$("dwTip"); 
   vib([30,40,60]); }
 
 function onClick(ev){ const t=ev.target;
+  const cb=t.closest("[data-ch]"); if(cb&&!D){ CUR=cb.dataset.ch; try{ localStorage.setItem('basma_dw_ch',CUR); }catch(e){} const y=(pg.querySelector(".sc")||{}).scrollTop||0; home(); const sc=pg.querySelector(".sc"); if(sc) sc.scrollTop=Math.min(y,(pg.querySelector(".dwChT")||{}).offsetTop||0); return; }
   const o=t.closest("[data-o]"); if(o){ open(+o.dataset.o); return; }
   const m=t.closest("[data-m]"); if(m&&D){ mode(m.dataset.m); return; }
   const m2=t.closest("[data-m2]"); if(m2&&D){ mode(m2.dataset.m2); return; }
