@@ -43,17 +43,17 @@ function face(o,pts,c,ctr,ds){
   if(ctr&&!ds){ const n=cross(sub(pts[1],pts[0]),sub(pts[2],pts[0])); let cc=[0,0,0]; pts.forEach(p=>cc=add(cc,p)); cc=scl(cc,1/pts.length); if(dot(n,sub(cc,ctr))<0) pts=pts.slice().reverse(); }
   o.polys.push({v:pts,c,ds:!!ds}); return o;
 }
+const PR=(o,d,f)=>{ const i0=o.polys.length; f(); d.i0=i0; d.i1=o.polys.length; (o.prims=o.prims||[]).push(d); return o; };
 const G=L3.G={
-  box(o,c,[x,y,z],[w,h,d]){ const a=w/2,b=h/2,e=d/2,P=[[x-a,y-b,z-e],[x+a,y-b,z-e],[x+a,y+b,z-e],[x-a,y+b,z-e],[x-a,y-b,z+e],[x+a,y-b,z+e],[x+a,y+b,z+e],[x-a,y+b,z+e]],ctr=[x,y,z];
-    [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]].forEach(f=>face(o,f.map(i=>P[i]),Array.isArray(c)?c[0]:c,ctr)); return o; },
+  box(o,c,[x,y,z],[w,h,d]){ return PR(o,{t:"box",c:Array.isArray(c)?c[0]:c,pos:[x,y,z],size:[w,h,d]},()=>{ const a=w/2,b=h/2,e=d/2,P=[[x-a,y-b,z-e],[x+a,y-b,z-e],[x+a,y+b,z-e],[x-a,y+b,z-e],[x-a,y-b,z+e],[x+a,y-b,z+e],[x+a,y+b,z+e],[x-a,y+b,z+e]],ctr=[x,y,z];
+    [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]].forEach(f=>face(o,f.map(i=>P[i]),Array.isArray(c)?c[0]:c,ctr)); }); },
   /* أسطوانة: axis 'x'|'y'|'z' */
-  cyl(o,c,[x,y,z],r,h,axis,seg,cap,r2){ seg=seg||16; axis=axis||"y"; r2=r2==null?r:r2; const P=(a,t,rr)=>{const u=Math.cos(a)*rr,v=Math.sin(a)*rr,q=t*h/2; return axis==="y"?[x+u,y+q,z+v]:axis==="x"?[x+q,y+u,z+v]:[x+u,y+v,z+q];}; const ctr=[x,y,z];
-    for(let i=0;i<seg;i++){ const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2; face(o,[P(a0,-1,r),P(a1,-1,r),P(a1,1,r2),P(a0,1,r2)],c,ctr); }
-    if(cap!==false){ const t1=[],t2=[]; for(let i=0;i<seg;i++){ const a=i/seg*Math.PI*2; t1.push(P(a,-1,r)); t2.push(P(a,1,r2)); } face(o,t1,cap||c,ctr); face(o,t2,cap||c,ctr); }
-    return o; },
-  quad(o,c,pts){ return face(o,pts,c,null,true); },
-  sphere(o,c,[x,y,z],r,seg){ seg=seg||8; const ctr=[x,y,z]; for(let i=0;i<seg;i++) for(let j=0;j<seg*2;j++){ const t0=i/seg*Math.PI,t1=(i+1)/seg*Math.PI,p0=j/seg*Math.PI,p1=(j+1)/seg*Math.PI;
-      const P=(t,p)=>[x+r*Math.sin(t)*Math.cos(p),y+r*Math.cos(t),z+r*Math.sin(t)*Math.sin(p)]; const f=[P(t0,p0),P(t0,p1),P(t1,p1),P(t1,p0)]; if(i===0) f.splice(0,1); else if(i===seg-1) f.splice(2,1); face(o,f,c,ctr); } return o; },
+  cyl(o,c,[x,y,z],r,h,axis,seg,cap,r2){ seg=seg||16; axis=axis||"y"; const rr2=r2==null?r:r2; return PR(o,{t:"cyl",c,pos:[x,y,z],r,h,axis,seg,cap,r2:rr2},()=>{ const P=(a,t,rr)=>{const u=Math.cos(a)*rr,v=Math.sin(a)*rr,q=t*h/2; return axis==="y"?[x+u,y+q,z+v]:axis==="x"?[x+q,y+u,z+v]:[x+u,y+v,z+q];}; const ctr=[x,y,z];
+    for(let i=0;i<seg;i++){ const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2; face(o,[P(a0,-1,r),P(a1,-1,r),P(a1,1,rr2),P(a0,1,rr2)],c,ctr); }
+    if(cap!==false){ const t1=[],t2=[]; for(let i=0;i<seg;i++){ const a=i/seg*Math.PI*2; t1.push(P(a,-1,r)); t2.push(P(a,1,rr2)); } face(o,t1,cap||c,ctr); face(o,t2,cap||c,ctr); } }); },
+  quad(o,c,pts){ return PR(o,{t:"quad",c,pts},()=>face(o,pts,c,null,true)); },
+  sphere(o,c,[x,y,z],r,seg){ seg=seg||8; return PR(o,{t:"sph",c,pos:[x,y,z],r},()=>{ const ctr=[x,y,z]; for(let i=0;i<seg;i++) for(let j=0;j<seg*2;j++){ const t0=i/seg*Math.PI,t1=(i+1)/seg*Math.PI,p0=j/seg*Math.PI,p1=(j+1)/seg*Math.PI;
+      const P=(t,p)=>[x+r*Math.sin(t)*Math.cos(p),y+r*Math.cos(t),z+r*Math.sin(t)*Math.sin(p)]; const f=[P(t0,p0),P(t0,p1),P(t1,p1),P(t1,p0)]; if(i===0) f.splice(0,1); else if(i===seg-1) f.splice(2,1); face(o,f,c,ctr); } }); },
   line(o,c,pts,w){ o.lines.push({v:pts,c,w:w||2}); return o; },
   text(o,c,p,s,sz){ o.texts.push({p,s,c,sz:sz||13}); return o; },
   /* ملف حلزوني */
@@ -177,6 +177,9 @@ const CSS=`
 .lbIt .ok{margin-inline-start:auto;flex:none;font:700 12px var(--fd);color:var(--ok,#34D17A)}
 .lbStage{position:relative;margin:0 12px;border-radius:22px;overflow:hidden;box-shadow:var(--sh1);background:#0B0E14;touch-action:none}
 .lbStage canvas{display:block;width:100%;height:min(52vh,430px);touch-action:none}
+.lbStage{background:radial-gradient(120% 90% at 50% 18%,#26324A 0%,#141A26 55%,#0A0D13 100%)}
+.lbStage .lbOv{position:absolute;inset:0 0 auto 0;pointer-events:none}
+.lbLoad{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6e2;font:600 13px var(--fb)}
 .lbHud{position:absolute;top:10px;right:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;direction:rtl}
 .lbHud span{background:rgba(10,14,22,.72);color:#fff;border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);border-radius:10px;padding:4px 8px;font:600 12px var(--fb)}
 .lbHud span b{font-family:var(--fd);color:#FFD36B;direction:ltr;unicode-bidi:isolate}
@@ -242,7 +245,7 @@ function build(){
   pg=document.createElement("div"); pg.id="lbPg"; pg.className="hide"; document.body.appendChild(pg);
 }
 function home(){
-  stop(); CUR=null;
+  drop(); CUR=null;
   const P=PROG(); let h=`<div class="lbHd"><button data-a="close" aria-label="رجوع">${ICO.back}</button><h2>مختبر الفيزياء<small>${ACTS.length} نشاط تفاعلي ثلاثي الأبعاد</small></h2></div>
 <div class="lbIntro"><b>🔬 جرّب النشاط بنفسك</b><p>دوّر المجسمات بإصبعك، قرّب بإصبعين، ودوس على أي أداة حتى تعرف اسمها ووظيفتها. كل نشاط بيه شرح خطوة بخطوة، مختبر تغيّر بيه القيم، المحتوى الوزاري، واختبار.</p></div>`;
   let ch="";
@@ -255,7 +258,7 @@ function home(){
 /* ===== فتح نشاط ===== */
 function open(i){
   const a=ACTS[i]; if(!a) return;
-  stop(); TAB="tour";
+  drop(); TAB="tour";
   pg.innerHTML=`<div class="lbHd"><button data-a="home" aria-label="رجوع">${ICO.back}</button><h2>${esc(a.t)}<small>${esc(a.ch)}</small></h2></div>
 <div class="lbStage" id="lbStage"><canvas id="lbCv"></canvas><div class="lbHud" id="lbHud"></div>
 <div class="lbTools"><button data-a="cam" aria-label="رجّع الكاميرا">⟲</button><button data-a="zin" aria-label="تكبير">＋</button><button data-a="zout" aria-label="تصغير">－</button></div>
@@ -263,12 +266,15 @@ function open(i){
 <div class="lbTabs" id="lbTabs"><button data-t="tour" class="on">▶ الشرح</button><button data-t="lab">🧪 المختبر</button><button data-t="info">📘 المحتوى</button><button data-t="quiz">✅ اختبر</button></div>
 <div class="lbP" id="lbP"></div>`;
   pg.scrollTop=0;
-  const cv=$("lbCv"), S=Scene(cv);
+  const cv=$("lbCv"); let S=null;
+  if(L3.T&&L3.Scene3&&!L3.no3){ try{ S=L3.Scene3($("lbStage")); }catch(e){ S=null; L3.no3=1; } }
+  if(!S) S=Scene(cv);
   const st={a,S,p:Object.assign({},a.p0||{}),t:0,step:0,play:true,warnT:0,hist:[],k:{}};
   CUR=st; S.resize();
   if(a.bg) S.bg=a.bg;
   a.init(st);
   st.cam0=Object.assign({},S.cam,{tg:S.cam.tg.slice()});
+  if(S.gl){ S.build(st); S.frame(null,S.cam.yaw,S.cam.pitch,true); }
   S.dyn=D=>{ a.draw&&a.draw(st,D); };
   bindPtr(st);
   setProg(a.id,"seen",1);
@@ -276,12 +282,14 @@ function open(i){
   let last=performance.now(), acc=0;
   const loop=now=>{ RAF=requestAnimationFrame(loop); let dt=Math.min(0.05,(now-last)/1000); last=now;
     acc+=dt; if(acc<1/40) return; dt=acc; acc=0;
-    if(st.camT) camStep(st,dt);
+    if(st.camT&&!S.gl) camStep(st,dt);
     if(st.play){ st.t+=dt; a.tick&&a.tick(st,dt); }
     S.render(); hud(st);
   };
   RAF=requestAnimationFrame(loop);
 }
+/* تأطير الكاميرا على الأدوات المشروحة (المحرك ثلاثي الأبعاد) */
+function view(st,c,ids){ const S=st.S; if(!S.gl){ camTo(st,c); return; } const o=S.orient(); S.frame(ids&&ids.length?ids:null,c?c[0]:o[0],c?c[1]:o[1],false,ids&&ids.length?1.25:1.06); }
 L3.setFocus=(st,ids)=>{ st.S.focus=ids&&ids.length?new Set(ids):null; };
 function camTo(st,c){ if(!c) return; st.camT={yaw:c[0],pitch:c[1],dist:c[2],tg:c[3]||st.S.cam.tg.slice()}; }
 L3.camTo=camTo;
@@ -293,9 +301,11 @@ function hud(st){ const now=performance.now(); if(now-hudT<250) return; hudT=now
   if(st.warnT && now>st.warnT){ st.warnT=0; const w=$("lbWarn"); if(w) w.classList.add("hide"); }
 }
 function stop(){ if(RAF) cancelAnimationFrame(RAF); RAF=0; }
+function drop(){ stop(); if(CUR&&CUR.S&&CUR.S.dispose){ try{ CUR.S.dispose(); }catch(e){} } }
 
 /* ===== اللمس: تدوير، تكبير، سحب أدوات، اختيار ===== */
 function bindPtr(st){
+  if(st.S.gl) return bindPtr3(st);
   const cv=st.S.cv, S=st.S, P=new Map(); let start=null, pinch=0, drag=null, moved=0;
   const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
   cv.addEventListener("pointerdown",e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId,pos(e)); moved=0;
@@ -311,6 +321,16 @@ function bindPtr(st){
     if(!P.size){ start=null; drag=null; } };
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
   cv.addEventListener("wheel",e=>{ e.preventDefault(); S.cam.dist=clamp(S.cam.dist*(e.deltaY>0?1.1:0.9),2.5,30); st.camT=null; },{passive:false});
+}
+/* مع المحرك ثلاثي الأبعاد: التدوير والتكبير من OrbitControls، وهنا بس السحب واللمس */
+function bindPtr3(st){ const S=st.S, el=S.stage, cv=S.cv; let start=null, drag=null, moved=0, n=0;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  el.addEventListener("pointerdown",e=>{ if(e.target!==cv) return; n++; moved=0; const p=pos(e); if(n>1){ start=null; drag=null; S.ctl.enabled=true; return; }
+    start={p,t:performance.now()}; const o=S.pick(p[0],p[1]); drag=o&&o.drag?{o,v0:o.drag.get(st)}:null; if(drag){ S.ctl.enabled=false; $("lbHint").style.opacity=0; } },true);
+  el.addEventListener("pointermove",e=>{ if(!start) return; const p=pos(e), dx=p[0]-start.p[0], dy=p[1]-start.p[1]; moved=Math.max(moved,Math.hypot(dx,dy)); if(moved>5) $("lbHint").style.opacity=0;
+    if(drag){ const o=drag.o, ax=o.drag.axis; const a0=S.screen(o.p), a1=S.screen(add(o.p,ax)); if(a0&&a1){ const sx=a1[0]-a0[0], sy=a1[1]-a0[1], l2=sx*sx+sy*sy||1; o.drag.set(st,clamp(drag.v0+(dx*sx+dy*sy)/l2*(o.drag.k||1),o.drag.min,o.drag.max)); } } },true);
+  const up=e=>{ n=Math.max(0,n-1); if(start&&!drag&&moved<6&&performance.now()-start.t<400){ const o=S.pick(start.p[0],start.p[1]); tip(st,o); } if(!n){ start=null; drag=null; S.ctl.enabled=true; } };
+  el.addEventListener("pointerup",up,true); el.addEventListener("pointercancel",up,true);
 }
 function tip(st,o){ const t=$("lbTip"); if(!o||!o.name){ t.classList.add("hide"); st.S.sel=null; if(!st.k.tourFocus) L3.setFocus(st,null); return; }
   t.innerHTML=`<b>${esc(o.name)}</b><br>${esc(o.info||"")}${o.drag?`<br><span style="color:#9FD0FF">↔ اسحبها بإصبعك حتى تحرّكها</span>`:""}`; t.classList.remove("hide"); vib(8);
@@ -328,7 +348,7 @@ function tab(t){ const st=CUR; if(!st) return; TAB=t;
   if(t==="quiz") quizShow(st,0);
 }
 function tourShow(st,i,first){ const a=st.a, T=a.tour||[]; i=clamp(i,0,T.length-1); st.step=i; const s=T[i]; if(!s) return;
-  if(s.p) Object.assign(st.p,s.p); if(s.run) s.run(st); st.k.tourFocus=1; L3.setFocus(st,s.f); if(s.cam) camTo(st,s.cam);
+  if(s.p) Object.assign(st.p,s.p); if(s.run) s.run(st); st.k.tourFocus=1; L3.setFocus(st,s.f); if(st.S.gl) view(st,s.cam,s.f); else if(s.cam) camTo(st,s.cam);
   $("lbP").innerHTML=`<div class="lbCard"><div class="lbStepN">الخطوة ${i+1} من ${T.length}${s.h?" · "+esc(s.h):""}</div><div class="lbStepT">${s.t}</div>
 <div class="lbDots">${T.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
 <div class="lbBtns"><button data-a="prev" ${i?"":"disabled"}>السابق</button><button data-a="pause">${st.play?"⏸ إيقاف":"▶ تشغيل"}</button><button data-a="re">↺ إعادة</button><button data-a="next" class="pr">${i<T.length-1?"التالي":"🧪 جرّب بنفسك"}</button></div></div>`;
@@ -401,9 +421,9 @@ function onClick(ev){
   if(a==="close") close();
   else if(a==="home"){ home(); try{history.replaceState({lb:1},"")}catch(e){} }
   else if(!st) return;
-  else if(a==="cam"){ camTo(st,[st.cam0.yaw,st.cam0.pitch,st.cam0.dist,st.cam0.tg]); }
-  else if(a==="zin"){ st.S.cam.dist=clamp(st.S.cam.dist*0.85,2.5,30); st.camT=null; }
-  else if(a==="zout"){ st.S.cam.dist=clamp(st.S.cam.dist*1.18,2.5,30); st.camT=null; }
+  else if(a==="cam"){ if(st.S.gl) st.S.frame(null,st.cam0.yaw,st.cam0.pitch,false); else camTo(st,[st.cam0.yaw,st.cam0.pitch,st.cam0.dist,st.cam0.tg]); }
+  else if(a==="zin"){ if(st.S.gl) st.S.zoom(0.8); else { st.S.cam.dist=clamp(st.S.cam.dist*0.85,2.5,30); st.camT=null; } }
+  else if(a==="zout"){ if(st.S.gl) st.S.zoom(1.25); else { st.S.cam.dist=clamp(st.S.cam.dist*1.18,2.5,30); st.camT=null; } }
   else if(a==="next"){ if(st.step<st.a.tour.length-1) tourShow(st,st.step+1); else tab("lab"); }
   else if(a==="prev"){ tourShow(st,st.step-1); }
   else if(a==="pause"){ st.play=!st.play; b.textContent=st.play?"⏸ إيقاف":"▶ تشغيل"; }
@@ -414,11 +434,11 @@ function onClick(ev){
 }
 function onInput(ev){ const t=ev.target; if(t.type!=="range"||!CUR) return; setCtl(CUR,+t.dataset.c,+t.value); }
 
-function close(fromPop){ stop(); CUR=null; if(!pg) return; pg.classList.add("hide"); pg.innerHTML=""; if(!fromPop&&history.state&&history.state.lb===TOK){ try{history.back()}catch(e){} } }
+function close(fromPop){ drop(); CUR=null; if(!pg) return; pg.classList.add("hide"); pg.innerHTML=""; if(!fromPop&&history.state&&history.state.lb===TOK){ try{history.back()}catch(e){} } }
 let TOK=0;
 window.addEventListener("popstate",()=>{ if(!pg||pg.classList.contains("hide")) return; if(history.state&&history.state.lb===TOK) { if(CUR){ home(); } return; } if(CUR){ home(); TOK=Date.now(); try{history.pushState({lb:TOK},"")}catch(e){} return; } close(true); });
 window.addEventListener("resize",()=>{ if(CUR){ CUR.S.resize(); } });
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) stop(); else if(CUR&&!RAF){ const st=CUR; let last=performance.now(); const loop=now=>{ RAF=requestAnimationFrame(loop); const dt=Math.min(0.05,(now-last)/1000); last=now; if(st.camT) camStep(st,dt); if(st.play){ st.t+=dt; st.a.tick&&st.a.tick(st,dt); } st.S.render(); hud(st); }; RAF=requestAnimationFrame(loop); } });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) stop(); else if(CUR&&!RAF){ const st=CUR; let last=performance.now(); const loop=now=>{ RAF=requestAnimationFrame(loop); const dt=Math.min(0.05,(now-last)/1000); last=now; if(st.camT&&!st.S.gl) camStep(st,dt); if(st.play){ st.t+=dt; st.a.tick&&st.a.tick(st,dt); } st.S.render(); hud(st); }; RAF=requestAnimationFrame(loop); } });
 
 L3.open=id=>{ if(!pg){ build(); pg.addEventListener("click",onClick); pg.addEventListener("input",onInput); }
   pg.classList.remove("hide"); TOK=Date.now(); try{history.pushState({lb:TOK},"")}catch(e){}

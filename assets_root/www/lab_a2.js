@@ -184,16 +184,21 @@ L3.def({ id:"intf", ch:"الفصل الخامس · البصريات الفيزي
   tick(st,dt){ st.k.ph+=dt*2*Math.PI*0.9; },
   h(st,x,z){ const [s1,s2]=this.src(st), k=2*Math.PI/st.p.lam, w=st.k.ph; const r1=Math.hypot(x-s1[0],z-s1[2]), r2=Math.hypot(x-s2[0],z-s2[2]);
     const a1=Math.sin(k*r1-w)/Math.sqrt(0.6+r1), a2=Math.sin(k*r2-w+(st.p.ph?Math.PI:0))/Math.sqrt(0.6+r2); return 0.11*st.p.amp*(a1+a2); },
+  /* بالمحرك ثلاثي الأبعاد: سطح ماء حقيقي يتحدث كل إطار */
+  gl(st,T,root){ const N=64, g=new T.PlaneGeometry(TW,TW,N,N); g.rotateX(-Math.PI/2); const n=g.attributes.position.count; g.setAttribute("color",new T.BufferAttribute(new Float32Array(n*3),3));
+    const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:0.32,metalness:0,envMapIntensity:0.45})); m.position.y=0.45; m.receiveShadow=true; root.add(m); st.k.water=m; },
+  waterUpd(st){ const m=st.k.water, P=m.geometry.attributes.position, C=m.geometry.attributes.color; for(let i=0;i<P.count;i++){ const x=P.getX(i), z=P.getZ(i), h=z<-1.85?0:this.h(st,x,z); P.setY(i,h); const c=clamp(0.5+h*3.2,0,1); C.setXYZ(i,(8+50*c)/255,(45+105*c)/255,(90+120*c)/255); } P.needsUpdate=true; C.needsUpdate=true; m.geometry.computeVertexNormals(); },
   draw(st,D){ const S=st.S, p=st.p, y0=0.45, NG=S.slow>2?20:28, step=TW/NG, H=[];
+    if(st.k.water){ this.waterUpd(st); } else {
     for(let i=0;i<=NG;i++){ H[i]=[]; for(let j=0;j<=NG;j++){ const x=-TW/2+i*step, z=-TW/2+j*step; H[i][j]=(z<-1.85)?0:this.h(st,x,z); } }
     for(let i=0;i<NG;i++) for(let j=0;j<NG;j++){ const x=-TW/2+i*step, z=-TW/2+j*step, h=(H[i][j]+H[i+1][j]+H[i][j+1]+H[i+1][j+1])/4; const c=clamp(0.5+h*3.2,0,1);
       const col="rgb("+(20+70*c|0)+","+(70+120*c|0)+","+(110+140*c|0)+")";
-      D.poly([[x,y0+H[i][j],z],[x+step,y0+H[i+1][j],z],[x+step,y0+H[i+1][j+1],z+step],[x,y0+H[i][j+1],z+step]],col,1); }
+      D.poly([[x,y0+H[i][j],z],[x+step,y0+H[i+1][j],z],[x+step,y0+H[i+1][j+1],z+step],[x,y0+H[i][j+1],z+step]],col,1); } }
     const [s1,s2]=this.src(st), bob=Math.sin(st.k.ph)*0.05;
     for(const s of [s1,s2]){ D.line([[s[0],1.45,-2.0],[s[0],0.55+bob,s[2]]],"#C9CED6",3); D.dot([s[0],0.5+bob,s[2]],0.06,"#E8ECF2"); }
     D.text([s1[0],1.05,s1[2]],"S₁","#FFD36B",13); D.text([s2[0],1.05,s2[2]],"S₂","#FFD36B",13);
     // نقطة بناء وإتلاف
-    const k=this.pts(st); if(k){ for(const [q,c,t] of [[k.b,"#7CE38B","بناء"],[k.n,"#FF6B6B","إتلاف"]]){ D.line([[q[0],0.5,q[2]],[q[0],1.15,q[2]]],c,2.5); D.glow([q[0],0.55,q[2]],0.22,c,0.9); D.dot([q[0],1.15,q[2]],0.07,c); D.text([q[0],1.42,q[2]],t,c,13); } }
+    const k=this.pts(st); if(k){ for(const [q,c,t] of [[k.b,"#7CE38B","بناء"],[k.n,"#FF6B6B","إتلاف"]]){ D.line([[q[0],0.5,q[2]],[q[0],1.15,q[2]]],c,2.5); D.glow([q[0],0.55,q[2]],0.22,c,0.9); D.dot([q[0],1.15,q[2]],0.07,c); D.text([q[0]+(t==="بناء"?-0.35:0.35),1.42,q[2]],t,c,13); } }
   },
   pts(st){ const [s1,s2]=this.src(st), lam=st.p.lam, z=1.4; // نقطة على خط مركزي ونقطة فرق مسار = λ/2 (طور واحد)
     const c=st.p.ph?lam/2:0, n=st.p.ph?0:lam/2; const find=t=>{ let best=0,bv=1e9; for(let x=0;x<2.4;x+=0.005){ const dv=Math.abs(Math.abs(Math.hypot(x-s1[0],z-s1[2])-Math.hypot(x-s2[0],z-s2[2]))-t); if(dv<bv){bv=dv;best=x;} } return [best,0,z]; };

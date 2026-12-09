@@ -1,9 +1,12 @@
 /* مدخل مختبر الفيزياء: بطاقة بالشاشة الرئيسية + تحميل ملفات المختبر عند الحاجة فقط */
 (function(){
 "use strict";
-const FILES=["lab3d.js","lab_a1.js","lab_a2.js"];
+const FILES=["lab3d.js","lab3g.js","lab_a1.js","lab_a2.js"];
 let P=null;
-function load(){ if(P) return P; P=FILES.reduce((pr,f)=>pr.then(()=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=f; s.onload=ok; s.onerror=()=>{P=null;no(new Error(f));}; document.head.appendChild(s); })),Promise.resolve()); return P; }
+/* three.js (MIT) يتحمّل كوحدة ES؛ إذا فشل (جهاز قديم) يشتغل المحرك البسيط */
+function three(){ try{ return Promise.all([import("./lib3d/three.js"),import("./lib3d/OrbitControls.js"),import("./lib3d/RoomEnvironment.js"),import("./lib3d/RoundedBoxGeometry.js")])
+  .then(([T,O,R,B])=>{ window.L3.T={THREE:T,OrbitControls:O.OrbitControls,RoomEnvironment:R.RoomEnvironment,RoundedBoxGeometry:B.RoundedBoxGeometry}; }).catch(()=>{}); }catch(e){ return Promise.resolve(); } }
+function load(){ if(P) return P; P=FILES.reduce((pr,f)=>pr.then(()=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=f; s.onload=ok; s.onerror=()=>{P=null;no(new Error(f));}; document.head.appendChild(s); })),Promise.resolve()).then(three); return P; }
 window.labOpen=id=>{ const b=document.getElementById("lbHome"); if(b) b.classList.add("ld");
   load().then(()=>{ window.L3.open(id); }).catch(()=>{ try{ window.toast&&window.toast("ما تحمّل المختبر، تأكد من النت وجرّب مرة ثانية"); }catch(e){} }).finally(()=>{ if(b) b.classList.remove("ld"); }); };
 function card(){
