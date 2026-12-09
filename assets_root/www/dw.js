@@ -26,10 +26,24 @@ const CSS=`
 .dwHd button{width:40px;height:40px;flex:none;border-radius:13px;border:0;background:var(--card);color:var(--tx);display:grid;place-items:center;box-shadow:var(--sh1);font-size:18px}
 .dwIntro{margin:2px 16px 6px;padding:16px;border-radius:22px;background:linear-gradient(135deg,rgba(46,184,114,.18),rgba(46,184,114,0) 65%),var(--card);box-shadow:var(--sh1)}
 .dwIntro b{font:700 16px var(--fd)}.dwIntro p{margin:6px 0 0;color:var(--mut);font-size:13px;line-height:1.7}
-.dwChT{display:flex;gap:6px;margin:14px 16px 0;padding:4px;border-radius:16px;background:var(--card);box-shadow:var(--sh1);position:sticky;top:0;z-index:2}
-.dwChT button{flex:1;border:0;border-radius:12px;background:none;color:var(--mut);font:700 13px var(--fd);padding:7px 4px;line-height:1.25}
-.dwChT button small{display:block;font:600 10.5px var(--fb);opacity:.85}
-.dwChT button.on{background:var(--ac);color:var(--onac)}
+.dwSec{margin:18px 20px 8px;font:700 14px var(--fd);color:var(--mut)}
+.dwChs{display:flex;flex-direction:column;gap:10px;margin:0 16px}
+.dwChC{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:0;border-radius:20px;background:var(--card);color:var(--tx);box-shadow:var(--sh1);padding:14px 14px 14px 12px;overflow:hidden}
+.dwChC::before{content:"";position:absolute;inset:0 0 0 auto;width:4px;background:var(--cc)}
+.dwChC:active{transform:scale(.985)}
+.dwChC .nm{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 19px var(--fd);font-style:normal;color:#fff;background:var(--cc)}
+.dwChC .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dwChC .tx small{font:600 11.5px var(--fb);color:var(--mut)}
+.dwChC .tx b{font:700 16px var(--fd)}
+.dwChC .tx em{font:600 11.5px var(--fb);font-style:normal;color:var(--mut)}
+.dwChC .br{height:4px;border-radius:4px;background:var(--hair);margin-top:6px;overflow:hidden;max-width:120px}
+.dwChC .br span{display:block;height:100%;background:var(--cc);border-radius:4px}
+.dwChC .tb{flex:none;display:flex;flex-direction:row-reverse}
+.dwChC .tb span{width:42px;height:42px;border-radius:12px;background:#FFFDF6;border:2px solid var(--card);margin-left:-14px;overflow:hidden;display:grid;place-items:center;box-shadow:var(--sh1)}
+.dwChC .tb span svg{width:100%;height:100%}
+.dwChC .cv{flex:none;color:var(--mut)}
+.dwChC.off{opacity:.55;box-shadow:none;border:1px dashed var(--hair);background:transparent}
+.dwChC.off .nm{background:var(--card2,var(--card));color:var(--mut)}
 .dwNote{margin:16px 16px 0;padding:12px 14px;border-radius:var(--r-md,14px);background:var(--card);border:1px dashed var(--hair);box-shadow:var(--sh1)}
 .dwNote b{font:700 13px var(--fd)}.dwNote p{margin:4px 0 0;font:500 12.5px/1.7 var(--fb);color:var(--mut)}
 .dwCh{margin:18px 20px 8px;font:700 14px var(--fd);color:var(--mut)}
@@ -146,17 +160,24 @@ function chunks(t){ const out=[]; let cur=""; String(t).split(/(?<=[.؟!:،])\s+
 function build(){ const st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);
   pg=document.createElement("div"); pg.id="dwPg"; pg.className="hide"; document.body.appendChild(pg);
   pg.addEventListener("click",onClick); pg.addEventListener("pointerdown",()=>{ try{ T_()&&T_().unlock(); }catch(e){} },true); }
-let CUR=null; try{ CUR=localStorage.getItem('basma_dw_ch'); }catch(e){}
+let CUR=null;
+const CHX=[{n:"الفصل الثالث",t:"التكاثر",c:"#E0730F"},{n:"الفصل الثاني",t:"الأنسجة",c:"#1F9E6E"},{n:"الفصل الأول",t:"الخلية",c:"#3B6FE0"}];
+const NOCH=[{n:"الفصل الرابع",t:"النمو والتكوين الجنيني"},{n:"الفصل الخامس",t:"الوراثة"}];
+function chMeta(c){ const n=(c||"").split("·")[0].trim(), t=((c||"").split("·")[1]||"").trim(); const m=CHX.find(x=>x.n===n)||{c:"#888"}; return {n,t,c:m.c,num:["الأول","الثاني","الثالث"].findIndex(w=>n.indexOf(w)>=0)+1}; }
 function home(){ hush(); D=null; const P=PROG();
-  let h=`<div class="dwHd"><button data-a="close" aria-label="رجوع">›</button><h2>رسومات الأحياء الوزارية<small style="color:var(--mut)">${LIST.length} رسمة · أستاذ بصمة يرسم ويشرح</small></h2></div><div class="sc">
-<div class="dwIntro"><b>✏️ تعلّم ترسمها مثل الامتحان</b><p>الأستاذ يرسم كل رسمة جزء جزء ويشرح بالصوت. دوس على أي جزء تعرف اسمه ووظيفته، واختبر نفسك بالتأشير، وارسمها بإيدك وخذ درجة.</p></div>`;
-  const CHS=[...new Set(LIST.map(d=>d.ch))]; if(CHS.indexOf(CUR)<0) CUR=CHS[0];
-  const nm=c=>(c||"").split("·")[0].trim(), sub=c=>((c||"").split("·")[1]||"").trim();
-  h+=`<div class="dwChT">${CHS.map(c=>`<button data-ch="${esc(c)}" class="${c===CUR?"on":""}">${esc(nm(c))}<small>${esc(sub(c))}</small></button>`).join("")}</div>`;
-  h+=`<div class="dwCh">${esc(CUR)} · ${LIST.filter(d=>d.ch===CUR).length} رسمة</div><div class="dwGrid">`;
-  LIST.forEach((d,i)=>{ if(d.ch!==CUR) return;
-    const pr=P[d.id]||{}; h+=`<button class="dwIt" data-o="${i}"><span class="th">${svgOf(d,{noLabels:1})}</span><b>${esc(d.t)}</b><small>${pr.q!=null?`<i>✓ تأشير ${pr.q}%</i> · `:""}${pr.dr!=null?`<i>✓ رسم ${pr.dr}%</i>`:esc(d.y||"")}</small></button>`; });
-  h+=`</div><div class="dwNote"><b>ℹ️ ملاحظة</b><p>الفصل الرابع والخامس ما بيهم رسومات وزارية مطلوبة، فالرسومات بس للفصول الأول والثاني والثالث.</p></div><div style='height:30px'></div></div>`;
+  if(!CUR){ const CHS=[...new Set(LIST.map(d=>d.ch))];
+    let h=`<div class="dwHd"><button data-a="close" aria-label="رجوع">›</button><h2>رسومات الأحياء الوزارية<small style="color:var(--mut)">${LIST.length} رسمة · أستاذ بصمة يرسم ويشرح</small></h2></div><div class="sc">
+<div class="dwIntro"><b>✏️ تعلّم ترسمها مثل الامتحان</b><p>اختار الفصل، والأستاذ يرسم كل رسمة جزء جزء ويشرح بالصوت، وبعدها اختبر نفسك بالتأشير وارسمها بإيدك.</p></div><div class="dwSec">اختار الفصل</div><div class="dwChs">`;
+    CHS.forEach(c=>{ const m=chMeta(c), L=LIST.filter(d=>d.ch===c), done=L.filter(d=>{const r=P[d.id]||{}; return r.q!=null||r.dr!=null;}).length, pc=Math.round(done/L.length*100);
+      const th=L.slice(0,3).map(d=>`<span>${svgOf(d,{noLabels:1})}</span>`).join("");
+      h+=`<button class="dwChC" data-ch="${esc(c)}" style="--cc:${m.c}"><i class="nm">${m.num}</i><span class="tx"><small>${esc(m.n)}</small><b>${esc(m.t)}</b><em>${L.length} رسمة${done?` · أنجزت ${done}`:""}</em><span class="br"><span style="width:${pc}%"></span></span></span><span class="tb">${th}</span><svg class="cv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>`; });
+    NOCH.forEach((c,k)=>{ h+=`<div class="dwChC off"><i class="nm">${k+4}</i><span class="tx"><small>${c.n}</small><b>${c.t}</b><em>ماكو رسومات وزارية بهذا الفصل</em></span></div>`; });
+    h+=`</div><div class="dwNote"><b>ℹ️ ملاحظة</b><p>الفصل الرابع والخامس ما بيهم رسومات وزارية مطلوبة، فالرسومات بس للفصول الأول والثاني والثالث.</p></div><div style='height:30px'></div></div>`;
+    pg.innerHTML=h; return; }
+  const m=chMeta(CUR), L=LIST.map((d,i)=>[d,i]).filter(x=>x[0].ch===CUR);
+  let h=`<div class="dwHd"><button data-a="chs" aria-label="رجوع">›</button><h2>${esc(m.n)}: ${esc(m.t)}<small style="color:var(--mut)">${L.length} رسمة وزارية</small></h2></div><div class="sc"><div class="dwGrid" style="margin-top:12px">`;
+  L.forEach(([d,i])=>{ const pr=P[d.id]||{}; h+=`<button class="dwIt" data-o="${i}"><span class="th">${svgOf(d,{noLabels:1})}</span><b>${esc(d.t)}</b><small>${pr.q!=null?`<i>✓ تأشير ${pr.q}%</i> · `:""}${pr.dr!=null?`<i>✓ رسم ${pr.dr}%</i>`:esc(d.y||"")}</small></button>`; });
+  h+=`</div><div style='height:30px'></div></div>`;
   pg.innerHTML=h; }
 function open(i){ hush(); D=LIST[i]; if(!D) return; MODE="learn"; ST={i:0,ci:0,playing:0,seq:0,spd:1};
   pg.innerHTML=`<div class="dwHd"><button data-a="home" aria-label="رجوع">›</button><h2>${esc(D.t)}<small>${esc(D.y||"")}</small></h2></div>
@@ -260,12 +281,12 @@ function grade(){ const R=ST.dr; if(!R||!R.strokes.length){ const t=$("dwTip"); 
   vib([30,40,60]); }
 
 function onClick(ev){ const t=ev.target;
-  const cb=t.closest("[data-ch]"); if(cb&&!D){ CUR=cb.dataset.ch; try{ localStorage.setItem('basma_dw_ch',CUR); }catch(e){} const y=(pg.querySelector(".sc")||{}).scrollTop||0; home(); const sc=pg.querySelector(".sc"); if(sc) sc.scrollTop=Math.min(y,(pg.querySelector(".dwChT")||{}).offsetTop||0); return; }
+  const cb=t.closest("[data-ch]"); if(cb&&!D){ CUR=cb.dataset.ch; home(); return; }
   const o=t.closest("[data-o]"); if(o){ open(+o.dataset.o); return; }
   const m=t.closest("[data-m]"); if(m&&D){ mode(m.dataset.m); return; }
   const m2=t.closest("[data-m2]"); if(m2&&D){ mode(m2.dataset.m2); return; }
   const b=t.closest("[data-a]"); if(!b) return; const a=b.dataset.a;
-  if(a==="close") close(); else if(a==="home"){ home(); }
+  if(a==="close") close(); else if(a==="chs"){ CUR=null; home(); } else if(a==="home"){ home(); }
   else if(!D) return;
   else if(a==="pp"){ try{ T_()&&T_().unlock(); }catch(e){} if(ST.playing) hush(); else { if(ST.i>=steps(D).length-1) go(0); play(); } }
   else if(a==="next"){ const w=ST.playing; if(ST.i<steps(D).length-1){ go(ST.i+1); if(w) play(); } else mode("quiz"); }
