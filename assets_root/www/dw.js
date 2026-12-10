@@ -60,6 +60,9 @@ const CSS=`
 .dwBoard{position:relative;margin:8px 12px 0;border-radius:22px;background:#FFFDF6;box-shadow:var(--sh1),inset 0 0 0 1px rgba(0,0,0,.04);overflow:hidden;flex:none}
 .dwBoard:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(40,80,160,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(40,80,160,.05) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
 .dwBoard svg.dwS{display:block;width:100%;height:calc(100dvh - 420px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:230px;max-height:62vh;position:relative}
+.dwHand{position:absolute;left:0;top:0;width:96px;height:96px;margin:-89.6px 0 0 -6.4px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:3;will-change:transform;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.dwHand.on{opacity:1}.dwHand.mv{transition:opacity .3s,transform .2s ease}
+.dwHand svg{transition:transform .15s ease}.dwHand.up svg{transform:translate(4px,-7px)}
 .dwBoard canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .dwBt{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:2}
 .dwBt button{height:34px;min-width:34px;padding:0 9px;border-radius:11px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.9);color:#2a2f3a;font:700 12px var(--fd);box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -147,7 +150,49 @@ function showPart(g,instant,speed){ g.style.opacity=1; const E=geo(g); let t=0; 
     e.style.strokeDashoffset=0; e.style.fillOpacity=""; t=Math.max(t,dur+dl); });
   g.querySelectorAll("text").forEach(x=>{ x.style.transition=instant?"none":`opacity .4s ease ${t*0.8}s`; x.style.opacity=1; });
   return t; }
-function showLabel(svg,i,instant,delay){ const g=svg.querySelector(`.lb[data-i="${i}"]`); if(!g) return; g.style.transition=instant?"none":`opacity .45s ease ${delay||0}s`; g.style.opacity=DW.lbl?1:0; g._on=1; }
+function showLabel(svg,i,instant,delay){ const g=svg.querySelector(`.lb[data-i="${i}"]`); if(!g) return; if(g.querySelector("[style*=dash]")) lbDone(g); g.style.transition=instant?"none":`opacity .45s ease ${delay||0}s`; g.style.opacity=DW.lbl?1:0; g._on=1; }
+
+/* ===== يد الأستاذ: ترسم ببطء خط بخط حتى الطالب يتعلم ترتيب الرسم ===== */
+const HANDSVG=`<svg viewBox="0 0 120 120" width="100%" height="100%"><g transform="translate(8 112) rotate(-48)">
+<path d="M0 0 L7 -2.6 L7 2.6 Z" fill="#3a3a3a"/><path d="M7 -2.6 L17 -6 L17 6 L7 2.6 Z" fill="#F2D3A6"/>
+<rect x="17" y="-6" width="56" height="12" fill="#F5B82E"/><rect x="17" y="-6" width="56" height="4" fill="#FFD25E"/><rect x="17" y="2" width="56" height="4" fill="#D9962A"/>
+<rect x="73" y="-6.5" width="7" height="13" fill="#B9BEC8"/><rect x="80" y="-6" width="9" height="12" rx="3" fill="#F28CA8"/>
+<path d="M84 -40 L112 -52 L122 -26 L96 -14 Z" fill="#2B3A67"/><path d="M84 -40 L96 -14" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+<path d="M30 -10 C34 -30 58 -44 80 -40 C96 -36 100 -18 94 -6 C88 6 70 12 54 10 C42 9 34 4 30 -2 Z" fill="#F0C29B" stroke="#C88E63" stroke-width="1.4"/>
+<path d="M24 4 C30 10 46 12 58 8 C60 4 56 1 50 2 C42 4 32 2 26 -1 Z" fill="#F0C29B" stroke="#C88E63" stroke-width="1.4"/>
+<path d="M22 -6 C28 -14 40 -16 48 -12 C50 -8 46 -5 40 -5 C34 -5 28 -4 24 -1 Z" fill="#F4CCA8" stroke="#C88E63" stroke-width="1.4"/>
+<path d="M60 -30 q6 -3 12 0 M66 -20 q6 -3 12 0" stroke="#C88E63" stroke-width="1.2" fill="none" stroke-linecap="round"/></g></svg>`;
+const RM=()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+function handEl(){ const B=$("dwB"); if(!B) return null; let h=$("dwHand"); if(!h){ B.insertAdjacentHTML("beforeend",`<div id="dwHand" class="dwHand">${HANDSVG}</div>`); h=$("dwHand"); } return h; }
+function scr(e,len){ try{ const p=e.getPointAtLength(len), M=e.getScreenCTM(), R=$("dwB").getBoundingClientRect(); return [p.x*M.a+p.y*M.c+M.e-R.left, p.x*M.b+p.y*M.d+M.f-R.top]; }catch(x){ return null; } }
+function handTo(xy,down,move){ const h=handEl(); if(!h||!xy) return; h.classList.toggle("mv",!!move); h.classList.toggle("up",!down); h.classList.add("on"); h.style.transform=`translate(${xy[0].toFixed(1)}px,${xy[1].toFixed(1)}px)`; }
+function handOff(){ const h=$("dwHand"); if(h) h.classList.remove("on"); }
+function lbPrep(lb){ lb.style.transition="none"; lb.style.opacity=1; geo(lb).forEach(e=>{ let L=1; try{ L=e.getTotalLength(); }catch(x){} e._L=L; e.style.transition="none"; e.style.strokeDasharray=L+" "+L; e.style.strokeDashoffset=L; e.style.fillOpacity=0; }); lb.querySelectorAll("text").forEach(t=>{ t.style.transition="none"; t.style.opacity=0; }); }
+function lbDone(lb){ geo(lb).forEach(e=>{ e.style.transition="none"; e.style.strokeDashoffset=0; e.style.strokeDasharray=""; e.style.fillOpacity=""; }); lb.querySelectorAll("text").forEach(t=>{ t.style.opacity=""; }); }
+function stopAnim(){ if(ST&&ST.anim){ const a=ST.anim; ST.anim=null; a.fin(); } }
+/* يرسم الجزء عنصر بعد عنصر واليد تمشي ويا رأس القلم */
+function animPart(g,lb,sp){ stopAnim();
+  const E=geo(g).map(e=>({e,L:e._L||1})), LB=lb?geo(lb).map(e=>({e,L:e._L||1,lb:1})):[];
+  if(RM()||!E.length){ showPart(g,true); if(lb){ lbDone(lb); showLabel($("dwB").querySelector("svg"),+lb.dataset.i,true); } return {p:Promise.resolve(),t:0}; }
+  g.style.opacity=1; if(lb) lbPrep(lb);
+  let R=85*sp; const GAP=0.22/sp; const tot=E.concat(LB).reduce((a,x)=>a+Math.max(0.2,x.L/R)+GAP,0), CAP=16/sp; if(tot>CAP) R*=tot/CAP;
+  let t=0; const TL=E.concat(LB).map(x=>{ const d=Math.min(6/sp,Math.max(0.25/sp,x.L/R)); const o={...x,t0:t+GAP,d}; t+=GAP+d; return o; }); const END=t;
+  let done=0, t00=performance.now(), fin, res; const p=new Promise(r=>res=r);
+  const ease=u=>u<.06?u*u/.12:u>.94?1-(1-u)*(1-u)/.12:u;
+  const untmp=o=>{ if(o.tmp){ o.tmp=0; setTimeout(()=>{ o.e.style.stroke=""; o.e.style.strokeWidth=""; o.e.style.strokeOpacity=""; },450); } };
+  const finish=()=>{ if(done) return; done=1; TL.forEach(o=>{ o.e.style.strokeDashoffset=0; if(!o.f){ o.e.style.transition="fill-opacity .35s"; o.e.style.fillOpacity=""; } untmp(o); }); g.querySelectorAll("text").forEach(x=>{ x.style.transition="opacity .4s"; x.style.opacity=1; }); if(lb){ lbDone(lb); lb.style.opacity=DW.lbl?1:0; lb._on=1; } setTimeout(handOff,250); res(); };
+  fin=finish;
+  let cur=-1;
+  const step=now=>{ if(done) return; if(!g.isConnected){ done=1; handOff(); res(); return; }
+    const tt=(now-t00)/1000;
+    for(let k=0;k<TL.length;k++){ const o=TL[k]; if(tt<o.t0){ if(k===cur+1&&tt>o.t0-GAP){ if(cur!==k-0.5){ cur=k-0.5; handTo(scr(o.e,0),false,true); } } break; }
+      const u=Math.min(1,(tt-o.t0)/o.d), v=ease(u); o.e.style.strokeDashoffset=(o.L*(1-v)).toFixed(2);
+      if(u<1){ cur=k; handTo(scr(o.e,o.L*v),true,false); }
+      else if(!o.f){ o.f=1; o.e.style.transition="fill-opacity .45s ease"; o.e.style.fillOpacity=""; untmp(o); if(o.lb) lb.querySelectorAll("text").forEach(x=>{ x.style.transition="opacity .4s"; x.style.opacity=1; }); } }
+    if(tt>=END){ finish(); return; } requestAnimationFrame(step); };
+  E.forEach(o=>{ o.e.style.transition="none"; const cs=getComputedStyle(o.e); if(cs.stroke==="none"||parseFloat(cs.strokeWidth)===0||cs.strokeOpacity==="0"){ o.tmp=1; o.e.style.stroke="#3a3a3a"; o.e.style.strokeWidth="1.1"; o.e.style.strokeOpacity=".75"; } });
+  requestAnimationFrame(step);
+  ST.anim={fin:()=>fin(),p}; return {p,t:END}; }
 
 /* ===== الخطوات (المقدمة، الأجزاء بالترتيب، الخاتمة) ===== */
 function steps(d){ if(d._S) return d._S; const S=[{k:"i",say:d.i||("هسة نتعلم نرسم "+d.t+". ركّز وياي خطوة بخطوة.")}];
@@ -184,7 +229,7 @@ function open(i){ hush(); D=LIST[i]; if(!D) return; MODE="learn"; ST={i:0,ci:0,p
 <div class="dwTabs"><button data-m="learn" class="on">✏️ الشرح والرسم</button><button data-m="quiz">📝 اختبر التأشير</button><button data-m="draw">🖍️ ارسمها</button></div>
 <div class="dwBoard" id="dwB"></div><div class="dwP" id="dwP"></div>`;
   mode("learn"); }
-function mode(m){ hush(); MODE=m; document.querySelectorAll(".dwTabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+function mode(m){ hush(); stopAnim(); MODE=m; document.querySelectorAll(".dwTabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   const B=$("dwB"); B.innerHTML=svgOf(D)+`<div class="dwBt" id="dwBt"></div><div class="dwTip hide" id="dwTip"></div>`;
   const svg=B.querySelector("svg"); fitVB(svg);
   svg.addEventListener("click",ev=>{ const g=ev.target.closest(".pt"); if(MODE==="quiz"){ const q=ev.target.closest(".qm"); if(q) ask(+q.dataset.i); return; } if(g) tip(+g.dataset.i); else tip(-1); });
@@ -199,13 +244,13 @@ function learn(){ const svg=$("dwB").querySelector("svg"); prep(svg); ST.i=0; ST
 <div class="prg"><div class="tx"><b id="dwPN"></b><span id="dwPT"></span></div><div class="tr"><i id="dwPB"></i></div></div>
 <div class="ctl"><button class="sm" data-a="spd" id="dwSp">${ST.spd}×</button><button data-a="prev">⏭</button><button class="pp" id="dwPP" data-a="pp">▶</button><button data-a="next">⏮</button><button data-a="redraw">↺</button></div></div>`;
   go(0); }
-function go(i,keep){ const S=steps(D); i=clamp(i,0,S.length-1); const svg=$("dwB")&&$("dwB").querySelector("svg"); if(!svg) return; if(!keep) hush(); ST.i=i; ST.ci=0; const s=S[i];
+function go(i,keep){ const S=steps(D); i=clamp(i,0,S.length-1); const svg=$("dwB")&&$("dwB").querySelector("svg"); if(!svg) return; if(!keep) hush(); stopAnim(); ST.i=i; ST.ci=0; const s=S[i];
   const upto=s.k==="p"?s.i:s.k==="o"?D.parts.length-1:-1;
   /* نرجع أو نتقدم: الأجزاء قبل الحالي تبين فوراً، الحالي ينرسم بحركة */
   D.parts.forEach((p,j)=>{ const g=svg.querySelector(`.pt[data-i="${j}"]`); const lb=svg.querySelector(`.lb[data-i="${j}"]`);
     if(j<upto||(j===upto&&s.k==="o")){ if(j>ST.drawn||!g._shown){ showPart(g,true); g._shown=1; } if(lb){ showLabel(svg,j,true); lb.classList.remove("now"); } }
     else if(j>upto){ if(g._shown){ hidePart(g); g._shown=0; } if(lb){ lb.style.opacity=0; lb._on=0; } } });
-  if(s.k==="p"){ const g=svg.querySelector(`.pt[data-i="${s.i}"]`); hidePart(g); const t=showPart(g,false,ST.spd); g._shown=1; const lb=svg.querySelector(`.lb[data-i="${s.i}"]`); if(lb){ svg.querySelectorAll(".lb.now").forEach(x=>x.classList.remove("now")); lb.classList.add("now"); showLabel(svg,s.i,false,t*0.85); } }
+  if(s.k==="p"){ const g=svg.querySelector(`.pt[data-i="${s.i}"]`); hidePart(g); g._shown=1; const lb=svg.querySelector(`.lb[data-i="${s.i}"]`); if(lb){ svg.querySelectorAll(".lb.now").forEach(x=>x.classList.remove("now")); lb.classList.add("now"); } animPart(g,DW.lbl?lb:null,ST.spd); if(lb&&!DW.lbl){ lb._on=1; lb.style.opacity=0; } }
   else svg.querySelectorAll(".lb.now").forEach(x=>x.classList.remove("now"));
   ST.drawn=upto;
   $("dwPh").textContent=s.k==="i"?"المقدمة":s.k==="o"?"الرسمة النهائية":(D.parts[s.i].n);
@@ -219,8 +264,8 @@ async function ready(){ const tts=T_(); if(!tts) return null; try{ tts.init(); }
 async function play(){ const my=++ST.seq; ST.playing=1; ppUI(); const tts=await ready(); if(my!==ST.seq) return; const face=$("dwFace"); if(tts) tts.face=face;
   for(;;){ const S=steps(D), s=S[ST.i];
     for(let c=ST.ci;c<s.parts.length;c++){ ST.ci=c; cap(c); if(!tts){ await new Promise(r=>setTimeout(r,2500)); } else { face&&face.classList.add("talk"); const r=await tts.say(s.parts[c]); face&&face.classList.remove("talk"); if(my!==ST.seq) return; if(!r){ ST.playing=0; ppUI(); return; } } if(my!==ST.seq||MODE!=="learn") return; }
-    ST.ci=0; if(ST.i>=S.length-1){ ST.playing=0; ppUI(); return; }
-    await new Promise(r=>setTimeout(r,450)); if(my!==ST.seq) return; go(ST.i+1,true); }
+    ST.ci=0; if(ST.anim){ await ST.anim.p; if(my!==ST.seq) return; } if(ST.i>=S.length-1){ ST.playing=0; ppUI(); return; }
+    await new Promise(r=>setTimeout(r,650)); if(my!==ST.seq) return; go(ST.i+1,true); }
 }
 function tip(i){ const t=$("dwTip"), svg=$("dwB").querySelector("svg"); svg.querySelectorAll(".pt.hl").forEach(x=>x.classList.remove("hl")); if(i<0||!D.parts[i]){ t.classList.add("hide"); return; }
   const p=D.parts[i]; const g=svg.querySelector(`.pt[data-i="${i}"]`); if(g&&getComputedStyle(g).opacity==="0") return; g.classList.add("hl"); vib(8);
