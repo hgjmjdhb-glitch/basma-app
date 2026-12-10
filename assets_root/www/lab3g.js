@@ -32,7 +32,7 @@ L3.Scene3=function(stage){
   S.resize=()=>{ const r=stage.getBoundingClientRect(), w=Math.max(1,r.width), h=Math.max(1,gl.getBoundingClientRect().height||r.height);
     S.w=w; S.h=h; const dpr=Math.min(window.devicePixelRatio||1,S.slow>3?1.25:1.75); S.dpr=dpr; R.setPixelRatio(dpr); R.setSize(w,h,false);
     ov.width=Math.round(w*Math.min(2,window.devicePixelRatio||1)); ov.height=Math.round(h*Math.min(2,window.devicePixelRatio||1)); S.odpr=ov.width/w;
-    cam.aspect=w/h; const F=1.1*1.22*Math.min(w,h*1.25); cam.fov=2*Math.atan((h/2)/F)*180/Math.PI; cam.updateProjectionMatrix(); };
+    cam.aspect=w/h; const F=1.1*1.22*Math.min(w,h*1.25); cam.fov=2*Math.atan((h/2)/F)*180/Math.PI; const bp=Math.min(h*0.5,S.botPad||0); if(bp>0) cam.setViewOffset(w,h,0,bp/2,w,h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   /* تحويل إحداثيات النشاط ← العالم (مرآة x) */
   const W3=v=>new THREE.Vector3(-v[0],v[1],v[2]);
   const tmp=new THREE.Vector3();
@@ -94,7 +94,7 @@ L3.Scene3=function(stage){
     for(const o of S.objs){ if(!o._g||!o.vis||o._g.userData.bench) continue; if(ids&&ids.length&&!ids.includes(o.id)) continue; if(!o._m.length) continue; tb.setFromObject(o._g); if(tb.isEmpty()) continue; b.union(tb); any=true; }
     return any?b:null; }
   S.frame=(ids,yaw,pitch,inst,pad)=>{ const b=boxOf(ids)||boxOf(null); if(!b) return; const c=b.getCenter(new THREE.Vector3()), sz=b.getSize(new THREE.Vector3());
-    const rad=Math.max(ids&&ids.length?2.4:1.2,sz.length()/2)*(pad||1.08), vf=cam.fov*Math.PI/360, hf=Math.atan(Math.tan(vf)*cam.aspect), dist=rad/Math.sin(Math.min(vf,hf));
+    const rad=Math.max(ids&&ids.length?2.4:1.2,sz.length()/2)*(pad||1.08)*(1+Math.min(0.5,(S.botPad||0)/Math.max(1,S.h||1))*0.75), vf=cam.fov*Math.PI/360, hf=Math.atan(Math.tan(vf)*cam.aspect), dist=rad/Math.sin(Math.min(vf,hf));
     const tg=[-c.x,c.y,c.z]; S.setView(yaw,pitch,clamp(dist,2.4,20),tg,inst); };
   S.orient=()=>{ const d=new THREE.Vector3().subVectors(cam.position,ctl.target); const dx=-d.x, dy=d.y, dz=d.z, r=Math.hypot(dx,dy,dz)||1; // عكس camPos تقريبياً
     const pitch=Math.asin(clamp(dy/r,-1,1)), yaw=Math.atan2(dx,-dz); return [yaw,pitch]; };
@@ -155,7 +155,7 @@ L3.Scene3=function(stage){
       list.push({o,ax:(q.x+1)/2*S.w,ay:(1-q.y)/2*S.h}); }
     ctx.font="700 12.5px 'IBM Plex Sans Arabic',system-ui,sans-serif"; ctx.textBaseline="middle"; ctx.textAlign="center";
     /* عمودان منتظمان: كل جهة بطاقاتها مرتبة حسب ارتفاع الأداة، متباعدة بالتساوي وبدون تقاطع خطوط */
-    const H=26, G=8, top=88, bot=S.h-30, cols={l:[],r:[]};
+    const H=26, G=8, top=88, bot=S.h-30-Math.min(S.h*0.5,S.botPad||0), cols={l:[],r:[]};
     list.forEach(it=>{ it.t=it.o.short||short(it.o.name); it.w=Math.min(S.w*0.4,ctx.measureText(it.t).width+22); (it.ax<S.w/2?cols.l:cols.r).push(it); });
     const cap=Math.max(1,Math.floor((bot-top+G)/(H+G)));
     while(cols.l.length>cap&&cols.r.length<cap) cols.r.push(cols.l.pop()); while(cols.r.length>cap&&cols.l.length<cap) cols.l.push(cols.r.pop());

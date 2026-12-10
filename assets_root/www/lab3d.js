@@ -193,6 +193,34 @@ const CSS=`
 .lbTabs button{flex:1;height:38px;border:0;border-radius:12px;background:none;color:var(--mut);font:700 12.5px var(--fd);white-space:nowrap}
 .lbTabs button.on{background:var(--ac);color:var(--onac)}
 .lbP{margin:12px 12px calc(28px + env(safe-area-inset-bottom))}
+/* نص الكتاب فوق المشهد */
+.lbBk{position:absolute;left:8px;right:8px;bottom:8px;z-index:5;max-height:41%;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(180deg,#FBFAF5,#F1EFE7);color:#1d2230;box-shadow:0 14px 30px -12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.06);overflow:hidden;animation:fin .25s}
+.lbBk .bkH{display:flex;align-items:center;gap:8px;padding:7px 8px 6px 10px;background:linear-gradient(90deg,#3A3F4A,#565C68);color:#fff;flex:none}
+.lbBk .rb{flex:1;display:flex;align-items:center;gap:6px;font:800 12.5px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbBk .bkH button{width:28px;height:24px;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;transition:transform .2s}
+.lbBk.min .bkH button{transform:rotate(180deg)}
+.lbBk .bkB{position:relative;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 10px;scroll-behavior:smooth}
+.lbBk.min{max-height:none}.lbBk.min .bkB{display:none}
+.bkP{margin:0 0 6px;font:500 13.5px/1.95 'IBM Plex Sans Arabic',var(--fb);color:#20242e;text-align:justify}
+.bkLi{display:flex;gap:7px;margin:0 0 5px;font:500 13.5px/1.95 'IBM Plex Sans Arabic',var(--fb);color:#20242e}
+.bkLi i{font-style:normal;flex:none;color:#2b2f38;font-size:9px;line-height:26px;width:10px;text-align:center}
+.bkSub{margin:4px 0 4px;font:800 13.5px var(--fd);color:#111}
+.bkG,.bkC{transition:background .3s,opacity .3s;border-radius:8px}
+.lbBk .bkG,.lbBk .bkC{opacity:.45}
+.lbBk .bkG.on,.lbBk .bkC.on{opacity:1}
+.lbBk .bkG.on{background:rgba(245,165,36,.16);box-shadow:inset -3px 0 0 #F5A524;padding:4px 8px 1px;margin:0 -8px 6px}
+.lbBk .bkC.on{background:rgba(245,165,36,.22)}
+.bkQ{font:800 14px/1.8 var(--fd);color:#1d2230}
+.bkP b,.bkLi b,.bkQ b{font-family:'Times New Roman',serif;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.bkP sub,.bkLi sub,.bkQ sub{font-size:.7em}
+/* صفحة الكتاب بتبويب المحتوى */
+.bkPage{position:relative;margin-bottom:12px;padding:0 16px 14px;border-radius:20px;background:linear-gradient(180deg,#F6F5F0,#ECEAE2);color:#1d2230;box-shadow:var(--sh1),inset 0 0 0 1px rgba(0,0,0,.06);overflow:hidden}
+.bkRib{margin:0 -16px 10px;height:40px;display:flex;align-items:flex-end;border-bottom:4px solid #4A4F5A}
+.bkRib span{display:inline-flex;align-items:center;height:36px;padding:0 22px 0 34px;background:#4A4F5A;color:#fff;font:800 17px var(--fd);clip-path:polygon(0 0,100% 0,100% 100%,18px 100%,0 0);margin-right:0}
+.bkPage .bkQ{padding:10px 12px;margin-bottom:6px;border-radius:12px;background:rgba(0,0,0,.05)}
+.bkSec{margin:12px 0 5px;font:800 14px var(--fd);color:#3a3f4a}
+.bkPage .bkG{margin-bottom:2px}
+.bkFt{margin-top:12px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);font:600 11px var(--fb);color:#6b7080;text-align:center}
 .lbCard{padding:14px 16px;border-radius:20px;background:var(--card);box-shadow:var(--sh1);margin-bottom:10px}
 .lbCard h4{margin:0 0 8px;font:700 15px var(--fd);display:flex;align-items:center;gap:8px}
 .lbCard p,.lbCard li{margin:0;font-size:14px;line-height:1.85;color:var(--tx)}
@@ -410,7 +438,7 @@ function applyFocus(st){ if(TAB==="tour"){ const it=lesson(st.a)[st.li||0]; L3.s
 function tab(t){ const st=CUR; if(!st) return; TAB=t;
   document.querySelectorAll("#lbTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   const P=$("lbP"); $("lbTip").classList.add("hide");
-  if(t!=="tour"){ st.k.lk=null; hush(st); st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
+  if(t!=="tour"){ const bk=$("lbBk"); bk&&bk.remove(); st.S.botPad=0; st.k.lk=null; hush(st); st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
   pg.classList.toggle("tm",t==="tour"); setTimeout(()=>{ if(CUR===st) st.S.resize(); },30);
   if(t==="tour") tourShow(st,st.li||0,true);
   else { st.S.point=null; st.k.tourFocus=0; L3.setFocus(st,null); }
@@ -430,13 +458,39 @@ function lesson(a){ if(a._L) return a._L; const T=a.tour||[], I=a.info||{}, Q=(L
   const A=act.length?act:[0], R=Math.max(0,T.findIndex(s=>/الاستنتاج/.test(s.h||"")));
   const title=a.t.replace(/\s*\(.*?\)/g,"").replace(/_/g," ");
   items.push({ph:0,k:0,f:[],say:Q.i||("هلا بيك! أني أستاذ بصمة، وهسة راح نسوي سوية نشاط: "+title+". خلّي نشوف الأدوات.")});
-  (I.tools||[]).forEach((x,j)=>{ const ids=(x[2]||"").split(",").filter(Boolean); items.push({ph:1,k:0,f:ids,say:(Q.t&&Q.t[j])||("هذا "+x[0]+(x[1]?"، "+x[1]:"")+".")}); });
-  const S=I.steps||[]; S.forEach((t,j)=>{ const k=A[Math.round(j*(A.length-1)/Math.max(1,S.length-1))]; items.push({ph:2,k,f:T[k]&&T[k].f||[],say:(Q.s&&Q.s[j])||clean(t)}); });
+  (I.tools||[]).forEach((x,j)=>{ const ids=(x[2]||"").split(",").filter(Boolean); items.push({ph:1,j,k:0,f:ids,say:(Q.t&&Q.t[j])||("هذا "+x[0]+(x[1]?"، "+x[1]:"")+".")}); });
+  const S=I.steps||[]; S.forEach((t,j)=>{ const k=A[Math.round(j*(A.length-1)/Math.max(1,S.length-1))]; items.push({ph:2,j,k,f:T[k]&&T[k].f||[],say:(Q.s&&Q.s[j])||clean(t)}); });
   if(I.obs) items.push({ph:3,k:A[A.length-1],f:T[A[A.length-1]].f||[],say:Q.o||clean(I.obs)});
   items.push({ph:4,k:R||T.length-1,f:(T[R]||{}).f||[],say:Q.r||clean(I.res||"")});
   items.forEach(it=>{ it.parts=chunks(clean(it.say)); });
   return a._L=items; }
 const PH=["المقدمة","الأدوات","الخطوات","الملاحظة","الاستنتاج"];
+/* ===== نص الكتاب: يتعرض حرفياً مثل الكتاب ===== */
+const BK=id=>(L3.BOOK||{})[id];
+const bkFix=t=>String(t).replace(/\((\d+\s*[−–-]\s*[a-d]|\d+\s+[a-d])\)/g,'(<span dir="ltr">$1</span>)');
+function bkLines(t,cls){ let h=""; bkFix(t).split("\n").forEach(l=>{ const m=l.charAt(0);
+    if(m==="#") h+=`<div class="bkSub">${l.slice(1)}</div>`;
+    else if(m==="•"||m==="–"||m==="*") h+=`<div class="bkLi${cls?" "+cls:""}"><i>${m==="•"?"●":m==="*"?"✱":"–"}</i><span>${l.slice(1)}</span></div>`;
+    else h+=`<p class="bkP${cls?" "+cls:""}">${l}</p>`; }); return h; }
+/* الخطوات كاملة؛ "~" تكمل نفس الفقرة */
+function bkSteps(B,cur){ let h="", open=null; B.steps.forEach((t,j)=>{ const on=j===cur?" on":"", id=` data-bj="${j}"`;
+    if(t.charAt(0)==="~"){ h+=`<span class="bkC${on}"${id}> ${bkFix(t.slice(1))}</span>`; return; }
+    if(open) h+="</p>", open=null;
+    if(B.steps[j+1]&&B.steps[j+1].charAt(0)==="~"){ h+=`<p class="bkP"><span class="bkC${on}"${id}>${bkFix(t)}</span>`; open=1; return; }
+    h+=`<div class="bkG${on}"${id}>${bkLines(t)}</div>`; }); if(open) h+="</p>"; return h; }
+function bkRes(B){ return (B.res||[]).map(t=>bkLines(t)).join(""); }
+function bookSet(st,it){ const B=BK(st.a.id), S=$("lbStage"); if(!S) return; let el=$("lbBk");
+  if(!B){ el&&el.remove(); return; }
+  if(!el){ S.insertAdjacentHTML("beforeend",`<div class="lbBk${ls("basma_lb_bk")==="0"?" min":""}" id="lbBk"><div class="bkH"><span class="rb" id="lbBkH"></span><button data-a="bk" aria-label="إخفاء نص الكتاب"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="bkB" id="lbBkB"></div></div>`); el=$("lbBk"); }
+  let hd, body;
+  if(it.ph===0){ hd="نشاط"; body=`<div class="bkQ">${B.q}</div>`; }
+  else if(it.ph===1){ hd="أدوات النشاط:"; body=`<p class="bkP">${B.tools||""}</p>`; }
+  else if(it.ph===2||it.ph===3){ hd=(B.tl||"خطوات النشاط")+":"; body=bkSteps(B,it.ph===2?it.j:B.steps.length-1); }
+  else { hd=(B.rl||"نستنتج من النشاط")+":"; body=bkRes(B); }
+  if(it.ph===1&&!B.tools){ hd="خطوات النشاط:"; body=bkSteps(B,-1); }
+  $("lbBkH").innerHTML=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5c3-1.5 6.5-1.5 10 1 3.5-2.5 7-2.5 10-1v13.5c-3-1.5-6.5-1.5-10 1-3.5-2.5-7-2.5-10-1z"/><path d="M12 6.5v14"/></svg>من الكتاب · ${hd}`;
+  const b=$("lbBkB"); b.innerHTML=body; const on=b.querySelector(".on"); if(on){ const y=on.offsetTop-8; b.scrollTo({top:Math.max(0,y),behavior:"smooth"}); } else b.scrollTop=0; bkPad(st); }
+function bkPad(st){ const e=$("lbBk"), S=st&&st.S; if(!S||!S.gl) return; const v=e?e.offsetHeight+8:0; if(Math.abs((S.botPad||0)-v)>2){ S.botPad=v; S.resize(); } }
 /* نطبّق حالة التجربة للخطوة المطابقة */
 function applyK(st,k){ const T=st.a.tour||[]; if(st.k.lk===k) return; const back=st.k.lk!=null&&k<st.k.lk;
   if(back||st.k.lk==null){ st.p=Object.assign({},st.a.p0||{}); st.a.reset&&st.a.reset(st); for(let j=0;j<k;j++){ const s=T[j]; if(s&&s.p) Object.assign(st.p,s.p); if(s&&s.run&&j===0) s.run(st); } }
@@ -461,7 +515,7 @@ async function play(st){ const my=++st.k.nseq; st.k.playing=1; ppUI(st); const t
 /* واجهة الدرس: المشهد فوق، والأستاذ وأزرار التشغيل ثابتة تحت (بدون نزول بالشاشة) */
 function tourShow(st,i,first,keep){ const L=lesson(st.a); i=clamp(i,0,L.length-1); const ch=i!==st.li; st.li=i; const it=L[i];
   if(!keep){ hush(st); st.k.ci=0; } else st.k.ci=0;
-  applyK(st,it.k); st.k.tourFocus=1; L3.setFocus(st,it.f); if(st.S.gl) view(st,(st.a.tour[it.k]||{}).cam,it.f); else { const c=(st.a.tour[it.k]||{}).cam; if(c) camTo(st,c); }
+  applyK(st,it.k); bookSet(st,it); st.k.tourFocus=1; L3.setFocus(st,it.f); if(st.S.gl) view(st,(st.a.tour[it.k]||{}).cam,it.f); else { const c=(st.a.tour[it.k]||{}).cam; if(c) camTo(st,c); }
   const all=st.S.objs.filter(o=>o.name&&o.pick!==false).map(o=>o.id);
   st.S.labels=L3.labelsOn||!it.f.length?all:it.f; st.S.point=it.f.length?it.f[0]:null;
   const n=L.length, bounds=[]; L.forEach((x,j)=>{ if(j&&x.ph!==L[j-1].ph) bounds.push(j); });
@@ -511,13 +565,17 @@ function drawGraph(st){ const g=st.a.graph, cv=$("lbGr"); if(!g||!cv) return; co
   (D.s||[]).forEach(s=>{ if(!s.pts||s.pts.length<2) return; ctx.strokeStyle=s.c||ac; ctx.lineWidth=s.w||2.2; ctx.globalAlpha=s.a||1; ctx.beginPath(); s.pts.forEach((p,i)=>{ const x=X(p[0]),y=Y(clamp(p[1],yr[0]-1e9,yr[1]+1e9)); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ctx.globalAlpha=1; if(s.lb){ const p=s.pts[s.pts.length-1]; ctx.fillStyle=s.c||ac; ctx.textAlign="left"; ctx.fillText(s.lb,Math.min(X(p[0])+3,W-60),Y(p[1])-6); } });
   if(D.cur){ ctx.fillStyle=ac; ctx.beginPath(); ctx.arc(X(D.cur[0]),Y(D.cur[1]),5,0,Math.PI*2); ctx.fill(); }
 }
-function infoShow(st){ const a=st.a, I=a.info||{};
+function infoShow(st){ const a=st.a, I=a.info||{}, B=BK(a.id);
   let h="";
-  if(I.goal) h+=`<div class="lbCard"><h4>🎯 الهدف من النشاط</h4><p>${I.goal}</p></div>`;
-  if(I.tools) h+=`<div class="lbCard"><h4>🧰 أدوات النشاط <span class="m" style="font:500 12px var(--fb)">(دوس على الأداة تشوفها)</span></h4>${I.tools.map((x,i)=>`<button class="lbTool" data-tool="${esc(x[2]||"")}"><i>${i+1}</i><span><b>${esc(x[0])}</b><span>${esc(x[1]||"")}</span></span></button>`).join("")}</div>`;
-  if(I.steps) h+=`<div class="lbCard"><h4>🧪 خطوات العمل</h4><ol>${I.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
-  if(I.obs) h+=`<div class="lbCard"><h4>👀 الملاحظة</h4><p>${I.obs}</p></div>`;
-  if(I.res) h+=`<div class="lbCard"><h4>💡 نستنتج من النشاط</h4><p>${I.res}</p></div>`;
+  if(B){ h+=`<div class="bkPage"><div class="bkRib"><span>نشاط</span></div><div class="bkQ">${B.q}</div>`;
+    if(B.tools) h+=`<div class="bkSec">أدوات النشاط:</div><p class="bkP">${B.tools}</p>`;
+    h+=`<div class="bkSec">${B.tl||"خطوات النشاط"}:</div>${bkSteps(B,-1)}`;
+    if(B.res&&B.res.length) h+=`<div class="bkSec">${B.rl||"نستنتج من النشاط"}:</div>${bkRes(B)}`;
+    h+=`<div class="bkFt">النص مطابق لكتاب الفيزياء · السادس العلمي</div></div>`; }
+  else { if(I.goal) h+=`<div class="lbCard"><h4>🎯 الهدف من النشاط</h4><p>${I.goal}</p></div>`;
+    if(I.steps) h+=`<div class="lbCard"><h4>🧪 خطوات العمل</h4><ol>${I.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
+    if(I.res) h+=`<div class="lbCard"><h4>💡 نستنتج من النشاط</h4><p>${I.res}</p></div>`; }
+  if(I.tools) h+=`<div class="lbCard"><h4>🧰 شوف الأدوات بالمشهد <span class="m" style="font:500 12px var(--fb)">(دوس على الأداة)</span></h4>${I.tools.map((x,i)=>`<button class="lbTool" data-tool="${esc(x[2]||"")}"><i>${i+1}</i><span><b>${esc(x[0])}</b><span>${esc(x[1]||"")}</span></span></button>`).join("")}</div>`;
   if(I.qa) h+=`<div class="lbCard lbQa"><h4>📝 التعاليل والأسئلة الوزارية</h4>${I.qa.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("")}</div>`;
   $("lbP").innerHTML=h;
 }
@@ -554,6 +612,7 @@ function onClick(ev){
   else if(a==="pp"){ try{ T_()&&T_().unlock(); }catch(e){} if(st.k.playing) hush(st); else { if((st.li||0)>=lesson(st.a).length-1&&!st.k.ci) tourShow(st,0); play(st); } }
   else if(a==="spd"){ const t=T_(); if(t){ const R=[1,1.25,1.5,0.85]; t.rate=R[(R.indexOf(t.rate)+1)%R.length]; b.textContent=t.rate+"×"; try{ localStorage.setItem("basma_tts_rate",String(t.rate)); }catch(e){} } }
   else if(a==="plan"){ planShow(st); }
+  else if(a==="bk"){ const e=$("lbBk"); if(e){ e.classList.toggle("min"); ls("basma_lb_bk",e.classList.contains("min")?"0":"1"); bkPad(st); const it=lesson(st.a)[st.li||0]; if(st.S.gl) view(st,(st.a.tour[it.k]||{}).cam,it.f); } }
   else if(a==="planx"){ const x=$("lbPlan"); x&&x.remove(); }
   else if(a==="lbl"){ L3.labelsOn=!L3.labelsOn; ls("basma_lab_lbl",L3.labelsOn?"1":""); b.classList.toggle("on",L3.labelsOn); if(TAB==="tour"){ const it=lesson(st.a)[st.li||0]; st.S.labels=L3.labelsOn||!it.f.length?st.S.objs.filter(o=>o.name).map(o=>o.id):it.f; } else st.S.labels=L3.labelsOn?st.S.objs.filter(o=>o.name).map(o=>o.id):null; }
   else if(a==="next"){ const pl=st.k.playing; if((st.li||0)<lesson(st.a).length-1){ tourShow(st,(st.li||0)+1); if(pl) play(st); } else tab("lab"); }
