@@ -1,7 +1,7 @@
 /* مدخل مختبر الفيزياء: بطاقة بالشاشة الرئيسية + تحميل ملفات المختبر عند الحاجة فقط */
 (function(){
 "use strict";
-const FILES=["lab3d.js","lab3g.js","lab_a1.js","lab_a2.js","lab_les.js","lab_book.js"];
+const FILES=["lab3d.js","lab3g.js","lab_a1.js","lab_a2.js","lab_les.js"];
 let P=null;
 /* three.js (MIT) يتحمّل كوحدة ES؛ إذا فشل (جهاز قديم) يشتغل المحرك البسيط */
 function three(){ try{ return Promise.all([import("./lib3d/three.js"),import("./lib3d/OrbitControls.js"),import("./lib3d/RoomEnvironment.js"),import("./lib3d/RoundedBoxGeometry.js")])
