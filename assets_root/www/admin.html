@@ -496,6 +496,8 @@ function render(){
 }
 function renderStudents(q){
   const L = $("list"); L.textContent = "";
+  const nk = x => String(x||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase();
+  const NC = {}; rows.forEach(r => { const k=nk(r.name); NC[k]=(NC[k]||0)+1; });
   rows.filter(r => !q || (r.name||"").toLowerCase().includes(q)).forEach((r,i) => {
     const el = document.createElement("div"); el.className="row";
     const top = document.createElement("div"); top.className="top";
@@ -504,7 +506,7 @@ function renderStudents(q){
     top.append(nm,t);
     const m = document.createElement("div"); m.className="meta";
     const le = last(r.id), on = studying(r), w = weekInfo(r);
-    m.textContent = (on?"🟢 يدرس الآن":"⚪ غير نشط")+"  •  اليوم: "+hm(r.day===today?r.n:0)+"  •  الأسبوع: "+hm(w.wn)+"  •  🔥 "+(r.streak||0)+" يوم\n⭐ "+pts(r)+" نقطة  •  أكثر مادة: "+topSubj(r)+"\nآخر نشاط: "+(le ? ago(le.t) : (r.day||"—"));
+    m.textContent = (NC[nk(r.name)]>1?"⚠️ أكو "+NC[nk(r.name)]+" حسابات بنفس الاسم — تأكد إنه الحساب الصح\n":"")+(on?"🟢 يدرس الآن":"⚪ غير نشط")+"  •  اليوم: "+hm(r.day===today?r.n:0)+"  •  الأسبوع: "+hm(w.wn)+"  •  🔥 "+(r.streak||0)+" يوم\n⭐ "+pts(r)+" نقطة  •  أكثر مادة: "+topSubj(r)+"\nآخر نشاط: "+(le ? ago(le.t) : (r.day||"—"));
     if (on) m.className += " on-dot";
     const a = document.createElement("div"); a.className="acts";
     const b0 = document.createElement("button"); b0.className="sm"; b0.textContent="📤 تقرير واتساب";
