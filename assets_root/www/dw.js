@@ -113,7 +113,8 @@ const CSS=`
 .dwFsX{display:none}
 #dwPg.fs .dwFsX{display:grid}
 .dwHand{position:absolute;left:0;top:0;width:346px;height:346px;margin:-5.8px 0 0 -5.8px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:3;will-change:transform}
-.dwHand img{width:100%;height:100%;display:block}
+.dwHand.img{width:190px;height:auto;margin:-17.5px 0 0 -1px;filter:drop-shadow(10px 16px 12px rgba(0,0,0,.2))}
+.dwHand img{width:100%;height:auto;display:block}
 .dwHand.on{opacity:1}.dwHand.mv{transition:opacity .3s,transform .2s ease}
 .dwHand>*{transition:transform .15s ease}.dwHand.up>*{transform:translate(5px,-6px) scale(1.02)}
 .dwBoard canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
