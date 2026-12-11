@@ -20,7 +20,7 @@ const SJ=[["الفيزياء","#2F80ED"],["الكيمياء","#8E6CEF"],["الأ
 const sjOf=s=>s>=0&&SJ[s]?SJ[s]:["عام","#8A8F98"];
 const BR_SJ={1:[0,1,2,3,4,5,6],2:[4,5,6,7,8,9,3]};
 const I=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
-const ICO={
+const ICO={yt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .6 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-4.8 31 31 0 0 0-.4-4.8zM9.8 15.1V8.9l5.4 3.1z"/></svg>',
  search:I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
  x:I('<path d="M6 6l12 12M18 6 6 18"/>'),
  play:I('<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>'),
@@ -174,6 +174,11 @@ const st=document.createElement("style"); st.textContent=`
 .ylPm>svg{color:var(--mut);transform:scaleX(-1)}
 #ylPl .ylList{padding:0 16px}
 #ylPl .ylH{margin:20px 16px 10px}
+.ylBlk{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#2a2f3d,#0e1118);color:#fff}
+.ylBlk b{font:800 15px var(--fd)}.ylBlk span{font:500 12.5px/1.7 var(--fb);color:rgba(255,255,255,.75);max-width:320px}
+.ylBlk div{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+.ylBlk button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:700 13px var(--fd)}
+.ylBlk button.pr{background:#FF0033;border-color:#FF0033}.ylBlk button svg{width:18px;height:18px}
 .ylNx{position:absolute;inset:auto 12px 12px auto;z-index:4;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.78);color:#fff;font:600 12px var(--fb);max-width:70%;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#ylPg,#ylPg *,#ylPl{animation:none!important;transition:none!important}}
 `; document.head.appendChild(st);
@@ -388,7 +393,20 @@ window.addEventListener("message",e=>{
     if(info.playerState===0) ended();
   }
   if(d.event==="onStateChange" && d.info===0) ended();
+  /* صاحب الفيديو مانع تشغيله داخل التطبيقات (101/150/152/153) أو الفيديو محذوف/خاص (100) */
+  if(d.event==="onError") blocked(id, +d.info);
 });
+function openYT(id){ const u="https://www.youtube.com/watch?v="+encodeURIComponent(id);
+  try{ if(window.BasmaNative&&BasmaNative.openUrl){ BasmaNative.openUrl(u); return; } }catch(e){}
+  const w=window.open(u,"_blank","noopener"); if(!w) location.href=u; }
+function blocked(id,code){ const fr=$("ylFr"); if(!fr||fr.querySelector(".ylBlk")) return;
+  const gone=code===100, hasNx=P&&P.q&&P.k<P.q.length-1;
+  const b=document.createElement("div"); b.className="ylBlk";
+  b.innerHTML='<b>'+(gone?"هذا الفيديو انحذف أو صار خاص":"صاحب الفيديو ما يسمح يشتغل داخل التطبيقات")+'</b>'
+   +'<span>'+(gone?"ما نكدر نشغله، جرّب الدرس اللي بعده.":"تكدر تشوفه على تطبيق يوتيوب مباشرة، وترجع لبصمة بعدها.")+'</span>'
+   +'<div>'+(gone?'':'<button type="button" class="pr" data-b="yt">'+ICO.yt+'افتح على يوتيوب</button>')+(hasNx?'<button type="button" data-b="nx">الدرس اللي بعده</button>':'')+'</div>';
+  b.onclick=e=>{ const t=e.target.closest("button"); if(!t) return; if(t.dataset.b==="yt") openYT(id); if(t.dataset.b==="nx"){ b.remove(); step(1); } };
+  fr.appendChild(b); }
 function ended(){
   const id=(L.it[P.i]||[])[0]; if(!id||Date.now()-endT<3000) return; endT=Date.now();
   if(P.d){ WP[id]=[Math.round(P.d),Math.round(P.d)]; wpSave(); }
@@ -424,7 +442,7 @@ function play(i,q,k){
   info(); o.scrollTop=0;
 }
 function load(i){ // يبدّل الفيديو بنفس المشغّل (حتى يشتغل تلقائي بدون ضغطة)
-  const x=L.it[i]; if(!x) return; P.i=i; P.t=0; P.d=0; pushHist(x[0]);
+  const x=L.it[i]; if(!x) return; P.i=i; P.t=0; P.d=0; pushHist(x[0]); const bk=document.querySelector("#ylFr .ylBlk"); bk&&bk.remove();
   post("loadVideoById",[{videoId:x[0],startSeconds:resumeAt(x[0])}]);
   setTimeout(()=>{ if(P&&P.rate!==1) post("setPlaybackRate",[P.rate]); },1200);
   info(); const o=$("ylPl"); if(o) o.scrollTo({top:0,behavior:"smooth"});
