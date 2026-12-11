@@ -416,7 +416,7 @@ function ended(){
     setTimeout(()=>{ t.remove(); if(P) step(1); },1800);
   }
 }
-function src(id,start){ return "https://www.youtube.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1&fs="+(NATIVE?0:1)+(start?"&start="+start:"")+"&origin="+encodeURIComponent(location.origin); }
+function src(id,start){ return "https://www.youtube.com/embed/"+encodeURIComponent(id)+"?autoplay=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1&fs="+(NATIVE?0:1)+(start?"&start="+start:"")+"&origin="+encodeURIComponent(location.origin); }
 function resumeAt(id){ const w=WP[id]; return w&&w[1]&&w[0]>15&&w[0]<w[1]-20?w[0]:0; }
 function play(i,q,k){
   const x=L.it[i]; if(!x) return;
@@ -443,7 +443,7 @@ function play(i,q,k){
 }
 function load(i){ // يبدّل الفيديو بنفس المشغّل (حتى يشتغل تلقائي بدون ضغطة)
   const x=L.it[i]; if(!x) return; P.i=i; P.t=0; P.d=0; pushHist(x[0]); const bk=document.querySelector("#ylFr .ylBlk"); bk&&bk.remove();
-  post("loadVideoById",[{videoId:x[0],startSeconds:resumeAt(x[0])}]);
+  post("cueVideoById",[{videoId:x[0],startSeconds:resumeAt(x[0])}]);   // بدون تشغيل تلقائي: الطالب يدوس تشغيل حتى تنحسب المشاهدة للأستاذ
   setTimeout(()=>{ if(P&&P.rate!==1) post("setPlaybackRate",[P.rate]); },1200);
   info(); const o=$("ylPl"); if(o) o.scrollTo({top:0,behavior:"smooth"});
 }

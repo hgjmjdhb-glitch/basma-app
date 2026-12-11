@@ -600,12 +600,12 @@ const YT = {
     this.stop();
     return new Promise(res => {
       this.fin = v => { if (!this.fin) return; this.fin = null; res(v); };
-      const fallback = () => { el.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>'; };
+      const fallback = () => { el.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=0&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>'; };
       this.load().then(Y => {
         if (!this.fin) return;
         const d = document.createElement("div"); el.innerHTML = ""; el.appendChild(d);
-        this.cur = new Y.Player(d, { videoId:id, host:"https://www.youtube-nocookie.com", playerVars:{ autoplay:1, playsinline:1, rel:0, modestbranding:1 },
-          events:{ onReady:e => { try { e.target.playVideo(); } catch(x){} }, onStateChange:e => { if (e.data === 0 && this.fin) this.fin(true); }, onError:() => {} } });
+        this.cur = new Y.Player(d, { videoId:id, host:"https://www.youtube-nocookie.com", playerVars:{ autoplay:0, playsinline:1, rel:0, modestbranding:1 },
+          events:{ onReady:() => {}, onStateChange:e => { if (e.data === 0 && this.fin) this.fin(true); }, onError:() => {} } });
       }).catch(fallback);
     });
   },
