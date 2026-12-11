@@ -48,7 +48,7 @@ import java.util.Map;
 /**
  * بصمة — تطبيق أندرويد حقيقي.
  * كل ملفات بصمة مخزونة داخل التطبيق (assets/www) وتنفتح فوراً بدون نت.
- * التحديثات تنزل بهدوء بالخلفية (Updater) وتنطبق بالمرة الجاية.
+ * التحديثات تنزل بهدوء بالخلفية (Updater) وتنطبق فوراً أول ما تجهز (إذا الطالب مو بنص جلسة)، وإلا بالفتح الجاي.
  * الحسابات والمتصدرين من Firebase مثل أي تطبيق.
  */
 public class MainActivity extends AppCompatActivity {
@@ -103,7 +103,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+        Updater.resetIfNewApk(this);
         Updater.applyPending(this);
+        openedAt = android.os.SystemClock.elapsedRealtime();
 
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
@@ -157,7 +159,30 @@ public class MainActivity extends AppCompatActivity {
         });
 
         if (saved != null) web.restoreState(saved); else web.loadUrl(HOME);
-        Updater.checkInBackground(this);
+        checkUpdate();
+    }
+
+    long openedAt, lastCheck;
+
+    void checkUpdate() {
+        lastCheck = android.os.SystemClock.elapsedRealtime();
+        Updater.checkInBackground(this, this::updateReady);
+    }
+
+    /** التحديث جاهز: نسأل الصفحة (window.__basmaUpd) إذا تطبقه هسة؛ الصفحات القديمة ما بيها هالدالة، فنطبقه إذا التطبيق توه منفتح */
+    void updateReady() {
+        runOnUiThread(() -> {
+            if (web == null) return;
+            web.evaluateJavascript("(function(){try{return window.__basmaUpd?(window.__basmaUpd()?1:2):0}catch(e){return 0}})()", r -> {
+                if ("0".equals(r) && android.os.SystemClock.elapsedRealtime() - openedAt < 25000) applyUpdateNow();
+            });
+        });
+    }
+
+    void applyUpdateNow() {
+        if (!Updater.hasPending(this)) return;
+        Updater.applyPending(this);
+        if (web != null) web.reload();
     }
 
     /** يقرأ الملف من التحديث المنزّل أولاً، وإذا ما موجود من الملفات المخزونة داخل التطبيق */
@@ -245,7 +270,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() {
+        super.onResume(); web.onResume();
+        // نفحص التحديثات كل ما يرجع للتطبيق (مو أكثر من مرة كل 10 دقايق)
+        if (android.os.SystemClock.elapsedRealtime() - lastCheck > 10 * 60 * 1000L) checkUpdate();
+    }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
 
     @Override
@@ -256,6 +285,9 @@ public class MainActivity extends AppCompatActivity {
 
     class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
+        /** التحديث الفوري: الصفحة تسأل إذا أكو تحديث جاهز، وتطلب تطبيقه (يعيد تحميل الصفحة) */
+        @JavascriptInterface public boolean hasUpdate() { return Updater.hasPending(MainActivity.this); }
+        @JavascriptInterface public void applyUpdate() { runOnUiThread(MainActivity.this::applyUpdateNow); }
         @JavascriptInterface public String version() { return "10.0 · " + Updater.currentVersion(MainActivity.this); }
         @JavascriptInterface public void vibrate(int ms) {
             Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);

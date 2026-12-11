@@ -14,7 +14,8 @@ import java.util.Iterator;
 
 /**
  * التحديث الصامت: يقارن files.json بالسيرفر ويا النسخة المحلية،
- * ينزّل بس الملفات اللي تغيّرت لمجلد مؤقت، وبالفتح الجاي ينقلها مكان القديمة.
+ * ينزّل بس الملفات اللي تغيّرت لمجلد مؤقت، وأول ما يجهز يبلّغ التطبيق (onReady)
+ * حتى ينطبق فوراً — وإذا ما انطبق، ينطبق بالفتح الجاي.
  */
 public class Updater {
     static final String BASE = "https://" + MainActivity.HOST + "/";
@@ -41,9 +42,28 @@ public class Updater {
         deleteTree(p);
     }
 
-    static void checkInBackground(Context c) {
+    static boolean hasPending(Context c) { return new File(pendDir(c), ".ready").isFile(); }
+
+    static final java.util.concurrent.atomic.AtomicBoolean busy = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /** إذا نزلت نسخة جديدة من التطبيق (من Google Play)، نمسح التحديثات القديمة حتى ما تغطي على ملفاتها الأحدث */
+    static void resetIfNewApk(Context c) {
+        try {
+            long t = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
+            android.content.SharedPreferences sp = c.getSharedPreferences("basma_upd", Context.MODE_PRIVATE);
+            if (sp.getLong("apk", 0) != t) {
+                deleteTree(liveDir(c)); deleteTree(pendDir(c));
+                sp.edit().putLong("apk", t).apply();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    static void checkInBackground(Context c, Runnable onReady) {
         final Context app = c.getApplicationContext();
+        if (hasPending(app)) { if (onReady != null) onReady.run(); return; }
+        if (!busy.compareAndSet(false, true)) return;
         new Thread(() -> {
+            boolean ok = false;
             try {
                 JSONObject remote = new JSONObject(new String(get(BASE + "files.json?t=" + System.currentTimeMillis()), "UTF-8"));
                 JSONObject local = readJson(app, liveDir(app));
@@ -60,7 +80,10 @@ public class Updater {
                 }
                 try (FileOutputStream o = new FileOutputStream(new File(p, "files.json"))) { o.write(remote.toString().getBytes("UTF-8")); }
                 new File(p, ".ready").createNewFile();
+                ok = true;
             } catch (Exception ignored) { /* بدون نت أو خطأ: نجرب بالمرة الجاية */ }
+            finally { busy.set(false); }
+            if (ok && onReady != null) onReady.run();
         }).start();
     }
 
