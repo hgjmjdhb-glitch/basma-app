@@ -245,8 +245,55 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception e) { pushResult(null, String.valueOf(e.getMessage())); }
     }
 
+    // ---------- التعرف على الصوت (القسم بالصوت) ----------
+    static final int RQ_MIC = 7302;
+    android.speech.SpeechRecognizer sr;
+
+    void sttEv(String ev, String txt) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__basmaSTT&&window.__basmaSTT(" + org.json.JSONObject.quote(ev) + "," + org.json.JSONObject.quote(txt == null ? "" : txt) + ")", null); });
+    }
+
+    void sttStart() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, RQ_MIC);
+            return;
+        }
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) { sttEv("error", "unavailable"); return; }
+        try { if (sr != null) sr.destroy(); } catch (Exception ignored) {}
+        sr = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+        sr.setRecognitionListener(new android.speech.RecognitionListener() {
+            String join(Bundle b) {
+                java.util.ArrayList<String> l = b == null ? null : b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                return l == null ? "" : android.text.TextUtils.join(" | ", l);
+            }
+            @Override public void onReadyForSpeech(Bundle b) { sttEv("start", ""); }
+            @Override public void onBeginningOfSpeech() {}
+            @Override public void onRmsChanged(float v) {}
+            @Override public void onBufferReceived(byte[] b) {}
+            @Override public void onEndOfSpeech() {}
+            @Override public void onError(int e) {
+                String c = e == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "denied"
+                        : (e == android.speech.SpeechRecognizer.ERROR_NETWORK || e == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT) ? "network"
+                        : e == android.speech.SpeechRecognizer.ERROR_AUDIO ? "audio-capture" : "no-match";
+                sttEv("error", c);
+            }
+            @Override public void onResults(Bundle b) { sttEv("result", join(b)); sttEv("end", ""); }
+            @Override public void onPartialResults(Bundle b) { String s = join(b); if (!s.isEmpty()) sttEv("partial", s); }
+            @Override public void onEvent(int t, Bundle b) {}
+        });
+        Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ar-IQ");
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        try { sr.startListening(i); } catch (Exception e) { sttEv("error", "audio-capture"); }
+    }
+
+    void sttStop() { try { if (sr != null) { sr.cancel(); sr.destroy(); sr = null; } } catch (Exception ignored) {} }
+
     @Override public void onRequestPermissionsResult(int rq, String[] p, int[] g) {
         super.onRequestPermissionsResult(rq, p, g);
+        if (rq == RQ_MIC) { if (g.length > 0 && g[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) sttStart(); else sttEv("error", "denied"); return; }
         if (rq == RQ_NOTIF) { if (g.length > 0 && g[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) fetchToken(); else pushResult(null, "denied"); }
     }
 
@@ -291,12 +338,16 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        sttStop();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         super.onDestroy();
     }
 
     class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
+        /** القسم بالصوت: يطلب إذن المايكروفون (نافذة أندرويد) ويسمع بالعربي، والنتائج ترجع لـ window.__basmaSTT */
+        @JavascriptInterface public void sttListen() { runOnUiThread(MainActivity.this::sttStart); }
+        @JavascriptInterface public void sttStop() { runOnUiThread(MainActivity.this::sttStop); }
         /** التحديث الفوري: الصفحة تسأل إذا أكو تحديث جاهز، وتطلب تطبيقه (يعيد تحميل الصفحة) */
         @JavascriptInterface public boolean hasUpdate() { return Updater.hasPending(MainActivity.this); }
         @JavascriptInterface public void applyUpdate() { runOnUiThread(MainActivity.this::applyUpdateNow); }
