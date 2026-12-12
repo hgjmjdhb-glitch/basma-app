@@ -231,8 +231,24 @@ ORDER.forEach(function(k){var s=C[k].parts.reduce(function(a,x){return a+x[2]},0
 /* ---------- الحالة ---------- */
 var st={uid:"",earned:0,cur:"ur",b:{},sel:null};
 function key(){return "basma_iq_"+(st.uid||"x")}
-function load(){try{var o=JSON.parse(localStorage.getItem(key())||"{}");st.cur=o.cur||"ur";st.b=o.b||{};}catch(e){st.b={};}}
-function save(){try{localStorage.setItem(key(),JSON.stringify({cur:st.cur,b:st.b}))}catch(e){}}
+function load(){try{var o=JSON.parse(localStorage.getItem(key())||"{}");
+  /* v299: إذا انبنى شي قبل ما ينعرف الحساب (انحفظ باسم x) ننقله للحساب */
+  if(st.uid&&!(o.b&&Object.keys(o.b).length)){var x=JSON.parse(localStorage.getItem("basma_iq_x")||"{}");if(x.b&&Object.keys(x.b).length){o=x;try{localStorage.setItem(key(),JSON.stringify(x));localStorage.removeItem("basma_iq_x")}catch(e){}}}
+  st.cur=o.cur||"ur";st.b=o.b||{};}catch(e){st.b={};}}
+/* v299: البناء ينحفظ بحساب الطالب بالسيرفر (iq/{uid}) مو بس بالموبايل —
+   قبل: إذا بدّل الموبايل أو نزّل التطبيق الجديد ينمسح البناء ويرجع مخزون الساعات كأنه ما بنى شي */
+var cloudT=null,cloudOK=false;
+function cloudPush(){if(!st.uid||!cloudOK||typeof window.iqCloudSave!=="function")return;clearTimeout(cloudT);cloudT=setTimeout(function(){try{window.iqCloudSave({b:st.b,cur:st.cur})}catch(e){}},1200);}
+function save(){try{localStorage.setItem(key(),JSON.stringify({cur:st.cur,b:st.b}))}catch(e){}cloudPush();}
+var pulling=0;
+function cloudPull(uid){if(!uid||pulling||typeof window.iqCloudLoad!=="function")return;pulling=1;
+  window.iqCloudLoad(uid).then(function(o){pulling=0;if(uid!==st.uid)return;cloudOK=true;var b=(o&&o.b)||{},ch=false,up=false;
+    Object.keys(b).forEach(function(k){if(!C[k]||!Array.isArray(b[k]))return;var cur=st.b[k]||[];b[k].forEach(function(id){if(typeof id==="string"&&cur.indexOf(id)<0&&C[k].parts.some(function(p){return p[0]===id})){cur=cur.concat([id]);ch=true;}});st.b[k]=cur;});
+    Object.keys(st.b).forEach(function(k){var cb=b[k]||[];if((st.b[k]||[]).some(function(id){return cb.indexOf(id)<0}))up=true;});
+    if(o&&o.cur&&C[o.cur]&&st.cur==="ur"&&o.cur!=="ur"){st.cur=o.cur;ch=true;}
+    if(ch){try{localStorage.setItem(key(),JSON.stringify({cur:st.cur,b:st.b}))}catch(e){}render();}
+    if(up||(!o&&Object.keys(st.b).length))cloudPush();
+  }).catch(function(){setTimeout(function(){pulling=0},30000);});}
 function built(k){return st.b[k]||[]}
 function spent(){var m=0;ORDER.forEach(function(k){built(k).forEach(function(id){var p=C[k].parts.find(function(x){return x[0]===id});if(p)m+=p[2]*60;});});return m;}
 function wallet(){return Math.max(0,st.earned-spent())}
@@ -442,7 +458,7 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
 .iq2Sum.ok{border-color:rgba(34,160,107,.45);background:color-mix(in srgb,#22A06B 10%,var(--card))}
 .iq2Row .qLk{background:none!important;font-size:14px}
 `;document.head.appendChild(st2);})();
-window.iqRender=function(totalUnits,uid){try{ORDER.forEach(function(x,i){setTimeout(function(){phLoad(x)},400*i)});}catch(e){}var u=uid||"";if(u!==st.uid){st.uid=u;load();}st.earned=(totalUnits||0)*25;render();};
+window.iqRender=function(totalUnits,uid){try{ORDER.forEach(function(x,i){setTimeout(function(){phLoad(x)},400*i)});}catch(e){}var u=uid||"";if(u!==st.uid){st.uid=u;cloudOK=false;pulling=0;load();cloudPull(u);}else if(u&&!cloudOK)cloudPull(u);st.earned=(totalUnits||0)*25;render();};
 window.iqWallet=function(){return wallet()};
 window.iqHM=hm;
 })();
