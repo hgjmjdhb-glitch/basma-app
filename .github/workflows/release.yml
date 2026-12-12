@@ -50,6 +50,15 @@ jobs:
           KS: ${{ secrets.KEYSTORE_BASE64 }}
         run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
 
+      - name: بصمة المفتاح (عامة، مو سرية) — لازم تطابق Upload key بـ Play Console
+        env:
+          KP: ${{ secrets.KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.KEY_ALIAS }}
+        run: |
+          FP=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KP" -alias "$KA" | grep -m1 "SHA256:" | awk '{print $2}')
+          echo "SHA-256 مال المفتاح: $FP"
+          echo "::notice::بصمة مفتاح الرفع SHA-256 = $FP"
+
       - name: بناء AAB موقّع
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
