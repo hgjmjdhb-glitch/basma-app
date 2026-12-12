@@ -4,13 +4,13 @@ if (file("google-services.json").exists()) apply plugin: "com.google.gms.google-
 
 android {
     namespace "app.basma"
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         // نفس اسم الحزمة مال التطبيق المنشور بـ Google Play
         applicationId "dev.workers.hgjmjdhb.lucky_firefly_19aa.twa"
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "100")
         versionName (System.getenv("VERSION_NAME") ?: "10.0")
     }

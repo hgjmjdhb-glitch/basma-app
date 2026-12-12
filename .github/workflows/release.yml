@@ -7,11 +7,11 @@ on:
       version_code:
         description: "رقم الإصدار (versionCode) — لازم يكون أكبر من آخر رقم رفعته على Google Play"
         required: true
-        default: "296"
+        default: "298"
       version_name:
         description: "اسم الإصدار الظاهر للمستخدم"
         required: true
-        default: "10.296"
+        default: "10.298"
 
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.11.1"
 
       - name: فك مفتاح التوقيع (يبقى بس داخل البناء وينمسح بعده)
         env:

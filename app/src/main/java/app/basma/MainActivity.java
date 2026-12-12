@@ -113,7 +113,19 @@ public class MainActivity extends AppCompatActivity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         if (android.os.Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
-        setContentView(web);
+        // أندرويد 15+ يرسم التطبيق تحت شريط الحالة والأزرار (edge-to-edge)، فنحط مسافة بقدّها حتى ما تنغطى الصفحة
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, ins) -> {
+                int m = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout() | androidx.core.view.WindowInsetsCompat.Type.ime();
+                androidx.core.graphics.Insets b = ins.getInsets(m);
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return androidx.core.view.WindowInsetsCompat.CONSUMED;
+            });
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
