@@ -68,6 +68,9 @@ public class Updater {
                 JSONObject remote = new JSONObject(new String(get(BASE + "files.json?t=" + System.currentTimeMillis()), "UTF-8"));
                 JSONObject local = readJson(app, liveDir(app));
                 if (remote.optString("v").equals(local.optString("v"))) return;
+                // ما ننزّل نسخة أقدم من اللي عندنا (مثلاً إذا الموقع بعده ما انرفع والتطبيق جايب ملفات أحدث)
+                int lr = local.optInt("rel", 0), rr = remote.optInt("rel", 0);
+                if (lr > 0 && rr < lr) return;
                 JSONObject rf = remote.getJSONObject("files"), lf = local.optJSONObject("files");
                 File p = pendDir(app); deleteTree(p); p.mkdirs();
                 Iterator<String> it = rf.keys();
