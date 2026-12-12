@@ -513,67 +513,8 @@ body.focusing .dial{width:min(84vw,340px);height:min(84vw,340px)}
 #login #gg svg{width:20px;height:20px;flex:none}
 #login .lfoot{text-align:center;font-size:12.5px;color:var(--mut);margin-top:18px;line-height:1.7}
 #login .lfoot a{color:var(--ac);text-decoration:none;font-weight:500}
-/* v300: شاشة دخول «من عالم ثاني» — سماء ليل ذهبية، زجاج، واختيار واضح بين الدخول والحساب الجديد */
-#login{position:fixed;inset:0;z-index:60;max-width:none;margin:0;border-radius:0;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));overflow-y:auto;background:#04050c;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;color:#f4efe2;box-shadow:none}
-#login.hide{display:none}
-#login .lgSky{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(120% 70% at 50% 110%,#2a1a05 0%,transparent 55%),radial-gradient(90% 60% at 50% -10%,#141a44 0%,transparent 60%),#04050c}
-#login .lgNeb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:lgNeb 18s ease-in-out infinite alternate}
-#login .lgNeb.n1{width:520px;height:420px;left:-160px;top:-80px;background:radial-gradient(closest-side,#3b2c8f,transparent)}
-#login .lgNeb.n2{width:560px;height:480px;right:-200px;bottom:-140px;background:radial-gradient(closest-side,#b8781d,transparent);animation-duration:22s}
-@keyframes lgNeb{to{transform:translate(60px,40px) scale(1.15)}}
-#login .lgStars{position:absolute;inset:0}
-#login .lgStars i{position:absolute;border-radius:50%;background:#fff;opacity:.2;animation:lgTw 3s ease-in-out infinite}
-@keyframes lgTw{50%{opacity:.95;box-shadow:0 0 6px #fff}}
-#login .lgOrb{position:absolute;left:50%;top:50%;width:780px;height:780px;margin:-390px 0 0 -390px;border-radius:50%;border:1px solid rgba(255,214,120,.10);animation:lgSpin 40s linear infinite}
-#login .lgOrb::before{content:"";position:absolute;inset:90px;border-radius:50%;border:1px dashed rgba(255,214,120,.08)}
-#login .lgOrb i{position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ffd77a;box-shadow:0 0 14px 4px rgba(255,200,90,.7)}
-@keyframes lgSpin{to{transform:rotate(360deg)}}
-#login .lgBox{position:relative;margin:auto 0;flex:none;width:min(420px,100%);padding:28px 22px 20px;border-radius:34px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,214,120,.22);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 40px 90px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.3)}
-#login .lgBox::before{content:"";position:absolute;inset:-1px;border-radius:35px;padding:1px;background:conic-gradient(from var(--lga,0deg),transparent 0 70%,#ffd77a 80%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:lgBd 6s linear infinite;pointer-events:none}
-@property --lga{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes lgBd{to{--lga:360deg}}
-#login .lgEm{position:relative;width:96px;height:96px;margin:2px auto 14px}
-#login .lgEm img{position:absolute;inset:8px;width:80px;height:80px;border-radius:22px;box-shadow:0 0 40px rgba(246,196,83,.45),0 12px 30px rgba(0,0,0,.6)}
-#login .lgRing{position:absolute;inset:-6px;border-radius:30px;background:conic-gradient(from 0deg,rgba(255,215,122,0),rgba(255,215,122,.9),rgba(255,215,122,0) 40%);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 88%);mask:radial-gradient(closest-side,transparent 86%,#000 88%);animation:lgSpin 5s linear infinite;border-radius:50%}
-#login .lgBrand{margin:0;text-align:center;font-family:var(--fd);font-size:44px;line-height:1.15;font-weight:700;letter-spacing:-.5px;background:linear-gradient(180deg,#fff3cf,#f6c453 55%,#d98a1e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(246,196,83,.3))}
-#login .lgTag{margin:4px 0 22px;text-align:center;font-size:14px;color:rgba(244,239,226,.62)}
-#login #gg{width:100%;min-height:56px;border-radius:18px;background:#fff;color:#1f1f1f;border:0;font-size:16px;font-weight:600;gap:12px;box-shadow:0 12px 30px -12px rgba(255,255,255,.35)}
-#login .lgGh{text-align:center;font-size:12.5px;color:rgba(244,239,226,.55);margin:8px 0 0}
-#login #ag{width:100%;border-radius:18px}
-#login .or{color:rgba(244,239,226,.5);margin:20px 0 14px}
-#login .or::before,#login .or::after{background:rgba(255,214,120,.18)}
-#login .lgCh{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#login .ch{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 10px 16px;border-radius:22px;border:1px solid rgba(255,214,120,.22);background:linear-gradient(180deg,rgba(255,214,120,.09),rgba(255,214,120,.02));color:#f4efe2;font-family:var(--fb);cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
-#login .ch:active{transform:scale(.97)}
-#login .ch:hover{border-color:rgba(255,214,120,.55);background:linear-gradient(180deg,rgba(255,214,120,.16),rgba(255,214,120,.04))}
-#login .ch .chI{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg,#ffe08a,#e0a12f);box-shadow:0 10px 24px -8px rgba(246,196,83,.7);margin-bottom:4px}
-#login .ch svg,#login .lw-badge svg,#login .lgBack svg{width:26px;height:26px;fill:none;stroke:#231500;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#login .ch b{font-family:var(--fd);font-size:17px;font-weight:600}
-#login .ch small{font-size:12.5px;color:rgba(244,239,226,.6)}
-#login #chReg .chI{background:linear-gradient(180deg,#9ff0c9,#2fb57c);box-shadow:0 10px 24px -8px rgba(47,181,124,.7)}
-#login .lgBack{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:6px 10px 6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f4efe2;font:500 13.5px var(--fb)}
-#login .lgBack svg{width:18px;height:18px;stroke:#f4efe2}
-#login .lw{margin:6px 0 18px}
-#login .lw-t{color:#f4efe2}
-#login .lw-s{color:rgba(244,239,226,.62)}
-#login .lw-badge{background:linear-gradient(180deg,#ffe08a,#e0a12f)}
-#login #lgForm.reg .lw-badge,#login #lgForm.reg #lg{background:linear-gradient(180deg,#9ff0c9,#2fb57c);color:#062316}
-#login .fld input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#f4efe2;border-radius:16px}
-#login .fld input::placeholder{color:rgba(244,239,226,.42)}
-#login .fld input:focus{border-color:rgba(255,214,120,.6);box-shadow:0 0 0 4px rgba(255,214,120,.12);outline:0}
-#login .fld>.ic,#login .eye{color:rgba(244,239,226,.5)}
-#login .seg{background:rgba(255,255,255,.06)}
-#login .lgGl{font:500 13.5px var(--fb);color:rgba(244,239,226,.75);margin:4px 2px 6px}#login .lgGl small{color:rgba(244,239,226,.5)}
-#login .lgGl.hide{display:none}
-#login #lg{border-radius:18px;font-size:17px}
-#login .lgSw{text-align:center;margin:14px 0 0;font-size:13.5px;color:rgba(244,239,226,.62)}
-#login .lgSw .link{color:#ffd77a;font-weight:600;background:none;border:0;padding:0 2px;font:inherit;font-weight:700;cursor:pointer}
-#login .err{color:#ff8a8a;margin:12px 0 0}
-#login .lfoot{color:rgba(244,239,226,.45)}
-#login .lfoot a{color:#ffd77a}
-#lgChoice.hide,#lgForm.hide{display:none}
-#login .lgBox.f .lgEm,#login .lgBox.f .lgBrand,#login .lgBox.f .lgTag{display:none}
-@media (prefers-reduced-motion:reduce){#login .lgNeb,#login .lgStars i,#login .lgOrb,#login .lgRing,#login .lgBox::before{animation:none}}
+#login .lgSw{text-align:center;margin:14px 0 0;font-size:14px;color:var(--mut)}
+#login .lgSw .link{color:var(--ac);font-weight:700;background:none;border:0;padding:0 2px;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 
 /* حركة دخول الصفحات */
 .view{animation:vin .26s cubic-bezier(.2,.8,.2,1) both}
@@ -1688,7 +1629,7 @@ html.native body{background-attachment:scroll!important}
 </div></div>
 <div id="exOv" class="hide"><button id="exFsX" type="button" aria-label="خروج من ملء الشاشة">✕</button><div class="exh"><button id="exBack" aria-label="رجوع">➜</button><b id="exT">الاختبارات</b><button id="exRe" class="hide" aria-label="تحديث">⟳</button><a id="exExt" class="hide" target="_blank" rel="noopener" aria-label="فتح بالمتصفح">↗</a><button id="exFs" class="hide" type="button" aria-label="ملء الشاشة وبالعرض"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><span id="exTm" class="hide" aria-live="off"></span></div><div id="exBody"></div><div id="exView" class="hide"><div id="exLoad" class="hint">جاري فتح الاختبار…</div><video id="exVd" class="hide" controls playsinline preload="metadata" controlslist="nodownload"></video><iframe id="exFr" allow="fullscreen; clipboard-write; autoplay; picture-in-picture; encrypted-media" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="urX" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset=".45" stop-color="#E8B84A"/><stop offset="1" stop-color="#B9821C"/></linearGradient><linearGradient id="urS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--r1)"/><stop offset=".5" style="stop-color:var(--r2)"/><stop offset="1" style="stop-color:var(--r3)"/></linearGradient><linearGradient id="urY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#F0A020"/></linearGradient><linearGradient id="urL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8CF6A"/><stop offset="1" stop-color="#E39A26"/></linearGradient></defs></svg>
-<div id="setPg" class="hide"><div class="sph"><button id="setBack" type="button" aria-label="رجوع">➜</button><b>الإعدادات</b></div><div class="sgl">التخصيص</div><div class="sgrp"><button class="srow " type="button" data-set="setApp"><span class="bi" style="background:linear-gradient(135deg,#FF9F0A,#FF375F)"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.8 1.5-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></svg></span><b>المظهر والثيمات<small>١٠ ثيمات مرسومة ومتحركة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setSnd"><span class="bi" style="background:linear-gradient(135deg,#FF375F,#BF5AF2)"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><b>الأصوات<small>أصوات الدراسة ونغمة التنبيه</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الدراسة</div><div class="sgrp"><button class="srow " type="button" data-set="setStudy"><span class="bi" style="background:linear-gradient(135deg,#30D158,#00A86B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>الدراسة<small>الهدف اليومي وإبقاء الشاشة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setNotif"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#FF9F0A)"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 14 6 8zM10 19.5a2 2 0 0 0 4 0"/></svg></span><b>التنبيهات والإشعارات<small>الإشعارات والاهتزاز</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الحساب</div><div class="sgrp"><button class="srow " type="button" data-set="setName"><span class="bi" style="background:linear-gradient(135deg,#0A84FF,#5E5CE6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>تعديل الاسم والصورة<small>اسمك الظاهر بالمتصدرين</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="privacy"><span class="bi" style="background:linear-gradient(135deg,#8E8E93,#636366)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><b>سياسة الخصوصية<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="out"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#D70015)"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span><b>تبديل الحساب<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="delacc"><span class="bi" style="background:linear-gradient(135deg,#8E1B1B,#D70015)"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><b>حذف الحساب نهائياً<small>يمسح حسابك وكل بياناتك</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="hint" id="setVer" style="text-align:center;margin-top:10px">بصمة · الإصدار 301</div></div>
+<div id="setPg" class="hide"><div class="sph"><button id="setBack" type="button" aria-label="رجوع">➜</button><b>الإعدادات</b></div><div class="sgl">التخصيص</div><div class="sgrp"><button class="srow " type="button" data-set="setApp"><span class="bi" style="background:linear-gradient(135deg,#FF9F0A,#FF375F)"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.8 1.5-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></svg></span><b>المظهر والثيمات<small>١٠ ثيمات مرسومة ومتحركة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setSnd"><span class="bi" style="background:linear-gradient(135deg,#FF375F,#BF5AF2)"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><b>الأصوات<small>أصوات الدراسة ونغمة التنبيه</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الدراسة</div><div class="sgrp"><button class="srow " type="button" data-set="setStudy"><span class="bi" style="background:linear-gradient(135deg,#30D158,#00A86B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>الدراسة<small>الهدف اليومي وإبقاء الشاشة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setNotif"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#FF9F0A)"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 14 6 8zM10 19.5a2 2 0 0 0 4 0"/></svg></span><b>التنبيهات والإشعارات<small>الإشعارات والاهتزاز</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الحساب</div><div class="sgrp"><button class="srow " type="button" data-set="setName"><span class="bi" style="background:linear-gradient(135deg,#0A84FF,#5E5CE6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>تعديل الاسم والصورة<small>اسمك الظاهر بالمتصدرين</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="privacy"><span class="bi" style="background:linear-gradient(135deg,#8E8E93,#636366)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><b>سياسة الخصوصية<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="out"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#D70015)"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span><b>تبديل الحساب<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="delacc"><span class="bi" style="background:linear-gradient(135deg,#8E1B1B,#D70015)"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><b>حذف الحساب نهائياً<small>يمسح حسابك وكل بياناتك</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="hint" id="setVer" style="text-align:center;margin-top:10px">بصمة · الإصدار 302</div></div>
 <div id="bkPg" class="hide"><div class="bkh"><button id="bkBack" type="button" aria-label="رجوع">➜</button><b id="bkT"></b></div><div id="bkC"></div></div>
 <div id="pnAsk" class="ov hide"><div class="ob" style="max-width:360px;text-align:center"><img src="nt/nb-general.jpg" alt="" style="width:100%;border-radius:14px;margin-bottom:12px"><h3>🔔 فعّل الإشعارات</h3><div class="hint" style="margin:6px 0 14px;line-height:1.8">حتى يوصلك خبر أول ما تنزل دروس واختبارات جديدة، وتذكير إذا نسيت تدرس، حتى لو التطبيق مسكّر.</div><button class="btn" id="pnAskYes" type="button">فعّل الإشعارات</button><button class="btn alt" id="pnAskNo" type="button">بعدين</button></div></div>
 <div id="gameOv" class="ov hide bgOv"><div class="bgSheet">
@@ -1715,37 +1656,24 @@ html.native body{background-attachment:scroll!important}
   <div id="msg" class="msg hide"><svg class="ic "><use href="#i-mega"/></svg><span id="msgtxt"></span><button id="msgx">×</button></div>
 
   <div id="login" class="card hide">
-    <div class="lgSky" aria-hidden="true"><div class="lgNeb n1"></div><div class="lgNeb n2"></div><div class="lgStars" id="lgStars"></div><div class="lgOrb"><i></i></div></div>
-    <div class="lgBox">
-      <div class="lgEm"><span class="lgRing"></span><img src="icon-192.png" alt=""></div>
-      <h1 class="lgBrand">بصمة</h1>
-      <p class="lgTag">كل دقيقة تدرسها… بصمة بمستقبلك</p>
-      <div id="lgChoice">
-        <button class="btn" id="gg" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>كمّل بحساب جوجل</span></button>
-        <div class="lgGh">نفس الزر للحساب الجديد والقديم — بضغطة وحدة</div>
-        <button class="btn hide" id="ag" type="button"><svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.1-1 0-2.2.7-2.9 1.6-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.8-1.5z"/></svg><span>المتابعة باستخدام Apple</span></button>
-        <div class="or"><span>أو بالاسم وكلمة المرور</span></div>
-        <div class="lgCh">
-          <button type="button" class="ch" id="chLogin"><span class="chI"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span><b>عندي حساب</b><small>تسجيل الدخول</small></button>
-          <button type="button" class="ch" id="chReg"><span class="chI"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg></span><b>أول مرة هنا</b><small>سوّي حساب جديد</small></button>
-        </div>
-      </div>
-      <div id="lgForm" class="hide">
-        <button type="button" class="lgBack" id="lgBack"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
-        <div class="lw"><div class="lw-badge" id="lwB"></div><h2 class="lw-t" id="lwT">تسجيل الدخول</h2><p class="lw-s" id="lwS"></p></div>
-        <div class="seg hide" id="segAuth"><button data-r="0" class="on">دخول</button><button data-r="1">حساب جديد</button></div>
-        <label class="fld"><svg class="ic"><use href="#i-user"/></svg><input id="nm" placeholder="اسم المستخدم" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-        <label class="fld"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><input id="pin" placeholder="كلمة المرور" type="password" autocomplete="current-password"><button type="button" class="eye" id="pwv" aria-label="إظهار كلمة المرور"><svg class="e1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="e2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></label>
-        <label class="fld hide" id="pw2w"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><input id="pw2" placeholder="أعد كتابة كلمة المرور" type="password" autocomplete="new-password"></label>
-        <div class="pwrule hide" id="pwr">٨ أحرف أو أرقام على الأقل</div>
-        <div class="lgGl hide" id="lgGl">ولد لو بنت؟ <small>(ما تنغيّر بعدين)</small></div>
-        <div class="seg hide" id="segG"><button data-g="b">ولد</button><button data-g="g">بنت</button></div>
-        <button class="btn" id="lg">دخول</button>
-        <div class="lgSw" id="lgSw"></div>
-      </div>
-      <div class="err" id="err"></div>
-      <div class="lfoot">بالمتابعة أنت توافق على <a href="privacy.html">سياسة الخصوصية</a></div>
+    <div class="lw">
+      <div class="lw-badge"><svg class="ic"><use href="#i-cap"/></svg></div>
+      <h2 class="lw-t" id="lwT">أهلاً بعودتك</h2>
+      <p class="lw-s" id="lwS">سجّل دخولك وكمّل من وين ما وقفت</p>
     </div>
+    <div class="seg hide" id="segAuth"><button data-r="0" class="on">دخول</button><button data-r="1">حساب جديد</button></div>
+    <label class="fld"><svg class="ic"><use href="#i-user"/></svg><input id="nm" placeholder="اسم المستخدم" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label class="fld"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><input id="pin" placeholder="كلمة المرور" type="password" autocomplete="current-password"><button type="button" class="eye" id="pwv" aria-label="إظهار كلمة المرور"><svg class="e1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="e2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></label>
+    <label class="fld hide" id="pw2w"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><input id="pw2" placeholder="أعد كتابة كلمة المرور" type="password" autocomplete="new-password"></label>
+    <div class="pwrule hide" id="pwr">٨ أحرف أو أرقام على الأقل</div>
+    <div class="seg hide" id="segG"><button data-g="b">ولد</button><button data-g="g">بنت</button></div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="lg">دخول</button>
+    <div class="lgSw" id="lgSw"></div>
+    <div class="or"><span>أو</span></div>
+    <button class="btn" id="gg" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>المتابعة بحساب جوجل</span></button>
+    <button class="btn hide" id="ag" type="button"><svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.1-1 0-2.2.7-2.9 1.6-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.8-1.5z"/></svg><span>المتابعة باستخدام Apple</span></button>
+    <div class="lfoot">بالمتابعة أنت توافق على <a href="privacy.html">سياسة الخصوصية</a></div>
   </div>
 
   <div id="main">
@@ -1914,7 +1842,7 @@ html.native body{background-attachment:scroll!important}
         <label class="tg"><span>اهتزاز عند اللمس<small>اهتزاز خفيف مع كل ضغطة (أندرويد)</small></span><input type="checkbox" id="tgVibT"><i></i></label>
         <label class="tg"><span>اهتزاز المنبه<small>لما تخلص الجلسة</small></span><input type="checkbox" id="tgVibA"><i></i></label>
       </details>
-      <div class="hint" id="appVer">بصمة · الإصدار 301</div>
+      <div class="hint" id="appVer">بصمة · الإصدار 302</div>
       <div class="hint">أوقات الدراسة والاستراحة ثابتة حتى تكون المنافسة عادلة.<br>إعدادات المظهر تنحفظ على هذا الجهاز فقط.</div>
 
       <button class="wide" id="out"><svg class="ic sm"><use href="#i-swap"/></svg> تبديل الحساب</button>
@@ -2061,25 +1989,19 @@ $("msgx").onclick = () => { ls("basma_msg_seen", msgT); $("msg").classList.add("
 // ---------- login ----------
 let regMode = false, pendingName = null, evt = "open", regG = "", pendingG = null;
 const emailOf = async n => "u" + (await sha("basma:" + n.trim().toLowerCase().replace(/\s+/g," "))).slice(0,32) + "@basma.app";
-/* v300: شاشة الدخول — اختيار واضح أول شي (عندي حساب / أول مرة)، وبعدها الفورم */
-function lgShow(form){ $("lgChoice").classList.toggle("hide", form); $("lgForm").classList.toggle("hide", !form); document.querySelector("#login .lgBox").classList.toggle("f", form); $("err").textContent=""; if(form) setTimeout(()=>{ try{ $("nm").focus({preventScroll:true}); }catch(e){} },60); }
+/* v301: أول شي يطلع «حساب جديد»، وتحته رابط «عندك حساب؟ سجّل دخول» */
 function setAuthMode(r){
   regMode = r;
   document.querySelectorAll("#segAuth button").forEach(b => b.classList.toggle("on", (b.dataset.r==="1")===r));
   $("pw2w").classList.toggle("hide", !r); $("pwr").classList.toggle("hide", !r); $("segG").classList.toggle("hide", !r); $("lg").textContent = r ? "إنشاء الحساب" : "دخول"; $("lwT").textContent = r ? "حساب جديد" : "أهلاً بعودتك"; $("lwS").textContent = r ? "سوّي حسابك وابدأ رحلتك بالدراسة" : "سجّل دخولك وكمّل من وين ما وقفت";
   $("pin").autocomplete = r ? "new-password" : "current-password"; $("err").textContent = "";
-  $("lgForm").classList.toggle("reg", r); $("lgGl").classList.toggle("hide", !r);
   $("lwT").textContent = r ? "حساب جديد" : "تسجيل الدخول";
   $("lwS").textContent = r ? "اختار اسم مستخدم وكلمة مرور، وتذكّرهم — تحتاجهم كل مرة تدخل" : "اكتب اسم المستخدم وكلمة المرور اللي سويتهم قبل";
-  $("lwB").innerHTML = r ? '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>';
   $("lgSw").innerHTML = r ? 'عندك حساب من قبل؟ <button type="button" class="link" data-sw="0">سجّل دخول</button>' : 'ما عندك حساب؟ <button type="button" class="link" data-sw="1">سوّي حساب جديد</button>';
   $("lgSw").querySelector("[data-sw]").onclick = e => setAuthMode(e.currentTarget.dataset.sw==="1");
 }
-$("chLogin").onclick = () => { setAuthMode(false); lgShow(true); };
-$("chReg").onclick = () => { setAuthMode(true); lgShow(true); };
-$("lgBack").onclick = () => lgShow(false);
-setAuthMode(false);
-(function(){ const s=$("lgStars"); if(!s) return; let h=""; for(let i=0;i<70;i++){ const z=Math.random()<.85?1:2; h+='<i style="left:'+(Math.random()*100).toFixed(2)+'%;top:'+(Math.random()*100).toFixed(2)+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*4).toFixed(2)+'s;animation-duration:'+(2.5+Math.random()*3).toFixed(2)+'s"></i>'; } s.innerHTML=h; })();
+setAuthMode(true);
+
 document.querySelectorAll("#segAuth button").forEach(b => b.onclick = () => setAuthMode(b.dataset.r==="1"));
 document.querySelectorAll("#segG button").forEach(b => b.onclick = () => { regG=b.dataset.g; document.querySelectorAll("#segG button").forEach(x=>x.classList.toggle("on",x===b)); });
 $("pwv").onclick = e => { e.preventDefault(); const s = $("pin").type==="password"; $("pin").type = $("pw2").type = s ? "text" : "password"; $("pwv").classList.toggle("on", s); $("pwv").setAttribute("aria-label", s ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"); };
