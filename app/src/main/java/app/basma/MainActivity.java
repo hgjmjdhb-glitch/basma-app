@@ -323,7 +323,10 @@ public class MainActivity extends AppCompatActivity {
                     } catch (Exception e) { gResult(null, String.valueOf(e.getMessage())); }
                 }
                 @Override public void onError(GetCredentialException e) {
-                    gResult(null, e instanceof GetCredentialCancellationException ? "cancel" : String.valueOf(e.getMessage()));
+                    // لما بصمة التطبيق مو مسجلة بـ Firebase/Google، جوجل يرجّعها كـ «إلغاء» بس رسالتها بيها رقم مثل [16]
+                    String m = String.valueOf(e.getMessage());
+                    boolean realCancel = e instanceof GetCredentialCancellationException && !m.contains("[");
+                    gResult(null, realCancel ? "cancel" : (e.getClass().getSimpleName() + ": " + m));
                 }
             });
     }
