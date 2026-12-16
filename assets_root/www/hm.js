@@ -60,22 +60,28 @@ window.bsmFP=fpPaths;
 
 
 /* ---------- إعلانات الرئيسية: سلايدات تتقلّب ---------- */
-const FACE=k=>{ const f=window.clsFig&&window.clsFig(k,0); return f?'<svg viewBox="0 0 100 100">'+f.svg+'</svg>':""; };
+const BD={
+ lab:'M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9',
+ dw:'M5 19c0-9 6-14 15-14 0 9-5 15-14 15zM5 19l9-9',
+ rm:'M16 19c0-2.5-2-4-4-4s-4 1.5-4 4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 18c0-1.8-1-3-2.5-3.5M17 6.5a2.5 2.5 0 0 1 0 5M4 18c0-1.8 1-3 2.5-3.5M7 6.5a2.5 2.5 0 0 0 0 5',
+ qa:'M13 2L4 14h7l-1 8 9-12h-7z',
+ yt:'M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9l5 3-5 3z'
+};
 const SL=[
- {k:"adOpen", c:"#F2C14E", eb:"شرح بالصوت + الوزاري", t:"ادرس الأدب<br>ويا أستاذ بصمة", cta:"ابدأ الأدب", art:()=>'<img src="hm_teacher.webp" alt="" class="hc-tch">'},
- {k:"islOpen", c:"#3FC38B", eb:"الآيات بصوت القارئ", t:"الإسلامية<br>ويا أستاذ بصمة", cta:"ابدأ الإسلامية", art:()=>'<svg class="hc-bg" viewBox="0 0 140 160"><path d="M70 18C48 34 36 46 36 72V150H104V72C104 46 92 34 70 18Z" fill="currentColor" opacity=".16"/><path d="M70 8V18M64 12A8 8 0 1 0 74 4" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><img src="hm_teacher.webp" alt="" class="hc-tch">'},
- {k:"lab", c:"#4FC3F7", eb:"١٧ تجربة تفاعلية 3D", t:"مختبر<br>الفيزياء", cta:"ادخل المختبر", art:()=>'<svg class="hc-art" viewBox="0 0 140 150" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><ellipse cx="70" cy="70" rx="58" ry="22"/><ellipse cx="70" cy="70" rx="58" ry="22" transform="rotate(60 70 70)"/><ellipse cx="70" cy="70" rx="58" ry="22" transform="rotate(-60 70 70)"/><circle cx="70" cy="70" r="11" fill="currentColor"/><circle cx="128" cy="70" r="5" fill="#fff" stroke="none"/><circle cx="41" cy="20" r="4.5" fill="#fff" stroke="none"/><circle cx="41" cy="120" r="4" fill="#fff" stroke="none"/></svg>'},
- {k:"rm", c:"#F2C14E", eb:"نفس المؤقت ويا أصدقائك", t:"غرفة دراسة<br>ويا ربعك", cta:"سوّي غرفة", art:()=>'<span class="hc-faces"><i>'+FACE("b2")+'</i><i>'+FACE("g1")+'</i><i>'+FACE("b4")+'</i></span>'},
- {k:"dw", c:"#7BD88F", eb:"الأستاذ يرسم ويشرح", t:"رسومات<br>الأحياء الوزارية", cta:"شوف الرسومات", art:()=>{ let d=""; for(let y=6;y<=146;y+=10){ const a=Math.sin(y/22)*34, b2=-a; d+='<path d="M'+(70+a).toFixed(1)+' '+y+'H'+(70+b2).toFixed(1)+'" stroke="'+(y%20?"#fff":"currentColor")+'" stroke-width="3" opacity=".9"/>'; } let p1="",p2=""; for(let y=0;y<=150;y+=3){ p1+=(y?"L":"M")+(70+Math.sin(y/22)*34).toFixed(1)+" "+y; p2+=(y?"L":"M")+(70-Math.sin(y/22)*34).toFixed(1)+" "+y; } return '<svg class="hc-art" viewBox="0 0 140 150" fill="none" stroke-linecap="round">'+d+'<path d="'+p1+'" stroke="currentColor" stroke-width="4"/><path d="'+p2+'" stroke="currentColor" stroke-width="4" opacity=".6"/></svg>'; }},
- {k:"qa", c:"#FF8A3D", eb:"سولف دراسي مع زميل", t:"تحدّي<br>٣ دقايق", cta:"ابدأ التحدي", art:()=>'<svg class="hc-art" viewBox="0 0 140 150" stroke-linejoin="round"><circle cx="66" cy="82" r="50" fill="none" stroke="currentColor" stroke-width="3" opacity=".4"/><path d="M78 18L40 88H66L56 140L102 64H74L88 18Z" fill="currentColor"/></svg>'},
- {k:"yt", c:"#FF7A6B", eb:"كل شروحات الأساتذة", t:"يوتيوب<br>السادس", cta:"شوف الدروس", art:()=>'<svg class="hc-art" viewBox="0 0 140 150" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="28" width="112" height="80" rx="12"/><path d="M50 128H90M70 108V128"/><path d="M60 50L88 68L60 86Z" fill="currentColor"/><circle cx="112" cy="20" r="6" fill="currentColor" stroke="none"/></svg>'}
+ {eb:"شرح بالصوت + الوزاري", t:"ادرس ويا<br>أستاذ بصمة", b:[["adOpen","الأدب"],["islOpen","الإسلامية"]]},
+ {eb:"١٧ تجربة تفاعلية 3D", t:"مختبر الفيزياء<br>ويا الأستاذ", b:[["lab","ادخل المختبر"]], bd:"lab"},
+ {eb:"الأستاذ يرسم ويشرح", t:"رسومات الأحياء<br>الوزارية", b:[["dw","شوف الرسومات"]], bd:"dw"},
+ {eb:"نفس المؤقت ويا أصدقائك", t:"غرفة دراسة<br>ويا ربعك", b:[["rm","سوّي غرفة"]], bd:"rm"},
+ {eb:"سولف دراسي مع زميل", t:"تحدّي<br>٣ دقايق", b:[["qa","ابدأ التحدي"]], bd:"qa"},
+ {eb:"كل شروحات الأساتذة", t:"يوتيوب<br>السادس", b:[["yt","شوف الدروس"]], bd:"yt"}
 ];
 function carBuild(){
   const cs=$("hmCs"), dots=$("hmDots"); if(!cs||cs.childElementCount) return;
-  cs.innerHTML=SL.map((x,i)=>'<button type="button" class="hc" data-i="'+i+'" style="--hc:'+x.c+'"><span class="hc-tx"><small>'+x.eb+'</small><b>'+x.t+'</b><span class="hc-cta">'+x.cta+'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></span><span class="hc-ar">'+x.art()+'</span></button>').join("");
+  cs.innerHTML=SL.map((x,i)=>'<div class="hm-tch hc" data-i="'+i+'"><img src="hm_teacher.webp" alt="أستاذ بصمة" loading="lazy">'+(x.bd?'<span class="hc-bd"><svg viewBox="0 0 24 24"><path d="'+BD[x.bd]+'"/></svg></span>':'')+'<div class="hm-tt"><small>'+x.eb+'</small><b>'+x.t+'</b><div class="hm-tb">'+x.b.map(y=>'<button type="button" data-k="'+y[0]+'">'+y[1]+'</button>').join("")+'</div></div></div>').join("");
   dots.innerHTML=SL.map((x,i)=>'<i'+(i?'':' class="on"')+'></i>').join("");
   const A={ lab:()=>window.labOpen&&window.labOpen(), dw:()=>window.dwOpen&&window.dwOpen(), rm:()=>window.rmOpen&&window.rmOpen(), qa:()=>px("qaOpen"), yt:()=>px("vdOpen") };
-  cs.querySelectorAll(".hc").forEach(b=>b.onclick=()=>{ const x=SL[+b.dataset.i]; if(A[x.k]) A[x.k](); else px(x.k); });
+  const run=k=>{ if(A[k]) A[k](); else px(k); };
+  cs.querySelectorAll(".hc").forEach(c=>{ c.querySelectorAll("button[data-k]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); run(b.dataset.k); }); c.onclick=()=>run(SL[+c.dataset.i].b[0][0]); });
   let cur=0, hold=0;
   const idx=()=>{ const r=cs.getBoundingClientRect(); let best=0,bd=1e9; [...cs.children].forEach((c,i)=>{ const d=Math.abs(c.getBoundingClientRect().left-r.left- (r.width-c.offsetWidth)/2); if(d<bd){bd=d;best=i;} }); return best; };
   cs.addEventListener("scroll",()=>{ const i=idx(); if(i!==cur){ cur=i; [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===i)); } },{passive:true});
