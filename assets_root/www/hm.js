@@ -43,10 +43,21 @@ function fpDraw(P){
 function sync(){
   const v=$("vHome"); if(!v||v.classList.contains("hide")) return;
   try{
-    const gb=$("gbar"), w=gb?parseFloat(gb.style.width)||0:0; fpDraw(w/100);
-    $("hmCnt").textContent=($("cnt")&&$("cnt").textContent)||"0";
-    const gt=($("gtxt")&&$("gtxt").textContent)||""; const m=gt.match(/من\s+(.+)$/);
-    $("hmGoal").textContent=/حققت/.test(gt)?"حققت هدفك اليوم":(m?"درست اليوم من هدف "+m[1]:"درست اليوم");
+    const C=window.calmData&&window.calmData(), live=!!(C&&(C.run||!C.full));
+    v.classList.toggle("live",live); v.classList.toggle("brk",!!(live&&!C.isF));
+    $("hmGo").classList.toggle("hide",live); $("hmCtl").classList.toggle("hide",!live);
+    if(live){
+      // جلسة شغّالة: البصمة تمتلي ويا الجلسة، والرقم هو وقت المؤقت، وتگدر توكفه من هنا
+      const el=C.secs-C.left; fpDraw(C.mode==="open"?Math.min(1,el/3000):el/C.secs);
+      $("hmCnt").textContent=($("time")&&$("time").textContent)||"";
+      $("hmGoal").textContent=(C.run?(C.isF?"⏳ ":"☕ "):"⏸ متوقف · ")+C.lb+(C.isF?" · "+C.subj:"");
+      if($("hmPI").dataset.r!==String(C.run)){ $("hmPI").dataset.r=String(C.run); $("hmPI").innerHTML=C.run?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M7 4v16l13-8z"/>'; $("hmPT").textContent=C.run?"إيقاف مؤقت":"كمّل"; }
+    } else {
+      const gb=$("gbar"), w=gb?parseFloat(gb.style.width)||0:0; fpDraw(w/100);
+      $("hmCnt").textContent=($("cnt")&&$("cnt").textContent)||"0";
+      const gt=($("gtxt")&&$("gtxt").textContent)||""; const m=gt.match(/من\s+(.+)$/);
+      $("hmGoal").textContent=/حققت/.test(gt)?"حققت هدفك اليوم":(m?"درست اليوم من هدف "+m[1]:"درست اليوم");
+    }
     $("hmStk").textContent=($("stk")&&$("stk").textContent)||"0";
     const nm=(($("wn")&&$("wn").textContent)||"").trim(); $("hmName").textContent=nm||"يا بطل";
     const h=new Date().getHours(); $("hmHi").textContent=h<12?"صباح الخير":h<17?"هلا بيك":"مساء الخير";
@@ -92,6 +103,11 @@ function carBuild(){
 }
 /* ---------- الأزرار ---------- */
 function bind(){
+  $("hmPause").onclick=()=>{ px("go"); setTimeout(sync,80); };
+  $("hmOpenT").onclick=()=>go("timer");
+  $("hmStop").onclick=()=>{ const C=window.calmData&&window.calmData(); if(!C) return;
+    if(C.mode==="open"){ window.bsmOpenEnd&&window.bsmOpenEnd(); }
+    else { if(C.run) px("go"); setTimeout(()=>{ px("rs"); setTimeout(sync,80); },120); } };
   $("hmGo").onclick=()=>{ go("timer"); setTimeout(()=>{ if(!document.body.classList.contains("run")) (window.ctStart?window.ctStart():px("go")); },120); };
   $("hmRowSubj").onclick=()=>go("timer");
   $("hmRowQz").onclick=()=>px("qzOpen");
@@ -111,7 +127,7 @@ function init(){
   if(!$("vHome")) return;
   document.body.classList.add("hasHome");
   bind(); sync();
-  setInterval(sync,1000);
+  setInterval(sync,500);
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 })();
