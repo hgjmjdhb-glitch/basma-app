@@ -7,11 +7,48 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.SystemClock;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Notification;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import androidx.core.app.NotificationCompat;
 
 /** تذكير محلي بعد مدة (مثلاً: «الوقت المفتوح» بعد ساعة) — يشتغل حتى لو التطبيق مسكّر */
 public class RemindReceiver extends BroadcastReceiver {
+    static final String CH = "basma_alarm";
+    /** منبّه بصوت قوي (صوت المنبّه) يتكرر لحد ما الطالب يفتح الإشعار أو يمسحه */
     @Override public void onReceive(Context c, Intent i) {
-        PushService.show(c, i.getStringExtra("t"), i.getStringExtra("b"), null, "remind" + i.getIntExtra("id", 0));
+        String t = i.getStringExtra("t"), b = i.getStringExtra("b");
+        Uri snd = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (snd == null) snd = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+        if (snd == null) snd = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        long[] vib = {0, 800, 400, 800, 400, 800};
+        if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CH) == null) {
+            NotificationChannel ch = new NotificationChannel(CH, "منبّه الدراسة", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("صوت قوي يذكّرك ترجع تكمل المؤقت");
+            ch.setSound(snd, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            ch.enableVibration(true); ch.setVibrationPattern(vib);
+            ch.setBypassDnd(true);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+        Intent o = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, 7100, o, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder nb = new NotificationCompat.Builder(c, CH)
+            .setSmallIcon(R.drawable.ic_stat).setColor(0xFFF0A020)
+            .setContentTitle(t).setContentText(b).setStyle(new NotificationCompat.BigTextStyle().bigText(b))
+            .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setSound(snd, android.media.AudioManager.STREAM_ALARM).setVibrate(vib)
+            .setAutoCancel(true).setContentIntent(pi);
+        Notification n = nb.build();
+        n.flags |= Notification.FLAG_INSISTENT;
+        if (nm != null) nm.notify("remind" + i.getIntExtra("id", 0), 1, n);
+    }
+    static void cancelShown(Context c, int id) {
+        try { ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel("remind" + id, 1); } catch (Exception ignored) {}
     }
     private static PendingIntent pi(Context c, int id, String t, String b) {
         Intent i = new Intent(c, RemindReceiver.class).putExtra("t", t).putExtra("b", b).putExtra("id", id);
@@ -28,5 +65,6 @@ public class RemindReceiver extends BroadcastReceiver {
     }
     static void cancel(Context c, int id) {
         try { ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(pi(c, id, "", "")); } catch (Exception ignored) {}
+        cancelShown(c, id);
     }
 }
