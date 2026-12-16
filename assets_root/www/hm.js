@@ -60,37 +60,39 @@ window.bsmFP=fpPaths;
 
 
 /* ---------- إعلانات الرئيسية: سلايدات تتقلّب ---------- */
-const BD={
- lab:'M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9',
- dw:'M5 19c0-9 6-14 15-14 0 9-5 15-14 15zM5 19l9-9',
- rm:'M16 19c0-2.5-2-4-4-4s-4 1.5-4 4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 18c0-1.8-1-3-2.5-3.5M17 6.5a2.5 2.5 0 0 1 0 5M4 18c0-1.8 1-3 2.5-3.5M7 6.5a2.5 2.5 0 0 0 0 5',
- qa:'M13 2L4 14h7l-1 8 9-12h-7z',
- yt:'M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9l5 3-5 3z'
-};
-const SL=[
- {eb:"شرح بالصوت + الوزاري", t:"ادرس ويا<br>أستاذ بصمة", b:[["adOpen","الأدب"],["islOpen","الإسلامية"]]},
- {eb:"١٧ تجربة تفاعلية 3D", t:"مختبر الفيزياء<br>ويا الأستاذ", b:[["lab","ادخل المختبر"]], bd:"lab"},
- {eb:"الأستاذ يرسم ويشرح", t:"رسومات الأحياء<br>الوزارية", b:[["dw","شوف الرسومات"]], bd:"dw"},
- {eb:"نفس المؤقت ويا أصدقائك", t:"غرفة دراسة<br>ويا ربعك", b:[["rm","سوّي غرفة"]], bd:"rm"},
- {eb:"سولف دراسي مع زميل", t:"تحدّي<br>٣ دقايق", b:[["qa","ابدأ التحدي"]], bd:"qa"},
- {eb:"كل شروحات الأساتذة", t:"يوتيوب<br>السادس", b:[["yt","شوف الدروس"]], bd:"yt"}
-];
+/* سلايدر إعلانات: تلقائي كل ٥ ثواني، سحب يمين ويسار، دوران لا نهائي، مؤشرات */
 function carBuild(){
-  const cs=$("hmCs"), dots=$("hmDots"); if(!cs||cs.childElementCount) return;
-  cs.innerHTML=SL.map((x,i)=>'<div class="hm-tch hc" data-i="'+i+'"><img src="hm_teacher.webp" alt="أستاذ بصمة" loading="lazy">'+(x.bd?'<span class="hc-bd"><svg viewBox="0 0 24 24"><path d="'+BD[x.bd]+'"/></svg></span>':'')+'<div class="hm-tt"><small>'+x.eb+'</small><b>'+x.t+'</b><div class="hm-tb">'+x.b.map(y=>'<button type="button" data-k="'+y[0]+'">'+y[1]+'</button>').join("")+'</div></div></div>').join("");
-  dots.innerHTML=SL.map((x,i)=>'<i'+(i?'':' class="on"')+'></i>').join("");
-  const A={ lab:()=>window.labOpen&&window.labOpen(), dw:()=>window.dwOpen&&window.dwOpen(), rm:()=>window.rmOpen&&window.rmOpen(), qa:()=>px("qaOpen"), yt:()=>px("vdOpen") };
-  const run=k=>{ if(A[k]) A[k](); else px(k); };
-  cs.querySelectorAll(".hc").forEach(c=>{ c.querySelectorAll("button[data-k]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); run(b.dataset.k); }); c.onclick=()=>run(SL[+c.dataset.i].b[0][0]); });
-  let cur=0, hold=0;
-  const idx=()=>{ const r=cs.getBoundingClientRect(); let best=0,bd=1e9; [...cs.children].forEach((c,i)=>{ const d=Math.abs(c.getBoundingClientRect().left-r.left- (r.width-c.offsetWidth)/2); if(d<bd){bd=d;best=i;} }); return best; };
-  cs.addEventListener("scroll",()=>{ const i=idx(); if(i!==cur){ cur=i; [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===i)); } },{passive:true});
-  ["touchstart","pointerdown","wheel"].forEach(e=>cs.addEventListener(e,()=>{ hold=Date.now(); },{passive:true}));
-  const go2=i=>{ const c=cs.children[i]; if(!c) return; const r=cs.getBoundingClientRect(), cr=c.getBoundingClientRect(); cs.scrollBy({left:cr.left-r.left-(r.width-cr.width)/2,behavior:"smooth"}); };
-  dots.querySelectorAll("i").forEach((d,i)=>d.onclick=()=>{ hold=Date.now(); go2(i); });
-  setInterval(()=>{ const v=$("vHome"); if(!v||v.classList.contains("hide")||document.hidden||Date.now()-hold<8000) return; const r=cs.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return; go2((idx()+1)%SL.length); },5000);
+  const host=$("hmCar"); if(!host||host.dataset.ok) return; host.dataset.ok=1;
+  const ADS=(window.BSM_ADS||[]).filter(x=>x&&x.t); if(!ADS.length){ host.style.display="none"; return; }
+  const ACT={ room:()=>window.rmOpen&&window.rmOpen(), isl:()=>px("islOpen"), adab:()=>px("adOpen"), lab:()=>window.labOpen&&window.labOpen(), errors:()=>window.elOpen&&window.elOpen() };
+  const card=(x,i)=>'<div class="ad" data-i="'+i+'" style="--tone:'+(x.tone||"#F2C14E")+'" role="group" aria-roledescription="إعلان" aria-label="'+String(x.t).replace(/<br>/g," ")+'"><div class="ad-in"><span class="ad-bg"></span><span class="ad-sh"></span><img class="ad-art" src="'+x.img+'" alt="" draggable="false" decoding="async"><div class="ad-tx"><span class="ad-eb">'+x.eb+'</span><b class="ad-t">'+x.t+'</b><span class="ad-d">'+x.d+'</span><span class="ad-cta">'+x.cta+'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></div></div></div>';
+  const N=ADS.length, loop=N>1;
+  host.innerHTML='<div class="ad-vp"><div class="ad-tr" id="adTr">'+(loop?card(ADS[N-1],N-1):"")+ADS.map(card).join("")+(loop?card(ADS[0],0):"")+'</div></div><div class="ad-dots" id="adDots">'+ADS.map((x,i)=>'<button type="button" aria-label="إعلان '+(i+1)+'"><i></i></button>').join("")+'</div>';
+  const tr=$("adTr"), vp=host.querySelector(".ad-vp"), dots=[...$("adDots").children];
+  let idx=loop?1:0, W=vp.clientWidth, anim=false, timer=null;
+  const real=()=>loop?((idx-1+N)%N):idx;
+  const set=(x,t)=>{ tr.style.transition=t?"transform .65s cubic-bezier(.22,.8,.2,1)":"none"; tr.style.transform="translate3d("+x+"px,0,0)"; };
+  const pos=()=>idx*W; // RTL: الإعلان الجاي يطلع من اليسار
+  const mark=()=>{ const r=real(); dots.forEach((d,k)=>{ d.classList.toggle("on",k===r); }); [...tr.children].forEach((c,k)=>c.classList.toggle("act",k===idx)); };
+  const go2=(i,t=true)=>{ idx=i; set(pos(),t); mark(); if(t) anim=true; restart(); };
+  tr.addEventListener("transitionend",()=>{ anim=false; if(!loop) return; if(idx===N+1){ idx=1; set(pos(),false); mark(); } else if(idx===0){ idx=N; set(pos(),false); mark(); } });
+  const next=()=>{ if(!loop) return; if(idx>=N+1){ idx=1; set(pos(),false); } go2(idx+1); };
+  const prev=()=>{ if(!loop) return; if(idx<=0){ idx=N; set(pos(),false); } go2(idx-1); };
+  function restart(){ clearInterval(timer); dots.forEach(d=>{ const i=d.firstChild; i.style.animation="none"; void i.offsetWidth; i.style.animation=""; }); timer=setInterval(()=>{ const v=$("vHome"); if(!v||v.classList.contains("hide")||document.hidden) return; const r=host.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return; next(); },5000); }
+  // سحب
+  let sx=0,sy=0,dx=0,drag=false,lock=null,moved=false;
+  vp.addEventListener("pointerdown",e=>{ if(anim) return; drag=true; lock=null; moved=false; sx=e.clientX; sy=e.clientY; dx=0; clearInterval(timer); },{passive:true});
+  vp.addEventListener("pointermove",e=>{ if(!drag) return; const mx=e.clientX-sx, my=e.clientY-sy;
+    if(lock===null&&(Math.abs(mx)>6||Math.abs(my)>6)){ lock=Math.abs(mx)>Math.abs(my)?"x":"y"; if(lock==="x"){ try{ vp.setPointerCapture(e.pointerId); }catch(_){} } }
+    if(lock!=="x") return; dx=mx; moved=true; if(!loop&&((idx===0&&dx<0)||(idx===N-1&&dx>0))) dx/=3; set(pos()+dx,false); },{passive:true});
+  const end=()=>{ if(!drag) return; drag=false; if(lock==="x"){ const th=Math.min(80,W*.18); if(dx>th) next(); else if(dx<-th) prev(); else go2(idx); } else restart(); };
+  vp.addEventListener("pointerup",end); vp.addEventListener("pointercancel",end); vp.addEventListener("lostpointercapture",end);
+  vp.addEventListener("click",e=>{ if(moved){ e.preventDefault(); e.stopPropagation(); return; } const c=e.target.closest(".ad"); if(!c) return; const x=ADS[+c.dataset.i]; const f=x&&ACT[x.go]; if(f) f(); },true);
+  dots.forEach((d,k)=>d.onclick=()=>go2(loop?k+1:k));
+  addEventListener("resize",()=>{ const w=vp.clientWidth; if(w&&w!==W){ W=w; set(pos(),false); } });
+  new ResizeObserver(()=>{ const w=vp.clientWidth; if(w&&w!==W){ W=w; set(pos(),false); } }).observe(vp);
+  set(pos(),false); mark(); restart();
 }
-
 /* ---------- الأزرار ---------- */
 function bind(){
   $("hmGo").onclick=()=>{ go("timer"); setTimeout(()=>{ if(!document.body.classList.contains("run")) (window.ctStart?window.ctStart():px("go")); },120); };
