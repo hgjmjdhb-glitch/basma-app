@@ -56,6 +56,7 @@ function sync(){
   }catch(e){}
 }
 window.hmSync=sync;
+window.bsmFP=fpPaths;
 
 /* ---------- الأزرار ---------- */
 function bind(){

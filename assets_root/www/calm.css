@@ -1,0 +1,81 @@
+/* «بصمة هادئ» — طبقة تصميم موحّدة لكل الشاشات (تُحمّل آخر شي) */
+
+/* الهيدر القديم (الشعار) يختفي: كل شاشة إلها عنوانها */
+html.calm header.hero{display:none!important}
+
+/* الشريط السفلي: مسطّح، أيقونة + اسم، المختار ذهبي */
+html.calm body .nav{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;padding:6px 4px calc(8px + env(safe-area-inset-bottom))!important;background:color-mix(in srgb,var(--bg) 94%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:0!important;border-top:1px solid var(--hair)!important;box-shadow:none!important}
+html.calm body .nav .in{gap:0!important;max-width:520px;margin:0 auto}
+html.calm body .nav button{flex:1!important;width:auto!important;height:54px!important;padding:0!important;border-radius:12px!important;background:transparent!important;color:var(--mut)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+html.calm body .nav button span{display:block!important;font-size:10.5px!important;font-weight:600!important}
+html.calm body .nav button .ic{width:23px!important;height:23px!important;padding:0!important;background:none!important;box-shadow:none!important;color:inherit!important}
+html.calm body .nav button.on{background:transparent!important;color:var(--ac)!important}
+html.calm body .nav button.on .ic{color:var(--ac)!important;background:none!important}
+
+/* الكروت: هادئة ومسطّحة */
+html.calm #main .card,html.calm #main .bcard{border-radius:24px!important;box-shadow:none!important;border:1px solid var(--hair)!important}
+html.calm #main .card h3{font-family:var(--fd);font-weight:600}
+
+/* ---- المؤقت: البصمة بدل الدائرة ---- */
+html.calm #vTimer .bcard{background:transparent!important;border:0!important;padding-left:0!important;padding-right:0!important}
+html.calm #vTimer .bcard .dial{width:100%!important;height:auto!important;display:flex!important;flex-direction:column;align-items:center;margin:4px 0 14px!important}
+html.calm #vTimer .dial>svg,html.calm #vTimer .dial>svg.ticks{display:none!important}
+html.calm #vTimer .dial::after,html.calm #vTimer .dial::before{display:none!important}
+html.calm .cfp{position:relative;width:230px;height:240px;margin:6px auto 0}
+html.calm .cfp::before{content:"";position:absolute;left:50%;top:50%;width:270px;height:270px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 15%,transparent),transparent 65%);pointer-events:none}
+html.calm .cfp svg{position:relative;width:100%;height:100%;overflow:visible;transform:none!important}
+html.calm .cfp path{fill:none;stroke-linecap:round}
+html.calm .cfp .off{stroke:var(--hair);stroke-width:3}
+html.calm .cfp .glow{stroke:var(--ac);stroke-width:4;opacity:.4}
+html.calm .cfp .on{stroke:url(#cfG);stroke-width:3}
+html.calm .cfp .s0{stop-color:#FFF1C2}html.calm .cfp .s1{stop-color:var(--ac)}html.calm .cfp .s2{stop-color:var(--ac);stop-opacity:.7}
+html.calm .cfp.brk .s0,html.calm .cfp.brk .s1,html.calm .cfp.brk .s2{stop-color:#34D17A}
+html.calm .cfp.brk .glow{stroke:#34D17A}
+html[data-mode=light].calm .cfp .s0{stop-color:var(--ac)}
+html[data-mode=light].calm .cfp .glow{opacity:.18}
+body.focusing .cfp{width:270px!important;height:282px!important}
+html.calm #vTimer .dial .t{position:relative!important;inset:auto!important;margin-top:8px;z-index:2}
+html.calm #vTimer .dial .time{font-family:var(--fd)!important;font-weight:300!important;font-size:64px!important;letter-spacing:-1px;line-height:1!important;background:none!important;-webkit-text-fill-color:var(--tx)!important;color:var(--tx)!important}
+html.calm #vTimer .dial .lbl{margin-top:8px!important;font-size:13px!important;letter-spacing:0!important;color:var(--mut)!important}
+
+/* أزرار المود (دراسة/استراحة) كبسولات */
+html.calm #vTimer .tabs{background:transparent!important;border:0!important;box-shadow:none!important;gap:8px!important;padding:0!important;justify-content:center;flex-wrap:nowrap;overflow-x:auto}
+html.calm #vTimer .tabs button{flex:none!important;height:36px!important;padding:0 14px!important;border-radius:99px!important;background:var(--card)!important;color:var(--mut)!important;border:1px solid var(--hair)!important;box-shadow:none!important;font-size:13.5px!important;font-weight:600!important}
+html.calm #vTimer .tabs button.on{background:var(--ac)!important;color:var(--onac)!important;border-color:var(--ac)!important}
+
+/* زر ابدأ: ذهبي كبسولة مثل الرئيسية */
+html.calm #vTimer .ctrl{justify-content:center!important;gap:16px!important}
+html.calm #vTimer #go{border-radius:99px!important;background:var(--ac)!important;color:var(--onac)!important;box-shadow:0 10px 40px color-mix(in srgb,var(--ac) 30%,transparent)!important;font-family:var(--fd)!important;font-weight:700!important;border:0!important}
+html.calm #vTimer #rs{border-radius:50%!important;background:var(--card)!important;border:1px solid var(--hair)!important;box-shadow:none!important}
+
+/* «يدرسون الآن» بالمؤقت */
+html.calm #bLive{border-radius:99px!important;box-shadow:none!important;border:1px solid var(--hair)!important}
+
+/* ---- المتصدرين: منصة أول ٣ ---- */
+html.calm .cpod{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:18px 0 20px}
+html.calm .cpod.hide{display:none}
+html.calm .cp{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;margin-top:26px;border:0;background:transparent;color:var(--tx);font:inherit;-webkit-tap-highlight-color:transparent}
+html.calm .cp.first{margin-top:0}
+html.calm .cpa{position:relative;display:block;width:62px;height:62px;border-radius:50%;box-shadow:0 0 0 2px var(--hair)}
+html.calm .cp.first .cpa{width:80px;height:80px;box-shadow:0 0 0 2px var(--ac),0 0 34px color-mix(in srgb,var(--ac) 40%,transparent)}
+html.calm .cpa .fav{width:100%!important;height:100%!important;margin:0!important;box-shadow:none!important}
+html.calm .cpa .fav .ic{width:46%!important;height:46%!important}
+html.calm .cpa i{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--card2);color:var(--tx);font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+html.calm .cp.first .cpa i{background:var(--ac);color:var(--onac)}
+html.calm .cpn{margin-top:8px;font-size:14px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.calm .cp.me .cpn{color:var(--ac)}
+html.calm .cpt{font-size:12.5px;color:var(--mut);font-family:var(--fd)}
+html.calm #blist.hasPod>li:nth-child(-n+3):not(.bsep){display:none!important}
+html.calm #vLead .card.board{background:transparent!important;border:0!important;padding-left:0!important;padding-right:0!important}
+html.calm #vLead .lt{background:transparent!important;border:0!important;box-shadow:none!important;gap:8px!important;padding:0!important}
+html.calm #vLead .lt button{flex:none!important;height:36px!important;padding:0 16px!important;border-radius:99px!important;background:var(--card)!important;color:var(--mut)!important;border:1px solid var(--hair)!important;box-shadow:none!important;font-weight:600}
+html.calm #vLead .lt button.on{background:var(--ac)!important;color:var(--onac)!important;border-color:var(--ac)!important}
+html.calm #blist li.me{border-radius:16px!important;background:color-mix(in srgb,var(--ac) 9%,var(--card))!important;border:1px solid color-mix(in srgb,var(--ac) 25%,var(--hair))!important;padding-left:10px!important;padding-right:10px!important}
+
+/* الرفيق بالمؤقت: يم البصمة، وكلامه بفقاعة فوكها */
+html.calm #vTimer .dial{position:relative!important}
+html.calm #vTimer .dial .t{position:static!important}
+html.calm #vTimer .dial .t .palStage .palf{left:8px!important;top:150px!important;bottom:auto!important;width:70px!important;height:76px!important}
+html.calm #vTimer .dial .t .palStage .palb{position:absolute!important;left:84px!important;right:16px!important;top:112px!important;bottom:auto!important;margin:0!important;max-width:none!important;width:auto!important;white-space:normal!important;overflow:visible!important;height:auto!important;transform:none!important;opacity:1;z-index:4;font-size:13px}
+html.calm #vTimer .dial .t .time{margin-top:10px}
+html.calm .view>.backl{top:calc(10px + env(safe-area-inset-top,0px))!important;margin-top:4px!important}
