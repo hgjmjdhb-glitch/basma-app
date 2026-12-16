@@ -67,6 +67,18 @@ function sync(){
     const D=window.clsData&&window.clsData(); if(D){ $("hmLiveN").textContent=D.N; const sig=D.L.slice(0,3).map(x=>x.id).join(","); const lv=$("hmLav"); if(lv.dataset.s!==sig){ lv.dataset.s=sig; lv.textContent=""; D.L.slice(0,3).forEach(x=>{ const s=document.createElement("span"); s.className="fav"; window.clsAv&&window.clsAv(s,x.av); lv.appendChild(s); }); } }
   }catch(e){}
 }
+/* إعلان الحساب الرسمي فوك بالرئيسية */
+function annSync(){
+  const A=window.__ann, top=document.getElementById("hmLiveTop"); if(!top) return;
+  let el=$("hmAnn"); let seen=0; try{ seen=+localStorage.getItem("basma_ann_seen")||0; }catch(e){}
+  if(!A||!A.x||A.t<=seen){ if(el) el.remove(); return; }
+  if(el&&el.dataset.t===String(A.t)) return;
+  if(el) el.remove(); el=document.createElement("div"); el.id="hmAnn"; el.className="hm-ann"; el.dataset.t=String(A.t);
+  el.innerHTML='<span class="ai">📣</span><div class="at"><b>بصمة'+(window.bsmVB||"")+'</b><p></p></div><button type="button" aria-label="سد الإعلان"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  el.querySelector("p").textContent=A.x;
+  el.querySelector("button").onclick=()=>{ try{ localStorage.setItem("basma_ann_seen",String(A.t)); }catch(e){} el.remove(); };
+  top.insertAdjacentElement("afterend",el);
+}
 window.hmSync=sync;
 window.bsmFP=fpPaths;
 
@@ -128,7 +140,7 @@ function init(){
   if(!$("vHome")) return;
   document.body.classList.add("hasHome");
   bind(); sync();
-  setInterval(sync,500);
+  setInterval(sync,500); setInterval(annSync,2000);
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 })();

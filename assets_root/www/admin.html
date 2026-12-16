@@ -246,7 +246,16 @@ function renderSet(){
 
 
 // v62: تحميل يدوي بدل المراقبة الحية (يوفّر قراءات Firebase)
-async function adminLoad(){
+/* v344: الحسابات الرسمية الموثّقة (علامة ذهبية + صلاحيات المشرف بالتطبيق) */
+let VERIDS=[];
+async function verLoad(){ try{ const s=await getDoc(doc(db,"config","verified")); VERIDS=(s.exists()&&s.data().ids)||[]; }catch(e){ VERIDS=[]; } }
+async function verToggle(r){
+  const on=VERIDS.includes(r.id);
+  if(!confirm(on?("تشيل التوثيق والصلاحيات من «"+r.name+"»؟"):("توثّق «"+r.name+"» كحساب رسمي لبصمة؟\nياخذ علامة التوثيق الذهبية وصلاحيات المشرف: يمسح الرسائل، يطرد ويحظر، يرسل إعلانات، ويدخل أي غرفة."))) return;
+  const ids=on?VERIDS.filter(x=>x!==r.id):VERIDS.concat([r.id]);
+  try{ await setDoc(doc(db,"config","verified"),{ids,t:Date.now()}); VERIDS=ids; render(); alert(on?"انشال التوثيق":"✔ صار حساب رسمي موثّق"); }catch(e){ alert("ما صار: "+(e.code||e.message||"")); }
+}
+async function adminLoad(){ verLoad();
   const b=$("rfr"); if(b){ b.disabled=true; b.textContent="⏳ جاري التحديث…"; }
   try{ const sn=await getDocs(collection(db,"board")); rows=sn.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.total||0)-(x.total||0)); }catch(e){ $("list").textContent="تعذر تحميل القائمة"; }
   try{ const sn=await getDocs(query(collection(db,"events"),orderBy("t","desc"),limit(150))); evs=sn.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ $("log").textContent="تعذر تحميل السجل (تأكد من نشر القواعد الجديدة)"; }
@@ -519,7 +528,10 @@ function renderStudents(q){
     b2.onclick = async () => { if(confirm("حذف "+r.name+" نهائياً مع كل جلساته؟")) { try{ await deleteDoc(doc(db,"board",r.id)); adminLoad(); }catch(e){ alert("ما كدرت: "+(e.code||"")); } } };
     const bg = document.createElement("button"); bg.className="sm"; bg.textContent="🎁 تعويض دقايق";
     bg.onclick = () => grantOpen(r);
-    a.append(b0,b0b,b1,bg,b2); el.append(top,m,a); L.appendChild(el);
+    const bv = document.createElement("button"); bv.className="sm"; bv.textContent = VERIDS.includes(r.id) ? "✔ موثّق (شيل)" : "✔ توثيق كحساب رسمي";
+    bv.onclick = () => verToggle(r);
+    if (VERIDS.includes(r.id)) nm.textContent += " ✔";
+    a.append(b0,b0b,b1,bg,bv,b2); el.append(top,m,a); L.appendChild(el);
   });
   if(!L.children.length) L.textContent = "ما كو طلاب بعد";
 }

@@ -219,3 +219,34 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   document.addEventListener("visibilitychange",tick);
 })();
 
+
+/* ---------- الحساب الرسمي: أدوات المشرف + الإعلانات ---------- */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const toast=t=>{ try{ window.toast&&window.toast(t); }catch(e){} };
+  function sheet(id,html){ let d=$(id); if(d) d.remove(); d=document.createElement("div"); d.id=id; d.className="cpe"; d.innerHTML='<div class="cpe-s" role="dialog">'+html+'</div>'; document.body.appendChild(d); d.onclick=e=>{ if(e.target===d) d.remove(); }; return d; }
+  const X='<button type="button" class="stx" aria-label="سد"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  function annOpen(){
+    const cur=window.__ann;
+    const d=sheet("stAnn",'<div class="cpe-h"><b>📣 إعلان لكل الطلاب</b>'+X+'</div><p class="st-h">يطلع فوك بالرئيسية عند كل الطلاب، ويگدر كل طالب يسدّه.</p><textarea id="stAnnTx" maxlength="300" rows="4" placeholder="اكتب الإعلان هنا…">'+esc(cur&&cur.x||"")+'</textarea><button type="button" class="cpe-ok" id="stAnnGo">انشر الإعلان</button>'+(cur?'<button type="button" class="st-del" id="stAnnDel">شيل الإعلان الحالي</button>':''));
+    d.querySelector(".stx").onclick=()=>d.remove();
+    $("stAnnGo").onclick=async()=>{ const x=$("stAnnTx").value; try{ await window.bsmAnnPost(x); toast("📣 انتشر الإعلان لكل الطلاب"); d.remove(); }catch(e){ toast("ما انتشر: "+(e.code||e.message||"")); } };
+    if($("stAnnDel")) $("stAnnDel").onclick=async()=>{ try{ await window.bsmAnnDel(); toast("انشال الإعلان"); d.remove(); }catch(e){ toast("ما انشال"); } };
+  }
+  async function roomsOpen(){
+    const d=sheet("stRooms",'<div class="cpe-h"><b>🚪 كل الغرف الشغّالة</b>'+X+'</div><p class="st-h">تگدر تدخل أي غرفة، وتمسح رسائلها، وتطرد أو تحظر أي طالب.</p><div id="stRL" class="st-l">جاري التحميل…</div>');
+    d.querySelector(".stx").onclick=()=>d.remove();
+    try{ const L=await window.bsmStaffRooms(); const el=$("stRL"); if(!L.length){ el.textContent="ماكو غرف شغّالة هسه"; return; }
+      el.innerHTML=L.map(r=>'<button type="button" class="st-r" data-c="'+esc(r.code)+'"><span><b>'+esc(r.name)+'</b><small>'+r.n+' طالب · '+(r.ph==="f"?"يدرسون":r.ph==="b"?"استراحة":"بانتظار البداية")+' · '+esc(r.code)+'</small></span><i>ادخل</i></button>').join("");
+      el.querySelectorAll(".st-r").forEach(b=>b.onclick=()=>{ d.remove(); window.rmOpen&&window.rmOpen(b.dataset.c); });
+    }catch(e){ $("stRL").textContent="ما گدرت أجيب الغرف: "+(e.code||e.message||""); }
+  }
+  setInterval(()=>{ try{
+    if(!(window.bsmMeVer&&window.bsmMeVer())) return; const rows=document.querySelector("#cpf .cp-rows"); if(!rows||$("stRow1")) return;
+    const mk=(id,ic,t,s,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="cp-r st-row"; b.id=id; b.innerHTML='<span class="cp-ri">'+ic+'</span><span class="cp-rt"><b>'+t+'</b><small>'+s+'</small></span><svg class="cp-ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'; b.onclick=fn; return b; };
+    rows.prepend(mk("stRow2",'<svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01"/></svg>',"كل الغرف","ادخل أي غرفة وراقبها",roomsOpen));
+    rows.prepend(mk("stRow1",'<svg viewBox="0 0 24 24"><path d="M3 11l15-6v14L3 13zM7 13v5a2 2 0 0 0 4 0v-3"/></svg>',"إعلان لكل الطلاب","يطلع بالرئيسية عند الكل",annOpen));
+    const h=document.createElement("div"); h.className="st-badge"; h.innerHTML=(window.bsmVB||"")+" حساب رسمي · صلاحيات المشرف"; rows.prepend(h);
+  }catch(e){} },1000);
+})();
