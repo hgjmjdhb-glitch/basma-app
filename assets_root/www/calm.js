@@ -121,16 +121,19 @@ function pfBuild(){
   $("cpAvB").onclick=()=>edOpen();
 }
 /* نافذة «اسمك وصورتك» */
+window.cpEdOpen=()=>edOpen();
 function edOpen(){
   let d=$("cpEd");
   if(!d){ d=document.createElement("div"); d.id="cpEd"; d.className="cpe hide";
     d.innerHTML='<div class="cpe-s" role="dialog" aria-label="اسمك وصورتك"><div class="cpe-h"><b>اسمك وصورتك</b><button type="button" id="cpeX" aria-label="سد">'+'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cpe-pv" id="cpePv"></div><div id="cpeBody"></div><button type="button" class="cpe-ok" id="cpeOk">تم</button></div>';
     document.body.appendChild(d);
-    const sn=$("setName"); if(sn){ sn.open=true; $("cpeBody").appendChild(sn); }
+
     const cl=()=>{ d.classList.add("hide"); };
     $("cpeX").onclick=cl; $("cpeOk").onclick=cl; d.onclick=e=>{ if(e.target===d) cl(); };
   }
-  try{ if(window.showView && $("vProf").classList.contains("hide")) window.showView("prof"); }catch(e){}
+  const sn=$("setName"); if(sn&&sn.parentNode!==$("cpeBody")){ sn.open=true; $("cpeBody").appendChild(sn); }
+  try{ const sp=$("setPg"); if(sp&&!sp.classList.contains("hide")){ /* نبقى بالإعدادات */ } else if(window.showView && $("vProf").classList.contains("hide")) window.showView("prof"); }catch(e){}
+  try{ window.mountAvPickerNow&&window.mountAvPickerNow(); }catch(e){}
   const dn=$("dn"); if(dn&&!dn.value) dn.value=(($("pname")&&$("pname").textContent)||"").trim();
   d.classList.remove("hide");
 }
@@ -212,4 +215,16 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   }
   setInterval(tick,2000);
   document.addEventListener("visibilitychange",tick);
+})();
+
+/* اللي صورته رمز (مو أفتار): نطلبله مرة وحدة يختار أفتار */
+(function(){
+  let n=0; const t=setInterval(()=>{ n++; if(n>40){ clearInterval(t); return; }
+    try{ const m=document.getElementById("main"); if(!m||m.classList.contains("hide")||document.hidden) return;
+      if(!window.bsmAvPic||window.bsmAvPic()){ clearInterval(t); return; }
+      const busy=["avpick","oath","palOv","pnAsk","clsOv"].some(id=>{ const e=document.getElementById(id); return e&&!e.classList.contains("hide"); });
+      if(busy) return; let seen=null; try{ seen=localStorage.getItem("basma_avask"); }catch(e){}
+      clearInterval(t); if(seen) return; try{ localStorage.setItem("basma_avask","1"); }catch(e){}
+      window.cpEdOpen&&window.cpEdOpen(); try{ window.toast&&window.toast("صارت عدنا أفتارات جديدة، اختار واحد يشبهك 😊"); }catch(e){}
+    }catch(e){} },1500);
 })();
