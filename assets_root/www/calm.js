@@ -91,6 +91,8 @@ function ctSync(){
   const D=window.calmData&&window.calmData(); if(D){ const r=D.done%4; [...$("ctDots").children].forEach((x,i)=>x.className=i<r?"on":(i===r&&run?"cur":"")); }
   const ln=($("bLiveN")&&$("bLiveN").textContent)||""; $("ctLiveT").textContent=ln||"شوف منو يدرس هسه";
   $("ctToday").textContent=($("gtxt")&&$("gtxt").textContent)||"";
+  let td=$("ctTday"); if(!td){ td=document.createElement("span"); td.id="ctTday"; td.className="hm-tday"; td.innerHTML='<small>درست اليوم</small><b></b>'; $("ctFp").appendChild(td); }
+  td.querySelector("b").textContent=($("cnt")&&$("cnt").textContent)||"0";
   document.body.classList.toggle("ctTask",k===1);
 }
 window.ctSync=ctSync;

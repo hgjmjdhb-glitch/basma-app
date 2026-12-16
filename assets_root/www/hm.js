@@ -46,6 +46,7 @@ function sync(){
     const C=window.calmData&&window.calmData(), live=!!(C&&(C.run||!C.full));
     v.classList.toggle("live",live); v.classList.toggle("brk",!!(live&&!C.isF));
     $("hmGo").classList.toggle("hide",live); $("hmCtl").classList.toggle("hide",!live);
+    $("hmTday").classList.toggle("hide",!live); if(live) $("hmTdayN").textContent=($("cnt")&&$("cnt").textContent)||"0";
     if(live){
       // جلسة شغّالة: البصمة تمتلي ويا الجلسة، والرقم هو وقت المؤقت، وتگدر توكفه من هنا
       const el=C.secs-C.left; fpDraw(C.mode==="open"?Math.min(1,el/3000):el/C.secs);
