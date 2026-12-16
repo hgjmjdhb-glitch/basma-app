@@ -60,7 +60,7 @@ window.bsmFP=fpPaths;
 
 /* ---------- الأزرار ---------- */
 function bind(){
-  $("hmGo").onclick=()=>{ go("timer"); setTimeout(()=>{ if(!document.body.classList.contains("run")) px("go"); },120); };
+  $("hmGo").onclick=()=>{ go("timer"); setTimeout(()=>{ if(!document.body.classList.contains("run")) (window.ctStart?window.ctStart():px("go")); },120); };
   $("hmRowSubj").onclick=()=>go("timer");
   $("hmRowQz").onclick=()=>px("qzOpen");
   $("hmLiveTop").onclick=()=>{ if(window.clsOpen) window.clsOpen(); else bk("liveCard","يدرسون الآن"); };

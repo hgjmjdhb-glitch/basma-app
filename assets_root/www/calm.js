@@ -28,8 +28,29 @@ const IC={
  pause:'<svg viewBox="0 0 24 24" class="f"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
  cls:'<svg viewBox="0 0 24 24"><path d="M16 19c0-2.5-2-4-4-4s-4 1.5-4 4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 18c0-1.8-1-3-2.5-3.5M17 6.5a2.5 2.5 0 0 1 0 5M4 18c0-1.8 1-3 2.5-3.5M7 6.5a2.5 2.5 0 0 0 0 5"/></svg>',
  book:'<svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>',
- dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+ dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" class="f"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>'
 };
+function toast2(t){ try{ window.toast&&window.toast(t); }catch(e){} }
+/* اختيار نوع الجلسة: وقت مفتوح أو ٥٠ دقيقة */
+function pickBuild(){
+  if($("ctPick")) return;
+  const d=document.createElement("div"); d.id="ctPick"; d.className="ct-pk hide";
+  d.innerHTML='<div class="ct-pks" role="dialog" aria-label="اختار نوع الجلسة"><b class="ct-pkt">شلون تريد تدرس؟</b>'
+   +'<button type="button" class="ct-pko" data-m="open"><span class="ct-pki"><svg viewBox="0 0 24 24"><path d="M18.2 8.5a4.2 4.2 0 1 1 0 7c-2.6 0-4.4-3.5-6.2-3.5s-3.6 3.5-6.2 3.5a4.2 4.2 0 1 1 0-7c2.6 0 4.4 3.5 6.2 3.5s3.6-3.5 6.2-3.5z"/></svg></span><span class="ct-pkx"><b>وقت مفتوح</b><small>ادرس براحتك بدون حد، وتگدر تطلع من التطبيق. إذا غبت ساعة نذكّرك ترجع تكمّل</small></span></button>'
+   +'<button type="button" class="ct-pko" data-m="focus"><span class="ct-pki"><b>٥٠</b></span><span class="ct-pkx"><b>٥٠ دقيقة</b><small>جلسة تركيز، وبعدها استراحة</small></span></button>'
+   +'<button type="button" class="ct-pkc" id="ctPickX">إلغاء</button></div>';
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d) d.classList.add("hide"); };
+  $("ctPickX").onclick=()=>d.classList.add("hide");
+  d.querySelectorAll(".ct-pko").forEach(b=>b.onclick=()=>{ d.classList.add("hide"); if(window.bsmSetMode) window.bsmSetMode(b.dataset.m); setTimeout(()=>{ const g=$("go"); if(g) g.click(); ctSync(); },60); });
+}
+function ctStart(){
+  const D=window.calmData&&window.calmData();
+  if(D && !D.run && D.full && (D.mode==="focus"||D.mode==="focus50"||D.mode==="open")){ pickBuild(); $("ctPick").classList.remove("hide"); return; }
+  const g=$("go"); if(g) g.click(); setTimeout(ctSync,60);
+}
+window.ctStart=ctStart;
 function ctBuild(){
   const st=document.querySelector("#vTimer .stage"); if(!st||$("ctm")) return;
   const w=document.createElement("div"); w.id="ctm";
@@ -47,10 +68,10 @@ function ctBuild(){
   cs.onchange=()=>{ if(!ss) return; ss.value=cs.value; ss.dispatchEvent(new Event("change",{bubbles:true})); ctSync(); };
   // نوع الجلسة
   const ms=$("ctModeSel"), tb=[...document.querySelectorAll("#vTimer .tabs button")];
-  ms.innerHTML=tb.map((b,k)=>'<option value="'+k+'">'+b.textContent.replace(/[^؀-ۿ0-9٠-٩ ]/g,"").trim()+'</option>').join("");
-  ms.onchange=()=>{ const b=tb[+ms.value]; if(b) b.click(); ctSync(); };
-  $("ctGo").onclick=()=>{ const g=$("go"); if(g) g.click(); setTimeout(ctSync,60); };
-  $("ctRs").onclick=()=>{ const r=$("rs"); if(r) r.click(); setTimeout(ctSync,60); };
+  ms.innerHTML=tb.map((b,k)=>'<option value="'+k+'">'+b.textContent.replace(/[^؀-ۿ0-9٠-٩ ]/g,"").trim()+'</option>').join("")+'<option value="open">وقت مفتوح</option>';
+  ms.onchange=()=>{ if(ms.value==="open"){ if(window.bsmSetMode&&!window.bsmSetMode("open")) toast2("المؤقت شغال، أوقفه أولاً إذا تريد تبدّل"); } else { const b=tb[+ms.value]; if(b) b.click(); } ctSync(); };
+  $("ctGo").onclick=()=>ctStart();
+  $("ctRs").onclick=()=>{ const D=window.calmData&&window.calmData(); if(D&&D.mode==="open"&&!D.full){ window.bsmOpenEnd&&window.bsmOpenEnd(); setTimeout(ctSync,60); return; } const r=$("rs"); if(r) r.click(); setTimeout(ctSync,60); };
   const openCls=()=>{ if(window.clsOpen) window.clsOpen(); };
   $("ctCls").onclick=openCls; $("ctLive").onclick=openCls;
 }
@@ -62,7 +83,9 @@ function ctSync(){
   const run=document.body.classList.contains("run"); const g=$("ctGo");
   if(g.dataset.r!==String(run)){ g.dataset.r=String(run); g.innerHTML=run?IC.pause:IC.play; g.setAttribute("aria-label",run?"إيقاف مؤقت":"ابدأ"); }
   const tb=[...document.querySelectorAll("#vTimer .tabs button")], k=tb.findIndex(b=>b.classList.contains("on"));
-  if(k>=0){ $("ctModeSel").value=String(k); $("ctMode").textContent=$("ctModeSel").options[k].text; }
+  const D0=window.calmData&&window.calmData(), op=D0&&D0.mode==="open";
+  if(op){ $("ctModeSel").value="open"; $("ctMode").textContent="وقت مفتوح"; } else if(k>=0){ $("ctModeSel").value=String(k); $("ctMode").textContent=$("ctModeSel").options[k].text; }
+  const rb=$("ctRs"), stopMode=op&&D0&&!D0.full; if(rb.dataset.s!==String(stopMode)){ rb.dataset.s=String(stopMode); rb.innerHTML=stopMode?IC.stop:IC.rs; rb.setAttribute("aria-label",stopMode?"إنهاء الوقت المفتوح":"إعادة"); }
   const bkL=$("bkL"), task=k===1&&bkL&&bkL.textContent.trim();
   const o=$("subj")&&$("subj").selectedOptions[0]; $("ctSub").textContent=task?bkL.textContent.trim():(o?o.text:"المادة");
   const D=window.calmData&&window.calmData(); if(D){ const r=D.done%4; [...$("ctDots").children].forEach((x,i)=>x.className=i<r?"on":(i===r&&run?"cur":"")); }
@@ -85,18 +108,34 @@ const PR=[
 function pfBuild(){
   const v=$("vProf"); if(!v||$("cpf")) return;
   const w=document.createElement("div"); w.id="cpf";
-  w.innerHTML='<div class="cp-hd"><span class="cp-fp"><svg viewBox="0 0 240 250" aria-hidden="true"><defs><linearGradient id="cpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".5" style="stop-color:var(--ac)"/><stop offset="1" style="stop-color:var(--ac);stop-opacity:.7"/></linearGradient></defs><path id="cpOn" fill="none" stroke="url(#cpG)" stroke-width="5" stroke-linecap="round"/></svg></span><b id="cpN"></b><small id="cpT"></small><span class="cp-xp"><i id="cpX"></i></span><small id="cpXt" class="cp-xt"></small></div>'
+  w.innerHTML='<div class="cp-hd"><button type="button" class="cp-av" id="cpAvB" aria-label="غيّر صورتك"><span id="cpAv"></span><i><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i></button><b id="cpN"></b><small id="cpT"></small><span class="cp-xp"><i id="cpX"></i></span><small id="cpXt" class="cp-xt"></small></div>'
    +'<div class="cp-st"><span><b id="cpH">0</b><small>ساعة دراسة</small></span><i></i><span><b id="cpS">0</b><small>يوم متتالي</small></span><i></i><span><b id="cpP">0</b><small>نقطة</small></span></div>'
    +'<div class="cp-wk"><div class="cp-wh"><b>هالأسبوع</b><small id="cpWs"></small></div><div class="cp-bars" id="cpBars"></div></div>'
    +'<div class="cp-rows">'+PR.map(r=>'<button type="button" class="cp-r" data-cp="'+r[0]+'"><span class="cp-ri"><svg viewBox="0 0 24 24"><path d="'+r[1]+'"/></svg></span><span class="cp-rt"><b>'+r[2]+'</b>'+(r[3]?'<small>'+r[3]+'</small>':'')+'</span><svg class="cp-ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>').join("")+'</div>';
   v.insertBefore(w,v.firstChild);
   const go=x=>{ try{ window.showView&&window.showView(x); }catch(e){} };
-  const A={ set:()=>{ const g=$("setGear"); if(g) g.click(); }, av:()=>window.openAvPick&&window.openAvPick(), fr:()=>go("fr"), ach:()=>go("ach"), stats:()=>go("stats"), pal:()=>window.palOpen&&window.palOpen(), city:()=>{ const b=$("iqGo"); if(b) b.click(); } };
+  const A={ set:()=>{ const g=$("setGear"); if(g) g.click(); }, av:()=>edOpen(), fr:()=>go("fr"), ach:()=>go("ach"), stats:()=>go("stats"), pal:()=>window.palOpen&&window.palOpen(), city:()=>{ const b=$("iqGo"); if(b) b.click(); } };
   w.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{ const f=A[b.dataset.cp]; if(f) f(); });
+  $("cpAvB").onclick=()=>edOpen();
 }
+/* نافذة «اسمك وصورتك» */
+function edOpen(){
+  let d=$("cpEd");
+  if(!d){ d=document.createElement("div"); d.id="cpEd"; d.className="cpe hide";
+    d.innerHTML='<div class="cpe-s" role="dialog" aria-label="اسمك وصورتك"><div class="cpe-h"><b>اسمك وصورتك</b><button type="button" id="cpeX" aria-label="سد">'+'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cpe-pv" id="cpePv"></div><div id="cpeBody"></div><button type="button" class="cpe-ok" id="cpeOk">تم</button></div>';
+    document.body.appendChild(d);
+    const sn=$("setName"); if(sn){ sn.open=true; $("cpeBody").appendChild(sn); }
+    const cl=()=>{ d.classList.add("hide"); };
+    $("cpeX").onclick=cl; $("cpeOk").onclick=cl; d.onclick=e=>{ if(e.target===d) cl(); };
+  }
+  try{ if(window.showView && $("vProf").classList.contains("hide")) window.showView("prof"); }catch(e){}
+  const dn=$("dn"); if(dn&&!dn.value) dn.value=(($("pname")&&$("pname").textContent)||"").trim();
+  d.classList.remove("hide");
+}
+setInterval(()=>{ const d=$("cpEd"); if(d&&!d.classList.contains("hide")&&$("pav")) $("cpePv").innerHTML=$("pav").innerHTML; },400);
 function pfSync(){
   if(!$("cpf")) return; const v=$("vProf"); if(v&&v.classList.contains("hide")) return;
-  if(window.bsmFP && !$("cpOn").getAttribute("d")) $("cpOn").setAttribute("d",window.bsmFP(1).on);
+  const pav=$("pav"); if(pav&&$("cpAv").dataset.h!==pav.innerHTML){ $("cpAv").dataset.h=pav.innerHTML; $("cpAv").innerHTML=pav.innerHTML; }
   $("cpN").textContent=($("pname")&&$("pname").textContent)||"";
   $("cpT").textContent=($("ptitle")&&$("ptitle").textContent)||"";
   const xb=$("xpbar"); $("cpX").style.width=(xb&&xb.style.width)||"0%"; $("cpXt").textContent=($("xptxt")&&$("xptxt").textContent)||"";

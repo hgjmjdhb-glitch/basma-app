@@ -362,6 +362,9 @@ public class MainActivity extends AppCompatActivity {
             else v.vibrate(ms);
         }
         @JavascriptInterface public void notifyLocal(String t, String b) { PushService.show(MainActivity.this, t, b, null, "local"); }
+        /** تذكير بعد مدة حتى لو التطبيق مسكّر (للوقت المفتوح) */
+        @JavascriptInterface public void scheduleNotify(int id, String t, String b, double delayMs) { RemindReceiver.schedule(MainActivity.this, id, t, b, (long) delayMs); }
+        @JavascriptInterface public void cancelNotify(int id) { RemindReceiver.cancel(MainActivity.this, id); }
         /** الإشعارات: يطلب الإذن ويرجّع توكن FCM للموقع عبر window.__pushTok */
         @JavascriptInterface public void requestPush() { runOnUiThread(MainActivity.this::doPush); }
         /** تسجيل الدخول بجوجل الأصلي: يطلع نافذة اختيار الحساب، ويرجع التوكن للموقع */
