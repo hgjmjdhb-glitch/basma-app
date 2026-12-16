@@ -204,3 +204,7 @@ html.calm body .nav .in{max-width:420px}
 .cp-gear{position:absolute;left:4px;top:8px;z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid var(--hair);background:var(--card);color:var(--tx);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .cp-gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cp-gear:active{transform:scale(.94)}
+
+/* صور الأفتارات تملي دائرتها بكل مكان (حتى بالغرفة) */
+.fav>svg.pv{width:100%!important;height:100%!important;display:block!important;max-width:none!important}
+.fav.pic{padding:0!important}

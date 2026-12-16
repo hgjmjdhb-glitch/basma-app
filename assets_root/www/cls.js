@@ -126,7 +126,7 @@ function render(){
   seats.forEach((p,idx)=>{
     const x=occ[idx], w=Math.round(104*p.s*k), top=(p.y-w*1.3).toFixed(1), left=p.x.toFixed(1);
     if(x){ const fs=Math.max(9,Math.round(12.5*p.s*k));
-      html+='<button type="button" class="cls-seat'+(x.me?' me':'')+'" data-id="'+esc(x.id)+'" style="left:'+left+'px;top:'+top+'px;width:'+w+'px" aria-label="'+esc(x.me?"أنت":x.name)+'"><span class="cls-tag" style="font-size:'+fs+'px">'+esc(x.me?"أنت":x.name)+'</span>'+student(x)+'</button>';
+      html+='<button type="button" class="cls-seat'+(x.me?' me':'')+'" data-id="'+esc(x.id)+'" style="left:'+left+'px;top:'+top+'px;width:'+w+'px" aria-label="'+esc(x.me?"أنت":x.name)+'"><span class="cls-tag" style="font-size:'+fs+'px">'+esc(x.me?"أنت":x.name)+(window.bsmVer&&window.bsmVer(x.id)?window.bsmVB:'')+'</span>'+student(x)+'</button>';
     } else html+='<span class="cls-seat empty" style="left:'+left+'px;top:'+top+'px;width:'+w+'px">'+emptySeat()+'</span>';
   });
   sc.innerHTML=html;

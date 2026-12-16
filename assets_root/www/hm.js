@@ -60,7 +60,7 @@ function sync(){
       $("hmGoal").textContent=/حققت/.test(gt)?"حققت هدفك اليوم":(m?"درست اليوم من هدف "+m[1]:"درست اليوم");
     }
     $("hmStk").textContent=($("stk")&&$("stk").textContent)||"0";
-    const nm=(($("wn")&&$("wn").textContent)||"").trim(); $("hmName").textContent=nm||"يا بطل";
+    const nm=(($("wn")&&$("wn").textContent)||"").trim(); $("hmName").textContent=nm||"يا بطل"; if(window.bsmMeVer&&window.bsmMeVer()) $("hmName").insertAdjacentHTML("beforeend",window.bsmVB);
     const h=new Date().getHours(); $("hmHi").textContent=h<12?"صباح الخير":h<17?"هلا بيك":"مساء الخير";
     const run=document.body.classList.contains("run"); $("hmGoT").textContent=run?("كمّل · "+(($("time")&&$("time").textContent)||"")):"ابدأ جلسة";
     const o=$("subj")&&$("subj").selectedOptions[0]; $("hmSubj").textContent=o?("كمّل "+o.text):"كمّل دراستك";
