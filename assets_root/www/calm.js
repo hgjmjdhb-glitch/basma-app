@@ -107,7 +107,9 @@ function pfSync(){
   arr.forEach(x=>{ const c=document.createElement("span"); c.className="cp-b"+(x.t?" t":""); c.innerHTML='<span class="cp-bw"><i style="height:'+Math.max(6,x.val/max*100)+'%"></i></span><small>'+x.d.toLocaleDateString("ar-IQ",{weekday:"narrow"})+'</small>'; B.appendChild(c); });
   $("cpWs").textContent=(D.fmt?D.fmt(sum*25):"")+" هالأسبوع";
 }
-setInterval(()=>{ try{ ctSync(); pfSync(); }catch(e){} },500);
+setInterval(()=>{ try{ ctSync(); pfSync();
+  const t=$("vTimer"), w=$("vWr"); if((t&&!t.classList.contains("hide"))||(w&&!w.classList.contains("hide"))){ const h=document.querySelector('.nav button[data-v="home"]'); if(h&&!h.classList.contains("on")) document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b===h)); }
+}catch(e){} },500);
 
 /* ---------- منصة المتصدرين (أول ٣) ---------- */
 function podium(){
@@ -130,8 +132,13 @@ function navIcons(){
   const P={home:"M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5",timer:"M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l2.5 2.5M9.5 2h5",wr:"M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4",lead:"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8",prof:"M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"};
   document.querySelectorAll(".nav button[data-v]").forEach(b=>{ const d=P[b.dataset.v], ic=b.querySelector("svg.ic"); if(d&&ic){ ic.setAttribute("viewBox","0 0 24 24"); ic.setAttribute("fill","none"); ic.setAttribute("stroke","currentColor"); ic.setAttribute("stroke-width","1.8"); ic.setAttribute("stroke-linecap","round"); ic.setAttribute("stroke-linejoin","round"); ic.innerHTML='<path d="'+d+'"/>'; } });
 }
+function navHome(){
+  const o=window.showView; if(!o||o.__c) return;
+  const w=v=>{ o(v); if(v==="timer"||v==="wr"){ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==="home")); } };
+  w.__c=1; window.showView=w;
+}
 function init(){
-  cfpBuild(); ctBuild(); pfBuild(); navIcons();
+  cfpBuild(); ctBuild(); pfBuild(); navIcons(); navHome();
   const ol=$("blist"); if(ol){ new MutationObserver(podium).observe(ol,{childList:true}); podium(); }
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();

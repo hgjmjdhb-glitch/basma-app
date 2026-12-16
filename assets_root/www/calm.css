@@ -156,3 +156,7 @@ html.calm #vProf>*:not(#cpf){display:none!important}
 /* المتصدرين: عنوان بدون أيقونة، مثل التصميم */
 html.calm #vLead .card.board>h3 .ic{display:none}
 html.calm #vLead .card.board>h3{font-size:28px!important;margin-bottom:16px!important}
+
+/* الشريط السفلي: الرئيسية، المتصدرين، ملفي بس (المؤقت والتراكمات من الرئيسية) */
+html.calm body .nav button[data-v="timer"],html.calm body .nav button[data-v="wr"]{display:none!important}
+html.calm body .nav .in{max-width:420px}
