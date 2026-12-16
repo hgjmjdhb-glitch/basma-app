@@ -182,3 +182,32 @@ function init(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 })();
+
+/* ---------- إشعار المؤقت الدائم (بالمؤقت العادي أو بالغرفة الدراسية) ---------- */
+(function(){
+  const NB=window.BasmaNative, pad=n=>String(n).padStart(2,"0");
+  const hms=ms=>{ let s=Math.max(0,Math.round(ms/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), r=s%60; return (h?h+":":"")+pad(m)+":"+pad(r); };
+  let last="", shown=false;
+  async function web(title,body,until){
+    try{ if(!("Notification" in window)||Notification.permission!=="granted") return; const reg=await navigator.serviceWorker.ready;
+      await reg.showNotification(title,{body,tag:"pomo",silent:true,renotify:false,requireInteraction:true,icon:"icon-192.png",badge:"nt/badge-96.png",dir:"rtl",lang:"ar",timestamp:until,data:{keep:true,until}}); }catch(e){}
+  }
+  async function webClose(){ try{ const reg=await navigator.serviceWorker.ready; (await reg.getNotifications({tag:"pomo"})).forEach(n=>n.close()); }catch(e){} }
+  function tick(){
+    const I=window.bsmLiveInfo&&window.bsmLiveInfo();
+    if(!I||!I.on){ window.__liveN=false; if(shown){ shown=false; last=""; webClose(); try{ NB&&NB.liveHide&&NB.liveHide(); }catch(e){} } return; }
+    window.__liveN=true; const now=Date.now();
+    let title, body, until=I.end, up=false, when=I.end;
+    if(I.room){ title=I.brk?"بصمة · استراحة بالغرفة":"بصمة · تدرس بالغرفة"; body=(I.brk?"☕ ":"⏳ ")+"باقي "+hms(I.end-now)+" · "+I.name; }
+    else if(I.up){ title="بصمة · وقت مفتوح"; body="⏳ درست "+hms(now-I.start)+" · "+I.subj; up=true; when=I.start; }
+    else { title=I.brk?"بصمة · استراحة":"بصمة · المؤقت شغّال"; body=(I.brk?"☕ ":"⏳ ")+"باقي "+hms(I.end-now)+" · "+(I.brk?I.lb:I.subj); }
+    // التطبيق: إشعار ثابت بعدّاد يمشي وحده
+    const key=title+"|"+(I.room?I.name:I.subj)+"|"+when+"|"+up;
+    if(NB&&NB.liveShow){ if(key!==last){ last=key; try{ NB.liveShow(title,(I.room?I.name:(I.up?"وقت مفتوح · ":"")+I.subj),when,!up); }catch(e){} } shown=true; return; }
+    // الموقع: نحدّث الإشعار كل ١٠ ثواني (بدون صوت)، وإذا انسحب يرجع
+    const k10=Math.floor(now/10000); if(key+"|"+k10!==last){ last=key+"|"+k10; web(title,body,until); }
+    shown=true;
+  }
+  setInterval(tick,2000);
+  document.addEventListener("visibilitychange",tick);
+})();
