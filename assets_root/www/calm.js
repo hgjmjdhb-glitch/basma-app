@@ -100,7 +100,7 @@ window.ctSync=ctSync;
 /* ---------- ملفي الجديد ---------- */
 const PR=[
  ["set","M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4","الإعدادات","الثيمات، الأصوات، الهدف والإشعارات"],
- ["av","M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6","غيّر اسمك وصورتك",""],
+ ["av","M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6","غيّر اسمك وأفتارك",""],
  ["fr","M16 19c0-2.5-2-4-4-4s-4 1.5-4 4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 18c0-1.8-1-3-2.5-3.5M17 6.5a2.5 2.5 0 0 1 0 5","أصدقائي",""],
  ["ach","M8 3l4 6 4-6M12 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10z","إنجازاتي",""],
  ["stats","M3 3v18h18M7 15l4-4 3 3 5-6","إحصائياتي",""],
@@ -110,7 +110,7 @@ const PR=[
 function pfBuild(){
   const v=$("vProf"); if(!v||$("cpf")) return;
   const w=document.createElement("div"); w.id="cpf";
-  w.innerHTML='<div class="cp-hd"><button type="button" class="cp-av" id="cpAvB" aria-label="غيّر صورتك"><span id="cpAv"></span><i><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i></button><b id="cpN"></b><small id="cpT"></small><span class="cp-xp"><i id="cpX"></i></span><small id="cpXt" class="cp-xt"></small></div>'
+  w.innerHTML='<div class="cp-hd"><button type="button" class="cp-av" id="cpAvB" aria-label="غيّر أفتارك"><span id="cpAv"></span><i><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i></button><b id="cpN"></b><small id="cpT"></small><span class="cp-xp"><i id="cpX"></i></span><small id="cpXt" class="cp-xt"></small></div>'
    +'<div class="cp-st"><span><b id="cpH">0</b><small>ساعة دراسة</small></span><i></i><span><b id="cpS">0</b><small>يوم متتالي</small></span><i></i><span><b id="cpP">0</b><small>نقطة</small></span></div>'
    +'<div class="cp-wk"><div class="cp-wh"><b>هالأسبوع</b><small id="cpWs"></small></div><div class="cp-bars" id="cpBars"></div></div>'
    +'<div class="cp-rows">'+PR.map(r=>'<button type="button" class="cp-r" data-cp="'+r[0]+'"><span class="cp-ri"><svg viewBox="0 0 24 24"><path d="'+r[1]+'"/></svg></span><span class="cp-rt"><b>'+r[2]+'</b>'+(r[3]?'<small>'+r[3]+'</small>':'')+'</span><svg class="cp-ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>').join("")+'</div>';
@@ -120,12 +120,12 @@ function pfBuild(){
   w.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{ const f=A[b.dataset.cp]; if(f) f(); });
   $("cpAvB").onclick=()=>edOpen();
 }
-/* نافذة «اسمك وصورتك» */
+/* نافذة «اسمك وأفتارك» */
 window.cpEdOpen=()=>edOpen();
 function edOpen(){
   let d=$("cpEd");
   if(!d){ d=document.createElement("div"); d.id="cpEd"; d.className="cpe hide";
-    d.innerHTML='<div class="cpe-s" role="dialog" aria-label="اسمك وصورتك"><div class="cpe-h"><b>اسمك وصورتك</b><button type="button" id="cpeX" aria-label="سد">'+'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cpe-pv" id="cpePv"></div><div id="cpeBody"></div><button type="button" class="cpe-ok" id="cpeOk">تم</button></div>';
+    d.innerHTML='<div class="cpe-s" role="dialog" aria-label="اسمك وأفتارك"><div class="cpe-h"><b>اسمك وأفتارك</b><button type="button" id="cpeX" aria-label="سد">'+'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cpe-pv" id="cpePv"></div><div id="cpeBody"></div><button type="button" class="cpe-ok" id="cpeOk">تم</button></div>';
     document.body.appendChild(d);
 
     const cl=()=>{ d.classList.add("hide"); };
@@ -217,14 +217,3 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   document.addEventListener("visibilitychange",tick);
 })();
 
-/* اللي صورته رمز (مو أفتار): نطلبله مرة وحدة يختار أفتار */
-(function(){
-  let n=0; const t=setInterval(()=>{ n++; if(n>40){ clearInterval(t); return; }
-    try{ const m=document.getElementById("main"); if(!m||m.classList.contains("hide")||document.hidden) return;
-      if(!window.bsmAvPic||window.bsmAvPic()){ clearInterval(t); return; }
-      const busy=["avpick","oath","palOv","pnAsk","clsOv"].some(id=>{ const e=document.getElementById(id); return e&&!e.classList.contains("hide"); });
-      if(busy) return; let seen=null; try{ seen=localStorage.getItem("basma_avask"); }catch(e){}
-      clearInterval(t); if(seen) return; try{ localStorage.setItem("basma_avask","1"); }catch(e){}
-      window.cpEdOpen&&window.cpEdOpen(); try{ window.toast&&window.toast("صارت عدنا أفتارات جديدة، اختار واحد يشبهك 😊"); }catch(e){}
-    }catch(e){} },1500);
-})();
