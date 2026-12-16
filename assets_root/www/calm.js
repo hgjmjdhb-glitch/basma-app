@@ -114,7 +114,9 @@ function pfBuild(){
    +'<div class="cp-st"><span><b id="cpH">0</b><small>ساعة دراسة</small></span><i></i><span><b id="cpS">0</b><small>يوم متتالي</small></span><i></i><span><b id="cpP">0</b><small>نقطة</small></span></div>'
    +'<div class="cp-wk"><div class="cp-wh"><b>هالأسبوع</b><small id="cpWs"></small></div><div class="cp-bars" id="cpBars"></div></div>'
    +'<div class="cp-rows">'+PR.map(r=>'<button type="button" class="cp-r" data-cp="'+r[0]+'"><span class="cp-ri"><svg viewBox="0 0 24 24"><path d="'+r[1]+'"/></svg></span><span class="cp-rt"><b>'+r[2]+'</b>'+(r[3]?'<small>'+r[3]+'</small>':'')+'</span><svg class="cp-ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>').join("")+'</div>';
+  w.insertAdjacentHTML("afterbegin",'<button type="button" class="cp-gear" id="cpGear" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>');
   v.insertBefore(w,v.firstChild);
+  $("cpGear").onclick=()=>{ const g=$("setGear"); if(g) g.click(); };
   const go=x=>{ try{ window.showView&&window.showView(x); }catch(e){} };
   const A={ set:()=>{ const g=$("setGear"); if(g) g.click(); }, av:()=>edOpen(), fr:()=>go("fr"), ach:()=>go("ach"), stats:()=>go("stats"), pal:()=>window.palOpen&&window.palOpen(), city:()=>{ const b=$("iqGo"); if(b) b.click(); } };
   w.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{ const f=A[b.dataset.cp]; if(f) f(); });
