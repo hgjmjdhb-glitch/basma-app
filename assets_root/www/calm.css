@@ -503,3 +503,21 @@ html.calm #blist>li.t3 .fav{box-shadow:0 0 0 2px #CD8A4E!important}
 html.calm #vLead .lt{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important}html.calm #vLead .lt::-webkit-scrollbar{display:none}
 html.calm #vLead .lt button{padding:0 12px!important;font-size:13.5px!important}
 .kpis>.kp:last-child:nth-child(odd){grid-column:1/-1}
+/* v389: المتصدرين أكبر وأوضح */
+html.calm #blist>li:not(.bsep){gap:12px!important;padding-top:14px!important;padding-bottom:14px!important;min-height:78px}
+html.calm #blist>li .rk{width:38px!important;height:38px!important;font-size:16px!important;font-weight:800!important}
+html.calm #blist>li .fav.sm,html.calm #blist>li .fav{width:54px!important;height:54px!important;min-width:54px}
+html.calm #blist>li .nm{font-size:17.5px!important;font-weight:700!important}
+html.calm #blist>li>b{font-size:18px!important;font-weight:800!important;flex:none}
+html.calm #blist>li .lqChip{font-size:12px;padding:2px 10px 2px 7px;flex:0 1 auto!important;min-width:0;max-width:58%}
+html.calm #blist>li .lqChip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html.calm #blist>li .lqFit>.lqNm{flex:0 1 auto;min-width:72px}
+html.calm #blist>li .go{width:18px!important;height:18px!important}
+html.calm #blist>li.t1,html.calm #blist>li.t2,html.calm #blist>li.t3{margin:8px 0!important;border-radius:20px!important;padding-left:12px!important;padding-right:12px!important}
+html.calm #blist>li.t1 .fav,html.calm #blist>li.t2 .fav,html.calm #blist>li.t3 .fav{box-shadow:0 0 0 3px var(--ring,#F5C542)!important}
+html.calm #blist>li.t2 .fav{--ring:#C9D3DC}html.calm #blist>li.t3 .fav{--ring:#CD8A4E}
+/* v389: بالمتصدرين اللقب تحت الاسم حتى يبين الاسم واللقب كاملين بالحجم الكبير */
+html.calm #blist>li .nm.lqFit{flex-direction:column!important;align-items:flex-start!important;justify-content:center;gap:5px!important}
+html.calm #blist>li .lqFit>.lqNm{max-width:100%;min-width:0}
+html.calm #blist>li .lqChip{max-width:100%;flex:none!important}
+html.calm #blist>li .lqChip>span{overflow:visible;text-overflow:clip}
