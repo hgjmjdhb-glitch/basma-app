@@ -527,3 +527,5 @@ html.calm #blist>li .lqChip>span{overflow:visible;text-overflow:clip}
 .toast>i{width:30px!important;height:30px!important;font-size:15px!important;background:rgba(0,0,0,.14)!important}
 html[data-mode=light] .toast{background:var(--ac)!important}
 html.calm #vLead .lt button{padding:0 11px!important;font-size:13px!important}
+/* v394: شلنا «كمّل» و«اختبر نفسك» من الرئيسية */
+#hmRowSubj,#hmRowQz{display:none!important}
