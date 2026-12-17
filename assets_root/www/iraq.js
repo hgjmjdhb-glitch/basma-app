@@ -232,7 +232,7 @@ ORDER.forEach(function(k){var s=C[k].parts.reduce(function(a,x){return a+x[2]},0
 var st={uid:"",earned:0,cur:"ur",b:{},w:{},sel:null};
 /* v355: البناء ثلاثي الأبعاد بالوقت الحقيقي (زقورة أور أول معلم).
    w[k] = {b: دقائق عمل مخلصة, j: [[بداية بتوقيت السيرفر, دقائق, عدد العمال], ...]}  — كلفة الشغلة = دقائق × عمال */
-var W3={ur:1}, NEED=6000, tOff=0, tSyncAt=0;
+var W3={ur:1,samarra:1,babylon:1,ctesiphon:1,hatra:1,erbil:1,paris:1,dubai:1,newyork:1,london:1}, NEED=6000, tOff=0, tSyncAt=0;
 function nowS(){return Date.now()+tOff}
 function tSync(){if(Date.now()-tSyncAt<120000)return Promise.resolve();tSyncAt=Date.now();var t0=Date.now();
   return fetch("./files.json?ts="+t0,{method:"HEAD",cache:"no-store"}).then(function(r){var d=Date.parse(r.headers.get("date")||"");if(d){var t1=Date.now();tOff=Math.round(d+500-(t0+t1)/2);if(Math.abs(tOff)<3000)tOff=0;}}).catch(function(){});}
