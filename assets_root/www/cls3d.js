@@ -169,27 +169,28 @@ class Room {
   }
   /* ---------- أستاذ بصمة: يمشي بالصف، يوگف عند السبورة ويأشّر، ويدور بين الرحلات ---------- */
   teacherBuild() {
-    const cm = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .8, sheen: .5, sheenRoughness: .8, sheenColor: new THREE.Color(0xffffff) });
-    const mats = { cloth: cm(0x1f2a3d), shirt: cm(0x243248), pants: cm(0x2a2d33), vest: cm(0x1d2838), refl: cm(0x1f2a3d), sash: cm(0x1f2a3d), belt: cm(0x1a1715), band: cm(0x1a1410),
+    const cm = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .7, sheen: .25, sheenRoughness: .8, sheenColor: new THREE.Color(0x3a4a70) });
+    const mats = { cloth: cm(0x141d33), shirt: cm(0x16213a), pants: cm(0x141b2e), vest: cm(0x111a2e), refl: cm(0x141d33), sash: cm(0x141d33), belt: cm(0x1a1715), band: cm(0x1a1410),
       beard: cm(0x2a1f18), hair: new THREE.MeshStandardMaterial({ color: 0x1c1612, roughness: .55 }), eye: new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: .3 }), sandal: cm(0x111111), boot: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .35 }),
       wood: cm(0x3a2a1a), metal: cm(0x2244aa), reed: cm(0x777777), carry: cm(0xffffff), blob: new THREE.MeshBasicMaterial({ visible: false }) };
-    const W = makeWorker(7, mats, { top: "shirt", vest: 1, skirt: "none", head: "none", legs: "pants", beard: 1, modern: 1, skin: 0xc8916a });
+    const W = makeWorker(7, mats, { top: "shirt", vest: 1, skirt: "none", head: "none", legs: "pants", beard: 0, modern: 1, skin: 0xb27a52 });
     W.mallet.visible = false; W.blob.visible = false; W.root.scale.setScalar(1.06);
-    /* نظارة */
-    const gm = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .3, metalness: .6 }), lens = new THREE.MeshPhysicalMaterial({ color: 0xaad4ff, transparent: true, opacity: .25, roughness: .05 });
-    [-1, 1].forEach(sd => { const r = new THREE.Mesh(new THREE.TorusGeometry(.024, .0045, 6, 18), gm); r.position.set(sd * .038, .1, -.108); W.J.head.add(r); const l = new THREE.Mesh(new THREE.CircleGeometry(.022, 16), lens); l.position.set(sd * .038, .1, -.107); l.rotation.y = Math.PI; W.J.head.add(l); });
-    const br = new THREE.Mesh(new THREE.BoxGeometry(.028, .004, .004), gm); br.position.set(0, .1, -.11); W.J.head.add(br);
-    /* ربطة وكتاب */
+    /* مثل أستاذ بصمة بالتطبيق: لحية كاملة سودة، شوارب، بدلة كحلية، قميص أبيض، ربطة ذهبية، دبوس وأزرار ذهبية */
+    const bm = new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: .9 });
+    const brd = new THREE.Mesh(new THREE.SphereGeometry(.105, 18, 12, 0, Math.PI * 2, Math.PI * .45, Math.PI * .45), bm); brd.scale.set(1, 1.05, .95); brd.position.set(0, .07, -.012); W.J.head.add(brd);
+    const ms = new THREE.Mesh(new THREE.BoxGeometry(.07, .014, .02), bm); ms.position.set(0, .045, -.1); W.J.head.add(ms);
+    const hr = new THREE.Mesh(new THREE.SphereGeometry(.112, 18, 10, 0, Math.PI * 2, 0, Math.PI * .42), bm); hr.position.set(0, .1, .006); W.J.head.add(hr);
+    const gold = new THREE.MeshStandardMaterial({ color: 0xe8b931, roughness: .3, metalness: .7 });
     const sh = new THREE.Mesh(new THREE.BoxGeometry(.09, .2, .01), new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: .6 })); sh.position.set(0, .21, -.118); W.J.spine.add(sh);
-    const tie = new THREE.Mesh(new THREE.BoxGeometry(.035, .2, .012), new THREE.MeshStandardMaterial({ color: 0xb8860b, roughness: .5 })); tie.position.set(0, .2, -.125); W.J.spine.add(tie);
-    const book = new THREE.Mesh(new THREE.BoxGeometry(.03, .24, .17), new THREE.MeshStandardMaterial({ color: 0x8a2f2a, roughness: .6 })); book.position.set(.02, -.1, -.02); W.J.hdL.add(book);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(.034, .2, .012), new THREE.MeshStandardMaterial({ color: 0xe0a81e, roughness: .45, metalness: .2 })); tie.position.set(0, .2, -.126); W.J.spine.add(tie);
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .006, 14), gold); pin.rotation.x = Math.PI / 2; pin.position.set(-.075, .26, -.122); W.J.spine.add(pin);
+    [.12, .05].forEach(y => { const bt = new THREE.Mesh(new THREE.SphereGeometry(.009, 8, 6), gold); bt.position.set(0, y, -.124); W.J.spine.add(bt); });
     W.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const D = this.D, zf = -D / 2 + 2.15, aisle = .35;
     W.root.position.set(-1.5, 0, zf); this.scene.add(W.root);
     /* المسار: كل محطة [x, z, ثواني الوقفة, شنو يسوي, وين يباوع] */
     const path = [[-2.6, zf, 3, "talk", "class"], [-.8, -D / 2 + .85, 4, "point", "board"], [1.3, zf, 3, "talk", "class"], [aisle, zf, 0], [aisle, D / 2 - 2.2, 2.5, "look", "side"], [aisle, zf - .2, 0], [-1.6, zf, 2.5, "talk", "class"]];
-    const tag = document.createElement("div"); tag.className = "cls3tag tch"; tag.textContent = "أستاذ بصمة"; this.tags.appendChild(tag);
-    this.T = { W, path, i: 0, wait: 2, yaw: Math.PI, mv: 0, act: "talk", look: "class", tag, walkT: 0 };
+    this.T = { W, path, i: 0, wait: 2, yaw: Math.PI, mv: 0, act: "talk", look: "class", walkT: 0 };
   }
   teacherStep(dt, t) {
     const T = this.T; if (!T) return; const W = T.W, R = W.root, P = T.path[T.i];
@@ -207,13 +208,8 @@ class Room {
       else if (T.act === "talk") { const g = Math.sin(t * 2.1), g2 = Math.sin(t * 1.3 + 1); A.sh[1] = -.55 - g * .25; A.el[1] = -.9 + g2 * .25; A.shz[1] = .12; A.hd = .02 + Math.sin(t * .7) * .06; }
       else if (T.act === "look") { A.hd = .25; }
     }
-    A.sh[0] = -.45; A.el[0] = -1.2; B.sh[0] = -.45; B.el[0] = -1.2;   // الكتاب بإيده اليسرى
     applyPose(W, A, B, T.mv);
     W.J.head.rotation.y = !moving && T.act === "look" ? Math.sin(t * .8) * .7 : !moving && T.act === "talk" ? Math.sin(t * .5) * .35 : 0;
-    /* اسم الأستاذ فوك راسه */
-    const v = new THREE.Vector3(); R.updateMatrixWorld(true); W.J.head.getWorldPosition(v); v.y += .34; const d2 = v.distanceTo(this.cam.position); v.project(this.cam);
-    const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; T.tag.style.display = vis ? "" : "none";
-    if (vis) { T.tag.style.transform = `translate(${((v.x + 1) / 2 * this.W).toFixed(1)}px,${((1 - v.y) / 2 * this.H).toFixed(1)}px) translate(-50%,-100%) scale(${clamp(3.2 / d2, .6, 1.2).toFixed(3)})`; T.tag.style.zIndex = String(1000 - Math.round(d2 * 10)); }
   }
   pick(x, y) {
     const r = this.c.getBoundingClientRect(), v = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); this.ray.setFromCamera(v, this.cam);
