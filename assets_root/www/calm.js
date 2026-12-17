@@ -194,7 +194,7 @@ function navHome(){
 }
 function init(){
   cfpBuild(); ctBuild(); pfBuild(); navIcons(); navHome();
-  const ol=$("blist"); if(ol){ new MutationObserver(podium).observe(ol,{childList:true}); podium(); }
+  /* v387: بدون منصة — ترتيب عادي، والأول والثاني والثالث بإطار ذهبي وفضي وبرونزي */
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 })();

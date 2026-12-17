@@ -487,3 +487,18 @@ html[data-mode=light] #cpf .cp-hd{box-shadow:0 12px 30px -20px rgba(0,0,0,.25)}
 #cpf .cp-hd>small#cpT{margin-top:10px}
 #cpf .cp-id{margin-top:4px}
 #cpf .cp-g:first-of-type,#cpf .cp-staff+.cp-g{margin-top:22px}
+
+/* v387: ترتيب عادي ١-٢٠، والأوائل بإطارات */
+html.calm .cpod{display:none!important}
+html.calm #blist>li.t1,html.calm #blist>li.t2,html.calm #blist>li.t3{border-radius:16px!important;padding-left:10px!important;padding-right:10px!important;margin:6px 0!important;border-bottom:0!important}
+html.calm #blist>li.t1{border:1.5px solid #F5C542!important;background:linear-gradient(90deg,rgba(245,197,66,.16),rgba(245,197,66,.04))!important;box-shadow:0 0 18px -6px rgba(245,197,66,.55)}
+html.calm #blist>li.t2{border:1.5px solid #C9D3DC!important;background:linear-gradient(90deg,rgba(201,211,220,.13),rgba(201,211,220,.03))!important}
+html.calm #blist>li.t3{border:1.5px solid #CD8A4E!important;background:linear-gradient(90deg,rgba(205,138,78,.14),rgba(205,138,78,.03))!important}
+html.calm #blist>li.t1 .rk{background:#F5C542!important;color:#2a1d00!important}
+html.calm #blist>li.t2 .rk{background:#C9D3DC!important;color:#1f2a33!important}
+html.calm #blist>li.t3 .rk{background:#CD8A4E!important;color:#fff!important}
+html.calm #blist>li.t1 .fav{box-shadow:0 0 0 2px #F5C542!important}
+html.calm #blist>li.t2 .fav{box-shadow:0 0 0 2px #C9D3DC!important}
+html.calm #blist>li.t3 .fav{box-shadow:0 0 0 2px #CD8A4E!important}
+html.calm #vLead .lt{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important}html.calm #vLead .lt::-webkit-scrollbar{display:none}
+html.calm #vLead .lt button{padding:0 12px!important;font-size:13.5px!important}
