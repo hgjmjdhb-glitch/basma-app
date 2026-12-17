@@ -398,6 +398,14 @@ body.focusing .dial{width:min(84vw,340px);height:min(84vw,340px)}
 .bigav{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--ac);color:var(--onac);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 0 4px var(--card),0 0 0 6px color-mix(in srgb,var(--ac) 45%,transparent)}
 .bigav .ic{width:46px;height:46px;vertical-align:0}
 .pname{font-family:var(--fd);font-size:22px;font-weight:600;letter-spacing:-.3px}
+.stc{border:1px solid color-mix(in srgb,var(--ac) 35%,var(--hair))!important}.stc h3{display:flex;align-items:center;gap:6px}
+.stc-b{display:flex;gap:8px;margin-top:10px}.stc-b .btn{flex:1;margin:0}
+.stc-o{display:flex;flex-direction:column;gap:6px;margin-top:10px}.stc-o .frR{width:100%;border:0;background:var(--card2);border-radius:14px;padding:8px 10px;color:var(--tx);font:inherit;text-align:right;display:flex;align-items:center;gap:10px}
+.stc-g{display:flex;flex-direction:column;gap:10px}.stc-hs{display:flex;flex-wrap:wrap;gap:6px}
+.stc-hs button{height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--hair);background:var(--card2);color:var(--tx);font:600 13px var(--fd)}
+.stc-hs button.on{background:var(--ac);color:var(--onac);border-color:transparent}
+.stc-in{height:44px;border-radius:12px;border:1px solid var(--hair);background:var(--bg);color:var(--tx);font:inherit;font-size:16px;padding:0 12px}
+.stc-del{display:block;margin:14px auto 0;color:#E5534B!important}
 .ptitle{color:var(--ac);font-size:14px;font-weight:500;margin:2px 0 12px}
 .pfid{direction:ltr;color:var(--mut);font-size:13px;margin-bottom:2px;font-variant-numeric:tabular-nums}
 .pfl{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;margin-top:8px}
@@ -1761,7 +1769,7 @@ document.addEventListener('DOMContentLoaded',function(){ setP(30); }); addEventL
 </div></div>
 <div id="exOv" class="hide"><button id="exFsX" type="button" aria-label="خروج من ملء الشاشة">✕</button><div class="exh"><button id="exBack" aria-label="رجوع">➜</button><b id="exT">الاختبارات</b><button id="exRe" class="hide" aria-label="تحديث">⟳</button><a id="exExt" class="hide" target="_blank" rel="noopener" aria-label="فتح بالمتصفح">↗</a><button id="exFs" class="hide" type="button" aria-label="ملء الشاشة وبالعرض"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><span id="exTm" class="hide" aria-live="off"></span></div><div id="exBody"></div><div id="exView" class="hide"><div id="exLoad" class="hint">جاري فتح الاختبار…</div><video id="exVd" class="hide" controls playsinline preload="metadata" controlslist="nodownload"></video><iframe id="exFr" allow="fullscreen; clipboard-write; autoplay; picture-in-picture; encrypted-media" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="urX" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset=".45" stop-color="#E8B84A"/><stop offset="1" stop-color="#B9821C"/></linearGradient><linearGradient id="urS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--r1)"/><stop offset=".5" style="stop-color:var(--r2)"/><stop offset="1" style="stop-color:var(--r3)"/></linearGradient><linearGradient id="urY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#F0A020"/></linearGradient><linearGradient id="urL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8CF6A"/><stop offset="1" stop-color="#E39A26"/></linearGradient></defs></svg>
-<div id="setPg" class="hide"><div class="sph"><button id="setBack" type="button" aria-label="رجوع">➜</button><b>الإعدادات</b></div><div class="sgl">التخصيص</div><div class="sgrp"><button class="srow " type="button" data-set="setApp"><span class="bi" style="background:linear-gradient(135deg,#FF9F0A,#FF375F)"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.8 1.5-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></svg></span><b>المظهر والثيمات<small>١٠ ثيمات مرسومة ومتحركة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setSnd"><span class="bi" style="background:linear-gradient(135deg,#FF375F,#BF5AF2)"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><b>الأصوات<small>أصوات الدراسة ونغمة التنبيه</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الدراسة</div><div class="sgrp"><button class="srow " type="button" data-set="setStudy"><span class="bi" style="background:linear-gradient(135deg,#30D158,#00A86B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>الدراسة<small>الهدف اليومي وإبقاء الشاشة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setNotif"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#FF9F0A)"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 14 6 8zM10 19.5a2 2 0 0 0 4 0"/></svg></span><b>التنبيهات والإشعارات<small>الإشعارات والاهتزاز</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الحساب</div><div class="sgrp"><button class="srow " type="button" data-set="setName"><span class="bi" style="background:linear-gradient(135deg,#0A84FF,#5E5CE6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>تعديل الاسم والأفتار<small>اسمك الظاهر بالمتصدرين</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="privacy"><span class="bi" style="background:linear-gradient(135deg,#8E8E93,#636366)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><b>سياسة الخصوصية<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="out"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#D70015)"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span><b>تبديل الحساب<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="delacc"><span class="bi" style="background:linear-gradient(135deg,#8E1B1B,#D70015)"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><b>حذف الحساب نهائياً<small>يمسح حسابك وكل بياناتك</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="hint" id="setVer" style="text-align:center;margin-top:10px">بصمة · الإصدار 345</div></div>
+<div id="setPg" class="hide"><div class="sph"><button id="setBack" type="button" aria-label="رجوع">➜</button><b>الإعدادات</b></div><div class="sgl">التخصيص</div><div class="sgrp"><button class="srow " type="button" data-set="setApp"><span class="bi" style="background:linear-gradient(135deg,#FF9F0A,#FF375F)"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.8 1.5-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></svg></span><b>المظهر والثيمات<small>١٠ ثيمات مرسومة ومتحركة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setSnd"><span class="bi" style="background:linear-gradient(135deg,#FF375F,#BF5AF2)"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><b>الأصوات<small>أصوات الدراسة ونغمة التنبيه</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الدراسة</div><div class="sgrp"><button class="srow " type="button" data-set="setStudy"><span class="bi" style="background:linear-gradient(135deg,#30D158,#00A86B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>الدراسة<small>الهدف اليومي وإبقاء الشاشة</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="setNotif"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#FF9F0A)"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 14 6 8zM10 19.5a2 2 0 0 0 4 0"/></svg></span><b>التنبيهات والإشعارات<small>الإشعارات والاهتزاز</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sgl">الحساب</div><div class="sgrp"><button class="srow " type="button" data-set="setName"><span class="bi" style="background:linear-gradient(135deg,#0A84FF,#5E5CE6)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>تعديل الاسم والأفتار<small>اسمك الظاهر بالمتصدرين</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow " type="button" data-set="privacy"><span class="bi" style="background:linear-gradient(135deg,#8E8E93,#636366)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><b>سياسة الخصوصية<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="out"><span class="bi" style="background:linear-gradient(135deg,#FF453A,#D70015)"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span><b>تبديل الحساب<small></small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="srow red" type="button" data-set="delacc"><span class="bi" style="background:linear-gradient(135deg,#8E1B1B,#D70015)"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><b>حذف الحساب نهائياً<small>يمسح حسابك وكل بياناتك</small></b><svg class="ar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="hint" id="setVer" style="text-align:center;margin-top:10px">بصمة · الإصدار 346</div></div>
 <div id="bkPg" class="hide"><div class="bkh"><button id="bkBack" type="button" aria-label="رجوع">➜</button><b id="bkT"></b></div><div id="bkC"></div></div>
 <div id="pnAsk" class="ov hide"><div class="ob" style="max-width:360px;text-align:center"><img src="nt/nb-general.jpg" alt="" style="width:100%;border-radius:14px;margin-bottom:12px"><h3>🔔 فعّل الإشعارات</h3><div class="hint" style="margin:6px 0 14px;line-height:1.8">حتى يوصلك خبر أول ما تنزل دروس واختبارات جديدة، وتذكير إذا نسيت تدرس، حتى لو التطبيق مسكّر.</div><button class="btn" id="pnAskYes" type="button">فعّل الإشعارات</button><button class="btn alt" id="pnAskNo" type="button">بعدين</button></div></div>
 <div id="gameOv" class="ov hide bgOv"><div class="bgSheet">
@@ -1991,7 +1999,7 @@ document.addEventListener('DOMContentLoaded',function(){ setP(30); }); addEventL
         <label class="tg"><span>اهتزاز عند اللمس<small>اهتزاز خفيف مع كل ضغطة (أندرويد)</small></span><input type="checkbox" id="tgVibT"><i></i></label>
         <label class="tg"><span>اهتزاز المنبه<small>لما تخلص الجلسة</small></span><input type="checkbox" id="tgVibA"><i></i></label>
       </details>
-      <div class="hint" id="appVer">بصمة · الإصدار 345</div>
+      <div class="hint" id="appVer">بصمة · الإصدار 346</div>
       <div class="hint">أوقات الدراسة والاستراحة ثابتة حتى تكون المنافسة عادلة.<br>إعدادات المظهر تنحفظ على هذا الجهاز فقط.</div>
 
       <button class="wide" id="out"><svg class="ic sm"><use href="#i-swap"/></svg> تبديل الحساب</button>
@@ -2229,6 +2237,7 @@ function loadMine(d){
 }
 async function enter(u){
   user = u; $("login").classList.add("hide"); $("main").classList.remove("hide"); $("wn").textContent = u.name;
+  try { const bk=await getDoc(doc(db,"blk",u.id)); if (bk.exists() && (bk.data()||{}).by) { user=null; alert("هذا الحساب انحذف من إدارة بصمة وما يگدر يدخل."); try{ await signOut(auth); }catch(e){} location.reload(); return; } } catch(e){}
   try {
     const r=doc(db,"board",u.id), s=await getDoc(r);
     if (s.exists()) {
@@ -2625,7 +2634,7 @@ async function flushPend(){
 /* v283: تعويض دقايق من الأدمن (grant/{uid}) — ينضاف مرة وحدة وتنمسح الوثيقة بنفس المعاملة */
 async function claimGrant(){ if (!db || !user) return;
   try { const g = await getDoc(doc(db,"grant",user.id)); if (!g.exists()) return; const d=g.data(), m=+d.m||0; if (!(m>0)) return;
-    await addSession(Math.min(200,m)/25, true, { grant:1, subj: (typeof d.subj==="string"&&d.subj.trim()) ? d.subj.trim().slice(0,30) : "تعويض" });
+    await addSession(Math.min(1440,m)/25, true, { grant:1, subj: (typeof d.subj==="string"&&d.subj.trim()) ? d.subj.trim().slice(0,30) : "تعويض" });
   } catch(e){} }
 window.addEventListener("online", () => { toast("رجع الإنترنت"); flushPend(); });
 let grAt=0; document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now()-grAt>5*60*1000) { grAt=Date.now(); setTimeout(claimGrant, 5000); } });
@@ -3723,6 +3732,48 @@ function frRender(){
 }
 function svgSm(n){ const s=document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("class","ic sm"); s.innerHTML='<use href="#i-'+n+'"/>'; return s; }
 
+/* v346: أدوات الحساب الرسمي على ملف أي طالب: أصدقاؤه، إضافة ساعات، حذف الحساب نهائياً */
+function staffCard(r){
+  const c=mkCard(); c.classList.add("stc");
+  const h=qaEl("h3",null,"أدوات الحساب الرسمي"); h.insertAdjacentHTML("afterbegin",VB); c.appendChild(h);
+  const row=qaEl("div","stc-b");
+  const bF=qaEl("button","btn alt","👥 أصدقاؤه"), bH=qaEl("button","btn alt","⏱️ أضف ساعات"); row.append(bF,bH); c.appendChild(row);
+  const out=qaEl("div","stc-o"); c.appendChild(out);
+  bF.onclick=async()=>{ out.textContent="جاري التحميل…";
+    try{ const sn=await getDocs(query(collection(db,"friendships"), where("m","array-contains",r.id), limit(200)));
+      out.textContent=""; if(sn.empty){ out.appendChild(qaEl("div","hint","ما عنده أصدقاء")); return; }
+      out.appendChild(qaEl("div","hint","عنده "+sn.size+" صديق"));
+      sn.forEach(d=>{ const x=d.data()||{}, o=(x.m||[]).find(i=>i!==r.id); if(!o) return; const rr=M.get(o);
+        const b=qaEl("button","frR"); b.type="button"; const a=qaEl("span","fav"); setAv(a,rr&&rr.av,o);
+        const nm=qaEl("div","frNm"); const nb=qaEl("b",null,(rr&&rr.name)||(x.n&&x.n[o])||"طالب"); addVB(nb,o); nm.append(nb, qaEl("small",null,x.t?("أصدقاء من "+new Date(x.t).toLocaleDateString("ar-IQ")):""));
+        b.append(a,nm); b.onclick=()=>openProfile(o); out.appendChild(b); });
+    }catch(e){ out.textContent="ما گدرت أجيب أصدقاءه: "+(e.code||e.message||""); } };
+  bH.onclick=()=>{ out.textContent="";
+    const f=qaEl("div","stc-g"); f.appendChild(qaEl("div","hint","كم ساعة تضيف لـ «"+(r.name||"الطالب")+"»؟ تنضاف أول ما يفتح التطبيق."));
+    const sel=document.createElement("div"); sel.className="stc-hs"; let hv=1;
+    [0.5,1,2,3,5,8,12,24].forEach(v=>{ const b=qaEl("button",v===1?"on":"",v<1?"نص ساعة":v+" س"); b.type="button"; b.onclick=()=>{ hv=v; sel.querySelectorAll("button").forEach(q=>q.classList.toggle("on",q===b)); }; sel.appendChild(b); });
+    const sj=document.createElement("input"); sj.placeholder="المادة (اختياري)"; sj.maxLength=30; sj.className="stc-in";
+    const go=qaEl("button","btn","أضف الساعات");
+    go.onclick=async()=>{ go.disabled=true; try{
+        let cur=0; try{ const g=await getDoc(doc(db,"grant",r.id)); if(g.exists()) cur=+g.data().m||0; }catch(e){}
+        const m=Math.min(1440, Math.round(cur+hv*60)); const v=sj.value.trim();
+        await setDoc(doc(db,"grant",r.id), Object.assign({m,t:Date.now(),by:user.id,note:"من بصمة"}, v?{subj:v.slice(0,30)}:{}));
+        out.textContent=""; out.appendChild(qaEl("div","hint","✅ انضافت. صار ينتظره "+fmtHM(m)+" تنضاف أول ما يفتح التطبيق."));
+      }catch(e){ go.disabled=false; toast("ما انضافت: "+(e.code||e.message||"")); } };
+    f.append(sel,sj,go); out.appendChild(f); };
+  if (!isVer(r.id)) { const del=qaEl("button","link stc-del","🗑️ حذف الحساب نهائياً");
+    del.onclick=()=>appConfirm("تحذف حساب «"+(r.name||"الطالب")+"» نهائياً؟ تنمسح دراسته وأصدقاؤه وما يگدر يدخل بيه مرة ثانية.","احذف نهائياً",async()=>{
+      try{ await setDoc(doc(db,"blk",r.id),{t:Date.now(),by:user.id,n:String(r.name||"").slice(0,30)});
+        const jobs=[deleteDoc(doc(db,"board",r.id)), deleteDoc(doc(db,"grant",r.id)).catch(()=>{})];
+        if (r.fid) jobs.push(deleteDoc(doc(db,"friend_ids",String(r.fid))).catch(()=>{}));
+        jobs.push(getDocs(query(collection(db,"friendships"), where("m","array-contains",r.id), limit(200))).then(sn=>Promise.all(sn.docs.map(d=>deleteDoc(d.ref).catch(()=>{})))).catch(()=>{}));
+        await Promise.all(jobs); M.delete(r.id); rows=[...M.values()]; try{ renderBoard(); }catch(e){}
+        toast("🗑️ انحذف الحساب نهائياً"); showView("lead");
+      }catch(e){ toast("ما انحذف: "+(e.code||e.message||"")); } });
+    c.appendChild(del); }
+  return c;
+}
+window.bsmOpenPf=(id)=>openProfile(id);
 // ----- الملف الشخصي لأي طالب -----
 function openProfile(id, row){
   if (!db || !user || !id) return;
@@ -3770,6 +3821,7 @@ function renderPf(r, notFound){
     const b=qaEl("button","btn","إضافة صديق"); b.onclick=async()=>{ b.disabled=true; await frRequest(r.id, r.name); renderPf(M.get(r.id)); }; act.appendChild(b);
   }
   h.appendChild(act); B.appendChild(h);
+  if (window.bsmMeVer() && r.id!==user.id) B.appendChild(staffCard(r));
 
   // الأرقام
   const k=qaEl("div","kpis");
