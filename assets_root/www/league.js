@@ -69,6 +69,8 @@
 
   /* ---------- كارت بالرئيسية ---------- */
   async function homeSync(){
+    /* v395: الدوري بس بتبويب المتصدرين، مو بالرئيسية */
+    { const e = $("hmLg"); if (e) e.remove(); return; }
     const top = $("hmLiveTop"); if (!top) return;
     const L = await load(false); let el = $("hmLg");
     const ph = phase(L);
