@@ -100,6 +100,7 @@ window.ctSync=ctSync;
 /* ---------- ملفي الجديد ---------- */
 const PR=[
  ["set","M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4","الإعدادات","الثيمات، الأصوات، الهدف والإشعارات"],
+ ["lq","M8 2h8l-2 6h-4zM12 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z","ألقابي","…"],
  ["av","M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6","غيّر اسمك وأفتارك",""],
  ["fr","M16 19c0-2.5-2-4-4-4s-4 1.5-4 4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 18c0-1.8-1-3-2.5-3.5M17 6.5a2.5 2.5 0 0 1 0 5","أصدقائي",""],
  ["ach","M8 3l4 6 4-6M12 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10z","إنجازاتي",""],
@@ -119,7 +120,7 @@ function pfBuild(){
   { const lc=$("lqCard"); const st=w.querySelector(".cp-st"); if(lc&&st) st.after(lc); }
   $("cpGear").onclick=()=>{ const g=$("setGear"); if(g) g.click(); };
   const go=x=>{ try{ window.showView&&window.showView(x); }catch(e){} };
-  const A={ set:()=>{ const g=$("setGear"); if(g) g.click(); }, av:()=>edOpen(), fr:()=>go("fr"), ach:()=>go("ach"), stats:()=>go("stats"), pal:()=>window.palOpen&&window.palOpen(), city:()=>{ const b=$("iqGo"); if(b) b.click(); } };
+  const A={ set:()=>{ const g=$("setGear"); if(g) g.click(); }, av:()=>edOpen(), fr:()=>go("fr"), ach:()=>go("ach"), stats:()=>go("stats"), pal:()=>window.palOpen&&window.palOpen(), city:()=>{ const b=$("iqGo"); if(b) b.click(); }, lq:()=>window.lqOpen&&window.lqOpen() };
   w.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{ const f=A[b.dataset.cp]; if(f) f(); });
   $("cpAvB").onclick=()=>edOpen();
 }
@@ -144,8 +145,8 @@ setInterval(()=>{ const d=$("cpEd"); if(d&&!d.classList.contains("hide")&&$("pav
 function pfSync(){
   if(!$("cpf")) return; const v=$("vProf"); if(v&&v.classList.contains("hide")) return;
   const pav=$("pav"); if(pav&&$("cpAv").dataset.h!==pav.innerHTML){ $("cpAv").dataset.h=pav.innerHTML; $("cpAv").innerHTML=pav.innerHTML; }
-  $("cpN").textContent=($("pname")&&$("pname").textContent)||""; try{ const D=window.clsData&&window.clsData(); const me=D&&D.L.find(x=>x.me); if(window.bsmMeVer&&window.bsmMeVer()) $("cpN").insertAdjacentHTML("beforeend",window.bsmVB); }catch(e){} try{ const ch=window.lqMineChip&&window.lqMineChip(); if(ch){ $("cpN").insertAdjacentHTML("beforeend",ch); } }catch(e){}
-  $("cpT").textContent=($("ptitle")&&$("ptitle").textContent)||"";
+  { const e=document.createElement("b"); e.textContent=($("pname")&&$("pname").textContent)||""; let h=e.innerHTML; try{ if(window.bsmMeVer&&window.bsmMeVer()) h+=window.bsmVB; }catch(x){} try{ h+=(window.lqMineChip&&window.lqMineChip())||""; }catch(x){} const N=$("cpN"); if(N.dataset.h!==h){ N.dataset.h=h; N.innerHTML=h; } }
+  $("cpT").textContent=($("ptitle")&&$("ptitle").textContent)||""; try{ const ls=document.querySelector('[data-cp="lq"] small'); const tx=window.lqMineName?window.lqMineName():""; if(ls&&ls.textContent!==tx) ls.textContent=tx; }catch(e){}
   const xb=$("xpbar"); $("cpX").style.width=(xb&&xb.style.width)||"0%"; $("cpXt").textContent=($("xptxt")&&$("xptxt").textContent)||"";
   const D=window.calmData&&window.calmData(); if(!D) return;
   $("cpH").textContent=Math.floor(D.total*25/60); $("cpS").textContent=D.streak; $("cpP").textContent=D.pts;

@@ -52,13 +52,14 @@
   /* شارة اللقب جنب الاسم */
   const chip = (t, g) => '<span class="lqChip t'+t[6]+'">'+med(t[6], 13)+'<span>'+esc(nm(t, g))+'</span></span>';
 
-  function data(){ const d = window.lqData && window.lqData(); if (!d) return null; return { best: d.best||0, hrs: (d.total||0)*25/60, fr: d.fr||0, frOk: !!d.frOk, uid: d.uid, gd: d.gd||"" }; }
+  function data(){ const d = window.lqData && window.lqData(); if (!d) return null; const fk = "basma_lqf_" + (d.uid||"");
+    let f = d.fr||0; if (d.frOk) ls(fk, String(f)); else f = Math.max(f, +(ls(fk)||0) || 0);
+    return { best: d.best||0, hrs: (d.total||0)*25/60, fr: f, uid: d.uid, gd: d.gd||"" }; }
   const okFor = (t, d) => d.best >= t[3] && d.hrs >= t[4] && d.fr >= t[5];
   /* اللقب اللي ينفتح يبقى مفتوح (حتى لو حذف صديق) */
   function unlocked(d){
     const k = "basma_lqu_" + (d.uid||""), saved = +(ls(k)||0) || 0; let hi = 0;
     LQ.forEach((t, i) => { if (okFor(t, d)) hi = i; });
-    if (!d.frOk) hi = saved; /* قبل ما تتحمل قائمة الأصدقاء ما نغيّر شي */
     const top = Math.max(saved, hi); if (top > saved) ls(k, String(top)); return top;
   }
   const hidden = () => (window.UI || {}).lq === "-";
@@ -66,12 +67,14 @@
 
   /* للملف مالتي */
   window.lqMine = function(){ const d = data(); if (!d) return null; const t = LQ[chosen(d)]; return t ? nm(t, d.gd) : null; };
-  window.lqMineChip = function(){ const d = data(); if (!d || hidden()) return ""; const i = chosen(d); return i > 0 ? chip(LQ[i], d.gd) : ""; };
+  let tAt = 0;
+  window.lqMineChip = function(){ const d = data(); if (!d) return ""; if (Date.now() - tAt > 3000) { tAt = Date.now(); tick(d); } if (hidden()) return ""; return chip(LQ[chosen(d)], d.gd); };
+  window.lqMineName = function(){ const d = data(); if (!d) return ""; return hidden() ? "مخفي" : nm(LQ[chosen(d)], d.gd); };
   /* لغيري: نتأكد من الأيام والساعات من بياناته العامة */
   function other(r){ if (!r || !r.lq || r.lq === "-") return null; const t = LQ[idx(r.lq)]; if (!t) return null;
     const best = Math.max(r.best||0, r.streak||0), hrs = (r.total||0)*25/60; return (best >= t[3] && hrs >= t[4]) ? t : null; }
   window.lqOf = function(r){ const t = other(r); return t ? nm(t, r.gd) : null; };
-  window.lqChipOf = function(r, me){ if (me) return window.lqMineChip(); const t = other(r); return t && t[0] !== "new" ? chip(t, r.gd) : ""; };
+  window.lqChipOf = function(r, me){ if (me) return window.lqMineChip(); const t = other(r); return t ? chip(t, r.gd) : ""; };
   /* يضيف الشارة لعنصر اسم */
   window.lqAddChip = function(el, r, me){ if (!el || el.querySelector(".lqChip")) return; const h = window.lqChipOf(r, me); if (h) el.insertAdjacentHTML("beforeend", h); };
 
@@ -91,34 +94,31 @@
       return '<div class="lqN'+(ok?" ok":"")+'"><svg class="ic sm"><use href="#i-'+ic+'"/></svg><span>'+(ok?n:Math.min(v,n)+" من "+n)+' '+l+'</span><i><b style="width'+':'+pc.toFixed(0)+'%"></b></i></div>'; }).join("") + '</div>';
   }
 
-  /* الكارت بالملف */
-  window.lqRender = function(){
-    const box = document.getElementById("lqCard"); const d = data(); if (!box || !d) return;
-    tick(d);
-    const top = unlocked(d), cur = chosen(d), nx = LQ[top + 1], t = LQ[cur];
-    box.innerHTML = '<div class="lqHead">'+med(t[6], 34)+'<div><small>لقبك'+(hidden()?' (مخفي)':' · يطلع جنب اسمك')+'</small><b class="lqT'+t[6]+'">'+esc(nm(t, d.gd))+'</b></div><button type="button" class="lqAll">كل الألقاب<em>'+(top+1)+'/'+LQ.length+'</em></button></div>' +
-      (nx ? '<div class="lqNext"><small>اللقب الجاي: <b>'+esc(nm(nx, d.gd))+'</b> · '+TIER[nx[6]][1]+'</small>'+need(nx, d)+'</div>' : '<div class="lqNext"><small>وصلت أعلى لقب بالتطبيق 👑</small></div>');
-    box.querySelector(".lqAll").onclick = open;
-  };
+  window.lqRender = function(){ const d = data(); if (d) tick(d); };
 
+  let tab = -1;
   function open(){
-    const d = data(); if (!d) return; const top = unlocked(d), cur = chosen(d), hid = hidden();
+    const d = data(); if (!d) return; tick(d); const top = unlocked(d), cur = chosen(d), hid = hidden(), nx = LQ[top + 1];
+    if (tab < 0) tab = LQ[cur][6];
     let o = document.getElementById("lqOv"); if (!o) { o = document.createElement("div"); o.id = "lqOv"; o.className = "lqOv"; document.body.appendChild(o); }
-    let html = '<div class="lqSh" role="dialog" aria-label="الألقاب"><div class="lqShT"><b>الألقاب <em>'+(top+1)+' من '+LQ.length+'</em></b><button type="button" class="lqX" aria-label="سد">✕</button></div>' +
-      '<p class="lqHint">كل لقب يحتاج ثلاث شغلات سوا: أعلى سلسلة أيام وصلتها، ساعات دراستك الكلية، وعدد أصدقائك. من تكمّلها ينفتح اللقب، وتگدر تختاره حتى يطلع <b>جنب اسمك</b> بالمتصدرين وبملفك.</p>' +
-      '<label class="lqHide"><input type="checkbox" id="lqHideCb"'+(hid?' checked':'')+'> لا تطلّع لقب جنب اسمي</label><div class="lqList">';
-    let lastTier = -1;
-    LQ.forEach((t, i) => { const op = i <= top, on = i === cur && !hid;
-      if (t[6] !== lastTier) { lastTier = t[6]; html += '<div class="lqTier" style="--tc:'+TIER[t[6]][0]+'">'+TIER[t[6]][1]+'</div>'; }
-      html += '<div class="lqRow'+(op?" op":"")+(on?" on":"")+'">'+med(t[6], 30)+'<div class="lqRb"><b class="lqT'+t[6]+'">'+esc(nm(t, d.gd))+'</b>'+(op?'':need(t, d))+'</div>'+
+    const req = t => '<span class="lqReq"><svg class="ic sm"><use href="#i-flame"/></svg>'+t[3]+' يوم</span><span class="lqReq"><svg class="ic sm"><use href="#i-clock"/></svg>'+t[4]+' ساعة</span><span class="lqReq"><svg class="ic sm"><use href="#i-users"/></svg>'+t[5]+' صديق</span>';
+    let html = '<div class="lqSh" role="dialog" aria-label="ألقابي"><div class="lqShT"><b>ألقابي</b><button type="button" class="lqX" aria-label="سد">✕</button></div><div class="lqBody">' +
+      '<div class="lqNow"><small>لقبك اللي يطلع جنب اسمك</small><div class="lqNowC">'+(hid ? '<span class="lqOff">مخفي</span>' : chip(LQ[cur], d.gd))+'</div>' +
+      '<label class="lqHide"><input type="checkbox" id="lqHideCb"'+(hid?' checked':'')+'> لا تطلّع لقب جنب اسمي</label></div>' +
+      (nx ? '<div class="lqNext"><small>اللقب الجاي</small><div class="lqNowC">'+chip(nx, d.gd)+'</div>'+need(nx, d)+'</div>' : '<div class="lqNext"><small>وصلت أعلى لقب بالتطبيق 👑</small></div>') +
+      '<div class="lqTabs">'+TIER.map((x, i) => { const n = LQ.filter(t => t[6] === i).length, g = LQ.filter((t, j) => t[6] === i && j <= top).length;
+        return '<button type="button" class="lqTab'+(i===tab?" on":"")+'" data-t="'+i+'" style="--tc:'+x[0]+'"><i></i>'+x[1]+'<em>'+g+'/'+n+'</em></button>'; }).join("")+'</div><div class="lqList">';
+    LQ.forEach((t, i) => { if (t[6] !== tab) return; const op = i <= top, on = i === cur && !hid;
+      html += '<div class="lqRow'+(op?" op":"")+(on?" on":"")+'">'+med(t[6], 28)+'<div class="lqRb"><b>'+esc(nm(t, d.gd))+'</b><div class="lqReqs">'+req(t)+'</div></div>'+
         (on ? '<span class="lqCur">لقبك</span>' : op ? '<button type="button" class="lqPick" data-i="'+i+'">اختاره</button>' : '<svg class="ic sm lqLock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>')+'</div>'; });
-    o.innerHTML = html + '</div></div>';
+    o.innerHTML = html + '</div></div></div>';
     o.classList.remove("hide");
-    const close = () => o.classList.add("hide"), UI = window.UI, set = (v, msg) => { if (!UI) return; UI.lq = v; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(v); if (msg) (window.toast||(()=>{}))(msg); window.lqRefresh && window.lqRefresh(); };
+    const close = () => { o.classList.add("hide"); tab = -1; }, UI = window.UI, set = (v, msg) => { if (!UI) return; UI.lq = v; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(v); if (msg) (window.toast||(()=>{}))(msg); window.lqRefresh && window.lqRefresh(); };
     o.onclick = e => { if (e.target === o) close(); };
     o.querySelector(".lqX").onclick = close;
+    o.querySelectorAll(".lqTab").forEach(b => b.onclick = () => { tab = +b.dataset.t; const sc = o.querySelector(".lqBody").scrollTop; open(); o.querySelector(".lqBody").scrollTop = sc; });
     o.querySelector("#lqHideCb").onchange = e => { set(e.target.checked ? "-" : LQ[unlocked(d)][0], e.target.checked ? "انشال اللقب من جنب اسمك" : "رجع لقبك جنب اسمك"); open(); };
-    o.querySelectorAll(".lqPick").forEach(b => b.onclick = () => { const t = LQ[+b.dataset.i]; set(t[0], "صار لقبك «"+nm(t, d.gd)+"»"); close(); });
+    o.querySelectorAll(".lqPick").forEach(b => b.onclick = () => { const t = LQ[+b.dataset.i]; set(t[0], "صار لقبك «"+nm(t, d.gd)+"»"); open(); });
   }
   window.lqOpen = open;
 })();
