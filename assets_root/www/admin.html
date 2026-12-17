@@ -186,7 +186,7 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, deleteDoc, setDoc, getDocs, getDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, deleteDoc, setDoc, getDocs, getDoc, startAfter, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 const $ = i => document.getElementById(i);
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -235,6 +235,8 @@ function peakShow(P,extra){ const R=$("peakR"); if(!P||!P.best){ R.innerHTML=ext
     '<div style="font-size:13px;color:#999;margin-top:12px">أعلى ٥ أيام:</div>'+top.map(([d,n])=>'<div style="font-size:13px">'+d+' — '+n+' طالب</div>').join("")+
     '<div style="font-size:11px;color:#777;margin-top:10px">انقرا '+(P.cnt||0)+' حدث لحد '+f(P.last)+'. دراسة الغرف ما تنحسب.</div></div>'+(extra||""); }
 getDoc(doc(db,"config","peak")).then(s=>{ if(s.exists()) peakShow(s.data()); }).catch(()=>{});
+/* عدد أحداث السجل كله (رخيص: قراءة وحدة لكل ١٠٠٠ حدث) */
+getCountFromServer(collection(db,"events")).then(c=>{ const n=c.data().count; $("peakB").insertAdjacentHTML("beforebegin",'<div style="font-size:14px;margin-bottom:8px">📊 عدد أحداث السجل كله: <b style="color:#e6b84d">'+n.toLocaleString("ar-IQ")+'</b> حدث — يحتاج تقريباً '+Math.ceil(n/5000)+' ضغطة</div>'); }).catch(()=>{});
 $("peakB").onclick = async () => { const B=$("peakB"); B.disabled=true;
   let P={best:0,bt:0,names:[],days:{},act:{},last:0,lastId:"",cnt:0};
   try{ const s0=await getDoc(doc(db,"config","peak")); if(s0.exists()) P=Object.assign(P,s0.data()); }catch(e){}
