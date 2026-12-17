@@ -349,3 +349,10 @@ html.calm .backl{background:var(--card)!important;border:0!important}
 html.calm .frHero{background:var(--card)!important;box-shadow:none!important;border:1px solid var(--hair)!important;border-radius:24px!important}
 html.calm .frHero::before,html.calm .frHero::after{display:none!important}
 html.calm .frHero .frKp>div,html.calm .frHero [class*="kp"]>div{background:var(--bg)!important;border:0!important}
+
+/* v361: يوتيوب بلونه الأحمر، والاختبارات سمائي */
+.hm-t.hm-yt .hm-ti{background:#ff0033!important;border-color:transparent!important;box-shadow:0 8px 22px -10px rgba(255,0,51,.65)}
+.hm-t.hm-yt .hm-ti svg{stroke:#fff!important;fill:none}
+.hm-t.hm-yt .hm-ti svg path{stroke:#fff!important}
+.hm-t.hm-qz .hm-ti{background:#38bdf8!important;border-color:transparent!important;box-shadow:0 8px 22px -10px rgba(56,189,248,.65)}
+.hm-t.hm-qz .hm-ti svg{stroke:#05263a!important}
