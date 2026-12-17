@@ -247,3 +247,105 @@ html.calm body .nav .in{max-width:420px}
 .rl-m q{display:block;font-size:12px;color:var(--mut);border-inline-start:2px solid var(--hair);padding-inline-start:8px;margin-top:4px}
 .rl-m q::before,.rl-m q::after{content:none}
 .rl-old{margin-top:12px}
+
+/* ===================== v353: نفس ستايل التطبيق لكل الشاشات القديمة ===================== */
+/* --- الاختبارات: الهيدر --- */
+html.calm #exOv{background:var(--bg)!important}
+html.calm .exh{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;border-bottom:1px solid var(--hair)!important;padding-inline:16px!important}
+html.calm .exh button,html.calm .exh a{width:40px!important;height:40px!important;border-radius:50%!important;background:var(--card)!important;font-size:0!important}
+html.calm #exBack::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+html.calm .exh #exRe,html.calm .exh #exExt{font-size:17px!important}
+html.calm .exh b{font-size:16px!important;font-weight:700!important}
+html.calm #exBody{padding-inline:18px!important}
+html.calm .qh-intro{padding:10px 0 6px!important}
+html.calm .qh-intro h2{font-size:28px!important;font-weight:700!important;letter-spacing:-.4px}
+html.calm .qh-intro p{font-size:14px!important}
+html.calm .qh-sec{margin:22px 0 2px!important;font-size:15px!important;font-weight:700;color:var(--tx)!important}
+
+/* --- المواد: صفوف مثل «ملفي» --- */
+html.calm .qs-grid{display:flex!important;flex-direction:column;gap:0!important;margin-top:8px}
+html.calm .qs-card{flex-direction:row!important;align-items:center!important;gap:14px!important;min-height:66px!important;padding:10px 0!important;border-radius:0!important;border:0!important;border-top:1px solid var(--hair)!important;background:transparent!important;box-shadow:none!important;animation:none!important}
+html.calm .qs-card:first-child{border-top:0!important}
+html.calm .qs-card .qs-ic{width:44px!important;height:44px!important;margin:0!important;border-radius:14px!important;background:var(--card)!important;color:var(--ac)}
+html.calm .qs-card:not(.off) .qs-ic{background:color-mix(in srgb,var(--ac) 14%,var(--card))!important}
+html.calm .qs-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.calm .qs-card b{flex:1;font-size:16px!important;font-weight:700}
+html.calm .qs-card small{font-size:12.5px!important;color:var(--mut)!important}
+html.calm .qs-card:not(.off)::after{content:"";width:18px;height:18px;flex:none;background:var(--mut);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+html.calm .qs-card.off{opacity:.45}
+
+/* --- الفصول: صفوف هادئة برقم ذهبي صغير --- */
+html.calm .qc-card,html.calm .tl-card{gap:14px!important;padding:14px 0!important;margin:0!important;border-radius:0!important;border:0!important;border-top:1px solid var(--hair)!important;background:transparent!important;box-shadow:none!important;animation:none!important}
+html.calm .qh-intro+.qc-card,html.calm .qh-intro+.tl-card{border-top:0!important}
+html.calm .qc-g{width:44px!important;height:44px!important;border-radius:14px!important;background:color-mix(in srgb,var(--ac) 14%,var(--card))!important;color:var(--ac)!important;font-size:19px!important;box-shadow:none!important}
+html.calm .tl-ic{width:44px!important;height:44px!important;border-radius:14px!important;background:color-mix(in srgb,var(--ac) 14%,var(--card))!important;font-size:20px!important}
+html.calm .qc-tx b{font-size:16px!important;font-weight:700!important;line-height:1.45}
+html.calm .qc-tx small{font-size:12.5px!important}
+html.calm .qh-pr{height:4px!important;background:var(--card2)!important;max-width:none!important}
+html.calm .qh-pr i{background:var(--ac)!important}
+html.calm .qc-go{font-size:22px!important}
+
+/* --- صفحة الفصل: بطاقة مسطّحة وزر ذهبي --- */
+html.calm .wq-seg{background:var(--card)!important;border:0!important;border-radius:99px!important;padding:4px!important}
+html.calm .wq-seg button{border-radius:99px!important}
+html.calm .wq-seg button.on{box-shadow:none!important}
+html.calm .qh-hero{background:var(--card)!important;border:1px solid var(--hair)!important;box-shadow:none!important;border-radius:24px!important}
+html.calm .qh-hero::before,html.calm .qh-hero::after{display:none!important}
+html.calm .qh-hl h3{font-size:24px!important;font-weight:700!important}
+html.calm .qh-hl p{max-width:none!important}
+html.calm .qh-mix{align-items:center!important;flex-direction:row!important;justify-content:center;gap:10px!important;height:54px;padding:0 18px!important;border-radius:99px!important;background:var(--ac)!important;color:var(--onac)!important;box-shadow:none!important}
+html.calm .qh-mix small,html.calm .qh-mix span{opacity:.75}
+html.calm .qh-grid{display:flex!important;flex-direction:column;gap:0!important}
+html.calm .qh-card{flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:4px 14px!important;min-height:0!important;padding:14px 0!important;border-radius:0!important;border:0!important;border-top:1px solid var(--hair)!important;background:transparent!important;box-shadow:none!important;animation:none!important}
+html.calm .qh-card:first-child{border-top:0!important}
+html.calm .qh-card .qh-g{width:44px;min-width:44px!important;height:44px;margin:0!important;padding:0!important;display:grid!important;place-items:center;border-radius:14px!important;background:color-mix(in srgb,var(--ac) 14%,var(--card))!important;font-size:18px!important;font-weight:700}
+html.calm .qh-card>b{flex:1;min-width:0;font-size:15.5px!important;font-weight:700}
+html.calm .qh-card>small{flex-basis:100%;padding-inline-start:58px;font-size:12.5px!important;color:var(--mut)!important;line-height:1.6}
+html.calm .qh-card .qh-ft{padding-inline-start:58px;margin-top:2px!important;padding-top:0!important}
+html.calm .exr{border-radius:0!important;border:0!important;border-top:1px solid var(--hair)!important;background:transparent!important;padding:16px 0!important;box-shadow:none!important}
+html.calm .exr em{color:var(--mut)!important}
+
+/* --- شاشة السؤال: أسود صافي بدون توهّج --- */
+html.calm #exOv.qzm{background:var(--bg)!important}
+html.calm .qm-tag{background:var(--card)!important;color:var(--mut)!important;border:0!important}
+html.calm .qm-o{background:var(--card)!important;border:1px solid var(--hair)!important;box-shadow:none!important;border-radius:18px!important}
+html.calm .qm-o b{background:var(--card2)!important;border:0!important;color:var(--mut)!important}
+html.calm .qm-o.ok{background:color-mix(in srgb,var(--ok) 12%,var(--card))!important;border-color:var(--ok)!important}
+html.calm .qm-o.bad{background:color-mix(in srgb,var(--bad) 12%,var(--card))!important;border-color:var(--bad)!important}
+html.calm .qm-o.ok b{background:var(--ok)!important;color:#fff!important}
+html.calm .qm-o.bad b{background:var(--bad)!important;color:#fff!important}
+html.calm .qm-x{border-radius:50%!important;background:var(--card)!important;border:0!important}
+html.calm .qm-sheet{background:var(--card)!important;border-top:1px solid var(--hair)!important;box-shadow:0 -10px 40px rgba(0,0,0,.45)!important;border-radius:26px 26px 0 0!important}
+html.calm .qm-next{border-radius:99px!important;box-shadow:none!important;height:54px}
+html.calm .qm-sheet.ok .qm-next{background:var(--ac)!important;color:var(--onac)!important}
+html.calm .qm-ghost{border-radius:99px!important}
+
+/* --- التراكمات --- */
+html.calm #v82box .bk-sum{background:var(--card)!important;box-shadow:none!important;border:1px solid var(--hair)!important;border-radius:24px!important}
+html.calm #v82box .bk-sum::after{display:none!important}
+html.calm #v82box .bk-kpis{gap:0!important;background:var(--bg);border-radius:18px;overflow:hidden}
+html.calm #v82box .bk-kpis div{background:transparent!important;border:0!important;border-inline-start:1px solid var(--hair)!important;border-radius:0!important;padding:12px 2px!important}
+html.calm #v82box .bk-kpis div:first-child{border-inline-start:0!important}
+html.calm #v82box .bk-kpis b{font-size:22px!important;font-weight:600!important}
+html.calm .bk-coach{background:var(--card)!important;box-shadow:none!important;border:1px solid var(--hair)!important;border-radius:22px!important}
+html.calm #v82box .card{background:transparent!important;border:0!important;border-top:1px solid var(--hair)!important;border-radius:0!important;padding-inline:0!important}
+html.calm #v82box .bk-chips{margin-inline:0!important;padding-inline:0!important}
+html.calm #v82box .bk-chips button{background:var(--card)!important;border:0!important}
+html.calm #v82box .bk-chips button.on{background:color-mix(in srgb,var(--c,var(--ac)) 18%,var(--card))!important;color:var(--tx)!important}
+html.calm #v82box .bk-in input{background:var(--card)!important;border:0!important;border-radius:99px!important;padding:0 18px!important}
+html.calm #v82box .bk-in button{border-radius:99px!important;box-shadow:none!important}
+
+/* --- الإنجازات / الإحصائيات / الأصدقاء: أيقونات مثل «ملفي» بدل المربعات الذهبية المليانة --- */
+html.calm #vAch>.card,html.calm #vStats>.card,html.calm #vFr .card{background:var(--card)!important}
+html.calm .bgrid .bd{background:var(--card)!important;box-shadow:none!important;border:1px solid var(--hair)!important;border-radius:22px!important}
+html.calm .bgrid .bd>i{background:color-mix(in srgb,var(--ac) 14%,var(--card))!important;color:var(--ac)!important;box-shadow:none!important;border-radius:14px!important}
+html.calm .bgrid .bd>i svg{color:var(--ac)!important;stroke:var(--ac)!important;fill:none!important}
+html.calm .bgrid .bd.off>i{background:var(--card2)!important;color:var(--mut)!important}
+html.calm .bgrid .bd.off>i svg{color:var(--mut)!important;stroke:var(--mut)!important}
+html.calm .bgrid .bd .okc{color:var(--ac)!important}
+html.calm .bgrid .mp>div{background:var(--ac)!important}
+html.calm .kpis .kp{background:var(--card)!important;box-shadow:none!important;border:1px solid var(--hair)!important}
+html.calm .backl{background:var(--card)!important;border:0!important}
+html.calm .frHero{background:var(--card)!important;box-shadow:none!important;border:1px solid var(--hair)!important;border-radius:24px!important}
+html.calm .frHero::before,html.calm .frHero::after{display:none!important}
+html.calm .frHero .frKp>div,html.calm .frHero [class*="kp"]>div{background:var(--bg)!important;border:0!important}
