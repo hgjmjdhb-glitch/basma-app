@@ -502,3 +502,4 @@ html.calm #blist>li.t2 .fav{box-shadow:0 0 0 2px #C9D3DC!important}
 html.calm #blist>li.t3 .fav{box-shadow:0 0 0 2px #CD8A4E!important}
 html.calm #vLead .lt{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important}html.calm #vLead .lt::-webkit-scrollbar{display:none}
 html.calm #vLead .lt button{padding:0 12px!important;font-size:13.5px!important}
+.kpis>.kp:last-child:nth-child(odd){grid-column:1/-1}
