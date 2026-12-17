@@ -18,6 +18,9 @@ import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -56,6 +59,14 @@ public class MainActivity extends AppCompatActivity {
     static final String HOST = "lucky-firefly-19aa.hgjmjdhb.workers.dev";
     static final String HOME = "https://" + HOST + "/index.html";
     private WebView web;
+    // ---- اختيار صورة من الاستوديو (input type=file) ----
+    private ValueCallback<Uri[]> fileCb;
+    private final ActivityResultLauncher<Intent> pickLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
+        if (fileCb == null) return;
+        Uri[] res = null;
+        try { res = WebChromeClient.FileChooserParams.parseResult(r.getResultCode(), r.getData()); } catch (Exception ignored) {}
+        fileCb.onReceiveValue(res); fileCb = null;
+    });
     // ---- القراءة بالصوت (الأستاذ بقسم الأدب) ----
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
@@ -160,6 +171,15 @@ public class MainActivity extends AppCompatActivity {
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest req) { runOnUiThread(() -> req.grant(req.getResources())); }
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) { try { fileCb.onReceiveValue(null); } catch (Exception ignored) {} }
+                fileCb = cb;
+                Intent i;
+                try { i = p.createIntent(); i.addCategory(Intent.CATEGORY_OPENABLE); }
+                catch (Exception e) { i = new Intent(Intent.ACTION_GET_CONTENT); i.setType("image/*"); i.addCategory(Intent.CATEGORY_OPENABLE); }
+                try { pickLauncher.launch(Intent.createChooser(i, "اختار صورة")); return true; }
+                catch (Exception e) { fileCb = null; try { cb.onReceiveValue(null); } catch (Exception ignored) {} return false; }
+            }
         });
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -348,6 +368,8 @@ public class MainActivity extends AppCompatActivity {
 
     class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
+        /** v305: يگدر يفتح الاستوديو حتى الطالب يختار صورة */
+        @JavascriptInterface public boolean hasPicker() { return true; }
         /** القسم بالصوت: يطلب إذن المايكروفون (نافذة أندرويد) ويسمع بالعربي، والنتائج ترجع لـ window.__basmaSTT */
         @JavascriptInterface public void sttListen() { runOnUiThread(MainActivity.this::sttStart); }
         @JavascriptInterface public void sttStop() { runOnUiThread(MainActivity.this::sttStop); }
