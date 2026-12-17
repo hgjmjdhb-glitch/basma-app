@@ -145,7 +145,9 @@ setInterval(()=>{ const d=$("cpEd"); if(d&&!d.classList.contains("hide")&&$("pav
 function pfSync(){
   if(!$("cpf")) return; const v=$("vProf"); if(v&&v.classList.contains("hide")) return;
   const pav=$("pav"); if(pav&&$("cpAv").dataset.h!==pav.innerHTML){ $("cpAv").dataset.h=pav.innerHTML; $("cpAv").innerHTML=pav.innerHTML; }
-  { const e=document.createElement("b"); e.textContent=($("pname")&&$("pname").textContent)||""; let h=e.innerHTML; try{ if(window.bsmMeVer&&window.bsmMeVer()) h+=window.bsmVB; }catch(x){} try{ h+=(window.lqMineChip&&window.lqMineChip())||""; }catch(x){} const N=$("cpN"); if(N.dataset.h!==h){ N.dataset.h=h; N.innerHTML=h; } }
+  { const e=document.createElement("b"); e.textContent=($("pname")&&$("pname").textContent)||""; let h=e.innerHTML; try{ if(window.bsmMeVer&&window.bsmMeVer()) h+=window.bsmVB; }catch(x){} const N=$("cpN"); if(N.dataset.h!==h){ N.dataset.h=h; N.innerHTML=h; }
+    /* v378: اللقب بسطر لحاله تحت الاسم بالنص */
+    let ch=""; try{ ch=(window.lqMineChip&&window.lqMineChip())||""; }catch(x){} let L=$("cpLq"); if(!L){ L=document.createElement("div"); L.id="cpLq"; L.className="cpLq"; N.after(L); } if(L.dataset.h!==ch){ L.dataset.h=ch; L.innerHTML=ch; } L.style.display=ch?"":"none"; }
   $("cpT").textContent=($("ptitle")&&$("ptitle").textContent)||""; try{ const ls=document.querySelector('[data-cp="lq"] small'); const tx=window.lqMineName?window.lqMineName():""; if(ls&&ls.textContent!==tx) ls.textContent=tx; }catch(e){}
   const xb=$("xpbar"); $("cpX").style.width=(xb&&xb.style.width)||"0%"; $("cpXt").textContent=($("xptxt")&&$("xptxt").textContent)||"";
   const D=window.calmData&&window.calmData(); if(!D) return;

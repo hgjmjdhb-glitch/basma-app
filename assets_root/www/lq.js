@@ -93,7 +93,7 @@
   const refit = () => document.querySelectorAll(".lqFit").forEach(fit);
   try { document.fonts && document.fonts.ready.then(refit); } catch(e){}
   window.lqAddChip = function(el, r, me){ if (!el || el.querySelector(".lqChip")) return; const h = window.lqChipOf(r, me); if (!h) return;
-    if (el.classList.contains("pname")) { el.insertAdjacentHTML("beforeend", h); return; }
+    if (el.classList.contains("pname") || el.classList.contains("cpLq")) { el.insertAdjacentHTML("beforeend", h); return; }
     const w = document.createElement("span"); w.className = "lqNm"; while (el.firstChild) w.appendChild(el.firstChild);
     el.appendChild(w); el.insertAdjacentHTML("beforeend", h); el.classList.add("lqFit");
     if (RO) RO.observe(el); requestAnimationFrame(() => fit(el)); setTimeout(() => fit(el), 450); };
