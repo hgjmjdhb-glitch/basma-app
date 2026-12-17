@@ -356,3 +356,6 @@ html.calm .frHero .frKp>div,html.calm .frHero [class*="kp"]>div{background:var(-
 .hm-t.hm-yt .hm-ti svg path{stroke:#fff!important}
 .hm-t.hm-qz .hm-ti{background:#38bdf8!important;border-color:transparent!important;box-shadow:0 8px 22px -10px rgba(56,189,248,.65)}
 .hm-t.hm-qz .hm-ti svg{stroke:#05263a!important}
+
+/* v365 الألقاب */
+#cpf .lqCard{margin:12px 0 0;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--hair);box-shadow:none}
