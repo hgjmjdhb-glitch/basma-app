@@ -144,7 +144,7 @@ setInterval(()=>{ const d=$("cpEd"); if(d&&!d.classList.contains("hide")&&$("pav
 function pfSync(){
   if(!$("cpf")) return; const v=$("vProf"); if(v&&v.classList.contains("hide")) return;
   const pav=$("pav"); if(pav&&$("cpAv").dataset.h!==pav.innerHTML){ $("cpAv").dataset.h=pav.innerHTML; $("cpAv").innerHTML=pav.innerHTML; }
-  $("cpN").textContent=($("pname")&&$("pname").textContent)||""; try{ const D=window.clsData&&window.clsData(); const me=D&&D.L.find(x=>x.me); if(window.bsmMeVer&&window.bsmMeVer()) $("cpN").insertAdjacentHTML("beforeend",window.bsmVB); }catch(e){}
+  $("cpN").textContent=($("pname")&&$("pname").textContent)||""; try{ const D=window.clsData&&window.clsData(); const me=D&&D.L.find(x=>x.me); if(window.bsmMeVer&&window.bsmMeVer()) $("cpN").insertAdjacentHTML("beforeend",window.bsmVB); }catch(e){} try{ const ch=window.lqMineChip&&window.lqMineChip(); if(ch){ $("cpN").insertAdjacentHTML("beforeend",'<br>'+ch); } }catch(e){}
   $("cpT").textContent=($("ptitle")&&$("ptitle").textContent)||"";
   const xb=$("xpbar"); $("cpX").style.width=(xb&&xb.style.width)||"0%"; $("cpXt").textContent=($("xptxt")&&$("xptxt").textContent)||"";
   const D=window.calmData&&window.calmData(); if(!D) return;
@@ -170,7 +170,7 @@ function podium(){
     const av=L.querySelector(".fav"), nm=L.querySelector(".nm"), tm=L.querySelector("b");
     const a=document.createElement("span"); a.className="cpa"; if(av){ const c=av.cloneNode(true); c.classList.remove("sm"); a.appendChild(c); }
     const r=document.createElement("i"); r.textContent=["١","٢","٣"][k]; a.appendChild(r);
-    const n=document.createElement("span"); n.className="cpn"; n.textContent=nm?nm.textContent:""; if(nm&&nm.querySelector(".vbdg")) n.insertAdjacentHTML("beforeend",window.bsmVB||"");
+    const n=document.createElement("span"); n.className="cpn"; n.textContent=nm?((nm.firstChild&&nm.firstChild.nodeType===3)?nm.firstChild.nodeValue:nm.textContent):""; if(nm&&nm.querySelector(".vbdg")) n.insertAdjacentHTML("beforeend",window.bsmVB||""); const lc=nm&&nm.querySelector(".lqChip"); if(lc){ const q=lc.cloneNode(true); q.classList.add("pod"); n.appendChild(document.createElement("br")); n.appendChild(q); }
     const t=document.createElement("span"); t.className="cpt"; t.textContent=tm?tm.textContent:"";
     b.append(a,n,t); b.onclick=()=>L.click(); pd.appendChild(b);
   });

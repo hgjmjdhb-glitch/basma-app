@@ -1,62 +1,94 @@
-/* v365: الألقاب — كل لقب يحتاج سلسلة أيام + ساعات دراسة + أصدقاء */
+/* v366: الألقاب — كل لقب يحتاج سلسلة أيام + ساعات دراسة + أصدقاء، ويطلع بصف الاسم */
 (function(){
-  /* [id, الاسم, أيام سلسلة (أعلى سلسلة), ساعات, أصدقاء, الطبقة] */
+  /* [id, اسم الولد, اسم البنت, أعلى سلسلة أيام, ساعات, أصدقاء, الطبقة] */
   const LQ = [
-    ["new","طالب جديد",0,0,0,0],
-    ["st","بداية بصمة",2,2,1,0],
-    ["mt","مثابر",3,5,1,0],
-    ["hm","صاحب همّة",5,10,2,1],
-    ["mj","مجتهد",7,20,3,1],
-    ["hr","حريص",10,35,4,1],
-    ["mz","متميّز",14,50,5,2],
-    ["az","صاحب عزيمة",21,75,6,2],
-    ["mf","متفوّق",30,100,8,2],
-    ["nj","نجم الصف",45,150,10,3],
-    ["bw","بطل الوزاري",60,220,12,3],
-    ["ab","عبقري بصمة",90,300,15,3],
-    ["os","أسطورة السادس",120,400,20,4],
-    ["db","بصمة ذهبية",180,600,25,4]
+    ["new","طالب جديد","طالبة جديدة",0,0,0,0],
+    ["fs","أول الطريق","أول الطريق",1,1,0,0],
+    ["st","بداية بصمة","بداية بصمة",2,2,1,0],
+    ["mt","مثابر","مثابرة",3,4,1,0],
+    ["sm","شمعة الصف","شمعة الصف",4,6,1,0],
+    ["qh","قلبه على الكتاب","قلبها على الكتاب",4,8,1,0],
+    ["hm","صاحب همّة","صاحبة همّة",5,10,2,1],
+    ["fj","طالع الفجر","طالعة الفجر",6,14,2,1],
+    ["mj","مجتهد","مجتهدة",7,18,3,1],
+    ["ql","قلم ما يوگف","قلم ما يوگف",8,23,3,1],
+    ["hr","حريص","حريصة",10,30,3,1],
+    ["rk","رفيق الكتاب","رفيقة الكتاب",12,38,4,1],
+    ["nf","نَفَس طويل","نَفَس طويل",13,44,4,1],
+    ["mz","متميّز","متميّزة",14,50,5,2],
+    ["sr","سهران على الحلم","سهرانة على الحلم",17,60,5,2],
+    ["az","صاحب عزيمة","صاحبة عزيمة",21,72,6,2],
+    ["fr","فارس المراجعة","فارسة المراجعة",24,84,6,2],
+    ["mf","متفوّق","متفوّقة",30,100,7,2],
+    ["nr","نجم صاعد","نجمة صاعدة",35,115,8,2],
+    ["dj","دجلة ما تنضب","دجلة ما تنضب",40,130,8,2],
+    ["nj","نجم الصف","نجمة الصف",45,150,9,3],
+    ["qs","قاهر الصعاب","قاهرة الصعاب",50,170,10,3],
+    ["sq","صقر بصمة","صقرة بصمة",55,190,10,3],
+    ["bw","بطل الوزاري","بطلة الوزاري",60,215,11,3],
+    ["nk","نخلة ما تنحني","نخلة ما تنحني",70,240,12,3],
+    ["sy","سيّد الوقت","سيّدة الوقت",80,265,13,3],
+    ["ab","عبقري بصمة","عبقرية بصمة",90,300,14,3],
+    ["fq","فخر العراق","فخر العراق",100,340,15,4],
+    ["ar","أسد الرافدين","لبوة الرافدين",110,375,16,4],
+    ["os","أسطورة السادس","أسطورة السادس",120,410,18,4],
+    ["nb","نور بغداد","نور بغداد",135,450,19,4],
+    ["sa","صانع المجد","صانعة المجد",150,500,20,4],
+    ["zh","عزيمة من ذهب","عزيمة من ذهب",165,550,22,4],
+    ["db","بصمة ذهبية","بصمة ذهبية",180,600,24,5],
+    ["ml","ملك المثابرة","ملكة المثابرة",200,660,25,5],
+    ["sh","شمس الرافدين","شمس الرافدين",225,720,26,5],
+    ["bb","أسطورة بابل","أسطورة بابل",250,800,28,5],
+    ["aw","الأوّل على العراق","الأولى على العراق",280,900,29,5],
+    ["kh","بصمة خالدة","بصمة خالدة",300,1000,30,5]
   ];
-  const TIER = [["#9AA4B2","عادي"],["#C98B4E","برونزي"],["#B8C2CC","فضي"],["#E8B931","ذهبي"],["#5FD4E8","ماسي"]];
-  const byId = id => LQ.find(t => t[0] === id);
+  const TIER = [["#9AA4B2","عادي"],["#C98B4E","برونزي"],["#AEB9C4","فضّي"],["#E8B931","ذهبي"],["#4FC8E0","ماسي"],["#B07CFF","أسطوري"]];
+  const idx = id => LQ.findIndex(t => t[0] === id);
+  const nm = (t, g) => g === "g" ? t[2] : t[1];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } };
-  const med = (tier, sz) => '<svg class="lqMed" viewBox="0 0 24 24" width="'+(sz||22)+'" height="'+(sz||22)+'"><path d="M8 2h8l-2 6h-4z" fill="'+TIER[tier][0]+'" opacity=".55"/><circle cx="12" cy="15" r="7" fill="'+TIER[tier][0]+'"/><path d="M12 11.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff" opacity=".9"/></svg>';
+  const med = (tier, sz) => '<svg class="lqMed" viewBox="0 0 24 24" width="'+(sz||22)+'" height="'+(sz||22)+'" aria-hidden="true">'+(tier===5?'<defs><linearGradient id="lqG'+sz+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD66B"/><stop offset=".5" stop-color="#B07CFF"/><stop offset="1" stop-color="#4FC8E0"/></linearGradient></defs>':'')+
+    '<path d="M8 2h8l-2 6h-4z" fill="'+TIER[tier][0]+'" opacity=".55"/><circle cx="12" cy="15" r="7" fill="'+(tier===5?'url(#lqG'+sz+')':TIER[tier][0])+'"/><path d="M12 11.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff" opacity=".92"/></svg>';
+  /* شارة اللقب جنب الاسم */
+  const chip = (t, g) => '<span class="lqChip t'+t[6]+'">'+med(t[6], 13)+'<span>'+esc(nm(t, g))+'</span></span>';
 
-  function data(){ const d = window.lqData && window.lqData(); if (!d) return null; return { best: d.best||0, hrs: (d.total||0)*25/60, fr: d.fr||0, frOk: !!d.frOk, uid: d.uid }; }
-  const okFor = (t, d) => d.best >= t[2] && d.hrs >= t[3] && d.fr >= t[4];
-  /* اللقب اللي ينفتح يبقى مفتوح (حتى لو حذف صديق أو انكطعت السلسلة) */
+  function data(){ const d = window.lqData && window.lqData(); if (!d) return null; return { best: d.best||0, hrs: (d.total||0)*25/60, fr: d.fr||0, frOk: !!d.frOk, uid: d.uid, gd: d.gd||"" }; }
+  const okFor = (t, d) => d.best >= t[3] && d.hrs >= t[4] && d.fr >= t[5];
+  /* اللقب اللي ينفتح يبقى مفتوح (حتى لو حذف صديق) */
   function unlocked(d){
     const k = "basma_lqu_" + (d.uid||""), saved = +(ls(k)||0) || 0; let hi = 0;
     LQ.forEach((t, i) => { if (okFor(t, d)) hi = i; });
-    if (!d.frOk) hi = Math.max(saved, Math.min(hi, saved)); /* قبل ما تتحمل قائمة الأصدقاء لا ننزّل ولا نصعّد بالغلط */
-    const top = Math.max(saved, hi);
-    if (top > saved) ls(k, String(top));
-    return top;
+    if (!d.frOk) hi = saved; /* قبل ما تتحمل قائمة الأصدقاء ما نغيّر شي */
+    const top = Math.max(saved, hi); if (top > saved) ls(k, String(top)); return top;
   }
-  function chosen(d){ const top = unlocked(d), UI = window.UI || {}, i = LQ.findIndex(t => t[0] === UI.lq); return (i >= 0 && i <= top) ? i : top; }
+  const hidden = () => (window.UI || {}).lq === "-";
+  function chosen(d){ const top = unlocked(d), i = idx((window.UI || {}).lq); return (i >= 0 && i <= top) ? i : top; }
 
   /* للملف مالتي */
-  window.lqMine = function(){ const d = data(); if (!d) return null; const t = LQ[chosen(d)]; return t ? t[1] : null; };
-  /* لملف غيري: نتأكد من الأيام والساعات من بياناته العامة */
-  window.lqOf = function(r){ if (!r || !r.lq) return null; const t = byId(r.lq); if (!t) return null;
-    const best = Math.max(r.best||0, r.streak||0), hrs = (r.total||0)*25/60; return (best >= t[2] && hrs >= t[3]) ? t[1] : null; };
-  window.lqTier = function(name){ const t = LQ.find(x => x[1] === name); return t ? t[5] : 0; };
+  window.lqMine = function(){ const d = data(); if (!d) return null; const t = LQ[chosen(d)]; return t ? nm(t, d.gd) : null; };
+  window.lqMineChip = function(){ const d = data(); if (!d || hidden()) return ""; const i = chosen(d); return i > 0 ? chip(LQ[i], d.gd) : ""; };
+  /* لغيري: نتأكد من الأيام والساعات من بياناته العامة */
+  function other(r){ if (!r || !r.lq || r.lq === "-") return null; const t = LQ[idx(r.lq)]; if (!t) return null;
+    const best = Math.max(r.best||0, r.streak||0), hrs = (r.total||0)*25/60; return (best >= t[3] && hrs >= t[4]) ? t : null; }
+  window.lqOf = function(r){ const t = other(r); return t ? nm(t, r.gd) : null; };
+  window.lqChipOf = function(r, me){ if (me) return window.lqMineChip(); const t = other(r); return t && t[0] !== "new" ? chip(t, r.gd) : ""; };
+  /* يضيف الشارة لعنصر اسم */
+  window.lqAddChip = function(el, r, me){ if (!el || el.querySelector(".lqChip")) return; const h = window.lqChipOf(r, me); if (h) el.insertAdjacentHTML("beforeend", h); };
 
   /* لقب جديد انفتح؟ */
   function tick(d){
     const k = "basma_lqn_" + (d.uid||""), seen = ls(k), top = unlocked(d);
     if (seen === null) { ls(k, String(top)); return; }
     if (top > +seen) { ls(k, String(top)); const t = LQ[top];
-      setTimeout(() => { try { (window.toast||(()=>{}))("🏅 فتحت لقب جديد: «"+t[1]+"»"); (window.confettiFx||(()=>{}))(); } catch(e){} }, 900);
-      const UI = window.UI; if (UI && (!UI.lq || LQ.findIndex(x => x[0] === UI.lq) < top)) { UI.lq = t[0]; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(t[0]); }
+      setTimeout(() => { try { (window.toast||(()=>{}))("🏅 فتحت لقب جديد: «"+nm(t, d.gd)+"» وصار يطلع جنب اسمك"); (window.confettiFx||(()=>{}))(); } catch(e){} }, 900);
+      const UI = window.UI; if (UI && UI.lq !== "-" && (!UI.lq || idx(UI.lq) < top)) { UI.lq = t[0]; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(t[0]); }
     }
   }
 
   function need(t, d){
-    const p = [[d.best, t[2], "يوم سلسلة", "flame"], [Math.floor(d.hrs), t[3], "ساعة دراسة", "clock"], [d.fr, t[4], "صديق", "users"]];
+    const p = [[d.best, t[3], "يوم سلسلة", "flame"], [Math.floor(d.hrs), t[4], "ساعة دراسة", "clock"], [d.fr, t[5], "صديق", "users"]];
     return '<div class="lqNeed">' + p.map(([v, n, l, ic]) => { const ok = v >= n, pc = n ? Math.min(100, v / n * 100) : 100;
-      return '<div class="lqN'+(ok?" ok":"")+'"><svg class="ic sm"><use href="#i-'+ic+'"/></svg><span>'+(ok?n:Math.min(v,n)+" من "+n)+' '+l+'</span><i><b style="width:'+pc.toFixed(0)+'%"></b></i></div>'; }).join("") + '</div>';
+      return '<div class="lqN'+(ok?" ok":"")+'"><svg class="ic sm"><use href="#i-'+ic+'"/></svg><span>'+(ok?n:Math.min(v,n)+" من "+n)+' '+l+'</span><i><b style="width'+':'+pc.toFixed(0)+'%"></b></i></div>'; }).join("") + '</div>';
   }
 
   /* الكارت بالملف */
@@ -64,24 +96,29 @@
     const box = document.getElementById("lqCard"); const d = data(); if (!box || !d) return;
     tick(d);
     const top = unlocked(d), cur = chosen(d), nx = LQ[top + 1], t = LQ[cur];
-    box.innerHTML = '<div class="lqHead">'+med(t[5], 34)+'<div><small>لقبك</small><b>'+esc(t[1])+'</b></div><button type="button" class="lqAll">كل الألقاب<em>'+(top+1)+'/'+LQ.length+'</em></button></div>' +
-      (nx ? '<div class="lqNext"><small>اللقب الجاي: <b>'+esc(nx[1])+'</b></small>'+need(nx, d)+'</div>' : '<div class="lqNext"><small>وصلت أعلى لقب بالتطبيق 👑</small></div>');
+    box.innerHTML = '<div class="lqHead">'+med(t[6], 34)+'<div><small>لقبك'+(hidden()?' (مخفي)':' · يطلع جنب اسمك')+'</small><b class="lqT'+t[6]+'">'+esc(nm(t, d.gd))+'</b></div><button type="button" class="lqAll">كل الألقاب<em>'+(top+1)+'/'+LQ.length+'</em></button></div>' +
+      (nx ? '<div class="lqNext"><small>اللقب الجاي: <b>'+esc(nm(nx, d.gd))+'</b> · '+TIER[nx[6]][1]+'</small>'+need(nx, d)+'</div>' : '<div class="lqNext"><small>وصلت أعلى لقب بالتطبيق 👑</small></div>');
     box.querySelector(".lqAll").onclick = open;
   };
 
   function open(){
-    const d = data(); if (!d) return; const top = unlocked(d), cur = chosen(d);
+    const d = data(); if (!d) return; const top = unlocked(d), cur = chosen(d), hid = hidden();
     let o = document.getElementById("lqOv"); if (!o) { o = document.createElement("div"); o.id = "lqOv"; o.className = "lqOv"; document.body.appendChild(o); }
-    o.innerHTML = '<div class="lqSh" role="dialog" aria-label="الألقاب"><div class="lqShT"><b>الألقاب</b><button type="button" class="lqX" aria-label="سد">✕</button></div>' +
-      '<p class="lqHint">كل لقب يحتاج ثلاث شغلات سوا: أعلى سلسلة أيام وصلتها، ساعات دراستك الكلية، وعدد أصدقائك. اللقب اللي تفتحه يبقى إلك، وتگدر تختار أي لقب مفتوح يطلع بملفك.</p><div class="lqList">' +
-      LQ.map((t, i) => { const op = i <= top, on = i === cur;
-        return '<div class="lqRow'+(op?" op":"")+(on?" on":"")+'">'+med(t[5], 30)+'<div class="lqRb"><b>'+esc(t[1])+'</b><small>'+TIER[t[5]][1]+'</small>'+(op?'':need(t, d))+'</div>'+
-          (on ? '<span class="lqCur">لقبك</span>' : op ? '<button type="button" class="lqPick" data-i="'+i+'">اختاره</button>' : '<svg class="ic sm lqLock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>')+'</div>'; }).join("") + '</div></div>';
+    let html = '<div class="lqSh" role="dialog" aria-label="الألقاب"><div class="lqShT"><b>الألقاب <em>'+(top+1)+' من '+LQ.length+'</em></b><button type="button" class="lqX" aria-label="سد">✕</button></div>' +
+      '<p class="lqHint">كل لقب يحتاج ثلاث شغلات سوا: أعلى سلسلة أيام وصلتها، ساعات دراستك الكلية، وعدد أصدقائك. من تكمّلها ينفتح اللقب، وتگدر تختاره حتى يطلع <b>جنب اسمك</b> بالمتصدرين وبملفك.</p>' +
+      '<label class="lqHide"><input type="checkbox" id="lqHideCb"'+(hid?' checked':'')+'> لا تطلّع لقب جنب اسمي</label><div class="lqList">';
+    let lastTier = -1;
+    LQ.forEach((t, i) => { const op = i <= top, on = i === cur && !hid;
+      if (t[6] !== lastTier) { lastTier = t[6]; html += '<div class="lqTier" style="--tc:'+TIER[t[6]][0]+'">'+TIER[t[6]][1]+'</div>'; }
+      html += '<div class="lqRow'+(op?" op":"")+(on?" on":"")+'">'+med(t[6], 30)+'<div class="lqRb"><b class="lqT'+t[6]+'">'+esc(nm(t, d.gd))+'</b>'+(op?'':need(t, d))+'</div>'+
+        (on ? '<span class="lqCur">لقبك</span>' : op ? '<button type="button" class="lqPick" data-i="'+i+'">اختاره</button>' : '<svg class="ic sm lqLock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>')+'</div>'; });
+    o.innerHTML = html + '</div></div>';
     o.classList.remove("hide");
-    const close = () => o.classList.add("hide");
+    const close = () => o.classList.add("hide"), UI = window.UI, set = (v, msg) => { if (!UI) return; UI.lq = v; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(v); if (msg) (window.toast||(()=>{}))(msg); window.lqRefresh && window.lqRefresh(); };
     o.onclick = e => { if (e.target === o) close(); };
     o.querySelector(".lqX").onclick = close;
-    o.querySelectorAll(".lqPick").forEach(b => b.onclick = () => { const t = LQ[+b.dataset.i], UI = window.UI; if (!UI) return; UI.lq = t[0]; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(t[0]); (window.toast||(()=>{}))("صار لقبك «"+t[1]+"»"); close(); window.lqRefresh && window.lqRefresh(); });
+    o.querySelector("#lqHideCb").onchange = e => { set(e.target.checked ? "-" : LQ[unlocked(d)][0], e.target.checked ? "انشال اللقب من جنب اسمك" : "رجع لقبك جنب اسمك"); open(); };
+    o.querySelectorAll(".lqPick").forEach(b => b.onclick = () => { const t = LQ[+b.dataset.i]; set(t[0], "صار لقبك «"+nm(t, d.gd)+"»"); close(); });
   }
   window.lqOpen = open;
 })();
