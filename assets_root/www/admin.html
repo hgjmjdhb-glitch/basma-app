@@ -98,6 +98,8 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
     <input id="q" placeholder="🔍 ابحث بالاسم">
     <div id="list" style="margin-top:12px"></div>
     <div id="logwrap" class="hide" style="margin-top:12px">
+      <button class="btn" id="peakB" style="width:100%;margin-bottom:10px">📈 أعلى عدد درسوا بنفس الوقت (من أول السجل)</button>
+      <div id="peakR" style="margin-bottom:12px"></div>
       <div id="log"></div>
       <button class="sm red" id="clr" style="margin-top:8px">🗑 مسح السجل كله</button>
     </div>
@@ -184,7 +186,7 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, deleteDoc, setDoc, getDocs, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, deleteDoc, setDoc, getDocs, getDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 const $ = i => document.getElementById(i);
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -220,6 +222,30 @@ function setTab(n){ tab=n; $("pnwrap").classList.toggle("hide",n!==7); $("ytwrap
   $("qawrap").classList.toggle("hide",n!==4); if (n===4 && !qaLoaded) loadQa();
   $("list").classList.toggle("hide",n!==1); $("logwrap").classList.toggle("hide",n!==2); $("setwrap").classList.toggle("hide",n!==3);
   $("q").classList.toggle("hide",n>=3); render(); }
+/* أعلى عدد كانوا يدرسون بنفس اللحظة، محسوب من سجل النشاط (start → pause/complete/partial) */
+const FOC=new Set(["focus","focus50","task","open"]);
+$("peakB").onclick = async () => { const B=$("peakB"), R=$("peakR"); B.disabled=true; R.textContent="جاري قراءة السجل…";
+  try{ let all=[], last=null;
+    for(let i=0;i<200;i++){ const q=last?query(collection(db,"events"),orderBy("t","asc"),startAfter(last),limit(1000)):query(collection(db,"events"),orderBy("t","asc"),limit(1000));
+      const sn=await getDocs(q); sn.docs.forEach(d=>all.push(d.data())); R.textContent="جاري قراءة السجل… "+all.length+" حدث"; if(sn.size<1000) break; last=sn.docs[sn.docs.length-1]; }
+    if(!all.length){ R.textContent="السجل فاضي"; B.disabled=false; return; }
+    const by=new Map(); all.forEach(e=>{ if(!e.uid||!e.t) return; (by.get(e.uid)||by.set(e.uid,[]).get(e.uid)).push(e); });
+    const iv=[]; by.forEach(L=>{ L.sort((a,b)=>a.t-b.t); for(let i=0;i<L.length;i++){ const e=L[i]; if(e.type!=="start"||!FOC.has(e.mode)) continue;
+      let end=e.t+Math.min(Math.max(+e.secs||0,60),5*3600)*1000; const nx=L[i+1]; if(nx&&nx.t<end) end=nx.t; if(end>e.t) iv.push([e.t,end,e.name||""]); } });
+    const pts=[]; iv.forEach(([a,b])=>{ pts.push([a,1],[b,-1]); }); pts.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+    let cur=0,best=0,bt=0; pts.forEach(([t,d])=>{ cur+=d; if(cur>best){ best=cur; bt=t; } });
+    const names=iv.filter(([a,b])=>a<=bt&&b>bt).map(x=>x[2]);
+    const days=new Map(); pts.length&&(()=>{ let c=0; pts.forEach(([t,d])=>{ c+=d; const k=new Date(t).toLocaleDateString("ar-IQ"); if(c>(days.get(k)||0)) days.set(k,c); }); })();
+    const top=[...days.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const f=t=>new Date(t).toLocaleString("ar-IQ",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
+    R.innerHTML='<div style="background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:14px">'+
+      '<div style="font-size:13px;color:#999">أعلى عدد درسوا بنفس اللحظة</div><div style="font-size:34px;font-weight:700;color:#e6b84d">'+best+' طالب</div>'+
+      '<div style="font-size:13px;margin-top:4px">'+(bt?f(bt):"")+'</div>'+
+      (names.length?'<div style="font-size:12px;color:#aaa;margin-top:8px">'+names.map(n=>String(n).replace(/[<>&]/g,"")).join("، ")+'</div>':'')+
+      '<div style="font-size:13px;color:#999;margin-top:12px">أعلى ٥ أيام:</div>'+top.map(([d,n])=>'<div style="font-size:13px">'+d+' — '+n+' طالب</div>').join("")+
+      '<div style="font-size:11px;color:#777;margin-top:10px">محسوب من '+all.length+' حدث بالسجل، من '+new Date(all[0].t).toLocaleDateString("ar-IQ")+'. دراسة الغرف ما تنحسب، وإذا انمسح السجل قبل فالأرقام القديمة راحت.</div></div>';
+  }catch(e){ R.textContent="ما گدرت: "+(e.code||e.message||""); }
+  B.disabled=false; };
 $("clr").onclick = async () => {
   if(!confirm("مسح كل سجل النشاط؟ (ما يمس الطلاب ولا جلساتهم)")) return;
   try { for (const e of evs) await deleteDoc(doc(db,"events",e.id)); adminLoad(); } catch(e){ alert("ما كدرت: "+(e.code||"")); }
