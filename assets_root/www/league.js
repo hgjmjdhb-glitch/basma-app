@@ -58,6 +58,11 @@
 .lgF label{display:block;font:700 13px var(--fb);color:var(--mut);margin:12px 2px 6px}.lgF input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--hair);background:var(--card);color:var(--tx);font:600 16px var(--fb)}
 .lgF .row{display:flex;gap:10px}.lgF .row>div{flex:1}
 .lgHint{color:var(--mut);font-size:12.5px;line-height:1.7;margin-top:10px}
+.lgTop{display:block!important;border:0!important;padding:0!important;margin:0 0 10px!important;background:none!important;min-height:0!important;cursor:default}
+.lgTopC{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--ac) 55%,var(--hair));background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 18%,var(--card)),var(--card));cursor:pointer}
+.lgTopC .lgI{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:23px;background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.lgTopC .tx{flex:1;min-width:0}.lgTopC b{display:block;font:800 16px var(--fd)}.lgTopC small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.lgJ{border:0;border-radius:99px;padding:9px 16px;background:var(--ac);color:var(--onac);font:800 13.5px var(--fd)}.lgOk{color:var(--ok);font:800 13px var(--fd);white-space:nowrap}
 .lgCert{position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}.lgCert img{max-width:100%;max-height:70vh;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.6)}.lgCert .bt{display:flex;gap:10px;width:100%;max-width:420px}.lgCert .bt button,.lgCert .bt a{flex:1;text-align:center;text-decoration:none;padding:13px;border-radius:14px;border:0;font:800 14px var(--fd);background:var(--ac);color:var(--onac)}.lgCert .bt .c{background:#333;color:#fff}
 `;
   document.head.appendChild(st);
@@ -227,4 +232,36 @@
   } catch(e){} }, 2000);
   setTimeout(winCheck, 6000); setInterval(winCheck, 10 * 60000);
   window.lgOpen = open;
+
+  /* ---------- تبويب «الدوري» بالمتصدرين ---------- */
+  let rSeq = 0;
+  window.lgRenderInto = async function(ol, bst){
+    const my = ++rSeq; const L = await load(false); if (my !== rSeq || !ol.isConnected) return;
+    const f = F(), me = f.user && f.user.id;
+    const lb = document.querySelector('.lt button.on'); if (lb && lb.dataset.l !== "lg") return;
+    ol.textContent = "";
+    const top = document.createElement("li"); top.className = "lgTop";
+    if (!L) { top.innerHTML = '<div class="lgHero"><div class="tr">🏆</div><h3>ماكو دوري هسه</h3><p>من تسوي الإدارة دوري جديد يطلعلك هنا.</p></div>'; ol.appendChild(top); return; }
+    const ph = phase(L), n = Object.keys(L.ps || {}).length, joined = !!(L.ps && L.ps[me]);
+    const sub = ph === "soon" ? "يبدأ " + dShow(L.start) : ph === "on" ? "شغّال لحد " + dShow(L.end) : ph === "ended" ? "خلص، ننتظر إعلان الفائز" : "انتهى · الفائز " + ((L.win && L.win.n) || "");
+    const can = !joined && (ph === "soon" || ph === "on") && n < L.max;
+    top.innerHTML = '<div class="lgTopC"><span class="lgI">🏆</span><span class="tx"><b>' + esc(L.name || "دوري بصمة") + '</b><small>' + esc(sub) + ' · ' + AR(n) + '/' + AR(L.max) + ' مشارك</small></span>' +
+      (can ? '<button type="button" class="lgJ">اشترك</button>' : joined ? '<span class="lgOk">✓ مشترك</span>' : '') + '</div>';
+    ol.appendChild(top);
+    const jb = top.querySelector(".lgJ"); if (jb) jb.onclick = e => { e.stopPropagation(); join(true); };
+    top.querySelector(".lgTopC").onclick = e => { if (e.target.closest(".lgJ")) return; open(); };
+    const B = await boards(L, false); if (my !== rSeq || !ol.isConnected) return;
+    const R = ranking(L, B);
+    if (!R.length) { const e = document.createElement("li"); e.className = "lgTop"; e.innerHTML = '<p class="lgHint" style="text-align:center">بعد ما أحد مشترك، كون أول واحد!</p>'; ol.appendChild(e); return; }
+    R.forEach((x, i) => {
+      const li = document.createElement("li"); li.className = (x.u === me ? "me " : "") + (i < 3 && x.s > 0 ? "t" + (i + 1) : "");
+      const a = document.createElement("span"); a.className = "rk"; a.textContent = String(i + 1);
+      const av = document.createElement("span"); av.className = "fav sm"; try { window.bsmSetAv && window.bsmSetAv(av, x.av, x.u); } catch(e){}
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = x.n + (x.u === me ? " (أنت)" : "");
+      try { if (B[x.u]) window.lqAddChip && window.lqAddChip(nm, B[x.u], x.u === me); } catch(e){}
+      const c = document.createElement("b"); c.textContent = fmtH(x.s);
+      li.append(a, av, nm, c); li.onclick = () => open(); ol.appendChild(li);
+    });
+    if (bst) bst.textContent = ph === "done" ? "النتائج النهائية" : "الترتيب حسب الدراسة بأيام الدوري";
+  };
 })();
