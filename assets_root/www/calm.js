@@ -250,3 +250,43 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const h=document.createElement("div"); h.className="st-badge"; h.innerHTML=(window.bsmVB||"")+" حساب رسمي · صلاحيات المشرف"; rows.prepend(h);
   }catch(e){} },1000);
 })();
+
+/* v348: سجل الغرف للحساب الرسمي */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const X='<button type="button" class="stx" aria-label="سد"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const dt=t=>t?new Date(t).toLocaleString("ar-IQ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+  const tm=t=>t?new Date(t).toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}):"";
+  const WHY={host:"حذفها المسؤول",gone:"انحذفت لأن المسؤول غاب أكثر من ساعة"};
+  function sheet(id,html){ let d=$(id); if(d) d.remove(); d=document.createElement("div"); d.id=id; d.className="cpe"; d.innerHTML='<div class="cpe-s rl-s" role="dialog">'+html+'</div>'; document.body.appendChild(d); d.onclick=e=>{ if(e.target===d) d.remove(); }; d.querySelector(".stx").onclick=()=>d.remove(); return d; }
+  async function listOpen(){
+    const d=sheet("rlList",'<div class="cpe-h"><b>🗂️ سجل الغرف</b>'+X+'</div><p class="st-h">كل غرفة انفتحت: منو فتحها، منو دخلها، شوكت انحذفت، وكل رسائلها.</p><div id="rlL" class="st-l">جاري التحميل…</div>');
+    try{ const L=await window.bsmRoomLog(80), el=$("rlL"); if(!L.length){ el.textContent="بعد ما اكو غرف بالسجل. السجل يبدي من هالإصدار."; return; }
+      el.innerHTML=L.map((r,i)=>{ const n=Object.keys(r.mem||{}).length; const st=r.end?'<em class="rl-x">انحذفت</em>':'<em class="rl-on">مفتوحة</em>';
+        return '<button type="button" class="st-r" data-i="'+i+'"><span><b>'+esc(r.name||r.code)+' '+st+'</b><small>'+esc(r.on||"")+' · '+dt(r.t)+' · '+n+' دخلوها · '+esc(r.code||r.id)+'</small></span><i>افتح</i></button>'; }).join("");
+      el.querySelectorAll(".st-r").forEach(b=>b.onclick=()=>detail(L[+b.dataset.i]));
+    }catch(e){ $("rlL").textContent="ما گدرت أجيب السجل: "+(e.code||e.message||""); }
+  }
+  async function detail(r){
+    const c=r.code||r.id, mem=Object.entries(r.mem||{});
+    const d=sheet("rlDet",'<div class="cpe-h"><b>'+esc(r.name||c)+'</b>'+X+'</div>'+
+      '<div class="rl-info"><div><span>الكود</span><b>'+esc(c)+'</b></div><div><span>فتحها</span><b>'+esc(r.on||"")+'</b></div><div><span>انفتحت</span><b>'+dt(r.t)+'</b></div>'+
+      '<div><span>الحالة</span><b>'+(r.end?(esc(WHY[r.end.w]||"انحذفت")+' · '+dt(r.end.t)):'مفتوحة')+'</b></div></div>'+
+      '<h4 class="rl-h">اللي دخلوها ('+mem.length+')</h4><div class="rl-mem">'+mem.map(([id,n])=>'<button type="button" data-u="'+esc(id)+'">'+esc(n)+'</button>').join("")+'</div>'+
+      '<h4 class="rl-h">الرسائل</h4><div id="rlM" class="rl-msgs">جاري التحميل…</div>'+
+      (r.end?'':'<button type="button" class="cpe-ok" id="rlGo">ادخل الغرفة</button>'));
+    d.querySelectorAll(".rl-mem button").forEach(b=>b.onclick=()=>{ d.remove(); const l=$("rlList"); if(l) l.remove(); window.bsmOpenPf&&window.bsmOpenPf(b.dataset.u); });
+    if($("rlGo")) $("rlGo").onclick=()=>{ d.remove(); const l=$("rlList"); if(l) l.remove(); window.rmOpen&&window.rmOpen(c); };
+    try{ const M=await window.bsmRoomMsgs(c, r.t), el=$("rlM"); if(!M.length){ el.textContent="ما اكو رسائل"; return; }
+      let last=""; el.innerHTML=M.map(m=>{ const day=m.t?new Date(m.t).toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"short"}):""; const sep=day!==last?'<div class="rl-day">'+esc(day)+'</div>':""; last=day;
+        return sep+'<div class="rl-m"><div><b>'+esc(m.n||"طالب")+'</b><small>'+tm(m.t)+'</small></div>'+(m.r?'<q>'+esc(m.r.n)+': '+esc(m.r.x)+'</q>':'')+'<p>'+esc(m.x)+'</p></div>'; }).join("");
+    }catch(e){ $("rlM").textContent="ما گدرت أجيب الرسائل: "+(e.code||e.message||""); }
+  }
+  setInterval(()=>{ try{
+    if(!(window.bsmMeVer&&window.bsmMeVer())) return; const r2=$("stRow2"); if(!r2||$("stRow3")) return;
+    const b=document.createElement("button"); b.type="button"; b.className="cp-r st-row"; b.id="stRow3";
+    b.innerHTML='<span class="cp-ri"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v3l2 1"/></svg></span><span class="cp-rt"><b>سجل الغرف</b><small>كل الغرف اللي انفتحت ورسائلها</small></span><svg class="cp-ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+    b.onclick=listOpen; r2.insertAdjacentElement("afterend",b);
+  }catch(e){} },1000);
+})();
