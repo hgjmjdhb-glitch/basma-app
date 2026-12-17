@@ -229,31 +229,49 @@ var WORLD={paris:1,dubai:1,newyork:1,london:1};
 ORDER.forEach(function(k){var s=C[k].parts.reduce(function(a,x){return a+x[2]},0);if(s!==100)console.warn("IQ sum",k,s);});
 
 /* ---------- الحالة ---------- */
-var st={uid:"",earned:0,cur:"ur",b:{},sel:null};
+var st={uid:"",earned:0,cur:"ur",b:{},w:{},sel:null};
+/* v355: البناء ثلاثي الأبعاد بالوقت الحقيقي (زقورة أور أول معلم).
+   w[k] = {b: دقائق عمل مخلصة, j: [[بداية بتوقيت السيرفر, دقائق, عدد العمال], ...]}  — كلفة الشغلة = دقائق × عمال */
+var W3={ur:1}, NEED=6000, tOff=0, tSyncAt=0;
+function nowS(){return Date.now()+tOff}
+function tSync(){if(Date.now()-tSyncAt<120000)return Promise.resolve();tSyncAt=Date.now();var t0=Date.now();
+  return fetch("./files.json?ts="+t0,{method:"HEAD",cache:"no-store"}).then(function(r){var d=Date.parse(r.headers.get("date")||"");if(d){var t1=Date.now();tOff=Math.round(d+500-(t0+t1)/2);if(Math.abs(tOff)<3000)tOff=0;}}).catch(function(){});}
+function partsMin(k){var b=built(k);return C[k].parts.reduce(function(a,x){return a+(b.indexOf(x[0])>=0?x[2]*60:0)},0);}
+function wGet(k,make){if(!W3[k])return null;if(!st.w[k]&&make)st.w[k]={b:partsMin(k),j:[]};return st.w[k]||null;}
+function wProg(k){var w=st.w[k];if(!w)return partsMin(k);var n=nowS();return Math.min(NEED,w.b+w.j.reduce(function(a,x){return a+Math.min(x[1],Math.max(0,(n-x[0])/60000))*x[2]},0));}
+function wCost(k){var w=st.w[k];return w?w.b+w.j.reduce(function(a,x){return a+x[1]*x[2]},0):partsMin(k);}
+function wFold(k){var w=st.w[k];if(!w)return false;var n=nowS(),ch=false;w.j=w.j.filter(function(x){if(n>=x[0]+x[1]*60000){w.b+=x[1]*x[2];ch=true;return false;}return true;});
+  if(w.b>NEED)w.b=NEED;var hrs=wProg(k)/60,acc=0,nb=[];C[k].parts.forEach(function(x){acc+=x[2];if(acc<=hrs+1e-6)nb.push(x[0]);});
+  if(nb.length!==(st.b[k]||[]).length){st.b[k]=nb;ch=true;}return ch;}
+function wEnc(){var o={};Object.keys(st.b).forEach(function(k){o[k]=st.b[k]});Object.keys(st.w).forEach(function(k){var w=st.w[k];o["~w:"+k]=["b:"+Math.round(w.b*100)/100].concat(w.j.map(function(x){return "j:"+x[0]+":"+x[1]+":"+x[2]}));});return o;}
+function wDec(arr){if(!Array.isArray(arr))return null;var w={b:0,j:[]};arr.forEach(function(t){t=String(t);if(t.indexOf("b:")===0)w.b=+t.slice(2)||0;else if(t.indexOf("j:")===0){var a=t.slice(2).split(":").map(Number);if(a.length===3&&a.every(isFinite)&&a[1]>0&&a[2]>0&&a[2]<=6)w.j.push(a);}});return w;}
 function key(){return "basma_iq_"+(st.uid||"x")}
 function load(){try{var o=JSON.parse(localStorage.getItem(key())||"{}");
   /* v299: إذا انبنى شي قبل ما ينعرف الحساب (انحفظ باسم x) ننقله للحساب */
   if(st.uid&&!(o.b&&Object.keys(o.b).length)){var x=JSON.parse(localStorage.getItem("basma_iq_x")||"{}");if(x.b&&Object.keys(x.b).length){o=x;try{localStorage.setItem(key(),JSON.stringify(x));localStorage.removeItem("basma_iq_x")}catch(e){}}}
-  st.cur=o.cur||"ur";st.b=o.b||{};}catch(e){st.b={};}}
+  st.cur=o.cur||"ur";st.b=o.b||{};st.w={};Object.keys(o.w||{}).forEach(function(k){if(W3[k]){var w=o.w[k];if(w&&isFinite(w.b)&&Array.isArray(w.j))st.w[k]={b:+w.b,j:w.j.filter(function(x){return Array.isArray(x)&&x.length===3})};}});}catch(e){st.b={};st.w={};}}
 /* v299: البناء ينحفظ بحساب الطالب بالسيرفر (iq/{uid}) مو بس بالموبايل —
    قبل: إذا بدّل الموبايل أو نزّل التطبيق الجديد ينمسح البناء ويرجع مخزون الساعات كأنه ما بنى شي */
 var cloudT=null,cloudOK=false;
-function cloudPush(){if(!st.uid||!cloudOK||typeof window.iqCloudSave!=="function")return;clearTimeout(cloudT);cloudT=setTimeout(function(){try{window.iqCloudSave({b:st.b,cur:st.cur})}catch(e){}},1200);}
-function save(){try{localStorage.setItem(key(),JSON.stringify({cur:st.cur,b:st.b}))}catch(e){}cloudPush();}
+function cloudPush(){if(!st.uid||!cloudOK||typeof window.iqCloudSave!=="function")return;clearTimeout(cloudT);cloudT=setTimeout(function(){try{window.iqCloudSave({b:wEnc(),cur:st.cur})}catch(e){}},1200);}
+function save(){try{localStorage.setItem(key(),JSON.stringify({cur:st.cur,b:st.b,w:st.w}))}catch(e){}cloudPush();}
 var pulling=0;
 function cloudPull(uid){if(!uid||pulling||typeof window.iqCloudLoad!=="function")return;pulling=1;
   window.iqCloudLoad(uid).then(function(o){pulling=0;if(uid!==st.uid)return;cloudOK=true;var b=(o&&o.b)||{},ch=false,up=false;
     Object.keys(b).forEach(function(k){if(!C[k]||!Array.isArray(b[k]))return;var cur=st.b[k]||[];b[k].forEach(function(id){if(typeof id==="string"&&cur.indexOf(id)<0&&C[k].parts.some(function(p){return p[0]===id})){cur=cur.concat([id]);ch=true;}});st.b[k]=cur;});
     Object.keys(st.b).forEach(function(k){var cb=b[k]||[];if((st.b[k]||[]).some(function(id){return cb.indexOf(id)<0}))up=true;});
+    Object.keys(b).forEach(function(kk){if(kk.indexOf("~w:")!==0)return;var k=kk.slice(3);if(!W3[k])return;var cw=wDec(b[kk]);if(!cw)return;var lw=st.w[k];
+      if(!lw){st.w[k]=cw;ch=true;return;}var seen={};lw.j.forEach(function(x){seen[x[0]]=1});cw.j.forEach(function(x){if(!seen[x[0]]){lw.j.push(x);ch=true;}});if(cw.b>lw.b){lw.b=cw.b;ch=true;}});
+    Object.keys(st.w).forEach(function(k){if(!b["~w:"+k])up=true;});
     if(o&&o.cur&&C[o.cur]&&st.cur==="ur"&&o.cur!=="ur"){st.cur=o.cur;ch=true;}
-    if(ch){try{localStorage.setItem(key(),JSON.stringify({cur:st.cur,b:st.b}))}catch(e){}render();}
+    if(ch){try{localStorage.setItem(key(),JSON.stringify({cur:st.cur,b:st.b,w:st.w}))}catch(e){}render();}
     if(up||(!o&&Object.keys(st.b).length))cloudPush();
   }).catch(function(){setTimeout(function(){pulling=0},30000);});}
 function built(k){return st.b[k]||[]}
-function spent(){var m=0;ORDER.forEach(function(k){built(k).forEach(function(id){var p=C[k].parts.find(function(x){return x[0]===id});if(p)m+=p[2]*60;});});return m;}
+function spent(){var m=0;ORDER.forEach(function(k){if(st.w[k]){m+=wCost(k);return;}built(k).forEach(function(id){var p=C[k].parts.find(function(x){return x[0]===id});if(p)m+=p[2]*60;});});return m;}
 function wallet(){return Math.max(0,st.earned-spent())}
 function hm(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?(r?h+"س "+r+"د":h+"س"):r+"د";}
-function pct(k){var b=built(k);return C[k].parts.reduce(function(a,x){return a+(b.indexOf(x[0])>=0?x[2]:0)},0);}
+function pct(k){if(st.w[k])return Math.min(100,Math.floor(wProg(k)/NEED*100));var b=built(k);return C[k].parts.reduce(function(a,x){return a+(b.indexOf(x[0])>=0?x[2]:0)},0);}
 
 function bpBg(p){var g='<rect width="400" height="250" fill="#0B2038"/><rect width="400" height="250" fill="url(#'+p+'bpg)"/>';
  return '<defs><pattern id="'+p+'bpg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#3D78B8" stroke-opacity=".28" stroke-width=".6"/></pattern><radialGradient id="'+p+'bpv" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#2B5F96" stop-opacity=".55"/><stop offset="1" stop-color="#0B2038" stop-opacity="0"/></radialGradient></defs>'+g+'<rect width="400" height="250" fill="url(#'+p+'bpv)"/>';}
@@ -288,6 +306,7 @@ function hmA(m){return ar(hm(m));}
 function hrs(n){return n===1?"ساعة وحدة":n===2?"ساعتين":n<=10?ar(n)+" ساعات":ar(n)+" ساعة";}
 function ar(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
 function render(){var T=document.getElementById("cityT"),P=document.getElementById("cityP");if(!T)return;
+ ORDER.forEach(function(x){if(wFold(x))save();});
  var k=st.cur,c=C[k],b=built(k),w=wallet(),pc=pct(k),world=!!WORLD[k];if(SEG===null)SEG=world?"w":"i";
  var unb=c.parts.filter(function(x){return b.indexOf(x[0])<0}),nextP=unb.filter(function(x){return w>=x[2]*60})[0]||unb[0];
  var canN=c.parts.filter(function(x){return b.indexOf(x[0])<0&&w>=x[2]*60}).length;
@@ -298,8 +317,21 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
    return '<button type="button" data-c="'+x+'" class="iq2Cd'+(x===k?" on":"")+(q>=100?" full":"")+'"><span class="qSc">'+scene(x,"t",null,true)+'</span><span class="qSh"></span><span class="qTx"><b>'+C[x].n+'</b><small>'+(q>=100?"✓ اكتمل":q?ar(q)+"٪ مبني":"ما بديت")+'</small></span><span class="qRb"><i style="width:'+q+'%"></i></span></button>';}).join("")+'</div>';
  /* الهيرو */
  h+='<section class="iq2Hero'+(b.length?"":" bp")+'" id="iqStage"><div class="qSc">'+scene(k,"m",st.fresh)+'</div><span class="qVg"></span>'+
-   '<div class="qTp"><span class="qCh qWl">⏳ مخزونك <b>'+hmA(w)+'</b></span><span class="qCh">'+(world?"🌍 "+(c.city||"العالم"):"🇮🇶 العراق")+'</span>'+(pc>=100?'<span class="qCh qGd">🏆 اكتمل</span>':(!b.length?'<span class="qCh qBl">📐 مخطط البناء</span>':''))+'</div>'+
+   '<div class="qTp"><span class="qCh qWl"'+(W3[k]?' data-3d="1" role="button"':'')+'>⏳ مخزونك <b>'+hmA(w)+'</b>'+(W3[k]?' <i class="q3i">شغّل عامل</i>':'')+'</span><span class="qCh">'+(world?"🌍 "+(c.city||"العالم"):"🇮🇶 العراق")+'</span>'+(pc>=100?'<span class="qCh qGd">🏆 اكتمل</span>':(!b.length?'<span class="qCh qBl">📐 مخطط البناء</span>':''))+'</div>'+
    '<div class="qOv"><small>'+c.era+'</small><h2>'+c.n+'</h2><div class="qPr"><span class="qBr"><i style="width:'+pc+'%"></i></span><b>'+ar(pc)+'٪</b></div></div></section>';
+ /* v355: المعلم ثلاثي الأبعاد — موقع بناء حقيقي بدل الأجزاء */
+ if(W3[k]){var wk=st.w[k],act=wk?wk.j.filter(function(x){return nowS()<x[0]+x[1]*60000}):[],nw=act.reduce(function(a,x){return a+x[2]},0),
+   left=act.reduce(function(a,x){return Math.max(a,x[0]+x[1]*60000-nowS())},0);
+   h+='<button type="button" class="iq3Cta" data-3d="1"><span class="i3"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span><span class="t3"><b>'+(pc>=100?'شوف '+c.n+' بالـ 3D':'ادخل موقع البناء')+'</b><small>'+(nw?ar(nw)+(nw>1?' عمال يشتغلون':' عامل يشتغل')+' · يخلص بعد '+hmA(left/60000):(pc>=100?'المعلم مكتمل':'عامل حقيقي يبني الزقورة قدامك · ثلاثي الأبعاد'))+'</small></span><em>'+ar(pc)+'٪</em></button>';
+   h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div></div>';
+   T.innerHTML=h;st.fresh=null;
+   T.querySelectorAll("[data-sg]").forEach(function(btn){btn.onclick=function(){SEG=btn.dataset.sg;render();}});
+   T.querySelectorAll("[data-c]").forEach(function(btn){btn.onclick=function(){st.cur=btn.dataset.c;st.sel=null;save();render();}});
+   T.querySelectorAll("[data-3d]").forEach(function(btn){btn.onclick=function(e){e.stopPropagation();open3D(k,btn.classList.contains("qWl"));}});
+   var car3=document.getElementById("iq2Car"),on3=car3&&car3.querySelector(".on");if(on3)try{car3.scrollLeft=on3.offsetLeft-car3.clientWidth/2+on3.clientWidth/2}catch(e){}
+   if(P)miniP(P,k,w,pc,0);
+   clearTimeout(render.t);if(nw)render.t=setTimeout(render,30000);
+   return;}
  /* زر البناء — ثابت بالأسفل دايماً */
  var dk='';
  if(pc<100&&nextP){var need=nextP[2]*60,cn=w>=need;
@@ -327,9 +359,33 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
    var s=document.getElementById("iqStage");if(s)s.scrollIntoView({behavior:"smooth",block:"center"});
    if(pct(k)>=100){if(typeof window.toast==="function")window.toast("🎉 كملت بناء "+c.n+"!");if(window.confettiFx)confettiFx();}else if(typeof window.toast==="function")window.toast("🏗️ انبنى: "+x[1]);
  }});
- if(P){P.innerHTML='<button type="button" class="iq2Mini" id="iqGo"><span class="qSc">'+scene(k,"p")+'</span><span class="qVg"></span><span class="qTp"><span class="qCh">🏛️ معالم العراق والعالم</span></span><span class="qOv"><span><small>'+(canN?"تگدر تبني "+ar(canN)+" أجزاء هسة":"مخزونك "+hmA(w))+'</small><b>'+c.n+'</b></span><em>'+ar(pc)+'٪</em></span><span class="qBr"><i style="width:'+pc+'%"></i></span></button>';
-  var g=document.getElementById("iqGo");if(g)g.onclick=function(){if(window.bkOpen)window.bkOpen("cityT","معالم العراق والعالم");};}
+ if(P)miniP(P,k,w,pc,canN);
 }
+function miniP(P,k,w,pc,canN){var c=C[k];P.innerHTML='<button type="button" class="iq2Mini" id="iqGo"><span class="qSc">'+scene(k,"p")+'</span><span class="qVg"></span><span class="qTp"><span class="qCh">🏛️ معالم العراق والعالم</span></span><span class="qOv"><span><small>'+(canN?"تگدر تبني "+ar(canN)+" أجزاء هسة":"مخزونك "+hmA(w))+'</small><b>'+c.n+'</b></span><em>'+ar(pc)+'٪</em></span><span class="qBr"><i style="width:'+pc+'%"></i></span></button>';
+  var g=document.getElementById("iqGo");if(g)g.onclick=function(){if(window.bkOpen)window.bkOpen("cityT","معالم العراق والعالم");};}
+/* ---------- v355: فتح موقع البناء ثلاثي الأبعاد ---------- */
+var notifT={};
+function jobNotify(k,j){var id=k+j[0],ms=j[0]+j[1]*60000-nowS();if(ms<=0)return;clearTimeout(notifT[id]);
+  notifT[id]=setTimeout(function(){var c=C[k],tt="🏗️ خلص العامل شغله",bd="تقدّم بناء "+c.n+" — صار "+ar(pct(k))+"٪. ادرس أكثر وشغّل عامل ثاني!";
+    try{window.toast&&window.toast(tt+" · "+c.n)}catch(e){}
+    try{if("Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.showNotification(tt,{body:bd,icon:"icon-192.png",badge:"icon-192.png",dir:"rtl",lang:"ar",tag:"iq3"})});}catch(e){}
+    if(wFold(k))save();render();try{API3.changed&&API3.changed()}catch(e){}},ms+1500);}
+var API3={
+  now:nowS, need:NEED, hm:hmA, ar:ar,
+  info:function(k){return {k:k,n:C[k].n,era:C[k].era,info:C[k].info}},
+  wallet:function(){return wallet()},
+  prog:function(k){return wProg(k)},
+  jobs:function(k){var w=st.w[k],n=nowS();return w?w.j.filter(function(x){return n<x[0]+x[1]*60000}).map(function(x){return {s:x[0],m:x[1],n:x[2],end:x[0]+x[1]*60000}}):[]},
+  start:function(k,m,n){m=Math.max(1,Math.round(m));n=Math.max(1,Math.min(4,Math.round(n)));var w=wGet(k,true);
+    var room=Math.max(0,NEED-wCost(k));if(room<=0)return {err:"المعلم مكتمل"};
+    if(m*n>room)m=Math.max(1,Math.floor(room/n));if(wallet()<m*n)return {err:"مخزونك ما يكفي"};
+    var j=[nowS(),m,n];w.j.push(j);save();render();jobNotify(k,j);return {ok:1,end:j[0]+m*60000};},
+  celebrated:function(k,v){var kk="basma_iq3cel_"+(st.uid||"x")+"_"+k;try{if(v)localStorage.setItem(kk,"1");return localStorage.getItem(kk)==="1";}catch(e){return false;}},
+  sync:tSync, changed:null
+};
+function open3D(k,ask){tSync().then(function(){wGet(k,true);save();
+  import("./zig3d.js").then(function(m){m.open(k,API3,{ask:!!ask})}).catch(function(e){try{window.toast&&window.toast("ما گدرت أفتح المشهد ثلاثي الأبعاد على هذا الجهاز")}catch(_){} console.error(e);});});}
+window.iqOpen3D=open3D;
 (function(){var st2=document.createElement("style");st2.textContent=`
 .iqSvg .iqP.ghost{opacity:1!important;filter:none!important}
 .iqSvg.bp .iqP.ghost *{fill:none!important;stroke:#8EC5FF!important;stroke-width:.9px!important;stroke-opacity:.75!important;filter:none!important}
@@ -457,8 +513,15 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
 .iq2Sum span{font-size:20px;line-height:1.4}.iq2Sum p{margin:0;font:500 14px/1.7 var(--fb);color:var(--tx)}.iq2Sum b{font-family:var(--fd)}
 .iq2Sum.ok{border-color:rgba(34,160,107,.45);background:color-mix(in srgb,#22A06B 10%,var(--card))}
 .iq2Row .qLk{background:none!important;font-size:14px}
+.qWl[data-3d]{cursor:pointer}.qWl .q3i{font-style:normal;margin-inline-start:6px;padding:2px 8px;border-radius:99px;background:var(--ac);color:var(--onac);font-size:11px;font-weight:700}
+.iq3Cta{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 16px;border-radius:22px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--hair));background:var(--card);color:var(--tx);text-align:right;font:inherit}
+.iq3Cta .i3{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,var(--card))}
+.iq3Cta .i3 svg{width:22px;height:22px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.iq3Cta .t3{flex:1;min-width:0}.iq3Cta b{display:block;font:700 16px var(--fd)}.iq3Cta small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.iq3Cta em{font-style:normal;font:700 17px var(--fd);color:var(--ac)}
 `;document.head.appendChild(st2);})();
 window.iqRender=function(totalUnits,uid){try{ORDER.forEach(function(x,i){setTimeout(function(){phLoad(x)},400*i)});}catch(e){}var u=uid||"";if(u!==st.uid){st.uid=u;cloudOK=false;pulling=0;load();cloudPull(u);}else if(u&&!cloudOK)cloudPull(u);st.earned=(totalUnits||0)*25;render();};
 window.iqWallet=function(){return wallet()};
+setTimeout(function(){tSync().then(function(){Object.keys(st.w).forEach(function(k){st.w[k].j.forEach(function(j){jobNotify(k,j)})});})},4000);
 window.iqHM=hm;
 })();
