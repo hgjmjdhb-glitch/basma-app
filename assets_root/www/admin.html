@@ -67,6 +67,7 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
 #pwOv .pwGo{width:100%;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:700;background:var(--ac);color:var(--onac)}
 #pwOv .pwOk{margin-top:12px;text-align:center;font-weight:700;color:var(--grn,#2EA866)}
 #pwOv .pwA{display:flex;gap:8px;margin-top:10px}#pwOv .pwA button{flex:1;border:0;border-radius:14px;padding:12px;font-weight:700;background:var(--tone);color:var(--tx)}
+.upR{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(127,127,127,.2)}.upR img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}.upI{flex:1;min-width:0;text-align:right}.upI b{display:block}.upI small{opacity:.6;font-size:11px}
 </style>
 </head>
 <body>
@@ -93,6 +94,10 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
       <div class="lbl">📢 رسالة لكل الطلاب</div>
       <input id="mt" placeholder="اكتب الرسالة (مثلاً: الامتحان يوم الأحد)" maxlength="140">
       <div class="acts" style="margin-top:8px"><button class="btn" id="send" style="flex:1">إرسال</button><button class="sm" id="mclr">مسح الرسالة</button></div>
+    </div>
+    <div class="card" id="upCard">
+      <div class="lbl">🖼 صور الطلاب تنتظر الموافقة <span id="upN" class="meta"></span></div>
+      <div id="upList" class="meta">...</div>
     </div>
     <div class="tabs"><button id="t1" class="on">👥 الطلاب</button><button id="t2">📜 السجل</button><button id="t4">💬 محادثات</button><button id="t3">⚙️ أدوات</button><button id="t5">📝 اختبارات</button><button id="t6">🎬 دروس</button><button id="t7">📣 إشعارات</button><button id="t8">📺 يوتيوب</button></div>
     <input id="q" placeholder="🔍 ابحث بالاسم">
@@ -303,12 +308,27 @@ async function adminLoad(){ verLoad();
   try{ const sn=await getDocs(query(collection(db,"events"),orderBy("t","desc"),limit(150))); evs=sn.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ $("log").textContent="تعذر تحميل السجل (تأكد من نشر القواعد الجديدة)"; }
   render(); if(b){ b.disabled=false; b.textContent="🔄 تحديث البيانات"; }
 }
+/* v374: موافقة صور الطلاب */
+const UPOK=v=>typeof v==="string"&&v.length<130000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/=]+$/.test(v);
+const upEsc=t=>String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let upUnsub=null;
+function upWatch(){ if(upUnsub) upUnsub();
+  upUnsub=onSnapshot(query(collection(db,"avreq"),limit(60)),sn=>{ const L=[]; sn.forEach(d=>{ const x=d.data()||{}; if(x.st==="p"&&UPOK(x.img)) L.push({id:d.id,...x}); }); L.sort((a,b)=>(a.t||0)-(b.t||0));
+    $("upN").textContent=L.length?"("+L.length+")":""; const box=$("upList");
+    if(!L.length){ box.textContent="ماكو صور جديدة ✨"; return; }
+    box.innerHTML=L.map(x=>'<div class="upR" data-id="'+upEsc(x.id)+'"><img alt="" src="'+x.img+'"><div class="upI"><b>'+upEsc(x.n)+'</b><small>'+new Date(x.t||0).toLocaleString("ar-IQ")+'</small></div><button class="sm upY">✅ قبول</button><button class="sm red upX">✖ رفض</button></div>').join("");
+    box.querySelectorAll(".upR").forEach(r=>{ const id=r.dataset.id, x=L.find(z=>z.id===id);
+      r.querySelector(".upY").onclick=async()=>{ r.style.opacity=.5; try{ await setDoc(doc(db,"avok",id),{img:x.img,v:Date.now().toString(36).slice(-8),t:Date.now(),by:auth.currentUser.uid}); await deleteDoc(doc(db,"avreq",id)); }catch(e){ alert("ما صار: "+e.message); r.style.opacity=1; } };
+      r.querySelector(".upX").onclick=async()=>{ r.style.opacity=.5; try{ await setDoc(doc(db,"avreq",id),{img:x.img,t:x.t,n:x.n,st:"no"}); }catch(e){ alert("ما صار: "+e.message); r.style.opacity=1; } }; });
+  },e=>{ $("upList").textContent="ما گدرت أقرا الصور: انشر القواعد الجديدة ("+e.code+")"; });
+  unsubs.push(()=>{ if(upUnsub){ upUnsub(); upUnsub=null; } });
+}
 onAuthStateChanged(auth, u => {
   unsubs.forEach(f=>f()); unsubs=[];
   const gm = u ? (u.email || ((u.providerData||[]).find(x=>x.providerId==="google.com")||{}).email || "") : ""; if (u && gm !== ADMIN) { const pv=(u.providerData||[]).map(x=>x.providerId+":"+(x.email||"-")).join(" | ")||"بدون مزوّد"; $("err").textContent = "هذا الحساب ("+(u.email||"بدون ايميل")+") مو مدير. ["+pv+"]"; signOut(auth); return; }
   if (!u) { $("gate").classList.remove("hide"); $("panel").classList.add("hide"); return; }
   $("gate").classList.add("hide"); $("panel").classList.remove("hide"); $("me").textContent = gm + "\nUID: " + u.uid; $("me").style.whiteSpace="pre-wrap"; $("me").style.wordBreak="break-all"; $("me").onclick=()=>{ try{ navigator.clipboard.writeText(u.uid); }catch(e){} }; setupRules(u);
-  adminLoad();
+  adminLoad(); try{ upWatch(); }catch(e){}
 });
 setInterval(() => { if(!$("panel").classList.contains("hide")) render(); }, 30000);
 
