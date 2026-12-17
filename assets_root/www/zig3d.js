@@ -37,25 +37,49 @@ function normalFrom(src, strength) {
   g.putImageData(o, 0, 0); return c;
 }
 function tex(c, rep, srgb) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
-function brickTextures() {
-  const S = 256, a = cv(S, S), h = cv(S, S), g = a.getContext("2d"), k = h.getContext("2d");
-  g.fillStyle = "#8d6a45"; g.fillRect(0, 0, S, S); k.fillStyle = "#222"; k.fillRect(0, 0, S, S);
-  const rows = 4, bh = S / rows, m = 5;
-  for (let r = 0; r < rows; r++) {
-    const off = r % 2 ? S / 4 : 0;
-    for (let i = -1; i < 3; i++) {
-      const x = i * S / 2 + off, y = r * bh;
-      const v = 0.85 + rnd() * 0.3, R = 190 * v, G = 146 * v, B = 98 * v;
-      g.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`; g.fillRect(x + m, y + m, S / 2 - m * 2, bh - m * 2);
-      k.fillStyle = "#c8c8c8"; k.fillRect(x + m, y + m, S / 2 - m * 2, bh - m * 2);
-      for (let n = 0; n < 60; n++) { const px = x + m + rnd() * (S / 2 - m * 2), py = y + m + rnd() * (bh - m * 2), sz = 1 + rnd() * 3, d = rnd() * 40 - 20;
-        g.fillStyle = `rgba(${d > 0 ? 255 : 0},${d > 0 ? 230 : 0},${d > 0 ? 200 : 0},${Math.abs(d) / 200})`; g.fillRect(px, py, sz, sz);
-        k.fillStyle = `rgba(${d > 0 ? 255 : 0},${d > 0 ? 255 : 0},${d > 0 ? 255 : 0},.25)`; k.fillRect(px, py, sz, sz); }
-      g.strokeStyle = "rgba(60,35,15,.35)"; g.lineWidth = 2; g.strokeRect(x + m, y + m, S / 2 - m * 2, bh - m * 2);
-    }
-  }
-  return { map: tex(a, 0, true), normal: tex(normalFrom(h, 3)) };
+/* ---------------- v358: خامات بناء واقعية (PBR): طابوق طين/آجر، حجر منحوت، تراب ---------------- */
+function vnoise(seed) {
+  const N = 256, P = new Float32Array(N * N); let s = seed || 1; for (let i = 0; i < N * N; i++) { s = (s * 16807) % 2147483647; P[i] = s / 2147483647; }
+  const sm = t => t * t * (3 - 2 * t), at = (x, y) => P[((y & 255) << 8) | (x & 255)];
+  const n = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = sm(xf), v = sm(yf); return (at(xi, yi) * (1 - u) + at(xi + 1, yi) * u) * (1 - v) + (at(xi, yi + 1) * (1 - u) + at(xi + 1, yi + 1) * u) * v; };
+  n.fbm = (x, y, o) => { let a = 0, f = 1, w = .5, t = 0; for (let i = 0; i < (o || 4); i++) { a += n(x * f, y * f) * w; t += w; f *= 2.03; w *= .5; } return a / t; };
+  return n;
 }
+function texSize() { try { const q = localStorage.getItem("basma_3dq"); return q === "high" || q === "ultra" ? 1024 : 512; } catch (e) { return 512; } }
+/* يبني ثلاث خرائط: لون (مع تظليل الحواف والملاط)، ارتفاع → نورمال، وخشونة */
+function masonry(o) {
+  const S = texSize(), K = S / 512, n = vnoise(o.seed || 11), a = cv(S, S), h = cv(S, S), r = cv(S, S);
+  const A = a.getContext("2d").createImageData(S, S), Hh = h.getContext("2d").createImageData(S, S), R = r.getContext("2d").createImageData(S, S);
+  const rows = o.rows, rh = S / rows, base = o.base, mort = o.mortar, gap = o.gap * K;
+  const unit = []; let sd = (o.seed || 11) * 97; const R0 = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let rr = 0; rr < rows; rr++) { const cnt = o.cols(rr), avg = S / cnt, ws = []; let tot = 0; for (let c = 0; c < cnt; c++) { const w = avg * (o.irr ? 1 - o.irr + R0() * o.irr * 2 : 1); ws.push(w); tot += w; }
+    const off = o.irr ? R0() * avg : (rr % 2) * avg * (o.offset || .5); let x = off - S; for (let rep = 0; rep < 3; rep++) ws.forEach((w0, c) => { const w = w0 * S / tot; unit.push({ r: rr, x0: x, w, tint: R0() }); x += w; }); }
+  const byRow = []; unit.forEach(u => (byRow[u.r] = byRow[u.r] || []).push(u));
+  for (let y = 0; y < S; y++) { const rr = Math.floor(y / rh), yy = y - rr * rh, row = byRow[rr];
+    for (let x = 0; x < S; x++) {
+      let u = null; for (let i = 0; i < row.length; i++) { const q = row[i]; let lx = x - q.x0; if (lx >= 0 && lx < q.w) { u = q; break; } } if (!u) u = row[0];
+      const lx = x - u.x0, jit = (n.fbm(x * .05 / K, y * .05 / K, 3) - .5) * gap * 1.6, dx = Math.min(lx, u.w - lx) + jit, dy = Math.min(yy, rh - yy) + jit, d = Math.min(dx, dy), i = (y * S + x) * 4;
+      const big = n.fbm(x * .006 / K, y * .006 / K, 4), mid = n.fbm(x * .03 / K + 50, y * .03 / K, 4), fine = n(x * .5 / K, y * .5 / K), pit = n(x * .18 / K + 9, y * .18 / K + 3);
+      let col, ht, ro;
+      if (d < gap) { const m = .85 + mid * .3; col = [mort[0] * m, mort[1] * m, mort[2] * m]; ht = .12 + mid * .08; ro = .97;
+        const sh = 1 - (1 - d / gap) * .25; col = col.map(c => c * sh); }
+      else { const edge = clamp((d - gap) / (o.bevel * K), 0, 1), chip = (n.fbm(x * .09 / K + u.tint * 40, y * .09 / K, 3) > .63 && d - gap < o.bevel * K * 1.6) ? .55 : 1;
+        const tv = .9 + (u.tint - .5) * (o.tv || .3) * 2 + (big - .5) * .2 + (mid - .5) * .16 + (fine - .5) * o.grain;
+        col = [base[0] * tv * (1 + (u.tint - .5) * o.hue), base[1] * tv, base[2] * tv * (1 - (u.tint - .5) * o.hue)];
+        if (pit > .82) { const p = (pit - .82) / .18; col = col.map(c => c * (1 - p * .18)); }
+        col = col.map(c => c * (.82 + .18 * edge) * (chip < 1 ? .9 : 1));
+        ht = (.55 + .45 * Math.sqrt(edge)) * chip + (mid - .5) * .18 + (fine - .5) * .06 - (pit > .78 ? (pit - .78) * 1.2 : 0); ro = o.rough + (fine - .5) * .08 + (mid - .5) * .06; }
+      A.data[i] = clamp(col[0], 0, 255); A.data[i + 1] = clamp(col[1], 0, 255); A.data[i + 2] = clamp(col[2], 0, 255); A.data[i + 3] = 255;
+      const hv = clamp(ht, 0, 1) * 255; Hh.data[i] = Hh.data[i + 1] = Hh.data[i + 2] = hv; Hh.data[i + 3] = 255; const rv = clamp(ro, 0, 1) * 255; R.data[i] = R.data[i + 1] = R.data[i + 2] = rv; R.data[i + 3] = 255; } }
+  a.getContext("2d").putImageData(A, 0, 0); h.getContext("2d").putImageData(Hh, 0, 0); r.getContext("2d").putImageData(R, 0, 0);
+  const T = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; return t; };
+  return { map: T(a, true), normal: T(normalFrom(h, o.nstr * K)), rough: T(r) };
+}
+/* طابوق طين سومري/عباسي: مربع تقريباً، ملاط طين، حواف متآكلة */
+function brickTextures() { return masonry({ seed: 11, rows: 12, cols: () => 6, offset: .5, gap: 2.6, bevel: 7, base: [188, 158, 120], mortar: [164, 146, 118], grain: .12, hue: .08, tv: .12, rough: .92, nstr: 4.5 }); }
+/* حجر جيري منحوت (الحضر، بيگ بن، قاعدة الحرية) */
+function ashlarTextures() { return masonry({ seed: 23, rows: 4, cols: r => 3, irr: .38, gap: 1.6, bevel: 10, base: [222, 208, 180], mortar: [196, 184, 162], grain: .22, hue: .05, tv: .14, rough: .85, nstr: 3.5 }); }
+
 function sandTextures() {
   const S = 512, a = cv(S, S), h = cv(S, S), g = a.getContext("2d"), k = h.getContext("2d");
   g.fillStyle = "#cfae7a"; g.fillRect(0, 0, S, S); k.fillStyle = "#808080"; k.fillRect(0, 0, S, S);
@@ -92,15 +116,6 @@ const M4 = (p, r, s) => new THREE.Matrix4().compose(p || new THREE.Vector3(), r 
 const qYv = a => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a);
 
 /* ---------------- خامات إضافية لكل المعالم ---------------- */
-function ashlarTextures() {
-  const S = 256, a = cv(S, S), h = cv(S, S), g = a.getContext("2d"), k = h.getContext("2d");
-  g.fillStyle = "#9c8d76"; g.fillRect(0, 0, S, S); k.fillStyle = "#333"; k.fillRect(0, 0, S, S);
-  const rows = 2, bh = S / rows, m = 3;
-  for (let r = 0; r < rows; r++) { const off = r % 2 ? S / 3 : 0; for (let i = -1; i < 3; i++) { const x = i * S / 1.5 + off, y = r * bh, w = S / 1.5;
-    const v = .88 + rnd() * .2; g.fillStyle = `rgb(${226 * v | 0},${212 * v | 0},${186 * v | 0})`; g.fillRect(x + m, y + m, w - m * 2, bh - m * 2); k.fillStyle = "#c0c0c0"; k.fillRect(x + m, y + m, w - m * 2, bh - m * 2);
-    for (let n = 0; n < 220; n++) { const px = x + m + rnd() * (w - m * 2), py = y + m + rnd() * (bh - m * 2), d = rnd(); g.fillStyle = `rgba(${d > .5 ? "255,250,235" : "90,75,55"},${.05 + rnd() * .08})`; g.fillRect(px, py, 2 + rnd() * 4, 1 + rnd() * 2); k.fillStyle = `rgba(${d > .5 ? "255,255,255" : "0,0,0"},.2)`; k.fillRect(px, py, 2, 2); } } }
-  return { map: tex(a, 0, true), normal: tex(normalFrom(h, 3)) };
-}
 function grassTextures(tint) {
   const S = 512, a = cv(S, S), h = cv(S, S), g = a.getContext("2d"), k = h.getContext("2d"), c = new THREE.Color(tint || 0x6f8f45);
   g.fillStyle = "#" + c.getHexString(); g.fillRect(0, 0, S, S); k.fillStyle = "#808080"; k.fillRect(0, 0, S, S);
@@ -127,14 +142,25 @@ function windowTex(wall, lit) {
 function decalTex(draw, w, h) { const c = cv(w || 256, h || 256), g = c.getContext("2d"); draw(g, c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function latticeTex(col) { return decalTex((g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = col; g.lineWidth = 10; g.strokeRect(5, 0, w - 10, h); g.lineWidth = 6; g.beginPath(); g.moveTo(5, 0); g.lineTo(w - 5, h); g.moveTo(w - 5, 0); g.lineTo(5, h); g.stroke(); }, 64, 64); }
 function animalPath(g, w, h, kind, col) {
-  g.fillStyle = col; g.beginPath();
-  if (kind) { /* تنين موشخوشو */ g.ellipse(w * .5, h * .55, w * .25, h * .13, 0, 0, Math.PI * 2); g.moveTo(w * .72, h * .5); g.quadraticCurveTo(w * .82, h * .2, w * .9, h * .25); g.lineTo(w * .92, h * .32); g.quadraticCurveTo(w * .84, h * .3, w * .78, h * .55);
-    g.moveTo(w * .28, h * .55); g.quadraticCurveTo(w * .12, h * .5, w * .06, h * .35); g.lineTo(w * .1, h * .62); [.32, .42, .6, .7].forEach(x => g.rect(w * x, h * .62, w * .035, h * .25)); }
-  else { /* ثور */ g.ellipse(w * .48, h * .5, w * .27, h * .17, 0, 0, Math.PI * 2); g.moveTo(w * .72, h * .45); g.lineTo(w * .86, h * .38); g.lineTo(w * .88, h * .5); g.lineTo(w * .74, h * .58);
-    g.moveTo(w * .83, h * .38); g.quadraticCurveTo(w * .9, h * .2, w * .8, h * .18); g.lineTo(w * .82, h * .36); [.28, .38, .58, .66].forEach(x => g.rect(w * x, h * .6, w * .04, h * .28)); }
-  g.fill();
+  /* نقش بارز مزجج: ثور (أصفر) أو تنين موشخوشو (أبيض)، بظلال وحدود بنية مثل الأصل */
+  const P = new Path2D(), X = v => v * w, Y = v => v * h;
+  if (kind) {
+    P.moveTo(X(.2), Y(.5)); P.bezierCurveTo(X(.25), Y(.38), X(.55), Y(.36), X(.68), Y(.42)); P.bezierCurveTo(X(.74), Y(.3), X(.78), Y(.16), X(.84), Y(.12)); P.lineTo(X(.9), Y(.1)); P.lineTo(X(.95), Y(.16)); P.lineTo(X(.9), Y(.19));
+    P.bezierCurveTo(X(.86), Y(.24), X(.82), Y(.36), X(.8), Y(.5)); P.lineTo(X(.79), Y(.66)); P.lineTo(X(.82), Y(.88)); P.lineTo(X(.76), Y(.88)); P.lineTo(X(.72), Y(.64)); P.lineTo(X(.62), Y(.62)); P.lineTo(X(.6), Y(.88)); P.lineTo(X(.55), Y(.88)); P.lineTo(X(.54), Y(.63));
+    P.lineTo(X(.36), Y(.63)); P.lineTo(X(.34), Y(.88)); P.lineTo(X(.28), Y(.88)); P.lineTo(X(.28), Y(.62)); P.bezierCurveTo(X(.16), Y(.6), X(.1), Y(.5), X(.04), Y(.34)); P.bezierCurveTo(X(.08), Y(.46), X(.14), Y(.52), X(.2), Y(.5)); P.closePath();
+  } else {
+    P.moveTo(X(.16), Y(.42)); P.bezierCurveTo(X(.2), Y(.3), X(.6), Y(.28), X(.72), Y(.34)); P.lineTo(X(.8), Y(.3)); P.bezierCurveTo(X(.82), Y(.14), X(.76), Y(.08), X(.7), Y(.06)); P.bezierCurveTo(X(.8), Y(.06), X(.88), Y(.16), X(.86), Y(.3));
+    P.lineTo(X(.94), Y(.36)); P.lineTo(X(.93), Y(.5)); P.lineTo(X(.84), Y(.52)); P.lineTo(X(.78), Y(.58)); P.lineTo(X(.77), Y(.9)); P.lineTo(X(.71), Y(.9)); P.lineTo(X(.7), Y(.62)); P.lineTo(X(.6), Y(.62)); P.lineTo(X(.58), Y(.9)); P.lineTo(X(.52), Y(.9));
+    P.lineTo(X(.5), Y(.62)); P.lineTo(X(.32), Y(.62)); P.lineTo(X(.3), Y(.9)); P.lineTo(X(.24), Y(.9)); P.lineTo(X(.22), Y(.6)); P.bezierCurveTo(X(.12), Y(.56), X(.08), Y(.48), X(.05), Y(.3)); P.lineTo(X(.09), Y(.31)); P.bezierCurveTo(X(.1), Y(.4), X(.12), Y(.44), X(.16), Y(.42)); P.closePath();
+  }
+  const base = kind ? ["#fbf6e8", "#d7cdb3"] : ["#f2c75a", "#b88624"], gr = g.createLinearGradient(0, h * .1, 0, h * .9); gr.addColorStop(0, base[0]); gr.addColorStop(1, base[1]);
+  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = w * .02; g.shadowOffsetX = w * .008; g.shadowOffsetY = w * .012; g.fillStyle = gr; g.fill(P); g.restore();
+  g.save(); g.clip(P); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${kind ? "120,110,90" : "120,70,10"},${.05 + Math.random() * .08})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, w * (.01 + Math.random() * .03), 0, 7); g.fill(); }
+  g.strokeStyle = kind ? "rgba(140,120,90,.55)" : "rgba(130,80,15,.6)"; g.lineWidth = w * .006; for (let i = 0; i < 9; i++) { g.beginPath(); const x = w * (.3 + i * .05); g.moveTo(x, h * .4); g.quadraticCurveTo(x + w * .02, h * .5, x, h * .6); g.stroke(); }
+  if (kind) { g.fillStyle = "rgba(150,130,90,.6)"; for (let i = 0; i < 26; i++) { g.beginPath(); g.arc(w * (.25 + (i % 13) * .04), h * (.44 + Math.floor(i / 13) * .08), w * .008, 0, 7); g.fill(); } }
+  g.restore(); g.lineWidth = w * .012; g.strokeStyle = "#5b3a14"; g.stroke(P);
+  g.fillStyle = "#2b1a08"; g.beginPath(); g.arc(kind ? X(.885) : X(.88), kind ? Y(.15) : Y(.4), w * .012, 0, 7); g.fill();
 }
-
 /* ---------------- العامل: هيكل عظمي + ملابس حسب الحقبة ---------------- */
 function makeWorker(i, mats, wk) {
   wk = wk || {}; const root = new THREE.Group(), skinC = [0x9a6a45, 0x8a5a38, 0xa87a52, 0x7d5232, 0xc49272][(i * 3 + (wk.modern ? 4 : 0)) % 5];
@@ -438,8 +464,8 @@ class Site {
   }
   /* ---------- الخامات ---------- */
   mkMat(d) {
-    let m; const wu = s => { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <uv_vertex>", `#include <uv_vertex>
-      { vec4 wp = modelMatrix * instanceMatrix * vec4(position,1.0); vec3 an = abs(normalize(mat3(modelMatrix*instanceMatrix)*normal));
+    let m; const wu = (s, weather) => { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP;").replace("#include <uv_vertex>", `#include <uv_vertex>
+      { vec4 wp = modelMatrix * instanceMatrix * vec4(position,1.0); vWP = wp.xyz; vec3 an = abs(normalize(mat3(modelMatrix*instanceMatrix)*normal));
         vec2 wuv = an.x > .5 ? vec2(wp.z, wp.y) : (an.z > .5 ? vec2(wp.x, wp.y) : vec2(wp.x, wp.z)); wuv *= ${s.toFixed(3)};
         #ifdef USE_MAP
         vMapUv = wuv;
@@ -447,11 +473,21 @@ class Site {
         #ifdef USE_NORMALMAP
         vNormalMapUv = wuv;
         #endif
-      }`); }; m.customProgramCacheKey = () => "wu" + s; };
+        #ifdef USE_ROUGHNESSMAP
+        vRoughnessMapUv = wuv;
+        #endif
+      }`);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP;");
+      if (weather) sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      { float mv = .92 + .08 * sin(vWP.x * .37 + sin(vWP.z * .29) * 2.) * sin(vWP.z * .41 + vWP.y * .23 + sin(vWP.x * .17) * 2.);
+        float gr = mix(.7, 1., smoothstep(0., 2.4, vWP.y));
+        float st = 1. - .09 * smoothstep(.55, 1., sin(vWP.x * 2.3 + sin(vWP.z * 1.7) * 3.) * sin(vWP.z * 1.9 + vWP.x * .4)) * (.4 + .6 * fract(vWP.y * .11));
+        diffuseColor.rgb *= mv * gr * st; }`); };
+      m.customProgramCacheKey = () => "wu" + s + (weather ? "w" : ""); };
     const K = d.kind;
-    if (K === "brick" || K === "glaze") { m = new THREE.MeshStandardMaterial({ map: this.bt.map, normalMap: this.bt.normal, normalScale: new THREE.Vector2(.5, .5), roughness: K === "glaze" ? .3 : .93, metalness: K === "glaze" ? .05 : 0, color: d.color }); wu(.5); }
-    else if (K === "stone") { this.at = this.at || ashlarTextures(); m = new THREE.MeshStandardMaterial({ map: this.at.map, normalMap: this.at.normal, normalScale: new THREE.Vector2(.6, .6), roughness: .9, color: d.color }); wu(.36); }
-    else if (K === "earth") { m = new THREE.MeshStandardMaterial({ map: this.sandT.map, normalMap: this.sandT.normal, roughness: 1, color: d.color }); wu(.12); }
+    if (K === "brick" || K === "glaze") { m = new THREE.MeshStandardMaterial({ map: this.bt.map, normalMap: this.bt.normal, roughnessMap: this.bt.rough, normalScale: K === "glaze" ? new THREE.Vector2(.45, .45) : new THREE.Vector2(1.1, 1.1), roughness: K === "glaze" ? .42 : 1, metalness: K === "glaze" ? .06 : 0, color: d.color, envMapIntensity: K === "glaze" ? 1 : .35 }); wu(.5, 1); }
+    else if (K === "stone") { this.at = this.at || ashlarTextures(); m = new THREE.MeshStandardMaterial({ map: this.at.map, normalMap: this.at.normal, roughnessMap: this.at.rough, normalScale: new THREE.Vector2(1, 1), roughness: 1, color: d.color, envMapIntensity: .35 }); wu(.42, 1); }
+    else if (K === "earth") { m = new THREE.MeshStandardMaterial({ map: this.sandT.map, normalMap: this.sandT.normal, roughness: 1, color: d.color, envMapIntensity: .25 }); wu(.12, 1); }
     else if (K === "glass") { this.gt = this.gt || glassTex(); m = new THREE.MeshStandardMaterial({ map: this.gt, roughness: .08, metalness: .85, color: d.color, envMapIntensity: 1.4 }); wu(.38); }
     else if (K === "concrete") { m = new THREE.MeshStandardMaterial({ map: this.sandT.map, roughness: .9, color: d.color }); wu(.2); }
     else m = new THREE.MeshStandardMaterial({ color: d.color, roughness: d.rough !== undefined ? d.rough : (K === "copper" ? .32 : .5), metalness: d.metal !== undefined ? d.metal : (K === "copper" ? .8 : .5) });
@@ -466,7 +502,7 @@ class Site {
     this.B.forEach((b, gi) => { const key = b.m + "|" + b.g; let g = groups.get(key); if (!g) { g = { list: [] }; groups.set(key, g); } b.ii = g.list.length; g.list.push(gi); b.grp = g; });
     const mtx = new THREE.Matrix4(), col = new THREE.Color(), q0 = new THREE.Quaternion(); this.meshes = [];
     groups.forEach((g, key) => { const [m, gt] = key.split("|"), mesh = new THREE.InstancedMesh(G[gt], this.mats[+m], g.list.length); mesh.castShadow = mesh.receiveShadow = true; mesh.count = 0; g.mesh = mesh;
-      g.list.forEach((gi, ii) => { const b = this.B[gi]; mtx.compose(V3(b.x, b.y, b.z), b.q || q0, V3(b.sx, b.sy, b.sz)); mesh.setMatrixAt(ii, mtx); const ao = clamp(.8 + b.yb / 40, .8, 1), v = .9 + rnd() * .16; col.setRGB(ao * v, ao * v * .985, ao * v * .97); mesh.setColorAt(ii, col); });
+      g.list.forEach((gi, ii) => { const b = this.B[gi]; mtx.compose(V3(b.x, b.y, b.z), b.q || q0, V3(b.sx, b.sy, b.sz)); mesh.setMatrixAt(ii, mtx); const ao = clamp(.86 + b.yb / 40, .86, 1), v = .97 + rnd() * .05; col.setRGB(ao * v, ao * v * .985, ao * v * .97); mesh.setColorAt(ii, col); });
       mesh.frustumCulled = false; S.add(mesh); this.meshes.push(g); });
     /* أوتاد وحبال التخطيط */
     const stakeM = new THREE.MeshStandardMaterial({ color: 0x6d4c2c, roughness: .9 }), ropeM = new THREE.LineBasicMaterial({ color: 0xe8dcc0 });
@@ -531,7 +567,7 @@ class Site {
         const fl = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffb347 })); fl.position.y = 1.5; fl.scale.y = 1.6; g.add(fl); let Lt = null; if (self.Q.lights) { Lt = new THREE.PointLight(0xff9a40, 0, 14, 1.6); Lt.position.y = 1.6; g.add(Lt); } self.torches.push({ g, fl, L: Lt }); return g; },
       niches(half, y, n) { const g = new THREE.Group(), t = decalTex((c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = "rgba(70,45,25,.75)"; c.beginPath(); c.moveTo(w * .2, h); c.lineTo(w * .2, h * .35); c.quadraticCurveTo(w * .5, h * .02, w * .8, h * .35); c.lineTo(w * .8, h); c.fill(); }, 64, 128);
         for (let s = 0; s < 4; s++) for (let i = 0; i < n; i++) { const u = -half + (i + .5) * half * 2 / n, a = s * Math.PI / 2, p = plane(1.2, 2.2, t, 0, y, 0, a); const v = V3(u, 0, -half - .03).applyAxisAngle(V3(0, 1, 0), -a); p.position.set(v.x, y, v.z); g.add(p); } return g; },
-      relief(x, y, z, w, kind) { const t = decalTex((c, W, H) => { c.clearRect(0, 0, W, H); animalPath(c, W, H, kind, kind ? "#f4ead2" : "#e8b84a"); c.strokeStyle = "rgba(60,40,10,.5)"; c.lineWidth = 3; c.stroke(); }, 256, 160); return plane(w, w * .62, t, x, y, z, 0, { roughness: .3, metalness: .2 }); },
+      relief(x, y, z, w, kind) { const t = decalTex((c, W, H) => { c.clearRect(0, 0, W, H); animalPath(c, W, H, kind); }, 512, 320); return plane(w, w * .62, t, x, y, z, 0, { roughness: .35, metalness: .05 }); },
       arcade(x, y, z, w, h) { const t = decalTex((c, W, H) => { c.clearRect(0, 0, W, H); const n = 8; for (let i = 0; i < n; i++) { const x0 = i * W / n; c.fillStyle = "rgba(110,80,50,.55)"; c.beginPath(); c.moveTo(x0 + W / n * .18, H); c.lineTo(x0 + W / n * .18, H * .4); c.arc(x0 + W / n * .5, H * .4, W / n * .32, Math.PI, 0); c.lineTo(x0 + W / n * .82, H); c.fill(); c.fillStyle = "rgba(240,220,190,.6)"; c.fillRect(x0, 0, W / n * .1, H); } }, 512, 128); return plane(w, h, t, x, y + h / 2, z, 0); },
       frieze(x, y, z, w) { const t = decalTex((c, W, H) => { c.clearRect(0, 0, W, H); const n = Math.round(W / 64); for (let i = 0; i < n; i++) { const cx = (i + .5) * W / n; c.fillStyle = "rgba(120,95,60,.75)"; c.beginPath(); c.ellipse(cx, H * .5, H * .28, H * .36, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "rgba(240,225,195,.8)"; c.beginPath(); c.ellipse(cx, H * .48, H * .2, H * .27, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "rgba(90,70,45,.8)"; c.fillRect(cx - 8, H * .42, 5, 4); c.fillRect(cx + 3, H * .42, 5, 4); } }, 512, 96); return plane(w, w * .18, t, x, y, z, 0); },
       window(x, y, z, a) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = -a + Math.PI / 2; const f = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.8, .15), M({ color: 0x5a3a22, roughness: .8 })); g.add(f); const gl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.5), M({ color: 0x1b2430, emissive: 0xffb760, emissiveIntensity: 0, roughness: .2 })); gl.position.z = .08; g.add(gl); self.winGlow = (self.winGlow || []).concat([gl.material]); return g; },

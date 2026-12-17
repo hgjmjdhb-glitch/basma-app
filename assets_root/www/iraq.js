@@ -369,12 +369,12 @@ var SNAP={},snapBusy=0,snapQ=[];
 function snapKey(k){return "basma_3ds_"+k}
 function snapPct(k){var f=wProg(k)/NEED;return f>=1?100:Math.floor(f*100);}
 function snapGet(k){var m=SNAP[k];if(!m){try{m=JSON.parse(localStorage.getItem(snapKey(k))||"null")}catch(e){m=null}if(m)SNAP[k]=m;}return m;}
-function snapOK(k){var m=snapGet(k);return m&&m.u&&m.v===2&&m.p===snapPct(k);}
+function snapOK(k){var m=snapGet(k);return m&&m.u&&m.v===3&&m.p===snapPct(k);}
 function snapImg(k,cls){var m=snapGet(k);return m&&m.u?'<img class="q3s'+(cls?" "+cls:"")+(m.g?" ghost":"")+'" src="'+m.u+'" alt="" decoding="async">':'';}
 function snapNeed(list){list.forEach(function(k){if(W3[k]&&!snapOK(k)&&snapQ.indexOf(k)<0)snapQ.push(k)});snapRun();}
 function snapRun(){if(snapBusy||!snapQ.length||document.hidden)return;snapBusy=1;var k=snapQ.shift();
   var go=function(){import("./zig3d.js").then(function(m){var p0=snapPct(k)===0,u=null;try{u=m.snapshot(k,API3,560,360,p0)}catch(e){console.warn(e)}
-    if(u){var o={u:u,p:snapPct(k),v:2,g:p0?1:0};SNAP[k]=o;try{localStorage.setItem(snapKey(k),JSON.stringify(o))}catch(e){try{Object.keys(localStorage).forEach(function(x){if(x.indexOf("basma_3ds_")===0&&x!==snapKey(k))localStorage.removeItem(x)});localStorage.setItem(snapKey(k),JSON.stringify(o))}catch(_){}}
+    if(u){var o={u:u,p:snapPct(k),v:3,g:p0?1:0};SNAP[k]=o;try{localStorage.setItem(snapKey(k),JSON.stringify(o))}catch(e){try{Object.keys(localStorage).forEach(function(x){if(x.indexOf("basma_3ds_")===0&&x!==snapKey(k))localStorage.removeItem(x)});localStorage.setItem(snapKey(k),JSON.stringify(o))}catch(_){}}
       snapPaint(k);}
     snapBusy=0;setTimeout(snapRun,700);}).catch(function(){snapBusy=0;snapQ=[];});};
   (window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500});}

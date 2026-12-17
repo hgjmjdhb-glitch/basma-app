@@ -14,7 +14,7 @@ class Bld {
     const n = Math.max(1, Math.round(h / ch)), CH = h / n;
     for (let c = 0; c < n; c++) {
       const yc = y + c * CH + CH / 2, W = wf ? wf(yc) : w - 2 * bat * c * CH, D = df ? df(yc) : d - 2 * bat * c * CH;
-      const put = (px, pz, sx, sz) => { if (skip && skip(px, yc, pz, sx, sz)) return; this.add({ x: px, y: yc, z: pz, sx: sx * .985, sy: CH * .985, sz: sz * .985, k, lv, c, m, pri }); };
+      const put = (px, pz, sx, sz) => { if (skip && skip(px, yc, pz, sx, sz)) return; this.add({ x: px, y: yc, z: pz, sx: sx, sy: CH, sz: sz, k, lv, c, m, pri }); };
       if (hollow && W > hollow * 2.5 && D > hollow * 2.5) {
         const nx = Math.max(1, Math.round(W / seg)), sx = W / nx;
         for (let i = 0; i < nx; i++) { const px = x - W / 2 + (i + .5) * sx; put(px, z - D / 2 + hollow / 2, sx, hollow); put(px, z + D / 2 - hollow / 2, sx, hollow); }
@@ -37,9 +37,9 @@ class Bld {
         const a = (i + (c % 2) * .5) / N * Math.PI * 2, rX = Math.max(.1, RX - th / 2), rZ = Math.max(.1, RZ - th / 2), px = ox + Math.cos(a) * rX, pz = oz + Math.sin(a) * rZ;
         if (skip && skip(px, yc, pz, a)) continue;
         const tx = -Math.sin(a) * RX, tz = Math.cos(a) * RZ;
-        this.add({ x: px, y: yc, z: pz, sx: per / N * 1.04, sy: CH * .985, sz: th, q: qY(Math.atan2(-tz, tx)), k, lv, c, m, pri });
+        this.add({ x: px, y: yc, z: pz, sx: per / N * 1.04, sy: CH, sz: th, q: qY(Math.atan2(-tz, tx)), k, lv, c, m, pri });
       }
-      if (core && RX - th > .3) this.add({ x: ox, y: yc, z: oz, sx: (RX - th + .05) * 2, sy: CH * .985, sz: (RZ - th + .05) * 2, g: "cyl", k, lv, c, m: coreM === null ? m : coreM, pri: pri + .5 });
+      if (core && RX - th > .3) this.add({ x: ox, y: yc, z: oz, sx: (RX - th + .05) * 2, sy: CH, sz: (RZ - th + .05) * 2, g: "cyl", k, lv, c, m: coreM === null ? m : coreM, pri: pri + .5 });
     }
   }
   /* قوس (نصف دائري، مكافئ، أو مدبب) من حجارة متتالية، مع عمق */
@@ -109,7 +109,7 @@ LMS.samarra = () => {
     const N = Math.round(2 * Math.PI * R0 / 1.8);
     for (let i = 0; i < N; i++) { const a = (i + (c % 2) * .5) / N * Math.PI * 2, lim = outer(yc - ch / 2 + .01, a);
       for (let r = 0; ; r++) { const rr = lim - .55 - r * 1.1; if (rr < 1 || rr < minR - 2.3) break;
-        b.add({ x: Math.cos(a) * rr, y: yc, z: Math.sin(a) * rr, sx: 2 * Math.PI * rr / N * 1.06, sy: ch * .985, sz: 1.1, q: qY(Math.atan2(-Math.cos(a), -Math.sin(a))), k: "wall", lv: 1, c }); } }
+        b.add({ x: Math.cos(a) * rr, y: yc, z: Math.sin(a) * rr, sx: 2 * Math.PI * rr / N * 1.06, sy: ch, sz: 1.1, q: qY(Math.atan2(-Math.cos(a), -Math.sin(a))), k: "wall", lv: 1, c }); } }
     if (minR - 2.2 > .5) b.add({ x: 0, y: yc, z: 0, sx: (minR - 2.1) * 2, sy: ch * .985, sz: (minR - 2.1) * 2, g: "cyl", k: "wall", lv: 1, c, pri: .5 });
   }
   /* الجوسق بالقمة */
