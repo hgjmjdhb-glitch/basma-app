@@ -163,7 +163,7 @@ function animalPath(g, w, h, kind, col) {
 }
 /* ---------------- العامل: هيكل عظمي + ملابس حسب الحقبة ---------------- */
 function makeWorker(i, mats, wk) {
-  wk = wk || {}; const root = new THREE.Group(), skinC = [0x9a6a45, 0x8a5a38, 0xa87a52, 0x7d5232, 0xc49272][(i * 3 + (wk.modern ? 4 : 0)) % 5];
+  wk = wk || {}; const root = new THREE.Group(), skinC = wk.skin || [0x9a6a45, 0x8a5a38, 0xa87a52, 0x7d5232, 0xc49272][(i * 3 + (wk.modern ? 4 : 0)) % 5];
   const skin = new THREE.MeshStandardMaterial({ color: skinC, roughness: .6, metalness: 0 });
   const top = wk.top === "bare" ? skin : wk.top === "vest" ? mats.shirt : mats.shirt, sleeve = wk.top === "bare" ? skin : wk.top === "robe" ? mats.cloth : mats.shirt, fore = wk.top === "robe" ? mats.cloth : skin, leg = wk.legs === "pants" ? mats.pants : skin;
   const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 12);
@@ -187,7 +187,10 @@ function makeWorker(i, mats, wk) {
   else if (H === "cap") { add(head, new THREE.CylinderGeometry(.12, .115, .06, 16), mats.band, 0, .17, .01); add(head, new THREE.BoxGeometry(.16, .012, .09), mats.band, 0, .15, -.1); }
   else if (H === "helmet") { add(head, new THREE.SphereGeometry(.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mats.band, 0, .13, 0); add(head, new THREE.CylinderGeometry(.16, .16, .015, 18), mats.band, 0, .135, -.015); }
   else if (H === "phrygian") { const c = add(head, new THREE.ConeGeometry(.12, .24, 14), mats.band, 0, .22, .02); c.rotation.x = .5; }
-  else add(head, new THREE.SphereGeometry(.112, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), mats.beard, 0, .09, .01);
+  else if (H === "hijab") { const hj = add(head, new THREE.SphereGeometry(.128, 22, 16, Math.PI * 1.5 + .85, Math.PI * 2 - 1.7), mats.band, 0, .08, .015, 1, 1.12, 1.04); hj.material.side = THREE.DoubleSide;
+    add(head, new THREE.CylinderGeometry(.12, .2, .22, 18, 1, true), mats.band, 0, -.09, .015).material.side = THREE.DoubleSide; }
+  else if (H === "long") { add(head, new THREE.SphereGeometry(.118, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mats.hair || mats.beard, 0, .085, .01); add(head, new THREE.CapsuleGeometry(.1, .2, 4, 10), mats.hair || mats.beard, 0, -.04, .07, 1.15, 1, .55); }
+  else add(head, new THREE.SphereGeometry(.112, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), mats.hair || mats.beard, 0, .09, .01);
   const SK = wk.skirt;
   if (SK === "kaunakes") { const s = add(hips, new THREE.CylinderGeometry(.17, .24, .42, 16, 1, true), mats.cloth, 0, -.2, 0); s.material.side = THREE.DoubleSide; }
   else if (SK === "tunic") { const s = add(hips, new THREE.CylinderGeometry(.18, .25, .46, 16, 1, true), mats.shirt, 0, -.2, 0); s.material.side = THREE.DoubleSide; }
@@ -936,3 +939,4 @@ const Z3CSS = `
 .z3load{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0b0d;transition:opacity .5s}.z3load.off{opacity:0;pointer-events:none}
 .z3load span{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,201,60,.2);border-top-color:#FFC93C;animation:z3s 1s linear infinite}@keyframes z3s{to{transform:rotate(360deg)}}
 `;
+export { makeWorker, pose, applyPose, QUAL, getQ, masonry, sandTextures, spriteTex, decalTex, windowTex, merge, M4, cv, normalFrom, vnoise };

@@ -25,6 +25,15 @@ const CSS=`
 .cls-hd{animation:clsHd 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes clsHd{0%,100%{transform:rotate(0)}35%{transform:rotate(-3deg)}65%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.cls-hd{animation:none}}
+.cls-scene.cls3{max-width:none;margin:0;overflow:hidden;background:#1a1410}
+.cls-scene .cls3c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.cls-scene .cls3t{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cls3tag{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;padding:3px 10px;border-radius:99px;border:0;background:rgba(10,8,6,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#F6EBD6;font:700 13px var(--fd);line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.35);transform-origin:50% 100%}
+.cls3tag small{margin-inline-start:6px;font-weight:600;opacity:.75;font-size:11px}
+.cls3tag.me{background:var(--ac);color:var(--onac)}
+.cls3l{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#BFAF95;font-size:14px}
+.cls3l span{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,201,60,.2);border-top-color:#FFC93C;animation:z3s 1s linear infinite}
+@keyframes z3s{to{transform:rotate(360deg)}}
 .cls-foot{max-width:520px;margin:0 auto;padding:14px 16px 40px;text-align:center;font-size:12.5px;color:#BFAF95;line-height:1.8}
 .cls-more{display:inline-block;margin-bottom:6px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.07);color:#F0E2C6;font-weight:600}
 `;
@@ -105,10 +114,22 @@ function build(){
   addEventListener("resize",()=>{ if(!$("clsOv").classList.contains("hide")) render(); });
 }
 
+/* v362: الصف الواقعي ثلاثي الأبعاد (cls3d.js)، والرسم القديم احتياط إذا الجهاز ما يدعم */
+let R3=null, R3fail=false, R3load=null;
+function pick(id){ back(); setTimeout(()=>{ window.clsProf&&window.clsProf(id); },60); }
+function render3(D){
+  const sc=$("clsScene");
+  if(R3){ R3.update(D); return true; }
+  if(R3fail) return false;
+  if(!R3load){ sc.classList.add("cls3"); sc.style.height=Math.max(380,Math.round(innerHeight-150))+"px"; sc.innerHTML='<div class="cls3l"><span></span>جاي يتجهز الصف…</div>';
+    R3load=import("./cls3d.js").then(m=>{ sc.innerHTML=""; R3=m.mount(sc,pick); R3.update((window.clsData&&window.clsData())||{L:[],N:0}); }).catch(e=>{ console.warn(e); R3fail=true; sc.classList.remove("cls3"); sc.style.height=""; render(); }); }
+  return true;
+}
 function render(){
   const ov=$("clsOv"); if(!ov||ov.classList.contains("hide")) return;
   const D=(window.clsData&&window.clsData())||{L:[],N:0};
   $("clsN").textContent=D.N;
+  if(render3(D)){ $("clsFoot").innerHTML=(D.N>Math.min(D.L.length,24)?'<span class="cls-more">و'+(D.N-Math.min(D.L.length,24))+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب أو اسمه حتى تشوف ملفه. وتگدر تدوّر الصف بإصبعك.'; return; }
   const sc=$("clsScene"), W=Math.min(sc.clientWidth||innerWidth,520), k=W/390;
   const per=4, R=Math.max(4,Math.ceil(D.L.length/per)), wb=Math.round(170*k);
   const rows=[]; let y=wb+18*k;
@@ -141,7 +162,7 @@ function open(){
   clearInterval(tmr); tmr=setInterval(()=>{ Promise.resolve(window.clsPull&&window.clsPull(60)).then(render,render); },30000);
 }
 function back(){ if(history.state&&history.state.cls){ try{ history.back(); return; }catch(e){} } close(); }
-function close(){ const o=$("clsOv"); if(!o||o.classList.contains("hide")) return; o.classList.add("hide"); clearInterval(tmr); }
+function close(){ const o=$("clsOv"); if(!o||o.classList.contains("hide")) return; o.classList.add("hide"); clearInterval(tmr); if(R3){ try{ R3.dispose(); }catch(e){} R3=null; R3load=null; const sc=$("clsScene"); if(sc){ sc.innerHTML=""; } } }
 window.addEventListener("popstate",()=>close());
 window.clsOpen=open;
 window.clsRender=render;
