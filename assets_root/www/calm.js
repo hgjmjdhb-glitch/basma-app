@@ -258,27 +258,37 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   const X='<button type="button" class="stx" aria-label="سد"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   const dt=t=>t?new Date(t).toLocaleString("ar-IQ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
   const tm=t=>t?new Date(t).toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}):"";
-  const WHY={host:"حذفها المسؤول",gone:"انحذفت لأن المسؤول غاب أكثر من ساعة"};
+  const WHY={host:"حذفها المسؤول",gone:"انحذفت لأن المسؤول غاب أكثر من ساعة",old:"غرفة قديمة من قبل السجل"};
   function sheet(id,html){ let d=$(id); if(d) d.remove(); d=document.createElement("div"); d.id=id; d.className="cpe"; d.innerHTML='<div class="cpe-s rl-s" role="dialog">'+html+'</div>'; document.body.appendChild(d); d.onclick=e=>{ if(e.target===d) d.remove(); }; d.querySelector(".stx").onclick=()=>d.remove(); return d; }
   async function listOpen(){
     const d=sheet("rlList",'<div class="cpe-h"><b>🗂️ سجل الغرف</b>'+X+'</div><p class="st-h">كل غرفة انفتحت: منو فتحها، منو دخلها، شوكت انحذفت، وكل رسائلها.</p><div id="rlL" class="st-l">جاري التحميل…</div>');
-    try{ const L=await window.bsmRoomLog(80), el=$("rlL"); if(!L.length){ el.textContent="بعد ما اكو غرف بالسجل. السجل يبدي من هالإصدار."; return; }
+    try{ const L=await window.bsmRoomLog(80), el=$("rlL");
+      const oldBtn='<button type="button" class="cpe-ok rl-old" id="rlOld">🕰️ الغرف القديمة اللي انحذفت</button><div id="rlOL" class="st-l"></div>';
+      if(!L.length){ el.innerHTML='<div class="st-h">بعد ما اكو غرف جديدة بالسجل.</div>'+oldBtn; oldBind(L); return; }
       el.innerHTML=L.map((r,i)=>{ const n=Object.keys(r.mem||{}).length; const st=r.end?'<em class="rl-x">انحذفت</em>':'<em class="rl-on">مفتوحة</em>';
         return '<button type="button" class="st-r" data-i="'+i+'"><span><b>'+esc(r.name||r.code)+' '+st+'</b><small>'+esc(r.on||"")+' · '+dt(r.t)+' · '+n+' دخلوها · '+esc(r.code||r.id)+'</small></span><i>افتح</i></button>'; }).join("");
-      el.querySelectorAll(".st-r").forEach(b=>b.onclick=()=>detail(L[+b.dataset.i]));
+      el.insertAdjacentHTML("beforeend",oldBtn);
+      el.querySelectorAll(".st-r").forEach(b=>b.onclick=()=>detail(L[+b.dataset.i])); oldBind(L);
     }catch(e){ $("rlL").textContent="ما گدرت أجيب السجل: "+(e.code||e.message||""); }
   }
+  function oldBind(L){ const b=$("rlOld"); if(!b) return; b.onclick=async()=>{ b.disabled=true; b.textContent="جاري التحميل… (ممكن ياخذ شوية)"; const box=$("rlOL");
+    try{ const O=await window.bsmOldRooms(new Set(L.map(r=>r.code||r.id))); b.remove();
+      if(!O.length){ box.innerHTML='<div class="st-h">ما لگيت رسائل لغرف قديمة.</div>'; return; }
+      box.innerHTML='<h4 class="rl-h">🕰️ غرف قديمة ('+O.length+')</h4>'+O.map((r,i)=>'<button type="button" class="st-r" data-o="'+i+'"><span><b>غرفة '+esc(r.code)+' <em class="rl-x">قديمة</em></b><small>'+r.msgs.length+' رسالة · '+Object.keys(r.mem).length+' كتبوا · '+dt(r.t)+(r.te&&r.te!==r.t?' ← '+dt(r.te):'')+'</small></span><i>افتح</i></button>').join("");
+      box.querySelectorAll(".st-r").forEach(x=>x.onclick=async()=>{ const r=O[+x.dataset.o]; const live=window.bsmRoomLive?await window.bsmRoomLive(r.code):null;
+        detail(Object.assign({},r,{name:live&&live.name?live.name:"غرفة "+r.code,on:live&&live.hn||"",end:live?null:{w:"old",t:r.te}})); });
+    }catch(e){ b.disabled=false; b.textContent="🕰️ الغرف القديمة اللي انحذفت"; box.innerHTML='<div class="st-h">ما گدرت أجيبها: '+esc(e.code||e.message||"")+'</div>'; } }; }
   async function detail(r){
     const c=r.code||r.id, mem=Object.entries(r.mem||{});
     const d=sheet("rlDet",'<div class="cpe-h"><b>'+esc(r.name||c)+'</b>'+X+'</div>'+
-      '<div class="rl-info"><div><span>الكود</span><b>'+esc(c)+'</b></div><div><span>فتحها</span><b>'+esc(r.on||"")+'</b></div><div><span>انفتحت</span><b>'+dt(r.t)+'</b></div>'+
+      '<div class="rl-info"><div><span>الكود</span><b>'+esc(c)+'</b></div><div><span>فتحها</span><b>'+esc(r.on||"ما معروف")+'</b></div><div><span>'+(r.msgs?'أول رسالة':'انفتحت')+'</span><b>'+dt(r.t)+'</b></div>'+
       '<div><span>الحالة</span><b>'+(r.end?(esc(WHY[r.end.w]||"انحذفت")+' · '+dt(r.end.t)):'مفتوحة')+'</b></div></div>'+
-      '<h4 class="rl-h">اللي دخلوها ('+mem.length+')</h4><div class="rl-mem">'+mem.map(([id,n])=>'<button type="button" data-u="'+esc(id)+'">'+esc(n)+'</button>').join("")+'</div>'+
+      '<h4 class="rl-h">'+(r.msgs?'اللي كتبوا بيها':'اللي دخلوها')+' ('+mem.length+')</h4><div class="rl-mem">'+mem.map(([id,n])=>'<button type="button" data-u="'+esc(id)+'">'+esc(n)+'</button>').join("")+'</div>'+
       '<h4 class="rl-h">الرسائل</h4><div id="rlM" class="rl-msgs">جاري التحميل…</div>'+
       (r.end?'':'<button type="button" class="cpe-ok" id="rlGo">ادخل الغرفة</button>'));
     d.querySelectorAll(".rl-mem button").forEach(b=>b.onclick=()=>{ d.remove(); const l=$("rlList"); if(l) l.remove(); window.bsmOpenPf&&window.bsmOpenPf(b.dataset.u); });
     if($("rlGo")) $("rlGo").onclick=()=>{ d.remove(); const l=$("rlList"); if(l) l.remove(); window.rmOpen&&window.rmOpen(c); };
-    try{ const M=await window.bsmRoomMsgs(c, r.t), el=$("rlM"); if(!M.length){ el.textContent="ما اكو رسائل"; return; }
+    try{ const M=r.msgs||await window.bsmRoomMsgs(c, r.t), el=$("rlM"); if(!M.length){ el.textContent="ما اكو رسائل"; return; }
       let last=""; el.innerHTML=M.map(m=>{ const day=m.t?new Date(m.t).toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"short"}):""; const sep=day!==last?'<div class="rl-day">'+esc(day)+'</div>':""; last=day;
         return sep+'<div class="rl-m"><div><b>'+esc(m.n||"طالب")+'</b><small>'+tm(m.t)+'</small></div>'+(m.r?'<q>'+esc(m.r.n)+': '+esc(m.r.x)+'</q>':'')+'<p>'+esc(m.x)+'</p></div>'; }).join("");
     }catch(e){ $("rlM").textContent="ما گدرت أجيب الرسائل: "+(e.code||e.message||""); }

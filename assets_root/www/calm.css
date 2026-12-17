@@ -246,3 +246,4 @@ html.calm body .nav .in{max-width:420px}
 .rl-m p{margin:3px 0 0;font-size:14px;line-height:1.6;word-break:break-word}
 .rl-m q{display:block;font-size:12px;color:var(--mut);border-inline-start:2px solid var(--hair);padding-inline-start:8px;margin-top:4px}
 .rl-m q::before,.rl-m q::after{content:none}
+.rl-old{margin-top:12px}
