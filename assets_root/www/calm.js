@@ -124,7 +124,7 @@ function pfBuild(){
   const A={ set:()=>{ const g=$("setGear"); if(g) g.click(); }, av:()=>edOpen(), fr:()=>go("fr"), ach:()=>go("ach"), stats:()=>go("stats"), pal:()=>window.palOpen&&window.palOpen(), city:()=>{ const b=$("iqGo"); if(b) b.click(); }, lq:()=>window.lqOpen&&window.lqOpen() };
   w.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{ const f=A[b.dataset.cp]; if(f) f(); });
   $("cpAvB").onclick=()=>edOpen("av");
-  $("cpId").onclick=()=>{ const t=(($("pid")&&$("pid").textContent)||"").replace(/[^0-9]/g,""); if(!t) return; const ok=()=>{ try{ window.toast&&window.toast("انسخ الايدي: "+t); }catch(e){} };
+  $("cpId").onclick=()=>{ const t=(($("pid")&&$("pid").textContent)||"").replace(/[^0-9]/g,""); if(!t) return; const ok=()=>{ try{ window.toast&&window.toast("✅ تم نسخ الايدي "+t); }catch(e){} };
     try{ navigator.clipboard.writeText(t).then(ok,()=>{ prompt("الايدي مالتك:",t); }); }catch(e){ prompt("الايدي مالتك:",t); } };
 }
 /* نافذة «اسمك وأفتارك» */
