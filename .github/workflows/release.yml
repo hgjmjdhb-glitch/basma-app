@@ -9,11 +9,11 @@ on:
       version_code:
         description: "رقم الإصدار (versionCode) — لازم يكون أكبر من آخر رقم رفعته على Google Play"
         required: true
-        default: "298"
+        default: "305"
       version_name:
         description: "اسم الإصدار الظاهر للمستخدم"
         required: true
-        default: "10.298"
+        default: "10.305"
 
 permissions:
   contents: write
