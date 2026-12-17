@@ -1995,7 +1995,7 @@ document.addEventListener('DOMContentLoaded',function(){ setP(30); }); addEventL
     <div id="vLead" class="hide view">
 <div class="card board"><h3><svg class="ic sm"><use href="#i-trophy"/></svg>المتصدرين</h3>
       <div class="lt"><button data-l="day" class="on">اليوم</button><button data-l="week">الأسبوع</button><button data-l="all">الكل</button><button data-l="pts">النقاط</button></div>
-      <ol id="blist"></ol><div class="hint" id="bst">جاري التحميل…</div><div class="hint">تتحدّث قائمة المتصدرين كل دقيقتين وانت فاتحها.</div>
+      <ol id="blist"></ol><div class="hint" id="bst">جاري التحميل…</div><div class="hint">تتحدّث قائمة المتصدرين كل ١٠ دقائق.</div>
     </div>
 
 
@@ -2128,7 +2128,7 @@ let yesterday = ymd(new Date(Date.now()-864e5));
 const wkOf = () => { const d=new Date(); d.setDate(d.getDate()-((d.getDay()+1)%7)); return ymd(d); };
 let WK = wkOf();  // الأسبوع يبدأ السبت
 /* v247: إذا التطبيق ظل مفتوح بعد نص الليل، دقايق اليوم الجديد تنحسب لليوم الجديد (مو لأمس) */
-setInterval(() => { const t=ymd(new Date()); if (t!==today) { today=t; yesterday=ymd(new Date(Date.now()-864e5)); WK=wkOf(); try{ done=0; draw(); renderAll(); }catch(e){} } }, 30000);
+setInterval(() => { const t=ymd(new Date()); if (t!==today) { today=t; yesterday=ymd(new Date(Date.now()-864e5)); WK=wkOf(); try{ for (const k in lastFk) delete lastFk[k]; }catch(e){} try{ done=0; draw(); renderAll(); }catch(e){} } }, 30000);
 let db = null, auth = null;
 try { if (!firebaseConfig.apiKey.startsWith("YOUR")) { const app = initializeApp(firebaseConfig); fbApp = app; db = getFirestore(app); auth = (window.BasmaNative && BasmaNative.platform && BasmaNative.platform()==="ios") ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] }) : getAuth(app); } } catch(e){}
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){} }
@@ -2379,20 +2379,24 @@ $("out").onclick = () => { if (iv) { toast("أوقف المؤقت أولاً ق�
 document.querySelectorAll(".lt button").forEach(b => b.onclick = () => { lb=b.dataset.l; document.querySelectorAll(".lt button").forEach(x=>x.classList.toggle("on",x===b)); renderBoard(); pull(false); });
 let M=new Map(), lastF=0, pulling=false;
 // v39: بدل المراقبة اللحظية (تستهلك قراءات كثيرة) نجلب البيانات كل فترة
-const PULL_GAP = 10*60*1000, LEAD_GAP = 2*60*1000, lastFk = {};
+const PULL_GAP = 10*60*1000, LEAD_GAP = PULL_GAP, lastFk = {};
 async function pull(force){
   const onLead = typeof curView!=="undefined" && curView==="lead";
   if (!db || !user || document.hidden || pulling || (iv && !force && !onLead)) return;   // v377: بصفحة المتصدرين تتحدّث حتى لو المؤقت شغال
   const t=Date.now(); if (!force && t-(lastFk[lb]||0)<(onLead?LEAD_GAP:PULL_GAP)) return;
-  pulling=true; lastF=t; lastFk[lb]=t;
+  const onTimer=!$("vTimer").classList.contains("hide")||!$("vLead").classList.contains("hide");
+  // v377: الخلل القديم: التطبيق يفتح على الرئيسية، فيتسجّل «تحدّث» بدون ما يجيب المتصدرين، وبعدها ١٠ دقايق القائمة ناقصة.
+  // هسه الوقت ينحسب بس من نجيب قائمة المتصدرين فعلاً
+  if (!onTimer && !force && t-lastF<PULL_GAP) return;
+  pulling=true; lastF=t; if (onTimer) lastFk[lb]=t;
   try {
-    const B=collection(db,"board"), onTimer=!$("vTimer").classList.contains("hide")||!$("vLead").classList.contains("hide");
+    const B=collection(db,"board");
     const qs=[getDocs(query(B,where("live",">",t),limit(25)))];
     getCountFromServer(query(B,where("live",">",t))).then(c=>{ liveTotal=c.data().count; liveTotalT=Date.now(); renderBoard(); }).catch(()=>{});
     if (onTimer) {
-      const top = lb==="day" ? query(B,where("day","==",today),orderBy("n","desc"),limit(20))
-                : lb==="week" ? query(B,where("week","==",WK),orderBy("wn","desc"),limit(20))
-                : query(B,orderBy("total","desc"),limit(20));
+      const top = lb==="day" ? query(B,where("day","==",today),orderBy("n","desc"),limit(25))
+                : lb==="week" ? query(B,where("week","==",WK),orderBy("wn","desc"),limit(25))
+                : query(B,orderBy("total","desc"),limit(25));
       const old = lb==="day" ? query(B,where("day","==",today),limit(30)) : lb==="week" ? query(B,where("week","==",WK),limit(30)) : null;
       qs.push(getDocs(top).catch(e => old ? getDocs(old) : Promise.reject(e)));   // إذا الفهرس بعده ما انسوّى بـ Firebase
       qs.push(getDocs(query(B,where(documentId(),"==",user.id))));               // الطالب نفسه دائماً
@@ -2410,7 +2414,7 @@ function listen(){
   M=new Map(); rows=[]; pull(true); frLoad(false);
 }
 setInterval(() => pull(false), PULL_GAP);
-setInterval(() => { if (typeof curView!=="undefined" && curView==="lead") pull(false); }, 30*1000);   // v377: وانت فاتح المتصدرين تتحدّث كل دقيقتين
+setInterval(() => { if (typeof curView!=="undefined" && curView==="lead") pull(false); }, 60*1000);
 // v67: عدد "يدرسون الآن" يتحدث كل دقيقة بطلب خفيف (بس اللي live) حتى لو مؤقتك شغال
 let livePulling=false, liveLast=0, liveTotal=0, liveTotalT=0;
 async function pullLive(lim){
