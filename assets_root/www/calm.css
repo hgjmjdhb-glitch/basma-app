@@ -392,3 +392,46 @@ html.calm .frHero .frKp>div,html.calm .frHero [class*="kp"]>div{background:var(-
 .cpe-pv{border:0;background:transparent;padding:0;cursor:pointer}
 .cpe-up{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 4px;padding:11px 18px;border:0;border-radius:14px;background:var(--ac);color:var(--onac);font:700 14px var(--fb)}
 .cpe-up svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== v383: ملفي بتصميم التطبيقات العالمية ===== */
+#cpf{padding:6px 2px 8px}
+#cpf .cp-hd{position:relative;margin-top:8px;padding:28px 18px 20px;border-radius:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 16%,var(--card)) 0%,var(--card) 62%);border:1px solid var(--hair);box-shadow:0 12px 30px -18px rgba(0,0,0,.6);overflow:hidden}
+#cpf .cp-hd::before{content:"";position:absolute;top:-80px;left:50%;width:260px;height:260px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 22%,transparent),transparent 65%);pointer-events:none}
+#cpf .cp-av{width:112px;height:112px;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--ac),0 14px 30px -10px rgba(0,0,0,.6)}
+#cpf .cp-av>i{width:34px;height:34px;bottom:2px;left:2px;box-shadow:0 0 0 3px var(--card)}
+#cpf .cp-av>i svg{width:17px;height:17px;stroke-width:2}
+#cpf .cp-hd b#cpN{font-size:24px;font-weight:700;margin-top:14px;letter-spacing:-.2px}
+#cpf .cpLq{margin:8px 0 0}
+#cpf .cp-hd>small#cpT{margin-top:14px;font:700 13px var(--fd);color:var(--ac)}
+#cpf .cp-xp{width:100%;max-width:300px;height:8px;border-radius:9px;margin-top:8px;background:color-mix(in srgb,var(--tx) 10%,transparent)}
+#cpf .cp-xp i{border-radius:9px;background:linear-gradient(90deg,#FFD978,var(--ac))}
+#cpf .cp-xt{margin-top:7px!important;font-size:12px!important}
+#cpf .cp-id{margin-top:14px;background:color-mix(in srgb,var(--tx) 6%,transparent);border-color:transparent;color:var(--tx);font-size:12.5px;padding:7px 14px}
+#cpf .cp-id svg{color:var(--ac)}
+/* الأرقام: ثلاث بطاقات */
+#cpf .cp-st{gap:10px;margin-top:12px;padding:0;background:transparent;border:0}
+#cpf .cp-st>i{display:none}
+#cpf .cp-st span{display:flex;flex-direction:column;align-items:center;padding:14px 6px 12px;border-radius:20px;background:var(--card);border:1px solid var(--hair)}
+#cpf .cp-st em{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin-bottom:8px}
+#cpf .cp-st em svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cpf .cp-st .s1 em{background:linear-gradient(135deg,#4f8cff,#2563eb)}#cpf .cp-st .s2 em{background:linear-gradient(135deg,#ff9a3c,#f0522c)}#cpf .cp-st .s3 em{background:linear-gradient(135deg,#ffd54a,#e0a800)}
+#cpf .cp-st b{font-size:22px;font-weight:700;line-height:1.1}
+#cpf .cp-st small{font-size:11.5px;margin-top:3px}
+/* المجموعات بنمط الإعدادات */
+#cpf .cp-g{margin-top:22px}
+#cpf .cp-gt{font:700 12.5px var(--fd);color:var(--mut);margin:0 8px 8px;letter-spacing:.2px}
+#cpf .cp-rows.cp-card{padding:0;border-radius:20px;overflow:hidden}
+#cpf .cp-card .cp-r{position:relative;min-height:60px;padding:10px 14px;border-top:0;gap:12px}
+#cpf .cp-card .cp-r+.cp-r::before{content:"";position:absolute;top:0;right:62px;left:0;height:1px;background:var(--hair)}
+#cpf .cp-card .cp-r:active{background:color-mix(in srgb,var(--tx) 5%,transparent)}
+#cpf .cp-ri{width:36px;height:36px;border-radius:10px;background:#8e8e93}
+#cpf .cp-ri svg{stroke:#fff;stroke-width:2;width:19px;height:19px}
+#cpf .ri-lq{background:linear-gradient(135deg,#ffcf40,#e59e00)}#cpf .ri-av{background:linear-gradient(135deg,#5ea3ff,#2f6fe4)}#cpf .ri-fr{background:linear-gradient(135deg,#34d399,#10a36b)}
+#cpf .ri-stats{background:linear-gradient(135deg,#a78bfa,#7c4ddb)}#cpf .ri-ach{background:linear-gradient(135deg,#ff9f5a,#f0622c)}#cpf .ri-city{background:linear-gradient(135deg,#2dd4bf,#0f9488)}
+#cpf .ri-pal{background:linear-gradient(135deg,#f472b6,#db2777)}#cpf .ri-set{background:linear-gradient(135deg,#9ca3af,#6b7280)}
+#cpf .cp-rt b{font-size:15.5px;font-weight:600}
+#cpf .cp-rt small{font-size:12.5px;margin-top:2px}
+#cpf .cp-ch{width:16px;height:16px;opacity:.6}
+#cpf .cp-staff{margin-top:14px;background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:0 14px}
+#cpf .cp-gear{top:18px;left:14px;width:40px;height:40px;background:color-mix(in srgb,var(--bg) 40%,transparent);border-color:transparent}
+html[data-mode=light] #cpf .cp-hd{box-shadow:0 12px 30px -20px rgba(0,0,0,.25)}
