@@ -359,3 +359,15 @@ html.calm .frHero .frKp>div,html.calm .frHero [class*="kp"]>div{background:var(-
 
 /* v365 الألقاب */
 #cpf .lqCard{margin:12px 0 0;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--hair);box-shadow:none}
+
+/* v379: الآيباد والشاشات العريضة بالعرض — الأزرار على الجنب، والمحتوى بالنص */
+@media (orientation:landscape) and (min-width:820px){
+  html.calm body{padding:18px calc(112px + env(safe-area-inset-right,0px)) 24px 24px!important}
+  html.calm body .nav{top:0!important;bottom:0!important;right:0!important;left:auto!important;width:calc(96px + env(safe-area-inset-right,0px))!important;height:100%!important;padding:calc(16px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) 16px 0!important;border-top:0!important;border-left:1px solid var(--hair)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+  html.calm body .nav .in{flex-direction:column!important;width:auto!important;max-width:none!important;gap:14px!important;margin:0!important}
+  html.calm body .nav button{flex:none!important;width:78px!important;height:70px!important;border-radius:18px!important}
+  html.calm body .nav button.on{background:color-mix(in srgb,var(--ac) 14%,transparent)!important}
+  html.calm body .nav button span{font-size:11.5px!important}
+  html.calm body .nav button .ic{width:26px!important;height:26px!important}
+  html.calm body .app{max-width:640px!important}
+}
