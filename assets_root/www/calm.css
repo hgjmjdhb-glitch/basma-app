@@ -381,3 +381,14 @@ html.calm .frHero .frKp>div,html.calm .frHero [class*="kp"]>div{background:var(-
   html.calm body .nav button span{font-size:13.5px!important}
   html.calm body .nav button .ic{width:30px!important;height:30px!important}
 }
+
+/* v382: ملفي مرتب بمجموعات + الايدي تحت الاسم */
+.cp-id{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border-radius:99px;border:1px solid var(--hair);background:var(--card);color:var(--mut);font:600 12.5px var(--fb);direction:ltr}
+.cp-id svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cp-id.hide{display:none}
+.cp-staff:empty{display:none}
+.cp-g{margin-top:18px}.cp-gt{font:700 13px var(--fd);color:var(--mut);margin:0 6px 8px}
+.cp-rows.cp-card{margin-top:0;background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:0 14px}
+.cp-card .cp-r:first-child{border-top:0}
+.cpe-pv{border:0;background:transparent;padding:0;cursor:pointer}
+.cpe-up{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 4px;padding:11px 18px;border:0;border-radius:14px;background:var(--ac);color:var(--onac);font:700 14px var(--fb)}
+.cpe-up svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
