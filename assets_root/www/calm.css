@@ -482,3 +482,8 @@ html[data-mode=light] #cpf .cp-hd{box-shadow:0 12px 30px -20px rgba(0,0,0,.25)}
 #cpf .cp-ri svg{width:21px;height:21px}
 #cpf .cp-card .cp-r+.cp-r::before{right:58px}
 #cpf .cp-rt b{font-size:15px}
+/* v386: ملفي يركز على المهم: بدون الأرقام وشريط المستوى */
+#cpf .cp-st,#cpf .cp-xp,#cpf .cp-xt{display:none!important}
+#cpf .cp-hd>small#cpT{margin-top:10px}
+#cpf .cp-id{margin-top:4px}
+#cpf .cp-g:first-of-type,#cpf .cp-staff+.cp-g{margin-top:22px}
