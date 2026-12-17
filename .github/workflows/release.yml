@@ -2,6 +2,8 @@ name: بناء نسخة Google Play (AAB)
 
 # يشتغل بس يدوياً: Actions ← بناء نسخة Google Play ← Run workflow
 on:
+  push:
+    tags: ["build-*"]
   workflow_dispatch:
     inputs:
       version_code:
@@ -65,8 +67,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          VERSION_CODE: ${{ inputs.version_code }}
-          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code || '305' }}
+          VERSION_NAME: ${{ inputs.version_name || '10.305' }}
         run: gradle :app:bundleRelease --no-daemon --stacktrace
 
       - name: التأكد إنه موقّع
@@ -77,18 +79,18 @@ jobs:
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
       - name: تسمية الملف
-        run: cp app/build/outputs/bundle/release/app-release.aab "basma-${{ inputs.version_code }}.aab"
+        run: cp app/build/outputs/bundle/release/app-release.aab "basma-${{ inputs.version_code || '305' }}.aab"
 
       - name: رفع ملف AAB
         uses: actions/upload-artifact@v4
         with:
-          name: basma-play-aab-${{ inputs.version_code }}
-          path: basma-${{ inputs.version_code }}.aab
+          name: basma-play-aab-${{ inputs.version_code || '305' }}
+          path: basma-${{ inputs.version_code || '305' }}.aab
 
       - name: نشره كإصدار للتنزيل
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: play-${{ inputs.version_code }}
-          name: نسخة Google Play ${{ inputs.version_name }} (${{ inputs.version_code }})
+          tag_name: play-${{ inputs.version_code || '305' }}
+          name: نسخة Google Play ${{ inputs.version_name || '10.305' }} (${{ inputs.version_code || '305' }})
           prerelease: true
-          files: basma-${{ inputs.version_code }}.aab
+          files: basma-${{ inputs.version_code || '305' }}.aab
