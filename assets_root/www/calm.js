@@ -194,6 +194,7 @@ function navHome(){
 }
 function init(){
   cfpBuild(); ctBuild(); pfBuild(); navIcons(); navHome();
+  { const H=$("lbHd"); if(H){ const f=()=>{ const r=H.getBoundingClientRect(); H.classList.toggle("stuck", window.scrollY>40 && r.top<=1); }; addEventListener("scroll",f,{passive:true}); } }
   /* v387: بدون منصة — ترتيب عادي، والأول والثاني والثالث بإطار ذهبي وفضي وبرونزي */
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
