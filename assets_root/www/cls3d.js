@@ -31,7 +31,7 @@ class Room {
     this.build(); this.resize();
     const ctl = this.ctl = new OrbitControls(this.cam, c); ctl.target.set(0, 1.05, -this.D / 2 + 1.2); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false;
     ctl.minDistance = 2; ctl.maxDistance = this.D - 1; ctl.minPolarAngle = 1.05; ctl.maxPolarAngle = 1.55; ctl.minAzimuthAngle = -.7; ctl.maxAzimuthAngle = .7; ctl.rotateSpeed = .45;
-    this.cam.position.set(2.1, 1.78, this.D / 2 - .3); ctl.target.set(-.5, .05, -this.D / 2 + 4.2); ctl.update();
+    this.cam.position.set(.35, 2.35, this.D / 2 - .25); ctl.target.set(.35, -.1, -this.D / 2 + 3.4); ctl.update();
     ctl.addEventListener("start", () => this.userT = performance.now());
     let down = null; c.addEventListener("pointerdown", e => down = [e.clientX, e.clientY, performance.now()]);
     c.addEventListener("pointerup", e => { if (!down) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 400) this.pick(e.clientX, e.clientY); down = null; });
@@ -82,16 +82,18 @@ class Room {
     const tubeM = M({ color: 0xffffff, emissive: 0xf6f8ff, emissiveIntensity: 2.2 }), houseM = M({ color: 0xe9e9e6, roughness: .5, metalness: .3 });
     for (let i = 0; i < 3; i++) [-1.9, 1.9].forEach(x => { const zz = -D / 2 + 2.2 + i * (D - 3.6) / 2; const h0 = new THREE.Mesh(new THREE.BoxGeometry(.16, .05, 1.3), houseM); h0.position.set(x, H - .03, zz); S.add(h0); const t = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, 1.2, 10), tubeM); t.rotation.x = Math.PI / 2; t.position.set(x, H - .075, zz); S.add(t); });
     this.fans = []; const fanM = M({ color: 0xe3e1db, roughness: .45, metalness: .25 });
-    [-D / 4, D / 4].forEach(z => { const g = new THREE.Group(); g.position.set(.2, H - .5, z); const rod = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .45, 8), fanM); rod.position.y = .23; g.add(rod);
+    [-D / 2 + 3.2, -.2].forEach(z => { const g = new THREE.Group(); g.position.set(.35, H - .5, z); const rod = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .45, 8), fanM); rod.position.y = .23; g.add(rod);
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(.13, .11, .14, 20), fanM); g.add(hub); const bl = new THREE.Group(); for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.72, .012, .13), fanM); b.position.x = .46; b.rotation.x = .12; const p = new THREE.Group(); p.rotation.y = k * 2.094; p.add(b); bl.add(p); } g.add(bl); S.add(g); this.fans.push(bl); });
     /* سبورة بيضة بإطار ألمنيوم، مكتوب عليها بالماركر */
-    const bT = decalTex((g, w, h) => { g.fillStyle = "#fbfbf9"; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(120,130,150,${Math.random() * .035})`; g.fillRect(Math.random() * w, Math.random() * h, 80 + Math.random() * 200, 10 + Math.random() * 30); }
+    const drawB = (g, w, h) => { g.fillStyle = "#fbfbf9"; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(120,130,150,${rnd() * .035})`; g.fillRect(rnd() * w, rnd() * h, 80 + rnd() * 200, 10 + rnd() * 30); }
       g.direction = "rtl"; g.textAlign = "center"; const d = new Date(), days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
       g.fillStyle = "#1d4fa0"; g.font = "38px 'Readex Pro','IBM Plex Sans Arabic',sans-serif"; g.fillText(days[d.getDay()] + "  " + d.toLocaleDateString("ar-IQ"), w * .8, h * .14);
-      g.fillStyle = "#16223a"; g.font = "bold 58px 'Readex Pro','IBM Plex Sans Arabic',sans-serif"; g.fillText("السادس الإعدادي", w / 2, h * .34); g.fillStyle = "#b3261e"; g.font = "40px 'Readex Pro',sans-serif"; g.fillText("مراجعة · حل أسئلة الوزاري", w / 2, h * .54);
-      g.fillStyle = "#1d4fa0"; g.font = "36px 'Readex Pro',sans-serif"; g.fillText("كل دقيقة دراسة تقرّبك من حلمك", w / 2, h * .76); }, 1024, 400);
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.3), M({ map: bT, roughness: .5, envMapIntensity: .3, emissive: 0xffffff, emissiveMap: bT, emissiveIntensity: .25 })); board.position.set(-.3, 1.95, -D / 2 + .035); S.add(board);
-    const al = M({ color: 0xc9ccd0, roughness: .3, metalness: .9 }); const bf = new THREE.Mesh(new THREE.BoxGeometry(3.9, 1.4, .04), al); bf.position.set(-.3, 1.95, -D / 2 + .015); S.add(bf);
+      g.fillStyle = "#16223a"; g.font = "bold 58px 'Readex Pro','IBM Plex Sans Arabic',sans-serif"; g.fillText("صف دراسي", w / 2, h * .34); g.fillStyle = "#b3261e"; g.font = "40px 'Readex Pro',sans-serif"; g.fillText("مراجعة · حل أسئلة الوزاري", w / 2, h * .54);
+      g.fillStyle = "#1d4fa0"; g.font = "36px 'Readex Pro',sans-serif"; g.fillText("كل دقيقة دراسة تقرّبك من حلمك", w / 2, h * .76); };
+    const bT = decalTex(drawB, 1024, 400);
+    try { if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("bold 58px 'Readex Pro'"), document.fonts.load("40px 'Readex Pro'")]).then(() => { const c = bT.image, g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); drawB(g, c.width, c.height); bT.needsUpdate = true; }).catch(() => { }); } catch (e) { }
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.3), M({ map: bT, roughness: .5, envMapIntensity: .3, emissive: 0xffffff, emissiveMap: bT, emissiveIntensity: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); board.position.set(-.3, 1.95, -D / 2 + .052); S.add(board);
+    const al = M({ color: 0xc9ccd0, roughness: .3, metalness: .9 }); const bf = new THREE.Mesh(new THREE.BoxGeometry(3.9, 1.4, .03), al); bf.position.set(-.3, 1.95, -D / 2 + .016); S.add(bf);
     const tray = new THREE.Mesh(new THREE.BoxGeometry(3.6, .03, .08), al); tray.position.set(-.3, 1.27, -D / 2 + .06); S.add(tray);
     [[-.9, 0x1d4fa0], [-.75, 0xb3261e], [-.6, 0x1a1a1a]].forEach(([x, c]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .13, 8), M({ color: c, roughness: .4 })); m.rotation.z = Math.PI / 2; m.position.set(x, 1.3, -D / 2 + .07); S.add(m); });
     /* طاولة المدرس وكرسيه */
@@ -135,7 +137,7 @@ class Room {
   /* ---------- الطلاب ---------- */
   update(D) {
     const L = (D.L || []).slice(0, PER * ROWS), want = new Set(L.map(x => x.id)), order = [];
-    for (const r of [4, 3, 2, 1, 0, 5]) for (const c of [1, 2, 0, 3]) order.push(r * PER + c);
+    for (const r of [1, 2, 0, 3, 4, 5]) for (const c of [1, 2, 0, 3]) order.push(r * PER + c);
     this.students.forEach((s, id) => { if (!want.has(id)) { this.scene.remove(s.W.root); s.tag.remove(); this.seats[s.seat].book.visible = false; this.seats[s.seat].bag.visible = false; this.students.delete(id); } });
     const taken = new Set([...this.students.values()].map(s => s.seat));
     L.forEach((x, i) => { let s = this.students.get(x.id); if (s) { s.x = x; s.tag.innerHTML = this.tagHtml(x); return; }
@@ -176,7 +178,7 @@ class Room {
     this.fans.forEach((f, i) => f.rotation.y += dt * (5 + i));
     const d = new Date(); this.hands[0].rotation.z = -d.getMinutes() / 60 * Math.PI * 2; this.hands[1].rotation.z = -(d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2;
     const p = this.motes.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, p.getY(i) + Math.sin(this.t * .3 + i) * .0008); p.setX(i, p.getX(i) + .0006); if (p.getX(i) > -this.Wd / 2 + 3) p.setX(i, -this.Wd / 2); } p.needsUpdate = true;
-    if (!this.userT || now - this.userT > 9000) { const a = Math.sin(this.t * .07) * .32, c = this.ctl.target, r = this.D - 1.6; this.cam.position.lerp(V3(2.1 + Math.sin(a) * 1.1, 1.78, this.D / 2 - .3), .01); }
+    if (!this.userT || now - this.userT > 9000) { const a = Math.sin(this.t * .07) * .32, c = this.ctl.target, r = this.D - 1.6; this.cam.position.lerp(V3(.35 + Math.sin(a) * 1.3, 2.35, this.D / 2 - .25), .01); }
     this.ctl.update();
     const v = new THREE.Vector3(); this.students.forEach(s => { this.sitPose(s, this.t); s.W.root.updateMatrixWorld(true); s.W.J.head.getWorldPosition(v); v.y += .3;
       const d2 = v.distanceTo(this.cam.position); v.project(this.cam); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
