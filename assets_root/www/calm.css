@@ -435,3 +435,18 @@ html.calm .frHero .frKp>div,html.calm .frHero [class*="kp"]>div{background:var(-
 #cpf .cp-staff{margin-top:14px;background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:0 14px}
 #cpf .cp-gear{top:18px;left:14px;width:40px;height:40px;background:color-mix(in srgb,var(--bg) 40%,transparent);border-color:transparent}
 html[data-mode=light] #cpf .cp-hd{box-shadow:0 12px 30px -20px rgba(0,0,0,.25)}
+/* v384: نفس ستايل التطبيق (بدون كارت فوك، أيقونات ذهبية) مع ترتيب التطبيقات العالمية */
+#cpf .cp-hd{padding:22px 0 6px;border-radius:0;background:transparent;border:0;box-shadow:none;overflow:visible}
+#cpf .cp-hd::before{top:-40px;width:220px;height:220px;opacity:.8}
+#cpf .cp-av{box-shadow:0 0 0 3px var(--ac),0 0 40px color-mix(in srgb,var(--ac) 30%,transparent)}
+#cpf .cp-av>i{box-shadow:0 0 0 3px var(--bg)}
+#cpf .cp-hd>small#cpT{color:var(--mut);font:600 13px var(--fb)}
+#cpf .cp-xp{max-width:260px;height:6px}
+#cpf .cp-xp i{background:var(--ac)}
+#cpf .cp-id{background:var(--card);border:1px solid var(--hair);color:var(--mut)}
+#cpf .cp-st{margin-top:18px}
+#cpf .cp-st em,#cpf .cp-st .s1 em,#cpf .cp-st .s2 em,#cpf .cp-st .s3 em{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+#cpf .cp-st em svg{stroke:var(--ac)}
+#cpf .cp-ri,#cpf .ri-lq,#cpf .ri-av,#cpf .ri-fr,#cpf .ri-stats,#cpf .ri-ach,#cpf .ri-city,#cpf .ri-pal,#cpf .ri-set{background:color-mix(in srgb,var(--ac) 12%,var(--card2))}
+#cpf .cp-ri svg{stroke:var(--ac);stroke-width:1.8}
+#cpf .cp-gear{top:10px;left:4px;width:44px;height:44px;background:var(--card);border:1px solid var(--hair)}
