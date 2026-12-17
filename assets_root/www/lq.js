@@ -42,7 +42,11 @@
     ["aw","الأوّل على العراق","الأولى على العراق",280,900,29,5],
     ["kh","بصمة خالدة","بصمة خالدة",300,1000,30,5]
   ];
-  const TIER = [["#9AA4B2","عادي"],["#C98B4E","برونزي"],["#AEB9C4","فضّي"],["#E8B931","ذهبي"],["#4FC8E0","ماسي"],["#B07CFF","أسطوري"]];
+  const TIER = [["#9AA4B2","عادي"],["#C98B4E","برونزي"],["#AEB9C4","فضّي"],["#E8B931","ذهبي"],["#4FC8E0","ماسي"],["#B07CFF","أسطوري"],["#FF6A3D","بطولة"]];
+  /* v392: لقب خاص لبطل دوري بصمة (يعطيه المشرف من إعلان الفائز) */
+  const SPT = ["lgw","بطل دوري بصمة","بطلة دوري بصمة",0,0,0,6];
+  const spOk = uid => !!(uid && window.LGW && window.LGW.has(String(uid)));
+  const T = i => i === -2 ? SPT : LQ[i];
   const idx = id => LQ.findIndex(t => t[0] === id);
   const nm = (t, g) => g === "g" ? t[2] : t[1];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -63,15 +67,15 @@
     const top = Math.max(saved, hi); if (top > saved) ls(k, String(top)); return top;
   }
   const hidden = () => (window.UI || {}).lq === "-";
-  function chosen(d){ const top = unlocked(d), i = idx((window.UI || {}).lq); return (i >= 0 && i <= top) ? i : top; }
+  function chosen(d){ const top = unlocked(d), u = (window.UI || {}).lq; if (u === "lgw" && spOk(d.uid)) return -2; const i = idx(u); return (i >= 0 && i <= top) ? i : top; }
 
   /* للملف مالتي */
-  window.lqMine = function(){ const d = data(); if (!d) return null; const t = LQ[chosen(d)]; return t ? nm(t, d.gd) : null; };
+  window.lqMine = function(){ const d = data(); if (!d) return null; const t = T(chosen(d)); return t ? nm(t, d.gd) : null; };
   let tAt = 0;
-  window.lqMineChip = function(){ const d = data(); if (!d) return ""; if (Date.now() - tAt > 3000) { tAt = Date.now(); tick(d); } if (hidden()) return ""; return chip(LQ[chosen(d)], d.gd); };
-  window.lqMineName = function(){ const d = data(); if (!d) return ""; return hidden() ? "مخفي" : nm(LQ[chosen(d)], d.gd); };
+  window.lqMineChip = function(){ const d = data(); if (!d) return ""; if (Date.now() - tAt > 3000) { tAt = Date.now(); tick(d); } if (hidden()) return ""; return chip(T(chosen(d)), d.gd); };
+  window.lqMineName = function(){ const d = data(); if (!d) return ""; return hidden() ? "مخفي" : nm(T(chosen(d)), d.gd); };
   /* لغيري: نتأكد من الأيام والساعات من بياناته العامة */
-  function other(r){ if (!r || !r.lq || r.lq === "-") return null; const t = LQ[idx(r.lq)]; if (!t) return null;
+  function other(r){ if (!r || !r.lq || r.lq === "-") return null; if (r.lq === "lgw") return spOk(r.id) ? SPT : null; const t = LQ[idx(r.lq)]; if (!t) return null;
     const best = Math.max(r.best||0, r.streak||0), hrs = (r.total||0)*25/60; return (best >= t[3] && hrs >= t[4]) ? t : null; }
   window.lqOf = function(r){ const t = other(r); return t ? nm(t, r.gd) : null; };
   window.lqChipOf = function(r, me){ if (me) return window.lqMineChip(); const t = other(r); return t ? chip(t, r.gd) : ""; };
@@ -104,7 +108,7 @@
     if (seen === null) { ls(k, String(top)); return; }
     if (top > +seen) { ls(k, String(top)); const t = LQ[top];
       setTimeout(() => { try { (window.toast||(()=>{}))("🏅 فتحت لقب جديد: «"+nm(t, d.gd)+"» وصار يطلع جنب اسمك"); (window.confettiFx||(()=>{}))(); } catch(e){} }, 900);
-      const UI = window.UI; if (UI && UI.lq !== "-" && (!UI.lq || idx(UI.lq) < top)) { UI.lq = t[0]; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(t[0]); }
+      const UI = window.UI; if (UI && UI.lq !== "-" && UI.lq !== "lgw" && (!UI.lq || idx(UI.lq) < top)) { UI.lq = t[0]; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(t[0]); }
     }
   }
 
@@ -135,11 +139,12 @@
     let o = document.getElementById("lqPg"); if (!o) { o = document.createElement("div"); o.id = "lqPg"; o.className = "lqPg"; document.body.appendChild(o); }
     const keep = o.classList.contains("hide") ? 0 : (o.querySelector(".lqPb") || {}).scrollTop || 0;
     let h = '<div class="lqPh"><button type="button" class="lqBk" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>ألقابي</b><span class="lqCnt">'+(top+1)+' من '+LQ.length+'</span></div><div class="lqPb">' +
-      '<div class="lqHero t'+LQ[cur][6]+'" style="--tc:'+TIER[LQ[cur][6]][0]+'">'+med(LQ[cur][6], 56)+'<div><small>لقبك الحالي</small>'+(hid?'<b class="lqOffT">مخفي</b>':'<div>'+chip(LQ[cur], d.gd)+'</div>')+
+      '<div class="lqHero t'+T(cur)[6]+'" style="--tc:'+TIER[T(cur)[6]][0]+'">'+med(T(cur)[6], 56)+'<div><small>لقبك الحالي</small>'+(hid?'<b class="lqOffT">مخفي</b>':'<div>'+chip(T(cur), d.gd)+'</div>')+
       '<label class="lqHide"><input type="checkbox" id="lqHideCb"'+(hid?' checked':'')+'> لا تطلّع لقب جنب اسمي</label></div></div>' +
       '<div class="lqStats"><span><svg class="ic sm"><use href="#i-flame"/></svg><b>'+d.best+'</b><small>أعلى سلسلة</small></span><span><svg class="ic sm"><use href="#i-clock"/></svg><b>'+Math.floor(d.hrs)+'</b><small>ساعة دراسة</small></span><span><svg class="ic sm"><use href="#i-users"/></svg><b>'+d.fr+'</b><small>صديق</small></span></div>';
     if (nx) h += '<h4 class="lqH">اللقب الجاي</h4><div class="lqNextW">'+card(nx, top + 1, d, top, cur, hid)+'</div>';
-    TIER.forEach((x, k) => { const items = LQ.map((t, i) => [t, i]).filter(([t]) => t[6] === k); const g = items.filter(([t, i]) => i <= top).length;
+    if (spOk(d.uid)) { const on = cur === -2 && !hid; h += '<h4 class="lqH" style="--tc:#FF6A3D"><i></i>بطولات<em>👑</em></h4><div class="lqGrid"><div class="lqC t6 op'+(on?' on':'')+'" style="--tc:#FF6A3D"><div class="lqCtop">'+med(6, 40)+(on?'<span class="lqBadge">لقبك</span>':'')+'</div><b class="lqCn">'+esc(nm(SPT, d.gd))+'</b><small class="lqCt">لقب خاص</small><div class="lqCm">كيف حصلت عليه</div><ul class="lqTs"><li class="ok"><span class="lqTi"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="lqTl">فزت بالمركز الأول بدوري بصمة</span></li></ul>'+(on?'<div class="lqCb cur">يطلع جنب اسمك</div>':'<button type="button" class="lqCb" data-i="-2">اختاره</button>')+'</div></div>'; }
+    TIER.forEach((x, k) => { if (k === 6) return; const items = LQ.map((t, i) => [t, i]).filter(([t]) => t[6] === k); const g = items.filter(([t, i]) => i <= top).length;
       h += '<h4 class="lqH" style="--tc:'+x[0]+'"><i></i>'+x[1]+'<em>'+g+' من '+items.length+'</em></h4><div class="lqGrid">'+items.map(([t, i]) => card(t, i, d, top, cur, hid)).join("")+'</div>'; });
     o.innerHTML = h + '</div>';
     if (o.classList.contains("hide") || !o.dataset.st) { try { history.pushState({lq:1}, ""); o.dataset.st = 1; } catch(e){} }
@@ -148,7 +153,7 @@
     const close = () => { if (o.dataset.st) { o.dataset.st = ""; try { history.back(); } catch(e){} } o.classList.add("hide"); document.documentElement.classList.remove("lqOpen"); }, UI = window.UI, set = (v, msg) => { if (!UI) return; UI.lq = v; window.saveUI && window.saveUI(); window.lqSave && window.lqSave(v); if (msg) (window.toast||(()=>{}))(msg); window.lqRefresh && window.lqRefresh(); };
     o.querySelector(".lqBk").onclick = close;
     o.querySelector("#lqHideCb").onchange = e => { set(e.target.checked ? "-" : LQ[unlocked(d)][0], e.target.checked ? "انشال اللقب من جنب اسمك" : "رجع لقبك جنب اسمك"); open(); };
-    o.querySelectorAll("button.lqCb").forEach(b => b.onclick = () => { const t = LQ[+b.dataset.i]; set(t[0], "صار لقبك «"+nm(t, d.gd)+"»"); open(); });
+    o.querySelectorAll("button.lqCb").forEach(b => b.onclick = () => { const t = T(+b.dataset.i); set(t[0], "صار لقبك «"+nm(t, d.gd)+"»"); open(); });
   }
   window.lqOpen = open;
   addEventListener("popstate", () => { const o = document.getElementById("lqPg"); if (o && !o.classList.contains("hide")) { o.dataset.st = ""; o.classList.add("hide"); document.documentElement.classList.remove("lqOpen"); } });
