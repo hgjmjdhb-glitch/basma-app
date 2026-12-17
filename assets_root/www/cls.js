@@ -31,6 +31,7 @@ const CSS=`
 .cls3tag{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;padding:3px 10px;border-radius:99px;border:0;background:rgba(10,8,6,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#F6EBD6;font:700 13px var(--fd);line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.35);transform-origin:50% 100%}
 .cls3tag small{margin-inline-start:6px;font-weight:600;opacity:.75;font-size:11px}
 .cls3tag.me{background:var(--ac);color:var(--onac)}
+.cls3tag.tch{pointer-events:none;background:linear-gradient(135deg,#ffe58a,#F5C542 55%,#c9961a);color:#2a1d00;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .cls3l{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#5a5a55;font-size:14px}
 .cls3l span{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,201,60,.2);border-top-color:#FFC93C;animation:z3s 1s linear infinite}
 @keyframes z3s{to{transform:rotate(360deg)}}
