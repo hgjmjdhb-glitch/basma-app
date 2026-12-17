@@ -222,29 +222,43 @@ function setTab(n){ tab=n; $("pnwrap").classList.toggle("hide",n!==7); $("ytwrap
   $("qawrap").classList.toggle("hide",n!==4); if (n===4 && !qaLoaded) loadQa();
   $("list").classList.toggle("hide",n!==1); $("logwrap").classList.toggle("hide",n!==2); $("setwrap").classList.toggle("hide",n!==3);
   $("q").classList.toggle("hide",n>=3); render(); }
-/* أعلى عدد كانوا يدرسون بنفس اللحظة، محسوب من سجل النشاط (start → pause/complete/partial) */
+/* أعلى عدد كانوا يدرسون بنفس اللحظة: يقرا السجل على دفعات (٥ آلاف حدث كل ضغطة) ويحفظ وين وصل بـ config/peak */
 const FOC=new Set(["focus","focus50","task","open"]);
-$("peakB").onclick = async () => { const B=$("peakB"), R=$("peakR"); B.disabled=true; R.textContent="جاري قراءة السجل…";
-  try{ let all=[], last=null;
-    for(let i=0;i<200;i++){ const q=last?query(collection(db,"events"),orderBy("t","asc"),startAfter(last),limit(1000)):query(collection(db,"events"),orderBy("t","asc"),limit(1000));
-      const sn=await getDocs(q); sn.docs.forEach(d=>all.push(d.data())); R.textContent="جاري قراءة السجل… "+all.length+" حدث"; if(sn.size<1000) break; last=sn.docs[sn.docs.length-1]; }
-    if(!all.length){ R.textContent="السجل فاضي"; B.disabled=false; return; }
-    const by=new Map(); all.forEach(e=>{ if(!e.uid||!e.t) return; (by.get(e.uid)||by.set(e.uid,[]).get(e.uid)).push(e); });
-    const iv=[]; by.forEach(L=>{ L.sort((a,b)=>a.t-b.t); for(let i=0;i<L.length;i++){ const e=L[i]; if(e.type!=="start"||!FOC.has(e.mode)) continue;
-      let end=e.t+Math.min(Math.max(+e.secs||0,60),5*3600)*1000; const nx=L[i+1]; if(nx&&nx.t<end) end=nx.t; if(end>e.t) iv.push([e.t,end,e.name||""]); } });
-    const pts=[]; iv.forEach(([a,b])=>{ pts.push([a,1],[b,-1]); }); pts.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
-    let cur=0,best=0,bt=0; pts.forEach(([t,d])=>{ cur+=d; if(cur>best){ best=cur; bt=t; } });
-    const names=iv.filter(([a,b])=>a<=bt&&b>bt).map(x=>x[2]);
-    const days=new Map(); pts.length&&(()=>{ let c=0; pts.forEach(([t,d])=>{ c+=d; const k=new Date(t).toLocaleDateString("ar-IQ"); if(c>(days.get(k)||0)) days.set(k,c); }); })();
-    const top=[...days.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
-    const f=t=>new Date(t).toLocaleString("ar-IQ",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
-    R.innerHTML='<div style="background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:14px">'+
-      '<div style="font-size:13px;color:#999">أعلى عدد درسوا بنفس اللحظة</div><div style="font-size:34px;font-weight:700;color:#e6b84d">'+best+' طالب</div>'+
-      '<div style="font-size:13px;margin-top:4px">'+(bt?f(bt):"")+'</div>'+
-      (names.length?'<div style="font-size:12px;color:#aaa;margin-top:8px">'+names.map(n=>String(n).replace(/[<>&]/g,"")).join("، ")+'</div>':'')+
-      '<div style="font-size:13px;color:#999;margin-top:12px">أعلى ٥ أيام:</div>'+top.map(([d,n])=>'<div style="font-size:13px">'+d+' — '+n+' طالب</div>').join("")+
-      '<div style="font-size:11px;color:#777;margin-top:10px">محسوب من '+all.length+' حدث بالسجل، من '+new Date(all[0].t).toLocaleDateString("ar-IQ")+'. دراسة الغرف ما تنحسب، وإذا انمسح السجل قبل فالأرقام القديمة راحت.</div></div>';
-  }catch(e){ R.textContent="ما گدرت: "+(e.code||e.message||""); }
+const PEAK_RUN=5;
+function peakShow(P,extra){ const R=$("peakR"); if(!P||!P.best){ R.innerHTML=extra||""; return; }
+  const f=t=>new Date(t).toLocaleString("ar-IQ",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit"});
+  const top=Object.entries(P.days||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  R.innerHTML='<div style="background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:14px">'+
+    '<div style="font-size:13px;color:#999">أعلى عدد درسوا بنفس اللحظة</div><div style="font-size:34px;font-weight:700;color:#e6b84d">'+P.best+' طالب</div>'+
+    '<div style="font-size:13px;margin-top:4px">'+f(P.bt)+'</div>'+
+    ((P.names||[]).length?'<div style="font-size:12px;color:#aaa;margin-top:8px">'+P.names.map(n=>String(n).replace(/[<>&]/g,"")).join("، ")+'</div>':'')+
+    '<div style="font-size:13px;color:#999;margin-top:12px">أعلى ٥ أيام:</div>'+top.map(([d,n])=>'<div style="font-size:13px">'+d+' — '+n+' طالب</div>').join("")+
+    '<div style="font-size:11px;color:#777;margin-top:10px">انقرا '+(P.cnt||0)+' حدث لحد '+f(P.last)+'. دراسة الغرف ما تنحسب.</div></div>'+(extra||""); }
+getDoc(doc(db,"config","peak")).then(s=>{ if(s.exists()) peakShow(s.data()); }).catch(()=>{});
+$("peakB").onclick = async () => { const B=$("peakB"); B.disabled=true;
+  let P={best:0,bt:0,names:[],days:{},act:{},last:0,lastId:"",cnt:0};
+  try{ const s0=await getDoc(doc(db,"config","peak")); if(s0.exists()) P=Object.assign(P,s0.data()); }catch(e){}
+  let last=null, done=false, got=0;
+  try{
+    if(P.lastId){ try{ const ls=await getDoc(doc(db,"events",P.lastId)); if(ls.exists()) last=ls; }catch(e){} }
+    for(let i=0;i<PEAK_RUN;i++){
+      const q=last?query(collection(db,"events"),orderBy("t","asc"),startAfter(last),limit(1000))
+        :(P.last?query(collection(db,"events"),orderBy("t","asc"),startAfter(P.last),limit(1000)):query(collection(db,"events"),orderBy("t","asc"),limit(1000)));
+      const sn=await getDocs(q); got+=sn.size;
+      sn.docs.forEach(d=>{ const e=d.data(); if(!e.uid||!e.t) return; const t=e.t;
+        for(const u in P.act){ if(P.act[u].e<=t) delete P.act[u]; }
+        delete P.act[e.uid];
+        if(e.type==="start"&&FOC.has(e.mode)) P.act[e.uid]={e:t+Math.min(Math.max(+e.secs||0,60),5*3600)*1000,n:String(e.name||"").slice(0,30)};
+        const c=Object.keys(P.act).length, k=new Date(t).toLocaleDateString("ar-IQ");
+        if(c>(P.days[k]||0)) P.days[k]=c;
+        if(c>P.best){ P.best=c; P.bt=t; P.names=Object.values(P.act).map(x=>x.n); }
+        P.last=t; P.lastId=d.id; P.cnt++; });
+      $("peakR").textContent="جاري القراءة… "+P.cnt+" حدث";
+      if(sn.size<1000){ done=true; break; } last=sn.docs[sn.docs.length-1]; }
+    const ds=Object.entries(P.days).sort((a,b)=>b[1]-a[1]).slice(0,40); P.days=Object.fromEntries(ds);
+    await setDoc(doc(db,"config","peak"),Object.assign({},P,{t:Date.now()}));
+    peakShow(P,'<div style="font-size:13px;margin-top:10px;color:'+(done?'#7ad17a':'#e6b84d')+'">'+(done?'✅ خلص، هذا الرقم النهائي لحد هسه. بعدين تضغط مرة وحدة وتنقرا بس الأحداث الجديدة.':'⏳ انقرا '+got+' حدث بهالضغطة. اضغط مرة ثانية يكمل من وين وگف (حاول لا تتجاوز ٨ ضغطات باليوم).')+'</div>');
+  }catch(e){ peakShow(P,'<div style="color:#e55;margin-top:8px">وگف: '+(e.code||e.message||"")+(/quota|resource-exhausted/i.test(e.code||e.message||"")?' — خلص حد القراءات اليومي، جرب باچر.':'')+'</div>'); }
   B.disabled=false; };
 $("clr").onclick = async () => {
   if(!confirm("مسح كل سجل النشاط؟ (ما يمس الطلاب ولا جلساتهم)")) return;
