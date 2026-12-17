@@ -76,7 +76,27 @@
   window.lqOf = function(r){ const t = other(r); return t ? nm(t, r.gd) : null; };
   window.lqChipOf = function(r, me){ if (me) return window.lqMineChip(); const t = other(r); return t ? chip(t, r.gd) : ""; };
   /* يضيف الشارة لعنصر اسم */
-  window.lqAddChip = function(el, r, me){ if (!el || el.querySelector(".lqChip")) return; const h = window.lqChipOf(r, me); if (h) el.insertAdjacentHTML("beforeend", h); };
+  /* الاسم يصغر شوية إذا طويل حتى يبين كامل ويا اللقب، وإذا قصير يبقى بحجمه الطبيعي */
+  const RO = ("ResizeObserver" in window) ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  const over = t => { try { const r = document.createRange(); r.selectNodeContents(t); return Math.max(t.scrollWidth, r.getBoundingClientRect().width) > t.clientWidth + 1; } catch(e){ return t.scrollWidth > t.clientWidth + 1; } };
+  function fit(el){
+    const t = el.querySelector(".lqNm"), c = el.querySelector(".lqChip"); if (!t || !el.clientWidth) return;
+    if (!el.dataset.fs) el.dataset.fs = parseFloat(getComputedStyle(el).fontSize) || 15;
+    const base = +el.dataset.fs, min = Math.max(10, base * .68), cmin = 8.5;
+    let fs = base; t.classList.remove("lqWrap"); t.style.fontSize = fs + "px"; if (c) { c.style.fontSize = ""; c.style.padding = ""; }
+    let n = 0; while (over(t) && fs > min && n++ < 20) { fs -= .5; t.style.fontSize = fs + "px"; }
+    /* إذا بعده ما يكفي، نصغّر اللقب هم شوية */
+    if (c && over(t)) { let cf = 10.5; while (over(t) && cf > cmin) { cf -= .5; c.style.fontSize = cf + "px"; c.style.padding = "1px 6px 1px 5px"; } }
+    /* اسم طويل كلش: ينزل لسطرين حتى يبين كامل */
+    if (over(t)) { t.classList.add("lqWrap"); t.style.fontSize = Math.max(min, base * .8) + "px"; }
+  }
+  const refit = () => document.querySelectorAll(".lqFit").forEach(fit);
+  try { document.fonts && document.fonts.ready.then(refit); } catch(e){}
+  window.lqAddChip = function(el, r, me){ if (!el || el.querySelector(".lqChip")) return; const h = window.lqChipOf(r, me); if (!h) return;
+    if (el.classList.contains("pname")) { el.insertAdjacentHTML("beforeend", h); return; }
+    const w = document.createElement("span"); w.className = "lqNm"; while (el.firstChild) w.appendChild(el.firstChild);
+    el.appendChild(w); el.insertAdjacentHTML("beforeend", h); el.classList.add("lqFit");
+    if (RO) RO.observe(el); requestAnimationFrame(() => fit(el)); setTimeout(() => fit(el), 450); };
 
   /* لقب جديد انفتح؟ */
   function tick(d){
