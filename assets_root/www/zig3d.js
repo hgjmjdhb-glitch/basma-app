@@ -250,6 +250,7 @@ function Audio3() {
 
 /* ======================================================================= */
 let CUR = null;
+export function snapshot(k, API, w, h, full) { if (!LMS[k]) return null; const s = new Site(k, API, { snap: 1, w: w || 560, h: h || 360, full }); return s.url; }
 export function open(k, API, opt) {
   if (CUR) CUR.close(false, true);
   if (!LMS[k]) throw new Error("no landmark " + k);
@@ -260,6 +261,7 @@ class Site {
   constructor(k, API, opt) {
     this.k = k; this.API = API; this.info = API.info(k); this.q = getQ(); this.Q = QUAL[this.q]; this.snd = Audio3(); SEED = 7;
     this.L = LMS[k](); this.B = this.L.blocks; this.N = this.B.length; this.wk = Object.assign({ modern: ["paris", "dubai", "newyork", "london"].includes(k) }, this.L.wk);
+    if (opt.snap) { this.snapInit(opt); return; }
     this.ui(); this.three(); this.world(); this.building(); this.loop = this.loop.bind(this);
     this.shown = this.target(); this.applyShown(true); this.syncWorkers(true); this.last = performance.now(); this.t = 0;
     this.raf = requestAnimationFrame(this.loop);
@@ -270,6 +272,24 @@ class Site {
     if (opt.ask) setTimeout(() => this.ask(), 650);
     try { history.pushState({ z3: 1 }, ""); } catch (e) { }
     this.onPop = () => this.close(true); window.addEventListener("popstate", this.onPop);
+  }
+  /* ---------- صورة ثابتة للمعلم (للكروت برّة) ---------- */
+  snapInit(o) {
+    if (o.full) this.fo = 1;
+    this.q = "mid"; this.Q = Object.assign({}, QUAL.mid, { palms: 16, parts: 8 });
+    const c = document.createElement("canvas"), r = this.r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true });
+    r.setPixelRatio(1); r.setSize(o.w, o.h, false); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene = new THREE.Scene(); this.scene.fog = new THREE.Fog(0xe9d6b0, this.L.cam.max * .9, this.L.cam.max * 3.2);
+    const L = this.L; this.cam = new THREE.PerspectiveCamera(40, o.w / o.h, .1, 2000);
+    this.world(); this.building(); this.shown = this.target(); this.applyShown(false);
+    /* تأطير الكاميرا حسب اللي انبنى لحد هسه */
+    let full = 1, now = 1; this.B.forEach((b, i) => { const tp = this.bTop(b); full = Math.max(full, tp); if (i < this.shown) now = Math.max(now, tp); });
+    const k = clamp(now / full, .18, 1), t0 = V3(...L.cam.t), t = V3(t0.x, Math.max(1.5, t0.y * k * .95), t0.z), v0 = V3(...L.cam.p).sub(t0), O = L.obst, ext = Math.max(O.x1 - O.x0, O.z1 - O.z0), p = v0.clone().multiplyScalar(Math.max(.5 + k * .32, ext * 2.1 / v0.length())).add(t);
+    this.cam.position.copy(p); this.cam.lookAt(t); this.t = -12; this.night = 0; this.dayNight(0);
+    if (this.crane) { this.crane.g.visible = this.frac() > .03 && this.frac() < .985; this.animWorld(0); }
+    r.render(this.scene, this.cam); this.url = c.toDataURL("image/jpeg", .82);
+    this.scene.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach(m => { Object.values(m).forEach(v => { if (v && v.isTexture) v.dispose(); }); m.dispose(); }); });
+    if (this.envRT) this.envRT.dispose(); r.dispose(); try { r.forceContextLoss(); } catch (e) { }
   }
   /* ---------- الطبقة الرسومية ---------- */
   ui() {
@@ -544,7 +564,7 @@ class Site {
     g.position.set(O.x1 + 7, 0, O.z0 - 4); mast.castShadow = jib.castShadow = true; this.scene.add(g); this.crane = { g, mg, head, cable, hook, load, ph: 0 };
   }
   /* ---------- التقدم ---------- */
-  frac() { return clamp(this.API.prog(this.k) / this.API.need, 0, 1); }
+  frac() { return this.fo !== undefined ? this.fo : clamp(this.API.prog(this.k) / this.API.need, 0, 1); }
   target() { const f = this.frac(); return Math.floor(this.N * clamp((f - .03) / .9, 0, 1)); }
   setCounts() { this.meshes.forEach(g => { let lo = 0, hi = g.list.length; while (lo < hi) { const m = (lo + hi) >> 1; if (g.list[m] < this.shown) lo = m + 1; else hi = m; } g.mesh.count = lo; }); }
   applyShown(force) {

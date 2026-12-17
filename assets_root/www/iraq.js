@@ -314,15 +314,15 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
  /* اختيار المعلم */
  h+='<div class="iq2Seg'+(SEG==="w"?" t2":"")+'"><i></i><button type="button" data-sg="i">🇮🇶 العراق</button><button type="button" data-sg="w">🌍 العالم</button></div>';
  h+='<div class="iq2Car" id="iq2Car">'+ORDER.filter(function(x){return SEG==="w"?WORLD[x]:!WORLD[x]}).map(function(x){var q=pct(x);
-   return '<button type="button" data-c="'+x+'" class="iq2Cd'+(x===k?" on":"")+(q>=100?" full":"")+'"><span class="qSc">'+scene(x,"t",null,true)+'</span><span class="qSh"></span><span class="qTx"><b>'+C[x].n+'</b><small>'+(q>=100?"✓ اكتمل":q?ar(q)+"٪ مبني":"ما بديت")+'</small></span><span class="qRb"><i style="width:'+q+'%"></i></span></button>';}).join("")+'</div>';
+   return '<button type="button" data-c="'+x+'" class="iq2Cd'+(x===k?" on":"")+(q>=100?" full":"")+'">'+sc3(x,"t",true)+'<span class="qSh"></span><span class="qTx"><b>'+C[x].n+'</b><small>'+(q>=100?"✓ اكتمل":q?ar(q)+"٪ مبني":"ما بديت")+'</small></span><span class="qRb"><i style="width:'+q+'%"></i></span></button>';}).join("")+'</div>';
  /* الهيرو */
- h+='<section class="iq2Hero'+(b.length?"":" bp")+'" id="iqStage"><div class="qSc">'+scene(k,"m",st.fresh)+'</div><span class="qVg"></span>'+
+ h+='<section class="iq2Hero'+(b.length||st.w[k]?"":" bp")+'" id="iqStage"><div class="qSc'+(snapGet(k)&&snapGet(k).u?' has3d':'')+'" data-snap="'+k+'">'+scene(k,"m",st.fresh)+snapImg(k)+'</div><span class="qVg"></span>'+
    '<div class="qTp"><span class="qCh qWl"'+(W3[k]?' data-3d="1" role="button"':'')+'>⏳ مخزونك <b>'+hmA(w)+'</b>'+(W3[k]?' <i class="q3i">شغّل عامل</i>':'')+'</span><span class="qCh">'+(world?"🌍 "+(c.city||"العالم"):"🇮🇶 العراق")+'</span>'+(pc>=100?'<span class="qCh qGd">🏆 اكتمل</span>':(!b.length?'<span class="qCh qBl">📐 مخطط البناء</span>':''))+'</div>'+
    '<div class="qOv"><small>'+c.era+'</small><h2>'+c.n+'</h2><div class="qPr"><span class="qBr"><i style="width:'+pc+'%"></i></span><b>'+ar(pc)+'٪</b></div></div></section>';
  /* v355: المعلم ثلاثي الأبعاد — موقع بناء حقيقي بدل الأجزاء */
  if(W3[k]){var wk=st.w[k],act=wk?wk.j.filter(function(x){return nowS()<x[0]+x[1]*60000}):[],nw=act.reduce(function(a,x){return a+x[2]},0),
    left=act.reduce(function(a,x){return Math.max(a,x[0]+x[1]*60000-nowS())},0);
-   h+='<button type="button" class="iq3Cta" data-3d="1"><span class="i3"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span><span class="t3"><b>'+(pc>=100?'شوف '+c.n+' بالـ 3D':'ادخل موقع البناء')+'</b><small>'+(nw?ar(nw)+(nw>1?' عمال يشتغلون':' عامل يشتغل')+' · يخلص بعد '+hmA(left/60000):(pc>=100?'المعلم مكتمل':'عامل حقيقي يبني الزقورة قدامك · ثلاثي الأبعاد'))+'</small></span><em>'+ar(pc)+'٪</em></button>';
+   h+='<button type="button" class="iq3Cta" data-3d="1"><span class="i3"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span><span class="t3"><b>'+(pc>=100?'شوف '+c.n+' بالـ 3D':'ادخل موقع البناء')+'</b><small>'+(nw?ar(nw)+(nw>1?' عمال يشتغلون':' عامل يشتغل')+' · يخلص بعد '+hmA(left/60000):(pc>=100?'المعلم مكتمل':'عمال حقيقيين يبنون قدامك · ثلاثي الأبعاد'))+'</small></span><em>'+ar(pc)+'٪</em></button>';
    h+='<div class="iq2Info"><span>📜</span><p><b>تعرف؟</b> '+c.info+'</p></div></div>';
    T.innerHTML=h;st.fresh=null;
    T.querySelectorAll("[data-sg]").forEach(function(btn){btn.onclick=function(){SEG=btn.dataset.sg;render();}});
@@ -331,6 +331,7 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
    var car3=document.getElementById("iq2Car"),on3=car3&&car3.querySelector(".on");if(on3)try{car3.scrollLeft=on3.offsetLeft-car3.clientWidth/2+on3.clientWidth/2}catch(e){}
    if(P)miniP(P,k,w,pc,0);
    clearTimeout(render.t);if(nw)render.t=setTimeout(render,30000);
+   var vis=T.offsetParent!==null;setTimeout(function(){snapNeed(vis?[k].concat(ORDER.filter(function(x){return x!==k&&(SEG==="w"?WORLD[x]:!WORLD[x])})):[k]);},vis?400:6000);
    return;}
  /* زر البناء — ثابت بالأسفل دايماً */
  var dk='';
@@ -361,8 +362,24 @@ function render(){var T=document.getElementById("cityT"),P=document.getElementBy
  }});
  if(P)miniP(P,k,w,pc,canN);
 }
-function miniP(P,k,w,pc,canN){var c=C[k];P.innerHTML='<button type="button" class="iq2Mini" id="iqGo"><span class="qSc">'+scene(k,"p")+'</span><span class="qVg"></span><span class="qTp"><span class="qCh">🏛️ معالم العراق والعالم</span></span><span class="qOv"><span><small>'+(canN?"تگدر تبني "+ar(canN)+" أجزاء هسة":"مخزونك "+hmA(w))+'</small><b>'+c.n+'</b></span><em>'+ar(pc)+'٪</em></span><span class="qBr"><i style="width:'+pc+'%"></i></span></button>';
+function miniP(P,k,w,pc,canN){var c=C[k];P.innerHTML='<button type="button" class="iq2Mini" id="iqGo">'+sc3(k,"p")+'<span class="qVg"></span><span class="qTp"><span class="qCh">🏛️ معالم العراق والعالم</span></span><span class="qOv"><span><small>'+(canN?"تگدر تبني "+ar(canN)+" أجزاء هسة":"مخزونك "+hmA(w))+'</small><b>'+c.n+'</b></span><em>'+ar(pc)+'٪</em></span><span class="qBr"><i style="width:'+pc+'%"></i></span></button>';
   var g=document.getElementById("iqGo");if(g)g.onclick=function(){if(window.bkOpen)window.bkOpen("cityT","معالم العراق والعالم");};}
+/* ---------- v357: صور ثلاثية الأبعاد للمعالم برّة (بالكروت والصفحة الرئيسية) ---------- */
+var SNAP={},snapBusy=0,snapQ=[];
+function snapKey(k){return "basma_3ds_"+k}
+function snapPct(k){var f=wProg(k)/NEED;return f>=1?100:Math.floor(f*100);}
+function snapGet(k){var m=SNAP[k];if(!m){try{m=JSON.parse(localStorage.getItem(snapKey(k))||"null")}catch(e){m=null}if(m)SNAP[k]=m;}return m;}
+function snapOK(k){var m=snapGet(k);return m&&m.u&&m.v===2&&m.p===snapPct(k);}
+function snapImg(k,cls){var m=snapGet(k);return m&&m.u?'<img class="q3s'+(cls?" "+cls:"")+(m.g?" ghost":"")+'" src="'+m.u+'" alt="" decoding="async">':'';}
+function snapNeed(list){list.forEach(function(k){if(W3[k]&&!snapOK(k)&&snapQ.indexOf(k)<0)snapQ.push(k)});snapRun();}
+function snapRun(){if(snapBusy||!snapQ.length||document.hidden)return;snapBusy=1;var k=snapQ.shift();
+  var go=function(){import("./zig3d.js").then(function(m){var p0=snapPct(k)===0,u=null;try{u=m.snapshot(k,API3,560,360,p0)}catch(e){console.warn(e)}
+    if(u){var o={u:u,p:snapPct(k),v:2,g:p0?1:0};SNAP[k]=o;try{localStorage.setItem(snapKey(k),JSON.stringify(o))}catch(e){try{Object.keys(localStorage).forEach(function(x){if(x.indexOf("basma_3ds_")===0&&x!==snapKey(k))localStorage.removeItem(x)});localStorage.setItem(snapKey(k),JSON.stringify(o))}catch(_){}}
+      snapPaint(k);}
+    snapBusy=0;setTimeout(snapRun,700);}).catch(function(){snapBusy=0;snapQ=[];});};
+  (window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500});}
+function snapPaint(k){document.querySelectorAll('[data-snap="'+k+'"]').forEach(function(el){var h=snapImg(k,el.dataset.sc||"");if(!h)return;var old=el.querySelector("img.q3s");if(old){old.src=SNAP[k].u;old.classList.toggle("ghost",!!SNAP[k].g);return;}el.insertAdjacentHTML("beforeend",h);el.classList.add("has3d");});}
+function sc3(k,id,mini){return '<span class="qSc'+(snapGet(k)&&snapGet(k).u?' has3d':'')+'" data-snap="'+k+'" data-sc="'+(mini?"mini":"")+'">'+scene(k,id,null,mini)+snapImg(k,mini?"mini":"")+'</span>';}
 /* ---------- v355: فتح موقع البناء ثلاثي الأبعاد ---------- */
 var notifT={};
 function jobNotify(k,j){var id=k+j[0],ms=j[0]+j[1]*60000-nowS();if(ms<=0)return;clearTimeout(notifT[id]);
@@ -514,6 +531,10 @@ window.iqOpen3D=open3D;
 .iq2Sum.ok{border-color:rgba(34,160,107,.45);background:color-mix(in srgb,#22A06B 10%,var(--card))}
 .iq2Row .qLk{background:none!important;font-size:14px}
 .qWl[data-3d]{cursor:pointer}.qWl .q3i{font-style:normal;margin-inline-start:6px;padding:2px 8px;border-radius:99px;background:var(--ac);color:var(--onac);font-size:11px;font-weight:700}
+.qSc{position:relative}.qSc img.q3s{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;animation:q3in .6s ease both}
+.iq2Hero .qSc img.q3s{animation:q3in .6s ease both,q3kb 26s ease-in-out infinite alternate}
+@keyframes q3in{from{opacity:0}}@keyframes q3kb{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-2%,-1%)}}
+.qSc.has3d>svg{visibility:hidden}.qSc img.q3s.ghost{filter:grayscale(1) sepia(.35) hue-rotate(175deg) saturate(1.6) brightness(.72) contrast(1.05)}.iq2Hero.bp .qSc.has3d img{filter:none}
 .iq3Cta{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 16px;border-radius:22px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--hair));background:var(--card);color:var(--tx);text-align:right;font:inherit}
 .iq3Cta .i3{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,var(--card))}
 .iq3Cta .i3 svg{width:22px;height:22px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
