@@ -117,7 +117,8 @@ function build(){
 
 /* v362: الصف الواقعي ثلاثي الأبعاد (cls3d.js)، والرسم القديم احتياط إذا الجهاز ما يدعم */
 let R3=null, R3fail=false, R3load=null;
-function pick(id){ back(); setTimeout(()=>{ window.clsProf&&window.clsProf(id); },250); }
+/* v405: فتح ملف طالب من الصف: نخلي الصف بسجل الرجوع، فـ«رجوع» من الملف يرجعك للصف نفسه */
+function pick(id){ close(); window.clsProf&&window.clsProf(id); }
 function render3(D){
   const sc=$("clsScene");
   if(R3){ R3.update(D); return true; }
@@ -152,19 +153,19 @@ function render(){
     } else html+='<span class="cls-seat empty" style="left:'+left+'px;top:'+top+'px;width:'+w+'px">'+emptySeat()+'</span>';
   });
   sc.innerHTML=html;
-  sc.querySelectorAll(".cls-seat[data-id]").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; back(); setTimeout(()=>{ window.clsProf&&window.clsProf(id); },250); });
+  sc.querySelectorAll(".cls-seat[data-id]").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; close(); window.clsProf&&window.clsProf(id); });
   $("clsFoot").innerHTML=(D.N>D.L.length?'<span class="cls-more">و'+(D.N-D.L.length)+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب حتى تشوف ملفه.';
 }
 
-function open(){
+function open(noPush){
   build(); $("clsOv").classList.remove("hide"); $("clsOv").scrollTop=0;
-  try{ history.pushState({cls:1},""); }catch(e){}
+  if(!noPush){ try{ history.pushState({cls:1},""); }catch(e){} }
   render(); Promise.resolve(window.clsPull&&window.clsPull(60)).then(render,render);
   clearInterval(tmr); tmr=setInterval(()=>{ Promise.resolve(window.clsPull&&window.clsPull(60)).then(render,render); },30000);
 }
 function back(){ if(history.state&&history.state.cls){ try{ history.back(); return; }catch(e){} } close(); }
 function close(){ const o=$("clsOv"); if(!o||o.classList.contains("hide")) return; o.classList.add("hide"); clearInterval(tmr); if(R3){ try{ R3.dispose(); }catch(e){} R3=null; R3load=null; const sc=$("clsScene"); if(sc){ sc.innerHTML=""; } } }
-window.addEventListener("popstate",()=>close());
+window.addEventListener("popstate",()=>{ const st=history.state; if(st&&st.cls){ const o=$("clsOv"); if(!o||o.classList.contains("hide")) open(true); return; } close(); });
 window.clsOpen=open;
 window.clsRender=render;
 })();
