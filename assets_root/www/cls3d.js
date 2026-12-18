@@ -167,49 +167,48 @@ class Room {
     J.shL.rotation.x = -1.05; J.elL.rotation.x = -.95; J.shL.rotation.z = -.12;
     J.shR.rotation.x = -1.0 - write * .05; J.elR.rotation.x = -1.05 + write * .08; J.shR.rotation.z = .1 + Math.sin(t * 2.2 + ph) * .03;
   }
-  /* ---------- أستاذ بصمة: يمشي بالصف، يوگف عند السبورة ويأشّر، ويدور بين الرحلات ---------- */
+  /* ---------- أستاذ بصمة (نفس صورته بالتطبيق): يدور بين الرحلات ويراقب الطلاب ---------- */
   teacherBuild() {
-    const cm = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .7, sheen: .25, sheenRoughness: .8, sheenColor: new THREE.Color(0x3a4a70) });
-    const mats = { cloth: cm(0x141d33), shirt: cm(0x16213a), pants: cm(0x141b2e), vest: cm(0x111a2e), refl: cm(0x141d33), sash: cm(0x141d33), belt: cm(0x1a1715), band: cm(0x1a1410),
-      beard: cm(0x2a1f18), hair: new THREE.MeshStandardMaterial({ color: 0x1c1612, roughness: .55 }), eye: new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: .3 }), sandal: cm(0x111111), boot: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .35 }),
-      wood: cm(0x3a2a1a), metal: cm(0x2244aa), reed: cm(0x777777), carry: cm(0xffffff), blob: new THREE.MeshBasicMaterial({ visible: false }) };
-    const W = makeWorker(7, mats, { top: "shirt", vest: 1, skirt: "none", head: "none", legs: "pants", beard: 0, modern: 1, skin: 0xb27a52 });
-    W.mallet.visible = false; W.blob.visible = false; W.root.scale.setScalar(1.06);
-    /* مثل أستاذ بصمة بالتطبيق: لحية كاملة سودة، شوارب، بدلة كحلية، قميص أبيض، ربطة ذهبية، دبوس وأزرار ذهبية */
-    const bm = new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: .9 });
-    const brd = new THREE.Mesh(new THREE.SphereGeometry(.105, 18, 12, 0, Math.PI * 2, Math.PI * .45, Math.PI * .45), bm); brd.scale.set(1, 1.05, .95); brd.position.set(0, .07, -.012); W.J.head.add(brd);
-    const ms = new THREE.Mesh(new THREE.BoxGeometry(.07, .014, .02), bm); ms.position.set(0, .045, -.1); W.J.head.add(ms);
-    const hr = new THREE.Mesh(new THREE.SphereGeometry(.112, 18, 10, 0, Math.PI * 2, 0, Math.PI * .42), bm); hr.position.set(0, .1, .006); W.J.head.add(hr);
-    const gold = new THREE.MeshStandardMaterial({ color: 0xe8b931, roughness: .3, metalness: .7 });
-    const sh = new THREE.Mesh(new THREE.BoxGeometry(.09, .2, .01), new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: .6 })); sh.position.set(0, .21, -.118); W.J.spine.add(sh);
-    const tie = new THREE.Mesh(new THREE.BoxGeometry(.034, .2, .012), new THREE.MeshStandardMaterial({ color: 0xe0a81e, roughness: .45, metalness: .2 })); tie.position.set(0, .2, -.126); W.J.spine.add(tie);
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .006, 14), gold); pin.rotation.x = Math.PI / 2; pin.position.set(-.075, .26, -.122); W.J.spine.add(pin);
-    [.12, .05].forEach(y => { const bt = new THREE.Mesh(new THREE.SphereGeometry(.009, 8, 6), gold); bt.position.set(0, y, -.124); W.J.spine.add(bt); });
-    W.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    const D = this.D, zf = -D / 2 + 2.15, aisle = .35;
-    W.root.position.set(-1.5, 0, zf); this.scene.add(W.root);
-    /* المسار: كل محطة [x, z, ثواني الوقفة, شنو يسوي, وين يباوع] */
-    const path = [[-2.6, zf, 3, "talk", "class"], [-.8, -D / 2 + .85, 4, "point", "board"], [1.3, zf, 3, "talk", "class"], [aisle, zf, 0], [aisle, D / 2 - 2.2, 2.5, "look", "side"], [aisle, zf - .2, 0], [-1.6, zf, 2.5, "talk", "class"]];
-    this.T = { W, path, i: 0, wait: 2, yaw: Math.PI, mv: 0, act: "talk", look: "class", walkT: 0 };
+    /* الصورة نص جسم (لحد الورك): نحطها فوك ورجلين مرسومة بنفس الستايل */
+    const HB = .92, WB = HB * 234 / 449, HIP = .8, g = new THREE.PlaneGeometry(WB, HB); g.translate(0, HB / 2, 0);
+    const tx = new THREE.TextureLoader().load("hm_teacher.webp"); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    const bust = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .35, color: 0xf2f2f2 })); bust.position.y = HIP - .04;
+    const lc = document.createElement("canvas"); lc.width = 64; lc.height = 256; const q = lc.getContext("2d");
+    const rr = (x, y, w, h, r) => { q.beginPath(); q.moveTo(x + r, y); q.arcTo(x + w, y, x + w, y + h, r); q.arcTo(x + w, y + h, x, y + h, r); q.arcTo(x, y + h, x, y, r); q.arcTo(x, y, x + w, y, r); q.closePath(); q.fill(); };
+    const lg = q.createLinearGradient(8, 0, 56, 0); lg.addColorStop(0, "#1a2340"); lg.addColorStop(.45, "#243058"); lg.addColorStop(1, "#151c33");
+    q.fillStyle = lg; rr(10, 0, 44, 236, 10); q.fillStyle = "rgba(0,0,0,.18)"; q.fillRect(31, 8, 2, 214);
+    q.fillStyle = "#121212"; rr(4, 222, 58, 32, 14); q.fillStyle = "rgba(255,255,255,.18)"; rr(14, 226, 26, 6, 3);
+    const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace;
+    const lm = new THREE.MeshBasicMaterial({ map: lt, transparent: true, alphaTest: .35, color: 0xf2f2f2 }), legs = [];
+    [-1, 1].forEach(sd => { const lgG = new THREE.PlaneGeometry(.22, HIP); lgG.translate(0, -HIP / 2, 0); const m = new THREE.Mesh(lgG, lm); m.position.set(sd * .105, HIP, -.01); legs.push(m); });
+    const body = new THREE.Group(); body.add(bust, ...legs);
+    const R = new THREE.Group(); R.add(body);
+    /* ظل ناعم تحت رجليه */
+    const cv = document.createElement("canvas"); cv.width = cv.height = 64; const x = cv.getContext("2d"), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+    gr.addColorStop(0, "rgba(0,0,0,.45)"); gr.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(.75, .4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+    sh.rotation.x = -Math.PI / 2; sh.position.y = .012; R.add(sh);
+    const D = this.D, zf = -D / 2 + 2.15, a = .35, zb = D / 2 - 2.2, zm = (zf + zb) / 2;
+    R.position.set(-1.5, 0, zf); this.scene.add(R);
+    /* المسار: [x, z, ثواني الوقفة] — يوگف قدّام الصف، ينزل بالممر يراقب، يرجع */
+    const path = [[-1.6, zf, 3.5], [1.2, zf, 3], [a, zf, 0], [a, zm, 3], [a, zb, 3.5], [a, zm - .3, 0], [a, zf, 0], [-.4, zf - .3, 3]];
+    this.T = { R, body, legs, sh, path, i: 0, wait: 2.5, walkT: 0, mv: 0, dir: 1 };
   }
   teacherStep(dt, t) {
-    const T = this.T; if (!T) return; const W = T.W, R = W.root, P = T.path[T.i];
+    const T = this.T; if (!T) return; const R = T.R, P = T.path[T.i];
     const dx = P[0] - R.position.x, dz = P[1] - R.position.z, dist = Math.hypot(dx, dz);
     let moving = false;
-    if (dist > .05) { moving = true; const sp = .72, st = Math.min(dist, sp * dt); R.position.x += dx / dist * st; R.position.z += dz / dist * st; T.walkT += dt; T.ty = Math.atan2(-dx, -dz); }
-    else { if (T.wait > 0) { T.wait -= dt; T.act = P[3] || "idle"; T.look = P[4] || "class"; T.ty = T.look === "board" ? 0 : T.look === "side" ? Math.PI : Math.PI; }
-      else { T.i = (T.i + 1) % T.path.length; T.wait = T.path[T.i][2] || 0; } }
-    /* لف ناعم */
-    let d = (T.ty - T.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; T.yaw += d * Math.min(1, dt * (moving ? 7 : 3.5)); R.rotation.y = T.yaw;
-    T.mv += ((moving ? 1 : 0) - T.mv) * Math.min(1, dt * 6);
-    const A = pose(W, "idle", t), B = pose(W, "walk", T.walkT * .95);
-    if (!moving) {
-      if (T.act === "point") { const k = .5 + .5 * Math.sin(t * 1.2); A.sh[1] = -1.75 - k * .15; A.el[1] = -.15; A.shz[1] = .15; A.hd = -.08; }
-      else if (T.act === "talk") { const g = Math.sin(t * 2.1), g2 = Math.sin(t * 1.3 + 1); A.sh[1] = -.55 - g * .25; A.el[1] = -.9 + g2 * .25; A.shz[1] = .12; A.hd = .02 + Math.sin(t * .7) * .06; }
-      else if (T.act === "look") { A.hd = .25; }
-    }
-    applyPose(W, A, B, T.mv);
-    W.J.head.rotation.y = !moving && T.act === "look" ? Math.sin(t * .8) * .7 : !moving && T.act === "talk" ? Math.sin(t * .5) * .35 : 0;
+    if (dist > .04) { moving = true; const st = Math.min(dist, .62 * dt); R.position.x += dx / dist * st; R.position.z += dz / dist * st; T.walkT += dt; }
+    else if (T.wait > 0) T.wait -= dt; else { T.i = (T.i + 1) % T.path.length; T.wait = T.path[T.i][2] || 0; }
+    T.mv += ((moving ? 1 : 0) - T.mv) * Math.min(1, dt * 5);
+    /* يباوع دايماً للكاميرا (صورة)، مع خطوة خفيفة بالمشي وتلفّت هادئ وهو يراقب */
+    const c = this.cam.position; R.rotation.y = Math.atan2(c.x - R.position.x, c.z - R.position.z);
+    const ph = T.walkT * 7.2, look = Math.sin(t * .6) * (1 - T.mv);
+    T.body.position.y = Math.abs(Math.sin(ph)) * .035 * T.mv;
+    T.body.rotation.z = Math.sin(ph) * .035 * T.mv + look * .025;
+    T.body.position.x = look * .02;
+    T.sh.scale.setScalar(1 - T.body.position.y * 2);
+    const sw = Math.sin(ph) * .28 * T.mv; T.legs[0].rotation.z = sw; T.legs[1].rotation.z = -sw;
   }
   pick(x, y) {
     const r = this.c.getBoundingClientRect(), v = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); this.ray.setFromCamera(v, this.cam);
