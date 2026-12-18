@@ -76,16 +76,17 @@ function ctBuild(){
   $("ctCls").onclick=openCls; $("ctLive").onclick=openCls;
 }
 let ctTxt="";
+const toW=t=>String(t).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x660));
 function isFocusMode(){ const tb=[...document.querySelectorAll("#vTimer .tabs button")]; const k=tb.findIndex(b=>b.classList.contains("on")); return k===0||k===1; }
 function ctSync(){
   if(!$("ctm")) return; const v=$("vTimer"); if(v&&v.classList.contains("hide")) return;
   const t=($("time")&&$("time").textContent)||""; if(t!==ctTxt){ ctTxt=t; $("ctTime").textContent=t; }
-  $("ctLbl").textContent=($("lbl")&&$("lbl").textContent)||"";
+  const lblT=toW(($("lbl")&&$("lbl").textContent)||"");
   const run=document.body.classList.contains("run"); const g=$("ctGo");
   if(g.dataset.r!==String(run)){ g.dataset.r=String(run); g.innerHTML=run?IC.pause:IC.play; g.setAttribute("aria-label",run?"إيقاف مؤقت":"ابدأ"); }
   const tb=[...document.querySelectorAll("#vTimer .tabs button")], k=tb.findIndex(b=>b.classList.contains("on"));
   const D0=window.calmData&&window.calmData(), op=D0&&D0.mode==="open";
-  if(op){ $("ctModeSel").value="open"; $("ctMode").textContent="وقت مفتوح"; } else if(k>=0){ $("ctModeSel").value=String(k); $("ctMode").textContent=$("ctModeSel").options[k].text; }
+  if(op){ $("ctModeSel").value="open"; $("ctMode").textContent="وقت مفتوح"; } else if(k>=0){ $("ctModeSel").value=String(k); $("ctMode").textContent=toW($("ctModeSel").options[k].text); }
   const rb=$("ctRs"), stopMode=op&&D0&&!D0.full; if(rb.dataset.s!==String(stopMode)){ rb.dataset.s=String(stopMode); rb.innerHTML=stopMode?IC.stop:IC.rs; rb.setAttribute("aria-label",stopMode?"إنهاء الوقت المفتوح":"إعادة"); const lb=rb.nextElementSibling; if(lb) lb.textContent=stopMode?"إنهاء":"إعادة"; }
   const bkL=$("bkL"), task=k===1&&bkL&&bkL.textContent.trim();
   const o=$("subj")&&$("subj").selectedOptions[0]; $("ctSub").textContent=task?bkL.textContent.trim():(o?o.text:"المادة");
@@ -96,7 +97,9 @@ function ctSync(){
   let td=$("ctTday"); if(!td){ td=document.createElement("div"); td.id="ctTday"; td.className="ct-tday"; td.innerHTML='درست اليوم <b></b>'; $("ctLbl").after(td); }
   td.querySelector("b").textContent=($("cnt")&&$("cnt").textContent)||"0";
   let dl=$("ctDl"); if(!dl){ dl=document.createElement("div"); dl.id="ctDl"; dl.className="ct-dl"; $("ctDots").after(dl); }
-  if(D&&!op){ const r=D.done%4; dl.textContent=run&&isFocusMode()?"الجلسة "+(r+1)+" من 4 · بعدها استراحة"+(r===3?" طويلة":""):(r?"خلصت "+r+" من 4 جلسات":"4 جلسات وبعدها استراحة طويلة"); dl.style.display=""; } else dl.style.display="none";
+  dl.style.display="none";
+  /* v437: سطر واحد تحت الوقت: نوع الجلسة · رقمها، وكل الأرقام نوع واحد */
+  { let L=lblT; if(D&&!op&&isFocusMode()){ const r=D.done%4; L=(L?L+" · ":"")+(run?"الجلسة "+(r+1)+" من 4":(r?"خلصت "+r+" من 4":"4 جلسات ثم استراحة طويلة")); } if($("ctLbl").textContent!==L) $("ctLbl").textContent=L; }
   document.body.classList.toggle("ctTask",k===1);
 }
 window.ctSync=ctSync;

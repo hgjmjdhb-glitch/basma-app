@@ -822,3 +822,8 @@ html.calm #ctm .cfp.brk .off{stroke:color-mix(in srgb,#34D17A 18%,var(--hair))}
 .ct-sb{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:13px}
 .ct-sb small{font:600 11.5px var(--fb);color:var(--mut)}
 .ctRow{margin-top:20px!important}
+/* v437: نَفَس هادئ للبصمة وقت الجلسة */
+body.focusing #ctm .cfp::before{animation:ctBreath 4.5s ease-in-out infinite}
+@keyframes ctBreath{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){body.focusing #ctm .cfp::before{animation:none}}
+.ct-lbl{font-size:13.5px!important}
