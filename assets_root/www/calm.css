@@ -801,3 +801,9 @@ html.calm #blist>li>b{font-size:17px!important}
 #ctHome{display:flex;align-items:center;justify-content:center;gap:9px;margin:22px auto 0;height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--ac);color:var(--onac);font:700 15px var(--fd);box-shadow:0 10px 26px -12px color-mix(in srgb,var(--ac) 70%,transparent)}
 #ctHome svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #ctHome:active{transform:scale(.97)}
+/* v435: سطر مرتب تحت أزرار المؤقت: الرئيسية + يدرسون الآن */
+.ctRow{display:flex;justify-content:center;align-items:center;gap:10px;margin:24px auto 0;max-width:340px}
+.ctRow>#ctHome,.ctRow>.ct-live{flex:1;min-width:0;height:46px!important;margin:0!important;padding:0 12px!important;border-radius:99px!important;display:flex!important;align-items:center;justify-content:center;gap:8px;font:700 14px var(--fd)!important;white-space:nowrap}
+.ctRow>.ct-live{border:1px solid var(--hair)!important;background:var(--card)!important;color:var(--tx)!important}
+.ctRow>.ct-live span{overflow:hidden;text-overflow:ellipsis}
+.ctRow{max-width:370px}.ctRow>#ctHome{flex:.85}.ctRow>.ct-live{flex:1.15}
