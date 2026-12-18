@@ -432,8 +432,8 @@ $("ytSync").onclick=async()=>{ const b=$("ytSync"); b.disabled=true; const M=$("
   }catch(e){ M.textContent="❌ "+(e.message||e); } b.disabled=false; };
 async function pnCall(path,body){ const tk=await auth.currentUser.getIdToken(); const r=await fetch(pnUrl()+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||("HTTP "+r.status)); return j; }
 async function pnBroadcast(title,body,target,show){
-  let page=null, sent=0, dead=0, fail=0, k=0, found=0, err="";
-  try{ do{ const r=await pnCall("/send",{title,body,target,page}); sent+=r.sent; dead+=r.dead; fail+=r.fail; found+=(r.found||0); if(r.err) err=r.err; page=r.next; k++; show("📤 جاري الإرسال… "+sent+" طالب"); }while(page && k<500);
+  let page=null, sent=0, dead=0, fail=0, k=0, found=0, err=""; const bid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{ do{ const r=await pnCall("/send",{title,body,target,page,bid}); sent+=r.sent; dead+=r.dead; fail+=r.fail; found+=(r.found||0); if(r.err) err=r.err; page=r.next; k++; show("📤 جاري الإرسال… "+sent+" طالب"); }while(page && k<500);
     show("✅ انرسل لـ "+sent+" طالب"+(dead?" · "+dead+" جهاز قديم انحذف":"")+(fail?" · "+fail+" فشل":"")+" · الأجهزة المسجلة: "+found+(err?"\n⚠️ "+err:"")); return true;
   }catch(e){ show("❌ ما انرسل: "+e.message+(sent?" (وصل لـ "+sent+" قبل الخطأ)":"")); return false; }
 }
