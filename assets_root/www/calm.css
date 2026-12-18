@@ -807,3 +807,18 @@ html.calm #blist>li>b{font-size:17px!important}
 .ctRow>.ct-live{border:1px solid var(--hair)!important;background:var(--card)!important;color:var(--tx)!important}
 .ctRow>.ct-live span{overflow:hidden;text-overflow:ellipsis}
 .ctRow{max-width:370px}.ctRow>#ctHome{flex:.85}.ctRow>.ct-live{flex:1.15}
+/* v436: شاشة المؤقت — أرتب وأوضح */
+.ct-fp{margin-top:8px!important}
+body.focusing #ctm .cfp{width:250px!important;height:262px!important}
+html.calm #ctm .cfp .off{stroke:color-mix(in srgb,var(--ac) 20%,var(--hair))}
+html.calm #ctm .cfp.brk .off{stroke:color-mix(in srgb,#34D17A 18%,var(--hair))}
+.ct-time{margin-top:6px!important}
+.ct-lbl{margin-top:6px!important}
+.ct-tday{margin-top:6px;font:500 13px var(--fb);color:var(--mut)}.ct-tday b{font:700 13.5px var(--fd);color:var(--ac);margin-inline-start:4px}
+#ctFp .hm-tday{display:none!important}
+.ct-dots{margin-top:14px!important}
+.ct-dl{margin-top:8px;font:500 12px var(--fb);color:var(--mut)}
+.ct-ctrl{margin-top:22px!important;align-items:flex-start!important}
+.ct-sb{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:13px}
+.ct-sb small{font:600 11.5px var(--fb);color:var(--mut)}
+.ctRow{margin-top:20px!important}

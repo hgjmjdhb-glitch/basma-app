@@ -56,7 +56,7 @@ function ctBuild(){
   const w=document.createElement("div"); w.id="ctm";
   w.innerHTML='<div class="ct-top"><label class="ct-chip">'+IC.book+'<span id="ctSub"></span>'+IC.dn+'<select id="ctSubSel" aria-label="المادة"></select></label><label class="ct-chip ct-m"><span id="ctMode"></span>'+IC.dn+'<select id="ctModeSel" aria-label="نوع الجلسة"></select></label></div>'
    +'<div class="ct-fp" id="ctFp"></div><div class="ct-time" id="ctTime">00:00</div><div class="ct-lbl" id="ctLbl"></div><div class="ct-dots" id="ctDots"><i></i><i></i><i></i><i></i></div>'
-   +'<div class="ct-ctrl"><button type="button" id="ctRs" aria-label="إعادة">'+IC.rs+'</button><button type="button" id="ctGo" class="big" aria-label="ابدأ"></button><button type="button" id="ctCls" aria-label="الصف">'+IC.cls+'</button></div>'
+   +'<div class="ct-ctrl"><span class="ct-sb"><button type="button" id="ctRs" aria-label="إعادة">'+IC.rs+'</button><small>إعادة</small></span><button type="button" id="ctGo" class="big" aria-label="ابدأ"></button><span class="ct-sb"><button type="button" id="ctCls" aria-label="الصف">'+IC.cls+'</button><small>الصف</small></span></div>'
    +'<button type="button" class="ct-live" id="ctLive"><i></i><span id="ctLiveT">يدرسون الآن</span></button><div class="ct-today" id="ctToday"></div>';
   st.insertBefore(w,st.firstChild);
   cfpBuild(); const fp=$("cfp"); if(fp) $("ctFp").appendChild(fp);
@@ -76,6 +76,7 @@ function ctBuild(){
   $("ctCls").onclick=openCls; $("ctLive").onclick=openCls;
 }
 let ctTxt="";
+function isFocusMode(){ const tb=[...document.querySelectorAll("#vTimer .tabs button")]; const k=tb.findIndex(b=>b.classList.contains("on")); return k===0||k===1; }
 function ctSync(){
   if(!$("ctm")) return; const v=$("vTimer"); if(v&&v.classList.contains("hide")) return;
   const t=($("time")&&$("time").textContent)||""; if(t!==ctTxt){ ctTxt=t; $("ctTime").textContent=t; }
@@ -85,14 +86,17 @@ function ctSync(){
   const tb=[...document.querySelectorAll("#vTimer .tabs button")], k=tb.findIndex(b=>b.classList.contains("on"));
   const D0=window.calmData&&window.calmData(), op=D0&&D0.mode==="open";
   if(op){ $("ctModeSel").value="open"; $("ctMode").textContent="وقت مفتوح"; } else if(k>=0){ $("ctModeSel").value=String(k); $("ctMode").textContent=$("ctModeSel").options[k].text; }
-  const rb=$("ctRs"), stopMode=op&&D0&&!D0.full; if(rb.dataset.s!==String(stopMode)){ rb.dataset.s=String(stopMode); rb.innerHTML=stopMode?IC.stop:IC.rs; rb.setAttribute("aria-label",stopMode?"إنهاء الوقت المفتوح":"إعادة"); }
+  const rb=$("ctRs"), stopMode=op&&D0&&!D0.full; if(rb.dataset.s!==String(stopMode)){ rb.dataset.s=String(stopMode); rb.innerHTML=stopMode?IC.stop:IC.rs; rb.setAttribute("aria-label",stopMode?"إنهاء الوقت المفتوح":"إعادة"); const lb=rb.nextElementSibling; if(lb) lb.textContent=stopMode?"إنهاء":"إعادة"; }
   const bkL=$("bkL"), task=k===1&&bkL&&bkL.textContent.trim();
   const o=$("subj")&&$("subj").selectedOptions[0]; $("ctSub").textContent=task?bkL.textContent.trim():(o?o.text:"المادة");
   const D=window.calmData&&window.calmData(); if(D){ const r=D.done%4; [...$("ctDots").children].forEach((x,i)=>x.className=i<r?"on":(i===r&&run?"cur":"")); }
   const ln=($("bLiveN")&&$("bLiveN").textContent)||""; $("ctLiveT").textContent=ln||"شوف منو يدرس هسه";
   $("ctToday").textContent=($("gtxt")&&$("gtxt").textContent)||"";
-  let td=$("ctTday"); if(!td){ td=document.createElement("span"); td.id="ctTday"; td.className="hm-tday"; td.innerHTML='<small>درست اليوم</small><b></b>'; $("ctFp").appendChild(td); }
+  /* v436: «درست اليوم» سطر صغير تحت الوقت، و«الجلسة كذا من ٤» تحت الشحطات */
+  let td=$("ctTday"); if(!td){ td=document.createElement("div"); td.id="ctTday"; td.className="ct-tday"; td.innerHTML='درست اليوم <b></b>'; $("ctLbl").after(td); }
   td.querySelector("b").textContent=($("cnt")&&$("cnt").textContent)||"0";
+  let dl=$("ctDl"); if(!dl){ dl=document.createElement("div"); dl.id="ctDl"; dl.className="ct-dl"; $("ctDots").after(dl); }
+  if(D&&!op){ const r=D.done%4; dl.textContent=run&&isFocusMode()?"الجلسة "+(r+1)+" من 4 · بعدها استراحة"+(r===3?" طويلة":""):(r?"خلصت "+r+" من 4 جلسات":"4 جلسات وبعدها استراحة طويلة"); dl.style.display=""; } else dl.style.display="none";
   document.body.classList.toggle("ctTask",k===1);
 }
 window.ctSync=ctSync;
