@@ -321,12 +321,15 @@ function home(){
   ACTS.forEach((a,i)=>{ if(a.ch!==ch){ if(ch) h+="</div>"; ch=a.ch; h+=`<div class="lbCh">${esc(ch)}</div><div class="lbList">`; }
     const pr=P[a.id]||{}; h+=`<button class="lbIt" data-o="${i}"><span class="ic">${a.ic||"🔬"}</span><span><b>${esc(a.t)}</b><small>${esc(a.sub||"")}</small></span>${pr.q!=null?`<span class="ok">✓ ${pr.q}/${(a.quiz||[]).length}</span>`:""}</button>`; });
   h+="</div><div style='height:28px'></div>";
-  pg.innerHTML=h; pg.scrollTop=0;
+  pg.innerHTML=h; const hy=HS||0; HS=0; pg.scrollTop=hy; if(hy){ requestAnimationFrame(()=>pg.scrollTop=hy); setTimeout(()=>pg.scrollTop=hy,200); }
 }
+/* v407: نتذكر وين جنت نازل بقائمة الأنشطة حتى «رجوع» يرجعك لنفس المكان */
+let HS=0;
 
 /* ===== فتح نشاط ===== */
 function open(i){
   const a=ACTS[i]; if(!a) return;
+  if(CUR==null && pg) HS=pg.scrollTop;
   drop(); TAB="tour";
   pg.innerHTML=`<div class="lbHd"><button data-a="home" aria-label="رجوع">${ICO.back}</button><h2>${esc(a.t)}<small>${esc(a.ch)}</small></h2></div>
 <div class="lbStage" id="lbStage"><canvas id="lbCv"></canvas><div class="lbHud" id="lbHud"></div>

@@ -313,7 +313,7 @@ function empty(){
 
 /* ---------- الإضافة اليدوية ---------- */
 let FS="";
-$("eAdd").onclick=()=>{const f=$("eFm"); f.classList.toggle("hide"); if(f.classList.contains("hide")) return;
+$("eAdd").onclick=()=>{const f=$("eFm"); f.classList.toggle("hide"); if(f.classList.contains("hide")) return; window.subOpen&&window.subOpen(f,()=>f.classList.add("hide"));
   const all=["الأحياء","الكيمياء","الفيزياء","الرياضيات","اللغة العربية","التربية الإسلامية","اللغة الإنكليزية"];
   D.it.forEach(x=>{if(x.sub&&all.indexOf(x.sub)<0)all.push(x.sub)}); FS=D.f!=="all"&&all.indexOf(D.f)>=0?D.f:(FS||all[0]);
   const draw=()=>{$("eFs").innerHTML=all.map(s=>'<button type="button" class="'+(s===FS?"on":"")+'" data-s="'+esc(s)+'">'+badgeH(s)+esc(s.replace(/^(اللغة|التربية)\s+/,""))+'</button>').join("");

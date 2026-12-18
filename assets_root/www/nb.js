@@ -49,7 +49,7 @@ function showIdx(){var L=pagesList();$("nbCnt").textContent=L.length?(L.length+(
  $("nbPages").innerHTML=L.length?L.map(function(k){var d=D.days[k],dn=d.t.filter(function(x){return x.d}).length,pv=d.t.slice(0,2).map(function(x){return esc(x.x)}).join(" · ")||esc((d.n||"").slice(0,40));
    return '<button type="button" class="nbPg" data-k="'+k+'"><span class="nbPd"><b>'+fromKey(k).getDate()+'</b><small>'+fromKey(k).toLocaleDateString("ar-IQ",{month:"short"})+'</small></span><span class="nbPt"><b>'+nice(fromKey(k))+'</b><small>'+pv+'</small></span><em>'+dn+'/'+d.t.length+'</em></button>';}).join(""):'<div class="hint" style="text-align:center;padding:20px">افتح صفحة اليوم واكتب أول مهامك ✍️</div>';
  $("nbPages").querySelectorAll(".nbPg").forEach(function(b){b.onclick=function(){cur=fromKey(b.dataset.k);showEd();}});
- $("nbIdx").classList.remove("hide");$("nbEd").classList.add("hide");$("nbIdxB").textContent="📝 الصفحة";$("nbRange").value="a";}
+ $("nbIdx").classList.remove("hide");$("nbEd").classList.add("hide");$("nbIdxB").textContent="📝 الصفحة";$("nbRange").value="a";window.subOpen&&window.subOpen($("nbIdx"),showEd);}
 function showEd(){$("nbIdx").classList.add("hide");$("nbEd").classList.remove("hide");$("nbIdxB").textContent="📚 كل الصفحات";$("nbRange").value="d";render();}
 $("nbIdxB").onclick=function(){if($("nbIdx").classList.contains("hide"))showIdx();else showEd();};
 $("nbThB").onclick=function(){$("nbTh").classList.toggle("hide");};

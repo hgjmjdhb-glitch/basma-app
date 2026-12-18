@@ -285,7 +285,7 @@ function onClick(e){
   if((b=g("#ylPa"))){ plPlay(V.p,0); return; }
   if((b=g("#ylPc"))){ plPlay(V.p,+b.dataset.k); return; }
 }
-function nav(v){ NAV.push(V); V=v; try{history.pushState({yl:NAV.length+1},"")}catch(e){} render(); pg.scrollTop=0; }
+function nav(v){ try{ V.scr=pg.scrollTop; }catch(e){} NAV.push(V); V=v; try{history.pushState({yl:NAV.length+1},"")}catch(e){} render(); pg.scrollTop=0; }
 function goBack(){ if(history.state&&history.state.yl){ history.back(); } else close(); }
 function close(){ if(pg) pg.classList.add("hide"); NAV=[]; V={v:"home"}; }
 
@@ -511,7 +511,7 @@ window.addEventListener("popstate",()=>{
   if($("ylPl")) return;
   const d=s.yl||0;
   if(!d){ close(); return; }
-  if(d<=NAV.length){ while(NAV.length>=d){ V=NAV.pop(); } render(); pg.scrollTop=0; }
+  if(d<=NAV.length){ while(NAV.length>=d){ V=NAV.pop(); } render(); const y=V.scr||0; pg.scrollTop=y; requestAnimationFrame(()=>pg.scrollTop=y); setTimeout(()=>pg.scrollTop=y,250); }
 });
 
 window.ylOpen=()=>{ if(!pg) build(); NAV=[]; V={v:"home"}; pg.classList.remove("hide"); try{history.pushState({yl:1},"")}catch(e){} render(); pg.scrollTop=0; sync(false); };

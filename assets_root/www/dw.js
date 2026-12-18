@@ -276,7 +276,9 @@ let CUR=null;
 const CHX=[{n:"الفصل الثالث",t:"التكاثر",c:"#E0730F"},{n:"الفصل الثاني",t:"الأنسجة",c:"#1F9E6E"},{n:"الفصل الأول",t:"الخلية",c:"#3B6FE0"}];
 const NOCH=[{n:"الفصل الرابع",t:"النمو والتكوين الجنيني"},{n:"الفصل الخامس",t:"الوراثة"}];
 function chMeta(c){ const n=(c||"").split("·")[0].trim(), t=((c||"").split("·")[1]||"").trim(); const m=CHX.find(x=>x.n===n)||{c:"#888"}; return {n,t,c:m.c,num:["الأول","الثاني","الثالث"].findIndex(w=>n.indexOf(w)>=0)+1}; }
-function home(){ hush(); D=null; pg.classList.remove("fs"); const P=PROG(); const isDone=d=>{ const r=P[d.id]||{}; return r.q!=null||r.dr!=null; };
+/* v407: نتذكر مكانك بقائمة الرسومات */
+let HS=0, HC=0;
+function home(){ const hs=HS; HS=0; if(hs) { setTimeout(()=>{ const sc=pg&&pg.querySelector(".sc"); if(sc) sc.scrollTop=hs; },0); setTimeout(()=>{ const sc=pg&&pg.querySelector(".sc"); if(sc) sc.scrollTop=hs; },200); } hush(); D=null; pg.classList.remove("fs"); const P=PROG(); const isDone=d=>{ const r=P[d.id]||{}; return r.q!=null||r.dr!=null; };
   if(!CUR){ const CHS=[...new Set(LIST.map(d=>d.ch))], done=LIST.filter(isDone).length, pc=Math.round(done/Math.max(1,LIST.length)*100);
     const last=LIST.findIndex(d=>d.id===ls("basma_dw_last"));
     let h=`<div class="dwTop"><button class="dwBk" data-a="close" aria-label="رجوع">${I("back")}</button><div class="dwTopT"><b>رسومات الأحياء الوزارية</b><small>السادس الإعدادي · أستاذ بصمة يرسم ويشرح</small></div></div><div class="sc">
@@ -299,7 +301,7 @@ function home(){ hush(); D=null; pg.classList.remove("fs"); const P=PROG(); cons
     h+=`<button class="dwIt" data-o="${i}"><span class="th">${svgOf(d,{noLabels:1})}<span class="no">${n}</span>${isDone(d)?`<span class="st">✓ ${best}%</span>`:""}</span><b>${esc(d.t)}</b><span class="ch${y?"":" lo"}">${y?`وزاري × ${y}`:"مهم وزارياً"}</span></button>`; });
   h+=`</div></div>`;
   pg.innerHTML=h; }
-function open(i){ hush(); D=LIST[i]; if(!D) return; ls("basma_dw_last",D.id); MODE="learn"; ST={i:0,ci:0,playing:0,seq:0,spd:1};
+function open(i){ try{ const sc=!D&&pg&&pg.querySelector(".sc"); if(sc) HS=sc.scrollTop; }catch(e){} hush(); D=LIST[i]; if(!D) return; ls("basma_dw_last",D.id); MODE="learn"; ST={i:0,ci:0,playing:0,seq:0,spd:1};
   pg.innerHTML=`<div class="dwTop"><button class="dwBk" data-a="home" aria-label="رجوع">${I("back")}</button><div class="dwTopT"><b>${esc(D.t)}</b><small class="yr">${esc(D.y||"")}</small></div><button class="dwIc" data-a="fs" aria-label="ملء الشاشة">${I("full")}</button></div>
 <div class="dwTabs"><button data-m="learn" class="on">${I("learn")}الشرح والرسم</button><button data-m="quiz">${I("quiz")}اختبر التأشير</button><button data-m="draw">${I("draw")}ارسمها</button></div>
 <div class="dwBoard" id="dwB"></div><div class="dwP" id="dwP"></div>`;
@@ -403,12 +405,12 @@ function grade(){ const R=ST.dr; if(!R||!R.strokes.length){ const t=$("dwTip"); 
   vib([30,40,60]); }
 
 function onClick(ev){ const t=ev.target;
-  const cb=t.closest("[data-ch]"); if(cb&&!D){ CUR=cb.dataset.ch; home(); return; }
+  const cb=t.closest("[data-ch]"); if(cb&&!D){ try{ const sc=pg.querySelector(".sc"); HC=sc?sc.scrollTop:0; }catch(e){} CUR=cb.dataset.ch; home(); return; }
   const o=t.closest("[data-o]"); if(o){ open(+o.dataset.o); return; }
   const m=t.closest("[data-m]"); if(m&&D){ mode(m.dataset.m); return; }
   const m2=t.closest("[data-m2]"); if(m2&&D){ mode(m2.dataset.m2); return; }
   const b=t.closest("[data-a]"); if(!b) return; const a=b.dataset.a;
-  if(a==="close") close(); else if(a==="chs"){ CUR=null; home(); } else if(a==="sort"){ ls("basma_dw_sort",ls("basma_dw_sort")==="y"?"o":"y"); home(); } else if(a==="fs"){ pg.classList.toggle("fs"); const svg=$("dwB")&&$("dwB").querySelector("svg"); if(MODE==="draw") mode("draw"); } else if(a==="home"){ home(); }
+  if(a==="close") close(); else if(a==="chs"){ CUR=null; HS=HC; home(); } else if(a==="sort"){ ls("basma_dw_sort",ls("basma_dw_sort")==="y"?"o":"y"); home(); } else if(a==="fs"){ pg.classList.toggle("fs"); const svg=$("dwB")&&$("dwB").querySelector("svg"); if(MODE==="draw") mode("draw"); } else if(a==="home"){ home(); }
   else if(!D) return;
   else if(a==="pp"){ try{ T_()&&T_().unlock(); }catch(e){} if(ST.playing) hush(); else { if(ST.i>=steps(D).length-1) go(0); play(); } }
   else if(a==="next"){ const w=ST.playing; if(ST.i<steps(D).length-1){ go(ST.i+1); if(w) play(); } else mode("quiz"); }
@@ -426,7 +428,7 @@ function onClick(ev){ const t=ev.target;
 function redraw(R){ const c=R.ctx, cv=R.cv; c.save(); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); c.restore(); R.strokes.forEach(s=>{ c.beginPath(); s.forEach((q,k)=>k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.stroke(); }); }
 let TOK=0;
 function close(fromPop){ hush(); if(!pg) return; pg.classList.add("hide"); pg.innerHTML=""; D=null; if(!fromPop&&history.state&&history.state.dw===TOK){ try{history.back()}catch(e){} } }
-window.addEventListener("popstate",()=>{ if(!pg||pg.classList.contains("hide")) return; if(history.state&&history.state.dw===TOK) return; if(D){ home(); TOK=Date.now(); try{history.pushState({dw:TOK},"")}catch(e){} return; } close(true); });
+window.addEventListener("popstate",()=>{ if(!pg||pg.classList.contains("hide")) return; if(history.state&&history.state.dw===TOK) return; if(D){ home(); TOK=Date.now(); try{history.pushState({dw:TOK},"")}catch(e){} return; } if(CUR){ CUR=null; HS=HC; home(); TOK=Date.now(); try{history.pushState({dw:TOK},"")}catch(e){} return; } close(true); });
 DW.lbl=ls("basma_dw_lbl")!=="0";
 DW.open=id=>{ if(!pg) build(); pg.classList.remove("hide"); TOK=Date.now(); try{history.pushState({dw:TOK},"")}catch(e){}
   const i=id?LIST.findIndex(d=>d.id===id):-1; home(); if(i>=0) open(i); };

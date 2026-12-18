@@ -142,7 +142,7 @@ function edOpen(mode){
   try{ const sp=$("setPg"); if(sp&&!sp.classList.contains("hide")){ /* نبقى بالإعدادات */ } else if(window.showView && $("vProf").classList.contains("hide")) window.showView("prof"); }catch(e){}
   try{ window.mountAvPickerNow&&window.mountAvPickerNow(); }catch(e){}
   const dn=$("dn"); if(dn&&!dn.value) dn.value=(($("pname")&&$("pname").textContent)||"").trim();
-  d.classList.remove("hide");
+  d.classList.remove("hide"); try{ window.subOpen&&window.subOpen(d,()=>d.classList.add("hide")); }catch(e){}
   if(mode==="av") setTimeout(()=>{ try{ const g=$("avs"); if(g) g.scrollIntoView({block:"start",behavior:"smooth"}); }catch(e){} },120);
 }
 setInterval(()=>{ const d=$("cpEd"); if(d&&!d.classList.contains("hide")&&$("pav")) $("cpePv").innerHTML=$("pav").innerHTML; },400);
