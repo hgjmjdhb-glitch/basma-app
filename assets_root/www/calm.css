@@ -543,3 +543,11 @@ html.calm #vLead .lbHd .lt button[data-l=lg]{flex:1.25 1 0!important}
 /* الأسماء: سطرين بدل ما تنگص */
 html.calm #blist>li .nm:not(.lqFit){white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;overflow:hidden}
 html.calm #blist>li>b{font-size:17px!important}
+
+/* v410: هيكل تحميل المتصدرين بدل ترتيب ناقص */
+#blist li.sk{pointer-events:none}
+#blist li.sk .rk,#blist li.sk .fav,#blist li.sk .nm i,#blist li.sk b{display:block;background:var(--card2);border-radius:12px;animation:lbSk 1.2s ease-in-out infinite}
+#blist li.sk .nm i{height:16px;width:60%}
+#blist li.sk b{width:64px;height:18px}
+#blist li.sk .rk{color:transparent}
+@keyframes lbSk{0%,100%{opacity:.45}50%{opacity:1}}
