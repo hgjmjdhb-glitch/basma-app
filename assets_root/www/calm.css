@@ -827,35 +827,29 @@ body.focusing #ctm .cfp::before{animation:ctBreath 4.5s ease-in-out infinite}
 @keyframes ctBreath{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
 @media (prefers-reduced-motion:reduce){body.focusing #ctm .cfp::before{animation:none}}
 .ct-lbl{font-size:13.5px!important}
-/* v439: رزايل أستاذ بصمة */
-#rzCard{position:fixed;z-index:9800;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;padding:14px;border-radius:24px;background:var(--card);border:1px solid color-mix(in srgb,#FF6B3B 40%,var(--hair));box-shadow:0 24px 50px -16px rgba(0,0,0,.7);animation:rzUp .35s cubic-bezier(.2,.9,.3,1.2) both}
-#rzCard.p{border-color:color-mix(in srgb,var(--ac) 50%,var(--hair))}
-#rzCard.out{animation:rzDn .25s ease forwards}
-@keyframes rzUp{from{opacity:0;transform:translateY(40px) scale(.96)}}@keyframes rzDn{to{opacity:0;transform:translateY(30px)}}
-.rzIn{display:flex;align-items:center;gap:12px}
-.rzAv{position:relative;flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac) 30%,var(--card2)),var(--card2));box-shadow:0 0 0 2px var(--ac)}
-.rzAv img{position:absolute;left:50%;top:4px;width:84px;transform:translateX(-50%);height:auto}
-.rzW{position:absolute;inset:auto 0 0 0;height:18px;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:4px;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent);opacity:0;transition:opacity .2s}
+/* v440: رزالة الأستاذ — يطلع بالنص من تحت ويحجي، ويختفي لحاله */
+#rzCard{position:fixed;inset:0;z-index:9800;pointer-events:auto;display:flex;align-items:flex-end;justify-content:center}
+#rzCard .rzBg{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 45%,transparent 75%);animation:rzFade .35s ease both}
+#rzCard .rzSt{position:relative;width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;padding:0 18px}
+.rzBub{position:relative;max-width:340px;margin-bottom:14px;padding:14px 18px 15px;border-radius:24px;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,var(--ac) 30%,var(--hair));box-shadow:0 18px 40px -14px rgba(0,0,0,.7);text-align:center;animation:rzPop .45s .15s cubic-bezier(.2,1.3,.4,1) both;transform-origin:50% 100%}
+.rzBub::after{content:"";position:absolute;left:50%;bottom:-8px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:inherit;border-right:1px solid color-mix(in srgb,var(--ac) 30%,var(--hair));border-bottom:1px solid color-mix(in srgb,var(--ac) 30%,var(--hair))}
+.rzBub small{display:block;font:700 11.5px var(--fd);color:#FF8A5B;letter-spacing:.2px}#rzCard.p .rzBub small{color:var(--ac)}
+.rzBub p{margin:5px 0 0;font:700 18px/1.65 var(--fd);color:var(--tx)}
+.rzBub p span{display:inline-block;opacity:0;transform:translateY(6px);animation:rzWord .3s ease forwards}
+.rzMan{position:relative;width:150px;height:205px;overflow:hidden;animation:rzRise .5s cubic-bezier(.2,1.1,.3,1) both}
+.rzMan img{position:absolute;left:50%;top:0;width:150px;height:auto;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 -6px 24px color-mix(in srgb,var(--ac) 35%,transparent))}
+.rzMan.talk img{animation:rzTalk .9s ease-in-out infinite}
+.rzW{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:3px;height:18px;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
 .rzW b{width:3px;height:4px;border-radius:2px;background:var(--ac)}
-.rzAv.talk .rzW{opacity:1}.rzAv.talk .rzW b{animation:rzBar .5s ease-in-out infinite alternate}.rzAv.talk .rzW b:nth-child(2){animation-delay:.12s}.rzAv.talk .rzW b:nth-child(3){animation-delay:.24s}.rzAv.talk .rzW b:nth-child(4){animation-delay:.36s}
+.rzMan.talk .rzW{opacity:1}.rzMan.talk .rzW b{animation:rzBar .45s ease-in-out infinite alternate}
+.rzMan.talk .rzW b:nth-child(2){animation-delay:.1s}.rzMan.talk .rzW b:nth-child(3){animation-delay:.2s}.rzMan.talk .rzW b:nth-child(4){animation-delay:.3s}.rzMan.talk .rzW b:nth-child(5){animation-delay:.4s}
+#rzCard.out .rzMan{animation:rzSink .4s ease forwards}#rzCard.out .rzBub{animation:rzOut .3s ease forwards}#rzCard.out .rzBg{animation:rzFade .4s ease reverse forwards}
+@keyframes rzFade{from{opacity:0}}
+@keyframes rzRise{from{transform:translateY(110%)}}
+@keyframes rzSink{to{transform:translateY(110%)}}
+@keyframes rzPop{from{opacity:0;transform:scale(.7) translateY(20px)}}
+@keyframes rzOut{to{opacity:0;transform:scale(.9) translateY(10px)}}
+@keyframes rzWord{to{opacity:1;transform:none}}
+@keyframes rzTalk{0%,100%{transform:translateX(-50%) rotate(0) scale(1)}25%{transform:translateX(-50%) rotate(-1.5deg) scale(1.015)}75%{transform:translateX(-50%) rotate(1.5deg) scale(1.01)}}
 @keyframes rzBar{to{height:12px}}
-.rzAv.talk{animation:rzNod 1.2s ease-in-out infinite}@keyframes rzNod{50%{transform:rotate(-3deg) scale(1.03)}}
-.rzTx{flex:1;min-width:0}.rzTx small{display:block;font:600 11.5px var(--fb);color:#FF8A5B}#rzCard.p .rzTx small{color:var(--ac)}
-.rzTx p{margin:3px 0 0;font:700 15.5px/1.6 var(--fd);color:var(--tx)}
-.rzPl{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);color:var(--tx);display:grid;place-items:center}
-.rzAv.tap~.rzTx+.rzPl,.rzIn:has(.rzAv.tap) .rzPl{background:var(--ac);color:var(--onac);animation:rmPulse 1.4s infinite}
-.rzPl svg,#rzPg .qpX svg{width:16px;height:16px;fill:currentColor;stroke:none}
-.rzB{display:flex;gap:8px;margin-top:12px}.rzB button{height:42px;border:0;border-radius:99px;font:700 14px var(--fd)}
-.rzB .ok{flex:1;background:var(--ac);color:var(--onac)}.rzB .no{padding:0 18px;background:var(--card2);color:var(--mut)}
-#rzPg{position:fixed;inset:0;z-index:9650;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden;animation:rmIn .25s ease both}
-#rzPg.hide{display:none}
-#rzPg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#rzPg .qpPri svg{fill:currentColor;stroke:none}
-.rzHd{display:flex;align-items:center;gap:14px;margin-top:10px;padding:16px;border-radius:24px;background:radial-gradient(120% 100% at 100% 0%,color-mix(in srgb,var(--ac) 16%,var(--card)),var(--card));border:1px solid var(--hair);overflow:hidden}
-.rzHd img{flex:none;width:86px;height:110px;object-fit:cover;object-position:top}
-.rzHd h2{margin:0;font:700 19px var(--fd)}.rzHd p{margin:6px 0 0;font:500 12.5px/1.8 var(--fb);color:var(--mut)}
-.rzLv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding:4px;border-radius:99px;background:var(--card)}
-.rzLv button{height:40px;border:0;border-radius:99px;background:transparent;color:var(--mut);font:600 13px var(--fd)}
-.rzLv button.on{background:var(--ac);color:var(--onac);font-weight:700}
-.rzRow .qpNum{font-size:20px}
-.rzRow .qpTx b{white-space:normal;line-height:1.6;font-size:14px}
+@media (prefers-reduced-motion:reduce){.rzMan.talk img{animation:none}}
