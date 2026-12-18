@@ -777,3 +777,6 @@ html.calm #blist>li>b{font-size:17px!important}
 .fx3 .chT.res{color:var(--ac)}
 .f3Sheet .ob{text-align:start}.f3Sheet h3{margin:4px 0 8px;font:700 18px var(--fd);text-align:center}
 .f3Sheet .f3Row{border-top:1px solid var(--hair)}.f3Sheet h3+.f3Row{border-top:0}
+/* v424: رأس صفحة الفصل ثابت */
+.qzFix{position:sticky;top:-14px;z-index:6;display:flex;flex-direction:column;gap:10px;margin:-14px -18px 0;padding:14px 18px 12px;background:var(--bg);border-bottom:1px solid var(--hair)}
+.qzFix+.qh-sec{margin-top:12px!important}
