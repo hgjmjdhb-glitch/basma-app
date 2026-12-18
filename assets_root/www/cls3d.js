@@ -31,7 +31,7 @@ class Room {
     this.build(); this.teacherBuild(); this.resize(); window.__cls3 = this;
     const ctl = this.ctl = new OrbitControls(this.cam, c); ctl.target.set(0, 1.05, -this.D / 2 + 1.2); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false;
     ctl.minDistance = 2; ctl.maxDistance = this.D - 1; ctl.minPolarAngle = 1.05; ctl.maxPolarAngle = 1.55; ctl.minAzimuthAngle = -.7; ctl.maxAzimuthAngle = .7; ctl.rotateSpeed = .45;
-    this.cam.position.set(.35, 2.35, this.D / 2 - .25); ctl.target.set(.35, -.1, -this.D / 2 + 3.4); ctl.update();
+    this.cam.position.set(.35, 2.75, this.D / 2 - .25); ctl.target.set(.35, -.55, -this.D / 2 + 3.4); ctl.update();
     ctl.addEventListener("start", () => this.userT = performance.now());
     let down = null; c.addEventListener("pointerdown", e => down = [e.clientX, e.clientY, performance.now()]);
     c.addEventListener("pointerup", e => { if (!down) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 400) this.pick(e.clientX, e.clientY); down = null; });
@@ -39,7 +39,7 @@ class Room {
     this.onResize = () => this.resize(); addEventListener("resize", this.onResize);
     this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
-  resize() { const w = this.sc.clientWidth || innerWidth, h = this.sc.clientHeight || Math.round(innerHeight * .72); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1 ? 62 : 48; this.cam.updateProjectionMatrix(); this.W = w; this.H = h; }
+  resize() { const w = this.sc.clientWidth || innerWidth, h = this.sc.clientHeight || Math.round(innerHeight * .72); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1 ? 58 : 48; this.cam.updateProjectionMatrix(); this.W = w; this.H = h; }
   /* ---------- الغرفة: مثل صفوف مدارسنا الحقيقية ---------- */
   build() {
     const S = this.scene, W = 8.4, D = this.D = 2.8 + ROWS * DESK_Z + 1.6, H = 3.3; this.Wd = W;
@@ -136,11 +136,15 @@ class Room {
   }
   /* ---------- الطلاب ---------- */
   update(D) {
-    const L = (D.L || []).slice(0, PER * ROWS), want = new Set(L.map(x => x.id)), order = [];
+    /* v403: الطلاب اللي گاعدين يبقون بمكانهم ما دام يدرسون (قبل كل تحديث يتبدلون ويتنقلون لأن الترتيب يتغير)، والمقاعد الفاضية تنملي بالجدد */
+    const all = D.L || [], cap = PER * ROWS, L = all.filter(x => this.students.has(x.id)).slice(0, cap);
+    for (const x of all) { if (L.length >= cap) break; if (!this.students.has(x.id)) L.push(x); }
+    const me = all.find(x => x.me); if (me && !L.includes(me)) { if (L.length >= cap) { const k = L.map(x => x.me).lastIndexOf(false); L.splice(k, 1); } L.unshift(me); }
+    const want = new Set(L.map(x => x.id)), order = [];
     for (const r of [1, 2, 0, 3, 4, 5]) for (const c of [1, 2, 0, 3]) order.push(r * PER + c);
     this.students.forEach((s, id) => { if (!want.has(id)) { this.scene.remove(s.W.root); s.tag.remove(); this.seats[s.seat].book.visible = false; this.seats[s.seat].bag.visible = false; this.students.delete(id); } });
     const taken = new Set([...this.students.values()].map(s => s.seat));
-    L.forEach((x, i) => { let s = this.students.get(x.id); if (s) { s.x = x; s.tag.innerHTML = this.tagHtml(x); return; }
+    L.forEach((x, i) => { let s = this.students.get(x.id); if (s) { s.x = x; const hh = this.tagHtml(x); if (s.tag.innerHTML !== hh) { s.tag.innerHTML = hh; s.tw = 0; } s.W.root.userData.sid = x.id; return; }
       const seat = order.find(o => !taken.has(o) && o < this.seats.length); if (seat === undefined) return; taken.add(seat);
       const f = (window.clsFig && window.clsFig(x.av, hsh(x.id))) || {}, h = hsh(x.id), girl = !!f.girl;
       const shirt = 0xdfe3e7, pants = [0x2b3445, 0x3d4250, 0x2f3a4f][h % 3], hair = new THREE.Color([0x15100c, 0x2a1e16, 0x3b2a1c, 0x0f0c0a][h % 4]);
@@ -155,7 +159,7 @@ class Room {
       const st = this.seats[seat]; W.root.position.set(st.x, 0, st.z); this.scene.add(W.root); st.book.visible = true; st.bag.visible = true;
       const pen = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .14, 6), mats.metal); pen.rotation.x = Math.PI / 2.4; pen.position.set(0, -.07, -.05); W.J.hdR.add(pen);
       const tag = document.createElement("button"); tag.type = "button"; tag.className = "cls3tag" + (x.me ? " me" : ""); tag.innerHTML = this.tagHtml(x); tag.onclick = () => this.onPick && this.onPick(x.id); this.tags.appendChild(tag);
-      s = { x, W, seat, tag, ph: (h % 100) / 16, wr: rnd() }; this.students.set(x.id, s); });
+      W.root.userData.sid = x.id; s = { x, W, seat, tag, ph: (h % 100) / 16, wr: rnd() }; this.students.set(x.id, s); });
   }
   tagHtml(x) { return esc(x.me ? "أنت" : x.name) + (x.t ? '<small>' + esc(window.clsFmt ? window.clsFmt(x.t) : x.t + "د") + '</small>' : ""); }
   /* گعدة الدراسة: ظهر مايل للرحلة، إيد تكتب، والراس نازل للكتاب */
@@ -255,9 +259,14 @@ class Room {
     W.J.head.rotation.y = !moving && T.act === "watch" ? Math.sin(t * .55) * .75 : !moving && T.act === "look" ? Math.sin(t * .8) * .7 : !moving && T.act === "talk" ? Math.sin(t * .5) * .35 : 0;
   }
   pick(x, y) {
+    /* v403: قبل جان كل طالب عنده صندوق لمس عريض وطويل (متر × مترين) يغطي اللي وراه وجنبه، فتدوس على طالب ويفتح ملف غيره.
+       هسه نفحص أجسام الطلاب الحقيقية، وأول جسم تلمسه الأشعة هو الطالب */
     const r = this.c.getBoundingClientRect(), v = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); this.ray.setFromCamera(v, this.cam);
-    const L = [...this.students.values()], hits = this.ray.intersectObjects(L.map(s => s.W.hit), false); if (!hits.length) return;
-    const s = L.find(s => s.W.hit === hits[0].object); if (s && this.onPick) this.onPick(s.x.id);
+    const roots = [...this.students.values()].map(s => s.W.root); if (this.T && this.T.W) roots.push(this.T.W.root);
+    const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; const m = o.material; return !(m && m.visible === false); };
+    const hit = this.ray.intersectObjects(roots, true).find(h => shown(h.object)); if (!hit) return;
+    let o = hit.object; while (o && !(o.userData && o.userData.sid)) o = o.parent;
+    if (o && this.onPick && this.students.has(o.userData.sid)) this.onPick(o.userData.sid);
   }
   loop(now) {
     this.raf = requestAnimationFrame(this.loop); if (document.hidden || !this.sc.isConnected) return;
@@ -265,12 +274,20 @@ class Room {
     this.fans.forEach((f, i) => f.rotation.y += dt * (5 + i));
     const d = new Date(); this.hands[0].rotation.z = -d.getMinutes() / 60 * Math.PI * 2; this.hands[1].rotation.z = -(d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2;
     const p = this.motes.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, p.getY(i) + Math.sin(this.t * .3 + i) * .0008); p.setX(i, p.getX(i) + .0006); if (p.getX(i) > -this.Wd / 2 + 3) p.setX(i, -this.Wd / 2); } p.needsUpdate = true;
-    if (!this.userT || now - this.userT > 9000) { const a = Math.sin(this.t * .07) * .32, c = this.ctl.target, r = this.D - 1.6; this.cam.position.lerp(V3(.35 + Math.sin(a) * 1.3, 2.35, this.D / 2 - .25), .01); }
+    if (!this.userT || now - this.userT > 9000) { const a = Math.sin(this.t * .07) * .32, c = this.ctl.target, r = this.D - 1.6; this.cam.position.lerp(V3(.35 + Math.sin(a) * 1.3, 2.75, this.D / 2 - .25), .01); }
     this.ctl.update();
     this.teacherStep(dt, this.t);
-    const v = new THREE.Vector3(); this.students.forEach(s => { this.sitPose(s, this.t); s.W.root.updateMatrixWorld(true); s.W.J.head.getWorldPosition(v); v.y += .3;
+    /* v403: الأسماء ما تتكدّس: الأقرب للكاميرا ياخذ مكانه أول، وأي اسم يغطي اسم أقرب ينخفي (اسمك يبقى دايماً) */
+    const v = new THREE.Vector3(), P = [];
+    this.students.forEach(s => { this.sitPose(s, this.t); s.W.root.updateMatrixWorld(true); s.W.J.head.getWorldPosition(v); v.y += .3;
       const d2 = v.distanceTo(this.cam.position); v.project(this.cam); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
-      s.tag.style.display = vis ? "" : "none"; if (vis) { s.tag.style.transform = `translate(${((v.x + 1) / 2 * this.W).toFixed(1)}px,${((1 - v.y) / 2 * this.H).toFixed(1)}px) translate(-50%,-100%) scale(${clamp(3.2 / d2, .55, 1.15).toFixed(3)})`; s.tag.style.zIndex = String(1000 - Math.round(d2 * 10)); } });
+      if (!vis) { s.tag.style.display = "none"; return; } P.push({ s, d2, x: (v.x + 1) / 2 * this.W, y: (1 - v.y) / 2 * this.H, k: clamp(3.2 / d2, .55, 1.15) }); });
+    P.sort((a, b) => (b.s.x.me - a.s.x.me) || (a.d2 - b.d2)); const box = [];
+    P.forEach((p, i) => { const s = p.s; if (!s.tw) { s.tag.style.display = ""; s.tw = s.tag.offsetWidth || 90; s.th = s.tag.offsetHeight || 24; }
+      const w = s.tw * p.k, h = s.th * p.k, r = { l: p.x - w / 2 - 2, r: p.x + w / 2 + 2, t: p.y - h - 1, b: p.y + 1 };
+      const hit = box.some(q => r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t);
+      if (hit && !s.x.me) { s.tag.style.display = "none"; return; } box.push(r);
+      s.tag.style.display = ""; s.tag.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%) scale(${p.k.toFixed(3)})`; s.tag.style.zIndex = String(1000 - i); });
     this.r.render(this.scene, this.cam);
   }
   dispose() {
