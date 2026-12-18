@@ -645,3 +645,19 @@ html.calm #blist>li>b{font-size:17px!important}
 #qdInvB .ok{flex:none;border:0;border-radius:12px;padding:9px 14px;font:800 13.5px var(--fd);background:#22A06B;color:#fff}
 #qdInvB .no{flex:none;width:36px;height:36px;border-radius:11px;border:1px solid var(--hair);background:none;color:var(--mut);display:grid;place-items:center}
 #qdInvB svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* v420: تحدي اختبار جماعي */
+.qdFaces{display:flex;justify-content:center;align-items:center;margin:4px 0 8px;direction:ltr}
+.qdFaces .fav{width:50px!important;height:50px!important;border:3px solid var(--bg);border-radius:50%;margin-left:-12px;flex:none}
+.qdFaces .fav:first-child{margin-left:0}
+.qdFaces.sm{margin:0;flex:none}.qdFaces.sm .fav{width:34px!important;height:34px!important;border-width:2px;margin-left:-14px}.qdFaces.sm .fav:first-child{margin-left:0}
+.qdWhoT{font-family:var(--fd);font-weight:800;font-size:16px;margin:2px 0 8px}
+.qdMem,.qdRank{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px;text-align:right}
+.qdMr,.qdRr{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:16px;background:var(--card)}
+.qdMr .fav,.qdRr .fav{width:38px!important;height:38px!important;flex:none}
+.qdMr b{flex:1;min-width:0;font-family:var(--fd);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qdMr em{font-style:normal;font-family:var(--fd);font-size:12.5px;font-weight:700;color:var(--mut);white-space:nowrap}
+.qdMr.ok em{color:var(--ok,#22A06B)}.qdMr.no{opacity:.5}
+.qdRr.me{box-shadow:inset 0 0 0 2px var(--ac)}.qdRr.w{opacity:.6}
+.qdPos{width:28px;flex:none;text-align:center;font-family:var(--fd);font-weight:800;font-size:18px;color:var(--mut)}
+.qdRn{flex:1;min-width:0}.qdRn b{display:block;font-family:var(--fd);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qdRn small{display:block;color:var(--mut);font-size:12px}
+.qdRr em{font-style:normal;font-family:var(--fd);font-weight:800;font-size:17px;color:var(--ac);white-space:nowrap}
