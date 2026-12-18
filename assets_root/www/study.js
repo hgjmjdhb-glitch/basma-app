@@ -1219,6 +1219,9 @@ html.native #stPg .zHero,html.native #stPg .shd,html.native #stH .ib{backdrop-fi
 #stH .pdfB span{font:900 12px var(--fd,inherit);letter-spacing:.5px}
 `;
 let pg = null, tk = "m", cur = 0, step = 0, play = null, sheetOn = false, ignorePop = 0;
+/* v404: سجل خطوات داخل الدرس، حتى «رجوع» يرجعك للخطوة اللي قبلها بالضبط (مو لبداية الرحلة) */
+let NS = [], nsR = 0;
+function nsPop(){ const it = NS.pop(); if (!it) return false; nsR = 1; try { lesson(it[0], it[1], true); } finally { nsR = 0; } return true; }
 const tch = cls => '<div class="tchW '+(cls||"")+'">'+teacherSVG()+'</div>';
 const AR = n => arN(n);
 function mount(){
@@ -1255,14 +1258,14 @@ function header(t, sub, ring, pdf){
 }
 function body(h){ const b = $("stB"); b.innerHTML = h; b.scrollTop = 0; return b; }
 function stopAll(){ if (play) play.stop(); TTS.stop(); QA.stop(); YT.stop(); }
-function back(){ stopAll(); if (sheetOn) { hideSheet(); return; } if (cur) { cur = 0; home(); return; } close(); }
+function back(){ stopAll(); if (sheetOn) { hideSheet(); return; } if (NS.length && nsPop()) return; if (cur) { cur = 0; home(); return; } close(); }
 function close(){ stopAll(); hideSheet(); if (pg) { pg.remove(); pg = null; } document.body.style.overflow = ""; document.removeEventListener("visibilitychange", onVis); window.STUDY.isOpen = false; }
 function onVis(){ if (document.hidden && play) play.pause(); }
 
 /* ---------- الرئيسية: طريق الرحلة ---------- */
 const ZZ = [0, 26, 34, 26, 0, -26, -34, -26];
 function home(){
-  cur = 0; stopAll(); $("stSt").innerHTML = "";
+  cur = 0; NS = []; stopAll(); $("stSt").innerHTML = "";
   const L = LESSONS(), dn = L.filter(isDone).length, pct = Math.round(dn/Math.max(1,L.length)*100);
   const nxt = L.find(l => !isDone(l)) || L[0] || {};
   header(C.trip+" ويا أستاذ بصمة", "مدرسين بصمة · "+L.length+" محطة", pct);
@@ -1332,6 +1335,7 @@ function fromSheet(n, s){ sheetOn = false; $("stSh").innerHTML = ""; try { histo
 /* ---------- الدرس ---------- */
 function lesson(n, s, noPush){
   const l = LOF(n); if (!l.n) return;
+  if (cur && !nsR) { const ns = s != null ? s : step; if (cur !== n || step !== ns) NS.push([cur, step]); }
   if (!cur && !noPush) { try { history.pushState({st:2}, ""); } catch(e){} }
   cur = n; const p = LP(n); P.last = n; save();
   step = s != null ? s : Math.min(p.s||0, 3);
@@ -1590,6 +1594,7 @@ function tests(l){
   reach(l.n, 3);
 }
 function quick(l){
+  if (!nsR) NS.push([cur || l.n, 3]);
   const Q = quizOf(l).slice(0,10).map(q => { const o = q.o.map((t,i)=>({t,ok:i===q.a})); for (let i=o.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [o[i],o[j]]=[o[j],o[i]]; } return {q:q.q,o,e:q.e}; });
   let k = 0, score = 0;
   if (!Q.length) { body(tip('الاختبار مال هذا الدرس بعده ما جاهز.')); return; }
@@ -1622,7 +1627,7 @@ function quick(l){
     const b = body('<div class="res">'+tch(score>=7?"cheer":"")+'<div class="big">'+AR(score)+'/١٠</div></div>'+tip(msg)
       + '<button type="button" class="zBtn" id="stBk">رجوع للاختبارات ←</button><button type="button" class="zBtn gh" id="stRq">عيد التحدي</button>');
     const W = b.querySelector(".res .tchW"); W.classList.add("talk"); TTS.face = W; TTS.say(msg.replace(/[^؀-ۿ\s،!.]/g,"")).then(() => W.classList.remove("talk"));
-    $("stBk").onclick = () => tests(l);
+    $("stBk").onclick = () => { if (!nsPop()) tests(l); };
     $("stRq").onclick = () => quick(l);
   }
   play = { stop(){ TTS.stop(); }, pause(){ TTS.stop(); } };
@@ -1637,7 +1642,9 @@ window.addEventListener("popstate", () => {
   if (ignorePop) { ignorePop = 0; return; }
   if (viewOn) { viewOff && viewOff(); return; }
   if (sheetOn) { hideSheet(false); return; }
-  stopAll(); if (cur) { cur = 0; home(); } else close();
+  stopAll();
+  if (NS.length && nsPop()) { try { history.pushState({st:2}, ""); } catch(e){} return; }
+  if (cur) { cur = 0; home(); } else close();
 });
 window.addEventListener("basma-exam-closed", () => { if (pg && cur && step === 3) { const l = LOF(cur); if (l.n) lesson(cur, 3, true); } });
 window.STUDY = {

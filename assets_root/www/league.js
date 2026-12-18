@@ -86,11 +86,13 @@
 
   /* ---------- صفحة الدوري ---------- */
   function page(){ let o = $("lgPg"); if (!o) { o = document.createElement("div"); o.id = "lgPg"; o.className = "lgP hide"; document.body.appendChild(o); } return o; }
-  function close(){ const o = $("lgPg"); if (o) o.classList.add("hide"); }
+  /* v404: صفحة الدوري تدخل بسجل الرجوع: «رجوع» يسدها ويرجعك للمكان اللي جنت بيه */
+  function close(fromPop){ const o = $("lgPg"); if (!o || o.classList.contains("hide")) return; o.classList.add("hide"); if (!fromPop && history.state && history.state.lg) { try { history.back(); } catch (e) {} } }
+  addEventListener("popstate", () => close(true));
   async function open(){
-    const o = page(); o.classList.remove("hide");
+    const o = page(); if (o.classList.contains("hide")) { try { history.pushState({ lg: 1 }, ""); } catch (e) {} } o.classList.remove("hide");
     o.innerHTML = '<div class="lgH"><button class="lgX" type="button" aria-label="رجوع">›</button><b>دوري بصمة</b></div><div class="lgB"><p class="lgHint">جاري التحميل…</p></div>';
-    o.querySelector(".lgX").onclick = close;
+    o.querySelector(".lgX").onclick = () => close();
     const L = await load(true); const B = o.querySelector(".lgB");
     if (!L) { B.innerHTML = '<div class="lgHero"><div class="tr">🏆</div><h3>ماكو دوري هسه</h3><p>من تسوي الإدارة دوري جديد يطلعلك هنا وبالرئيسية.</p></div>'; return; }
     const f = F(), me = f.user && f.user.id, ph = phase(L), n = Object.keys(L.ps || {}).length, joined = !!(L.ps && L.ps[me]);

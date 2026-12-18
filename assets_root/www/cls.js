@@ -117,7 +117,7 @@ function build(){
 
 /* v362: الصف الواقعي ثلاثي الأبعاد (cls3d.js)، والرسم القديم احتياط إذا الجهاز ما يدعم */
 let R3=null, R3fail=false, R3load=null;
-function pick(id){ back(); setTimeout(()=>{ window.clsProf&&window.clsProf(id); },60); }
+function pick(id){ back(); setTimeout(()=>{ window.clsProf&&window.clsProf(id); },250); }
 function render3(D){
   const sc=$("clsScene");
   if(R3){ R3.update(D); return true; }
@@ -152,7 +152,7 @@ function render(){
     } else html+='<span class="cls-seat empty" style="left:'+left+'px;top:'+top+'px;width:'+w+'px">'+emptySeat()+'</span>';
   });
   sc.innerHTML=html;
-  sc.querySelectorAll(".cls-seat[data-id]").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; back(); setTimeout(()=>{ window.clsProf&&window.clsProf(id); },60); });
+  sc.querySelectorAll(".cls-seat[data-id]").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; back(); setTimeout(()=>{ window.clsProf&&window.clsProf(id); },250); });
   $("clsFoot").innerHTML=(D.N>D.L.length?'<span class="cls-more">و'+(D.N-D.L.length)+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب حتى تشوف ملفه.';
 }
 

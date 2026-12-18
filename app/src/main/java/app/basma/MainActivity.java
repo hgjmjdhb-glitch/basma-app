@@ -184,8 +184,8 @@ public class MainActivity extends AppCompatActivity {
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                web.evaluateJavascript("(function(){try{if(history.state){history.back();return 1}}catch(e){}return 0})()", res -> {
-                    if (!"1".equals(res)) { if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
+                web.evaluateJavascript("(function(){try{if(window.bsmBack&&window.bsmBack())return 1;if(history.state){history.back();return 1}}catch(e){}return 0})()", res -> {
+                    if (!"1".equals(res)) { String u = web.getUrl(); boolean inApp = u != null && u.contains(HOST); if (!inApp && web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
                 });
             }
         });
