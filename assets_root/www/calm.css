@@ -551,3 +551,9 @@ html.calm #blist>li>b{font-size:17px!important}
 #blist li.sk b{width:64px;height:18px}
 #blist li.sk .rk{color:transparent}
 @keyframes lbSk{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* v413: مراقبة الدردشة */
+.r2Mod{display:flex;gap:8px;align-items:flex-start;margin:6px 12px 2px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);font:600 12px/1.6 var(--fb);color:var(--tx)}
+.r2Mod span{opacity:.85}
+#r2Sheet.glob{position:fixed;inset:0;z-index:9800}
+.pfRep{display:block;margin:14px auto 6px;padding:8px 14px;border:0;background:none;color:var(--mut);font:600 13px var(--fb);text-decoration:underline;text-underline-offset:3px}
