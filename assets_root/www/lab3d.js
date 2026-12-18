@@ -163,10 +163,10 @@ const CSS=`
 #lbPg{position:fixed;inset:0;z-index:73;background:var(--bg);color:var(--tx);overflow-y:auto;overscroll-behavior:contain;animation:fin .22s ease both;-webkit-user-select:none;user-select:none}
 #lbPg.hide{display:none}
 #lbPg svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lbHd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--bg)}
-.lbHd h2{flex:1;margin:0;font:700 17px var(--fd);line-height:1.35;min-width:0}
-.lbHd h2 small{display:block;font:500 12px var(--fb);color:var(--mut)}
-.lbHd button{width:40px;height:40px;flex:none;border-radius:13px;border:0;background:var(--card);color:var(--tx);display:grid;place-items:center;box-shadow:var(--sh1)}
+.l3Hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--bg)}
+.l3Hd h2{flex:1;margin:0;font:700 17px var(--fd);line-height:1.35;min-width:0}
+.l3Hd h2 small{display:block;font:500 12px var(--fb);color:var(--mut)}
+.l3Hd button{width:40px;height:40px;flex:none;border-radius:13px;border:0;background:var(--card);color:var(--tx);display:grid;place-items:center;box-shadow:var(--sh1)}
 .lbIntro{margin:2px 16px 6px;padding:16px;border-radius:22px;background:linear-gradient(135deg,rgba(64,140,255,.16),rgba(64,140,255,0) 65%),var(--card);box-shadow:var(--sh1)}
 .lbIntro b{font:700 16px var(--fd)}.lbIntro p{margin:6px 0 0;color:var(--mut);font-size:13px;line-height:1.7}
 .lbCh{margin:18px 20px 8px;font:700 14px var(--fd);color:var(--mut)}
@@ -315,7 +315,7 @@ function build(){
 }
 function home(){
   drop(); CUR=null;
-  const P=PROG(); let h=`<div class="lbHd"><button data-a="close" aria-label="رجوع">${ICO.back}</button><h2>مختبر الفيزياء<small>${ACTS.length} نشاط تفاعلي ثلاثي الأبعاد</small></h2></div>
+  const P=PROG(); let h=`<div class="l3Hd"><button data-a="close" aria-label="رجوع">${ICO.back}</button><h2>مختبر الفيزياء<small>${ACTS.length} نشاط تفاعلي ثلاثي الأبعاد</small></h2></div>
 <div class="lbIntro"><b>🔬 جرّب النشاط بنفسك</b><p>دوّر المجسمات بإصبعك، قرّب بإصبعين، ودوس على أي أداة حتى تعرف اسمها ووظيفتها. كل نشاط بيه شرح خطوة بخطوة، مختبر تغيّر بيه القيم، المحتوى الوزاري، واختبار.</p></div>`;
   let ch="";
   ACTS.forEach((a,i)=>{ if(a.ch!==ch){ if(ch) h+="</div>"; ch=a.ch; h+=`<div class="lbCh">${esc(ch)}</div><div class="lbList">`; }
@@ -331,7 +331,7 @@ function open(i){
   const a=ACTS[i]; if(!a) return;
   if(CUR==null && pg) HS=pg.scrollTop;
   drop(); TAB="tour";
-  pg.innerHTML=`<div class="lbHd"><button data-a="home" aria-label="رجوع">${ICO.back}</button><h2>${esc(a.t)}<small>${esc(a.ch)}</small></h2></div>
+  pg.innerHTML=`<div class="l3Hd"><button data-a="home" aria-label="رجوع">${ICO.back}</button><h2>${esc(a.t)}<small>${esc(a.ch)}</small></h2></div>
 <div class="lbStage" id="lbStage"><canvas id="lbCv"></canvas><div class="lbHud" id="lbHud"></div>
 <div class="lbTools"><button data-a="lbl" class="${L3.labelsOn?"on":""}" aria-label="أسماء الأدوات">🏷️</button><button data-a="cam" aria-label="رجّع الكاميرا">⟲</button><button data-a="zin" aria-label="تكبير">＋</button><button data-a="zout" aria-label="تصغير">－</button></div>
 <div class="lbHint" id="lbHint">اسحب للتدوير · إصبعين للتكبير · دوس على أداة</div><div class="lbTip hide" id="lbTip"></div></div>
