@@ -797,3 +797,6 @@ html.calm #blist>li>b{font-size:17px!important}
 #tmPill b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
 #tmPill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media (orientation:landscape) and (min-width:560px){#tmPill{bottom:16px}}
+#ctHome{display:flex;align-items:center;justify-content:center;gap:9px;margin:22px auto 0;height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--ac);color:var(--onac);font:700 15px var(--fd);box-shadow:0 10px 26px -12px color-mix(in srgb,var(--ac) 70%,transparent)}
+#ctHome svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ctHome:active{transform:scale(.97)}
