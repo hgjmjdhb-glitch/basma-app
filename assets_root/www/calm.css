@@ -788,3 +788,5 @@ html.calm #blist>li>b{font-size:17px!important}
 @media (orientation:landscape) and (min-width:900px) and (min-height:601px){
   html.calm{zoom:.8}
 }
+/* v431: الرفيق الدراسي انشال */
+#palStage,.palStage,#palOv,#palProf,[data-hm=pal],[data-cp=pal]{display:none!important}
