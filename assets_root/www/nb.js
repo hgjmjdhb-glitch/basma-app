@@ -14,7 +14,7 @@ function load(){try{D=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){D={}} D
 function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 function key(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function fromKey(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
-function nice(d){try{return d.toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return key(d)}}
+function nice(d){try{return d.toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return key(d)}}
 var cur=new Date(); load();
 function day(k){return D.days[k]||(D.days[k]={t:[],n:""})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -47,7 +47,7 @@ function render(){var k=key(cur),d=day(k),today=key(new Date())===k;
 function pagesList(){return Object.keys(D.days).filter(function(k){var d=D.days[k];return d.t.length||d.n}).sort().reverse();}
 function showIdx(){var L=pagesList();$("nbCnt").textContent=L.length?(L.length+(L.length===1?" صفحة":" صفحات")):"ما كو صفحات بعد";
  $("nbPages").innerHTML=L.length?L.map(function(k){var d=D.days[k],dn=d.t.filter(function(x){return x.d}).length,pv=d.t.slice(0,2).map(function(x){return esc(x.x)}).join(" · ")||esc((d.n||"").slice(0,40));
-   return '<button type="button" class="nbPg" data-k="'+k+'"><span class="nbPd"><b>'+fromKey(k).getDate()+'</b><small>'+fromKey(k).toLocaleDateString("ar-IQ",{month:"short"})+'</small></span><span class="nbPt"><b>'+nice(fromKey(k))+'</b><small>'+pv+'</small></span><em>'+dn+'/'+d.t.length+'</em></button>';}).join(""):'<div class="hint" style="text-align:center;padding:20px">افتح صفحة اليوم واكتب أول مهامك ✍️</div>';
+   return '<button type="button" class="nbPg" data-k="'+k+'"><span class="nbPd"><b>'+fromKey(k).getDate()+'</b><small>'+fromKey(k).toLocaleDateString("ar-IQ-u-nu-latn",{month:"short"})+'</small></span><span class="nbPt"><b>'+nice(fromKey(k))+'</b><small>'+pv+'</small></span><em>'+dn+'/'+d.t.length+'</em></button>';}).join(""):'<div class="hint" style="text-align:center;padding:20px">افتح صفحة اليوم واكتب أول مهامك ✍️</div>';
  $("nbPages").querySelectorAll(".nbPg").forEach(function(b){b.onclick=function(){cur=fromKey(b.dataset.k);showEd();}});
  $("nbIdx").classList.remove("hide");$("nbEd").classList.add("hide");$("nbIdxB").textContent="📝 الصفحة";$("nbRange").value="a";window.subOpen&&window.subOpen($("nbIdx"),showEd);}
 function showEd(){$("nbIdx").classList.add("hide");$("nbEd").classList.remove("hide");$("nbIdxB").textContent="📚 كل الصفحات";$("nbRange").value="d";render();}

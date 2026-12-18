@@ -4,9 +4,9 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const F = () => window.bsmFS && window.bsmFS();
   const toast = t => { try { (window.toast || (() => {}))(t); } catch(e){} };
-  const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const AR = n => String(n).replace(/\d/g, d => d);
   const fmtH = n => { const m = Math.round(n * 25), h = Math.floor(m / 60), r = m % 60; return h ? (h + "س" + (r ? " " + r + "د" : "")) : (r + "د"); };
-  const dShow = s => { try { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("ar-IQ", { day: "numeric", month: "long" }); } catch(e){ return s; } };
+  const dShow = s => { try { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("ar-IQ-u-nu-latn", { day: "numeric", month: "long" }); } catch(e){ return s; } };
   const ymdAdd = (s, k) => { const [y, m, d] = s.split("-").map(Number), t = new Date(y, m - 1, d + k), p = x => String(x).padStart(2, "0"); return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()); };
   const MAXD = 14;   // الأيام تنحفظ بالحساب ١٤ يوم، فالدوري لحد ١٤ يوم
 
@@ -204,7 +204,7 @@
     T("🏆", sy + 8, "70px sans-serif", "#a8700a"); T("الأول", sy + 62, "800 30px 'Readex Pro', sans-serif", "#5a3d00");
     g.textAlign = "right";
     g.font = "800 46px 'Readex Pro', sans-serif"; g.fillStyle = "#5a3d00"; g.fillText("إدارة بصمة", W - 250, 1170); g.font = "600 32px 'IBM Plex Sans Arabic', sans-serif"; g.fillStyle = "#6b5a3a"; g.fillText("التوقيع", W - 250, 1225);
-    g.textAlign = "left"; g.font = "800 40px 'Readex Pro', sans-serif"; g.fillStyle = "#5a3d00"; g.fillText(new Date().toLocaleDateString("ar-IQ", { year: "numeric", month: "long", day: "numeric" }), 250, 1170); g.font = "600 32px 'IBM Plex Sans Arabic', sans-serif"; g.fillStyle = "#6b5a3a"; g.fillText("التاريخ", 250, 1225);
+    g.textAlign = "left"; g.font = "800 40px 'Readex Pro', sans-serif"; g.fillStyle = "#5a3d00"; g.fillText(new Date().toLocaleDateString("ar-IQ-u-nu-latn", { year: "numeric", month: "long", day: "numeric" }), 250, 1170); g.font = "600 32px 'IBM Plex Sans Arabic', sans-serif"; g.fillStyle = "#6b5a3a"; g.fillText("التاريخ", 250, 1225);
     const url = c.toDataURL("image/png");
     const o = document.createElement("div"); o.className = "lgCert"; o.innerHTML = '<img alt="الشهادة التقديرية"><div class="bt"><a download="basma-certificate.png">حفظ الصورة</a><button type="button" class="sh">مشاركة</button><button type="button" class="c">سد</button></div>';
     o.querySelector("img").src = url; o.querySelector("a").href = url; document.body.appendChild(o);

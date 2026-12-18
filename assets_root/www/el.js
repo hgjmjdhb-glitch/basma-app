@@ -8,8 +8,8 @@ function load(){try{D=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){D={}} D
 function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=t=>String(t||"").replace(/[ً-ْـ\s]+/g," ").trim();
-const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
-function ago(ts){const d=Math.floor((Date.now()-ts)/864e5); if(d<=0) return "اليوم"; if(d===1) return "أمس"; if(d<7) return "قبل "+ar(d)+" أيام"; try{return new Date(ts).toLocaleDateString("ar-IQ",{day:"numeric",month:"short"})}catch(e){return ""}}
+const ar=n=>String(n).replace(/\d/g,d=>d);
+function ago(ts){const d=Math.floor((Date.now()-ts)/864e5); if(d<=0) return "اليوم"; if(d===1) return "أمس"; if(d<7) return "قبل "+ar(d)+" أيام"; try{return new Date(ts).toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"short"})}catch(e){return ""}}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* هوية كل مادة: لون + اختصار */
 const SUBS=[["الأحياء","أح","#22A06B"],["الكيمياء","كي","#8E6CEF"],["الفيزياء","في","#2F80ED"],["الرياضيات","ري","#F2994A"],["العربية","عر","#E5484D"],["الإسلامية","إس","#12A594"],["الإنكليزية","En","#5B6CF0"],["الانكليزية","En","#5B6CF0"]];
@@ -395,7 +395,7 @@ function pages(list){const K2=kit(),TH=K2.TH,t=TH[K2.theme()]||TH.classic,PW=K2.
    x.direction="rtl";x.textAlign="right";x.textBaseline="alphabetic";
    x.fillStyle=t.sub;x.font="500 30px "+F;x.fillText("دفتر الأخطاء · بصمة",PW-180,100);
    x.fillStyle="#C62828";x.font="800 56px "+F;x.fillText("أخطائي"+(pn>1?"":" — "+ar(list.length)+" غلطة"),PW-180,180);
-   x.fillStyle=t.ac;x.font="600 28px "+F;x.fillText(new Date().toLocaleDateString("ar-IQ",{day:"numeric",month:"long",year:"numeric"}),PW-180,235);
+   x.fillStyle=t.ac;x.font="600 28px "+F;x.fillText(new Date().toLocaleDateString("ar-IQ-u-nu-latn",{day:"numeric",month:"long",year:"numeric"}),PW-180,235);
    y=300;}
  function flush(){if(c){x.textAlign="center";x.fillStyle=t.sub;x.font="400 24px "+F;x.fillText(String(pn),PW/2,PH-40);out.push(c.toDataURL("image/jpeg",.9));}}
  const lines=(txt,font,max)=>{x.font=font;return K2.wrap(x,txt,max);};

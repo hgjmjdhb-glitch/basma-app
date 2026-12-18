@@ -5,7 +5,7 @@ import * as THREE from "./lib3d/three.js";
 import { OrbitControls } from "./lib3d/OrbitControls.js";
 import { LMS } from "./lm3d.js";
 
-const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const AR = n => String(n).replace(/\d/g, d => d);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -864,7 +864,7 @@ class Site {
 <div class="z3op">${opts.map(([m, t]) => `<button type="button" data-m="${m}" class="${!custom && mins === m ? "on" : ""}" ${m > W ? "disabled" : ""}>${t}</button>`).join("")}<button type="button" data-m="all" class="${!custom && mins === Math.floor(W / n) && ![15, 30, 60, 120].includes(mins) ? "on" : ""}" ${W < 1 ? "disabled" : ""}>كل المخزون</button><button type="button" data-m="cu" class="${custom ? "on" : ""}">مدة أخرى</button></div>
 ${custom ? `<div class="z3rg"><input type="range" id="z3r" min="5" max="${Math.max(5, Math.min(W, 600))}" step="5" value="${mins}"><b>${this.API.hm(mins)}</b></div>` : ""}
 <div class="z3n"><span>عدد العمال</span><div><button type="button" data-n="-1">−</button><b>${AR(n)}</b><button type="button" data-n="1">+</button></div></div>
-<div class="z3sum"><div><small>المدة الحقيقية</small><b>${this.API.hm(mins)}</b></div><div><small>الكلفة من مخزونك</small><b>${this.API.hm(cost)}</b></div><div><small>يخلص الساعة</small><b>${new Date(this.API.now() + mins * 60000).toLocaleTimeString("ar-IQ", { hour: "numeric", minute: "2-digit" })}</b></div></div>
+<div class="z3sum"><div><small>المدة الحقيقية</small><b>${this.API.hm(mins)}</b></div><div><small>الكلفة من مخزونك</small><b>${this.API.hm(cost)}</b></div><div><small>يخلص الساعة</small><b>${new Date(this.API.now() + mins * 60000).toLocaleTimeString("ar-IQ-u-nu-latn", { hour: "numeric", minute: "2-digit" })}</b></div></div>
 ${cost > W ? `<p class="z3bad">مخزونك ما يكفي. قلل المدة أو عدد العمال.</p>` : n > maxN ? `<p class="z3bad">الموقع يتحمّل ٦ عمال بنفس الوقت.</p>` : ""}
 <button type="button" class="z3start" ${ok ? "" : "disabled"}>ابدأ البناء</button><button type="button" class="z3cancel">مو هسه</button></div>`;
       sh.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const v = b.dataset.m; if (v === "cu") { custom = true; mins = clamp(mins, 5, Math.max(5, W)); } else { custom = false; mins = v === "all" ? Math.max(1, Math.floor(Math.min(W, room) / n)) : +v; } draw(); });

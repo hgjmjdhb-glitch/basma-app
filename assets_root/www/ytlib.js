@@ -6,7 +6,7 @@
 const API="https://basma-push.hgjmjdhb.workers.dev";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const ar=n=>String(n).replace(/\d/g,d=>d);
 const arN=n=>ar(Number(n).toLocaleString("en"));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 const lj=(k,d)=>{try{return JSON.parse(ls(k)||"")||d}catch(e){return d}};

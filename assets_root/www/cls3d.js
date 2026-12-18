@@ -87,7 +87,7 @@ class Room {
     /* سبورة بيضة بإطار ألمنيوم، مكتوب عليها بالماركر */
     const drawB = (g, w, h) => { g.fillStyle = "#fbfbf9"; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(120,130,150,${rnd() * .035})`; g.fillRect(rnd() * w, rnd() * h, 80 + rnd() * 200, 10 + rnd() * 30); }
       g.direction = "rtl"; g.textAlign = "center"; const d = new Date(), days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      g.fillStyle = "#1d4fa0"; g.font = "38px 'Readex Pro','IBM Plex Sans Arabic',sans-serif"; g.fillText(days[d.getDay()] + "  " + d.toLocaleDateString("ar-IQ"), w * .8, h * .14);
+      g.fillStyle = "#1d4fa0"; g.font = "38px 'Readex Pro','IBM Plex Sans Arabic',sans-serif"; g.fillText(days[d.getDay()] + "  " + d.toLocaleDateString("ar-IQ-u-nu-latn"), w * .8, h * .14);
       g.fillStyle = "#16223a"; g.font = "bold 58px 'Readex Pro','IBM Plex Sans Arabic',sans-serif"; g.fillText("صف دراسي", w / 2, h * .34); g.fillStyle = "#b3261e"; g.font = "40px 'Readex Pro',sans-serif"; g.fillText("مراجعة · حل أسئلة الوزاري", w / 2, h * .54);
       g.fillStyle = "#1d4fa0"; g.font = "36px 'Readex Pro',sans-serif"; g.fillText("كل دقيقة دراسة تقرّبك من حلمك", w / 2, h * .76); };
     const bT = decalTex(drawB, 1024, 400);

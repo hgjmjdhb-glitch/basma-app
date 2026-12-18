@@ -166,7 +166,7 @@ function pfSync(){
   $("cpH").textContent=Math.floor(D.total*25/60); $("cpS").textContent=D.streak; $("cpP").textContent=D.pts;
   const B=$("cpBars"); B.textContent=""; let max=1,sum=0; const arr=[];
   for(let k=6;k>=0;k--){ const d=new Date(Date.now()-k*864e5), key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); const val=k===0?D.done:((D.days||{})[key]||0); arr.push({d,val,t:k===0}); max=Math.max(max,val); sum+=val; }
-  arr.forEach(x=>{ const c=document.createElement("span"); c.className="cp-b"+(x.t?" t":""); c.innerHTML='<span class="cp-bw"><i style="height:'+Math.max(6,x.val/max*100)+'%"></i></span><small>'+x.d.toLocaleDateString("ar-IQ",{weekday:"narrow"})+'</small>'; B.appendChild(c); });
+  arr.forEach(x=>{ const c=document.createElement("span"); c.className="cp-b"+(x.t?" t":""); c.innerHTML='<span class="cp-bw"><i style="height:'+Math.max(6,x.val/max*100)+'%"></i></span><small>'+x.d.toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"narrow"})+'</small>'; B.appendChild(c); });
   $("cpWs").textContent=(D.fmt?D.fmt(sum*25):"")+" هالأسبوع";
 }
 setInterval(()=>{ try{ ctSync(); pfSync();
@@ -273,8 +273,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const X='<button type="button" class="stx" aria-label="سد"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  const dt=t=>t?new Date(t).toLocaleString("ar-IQ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
-  const tm=t=>t?new Date(t).toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}):"";
+  const dt=t=>t?new Date(t).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+  const tm=t=>t?new Date(t).toLocaleTimeString("ar-IQ-u-nu-latn",{hour:"numeric",minute:"2-digit"}):"";
   const WHY={host:"حذفها المسؤول",gone:"انحذفت لأن المسؤول غاب أكثر من ساعة",old:"غرفة قديمة من قبل السجل"};
   function sheet(id,html){ let d=$(id); if(d) d.remove(); d=document.createElement("div"); d.id=id; d.className="cpe"; d.innerHTML='<div class="cpe-s rl-s" role="dialog">'+html+'</div>'; document.body.appendChild(d); d.onclick=e=>{ if(e.target===d) d.remove(); }; d.querySelector(".stx").onclick=()=>d.remove(); return d; }
   async function listOpen(){
@@ -306,7 +306,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     d.querySelectorAll(".rl-mem button").forEach(b=>b.onclick=()=>{ d.remove(); const l=$("rlList"); if(l) l.remove(); window.bsmOpenPf&&window.bsmOpenPf(b.dataset.u); });
     if($("rlGo")) $("rlGo").onclick=()=>{ d.remove(); const l=$("rlList"); if(l) l.remove(); window.rmOpen&&window.rmOpen(c); };
     try{ const M=r.msgs||await window.bsmRoomMsgs(c, r.t), el=$("rlM"); if(!M.length){ el.textContent="ما اكو رسائل"; return; }
-      let last=""; el.innerHTML=M.map(m=>{ const day=m.t?new Date(m.t).toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"short"}):""; const sep=day!==last?'<div class="rl-day">'+esc(day)+'</div>':""; last=day;
+      let last=""; el.innerHTML=M.map(m=>{ const day=m.t?new Date(m.t).toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"short"}):""; const sep=day!==last?'<div class="rl-day">'+esc(day)+'</div>':""; last=day;
         return sep+'<div class="rl-m"><div><b>'+esc(m.n||"طالب")+'</b><small>'+tm(m.t)+'</small></div>'+(m.r?'<q>'+esc(m.r.n)+': '+esc(m.r.x)+'</q>':'')+'<p>'+esc(m.x)+'</p></div>'; }).join("");
     }catch(e){ $("rlM").textContent="ما گدرت أجيب الرسائل: "+(e.code||e.message||""); }
   }
