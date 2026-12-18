@@ -340,7 +340,7 @@ function upWatch(){ if(upUnsub) upUnsub();
   unsubs.push(()=>{ if(upUnsub){ upUnsub(); upUnsub=null; } });
 }
 /* ---------- v413: البلاغات ومراقبة الغرف ---------- */
-const WHY={abuse:"كلام مسيء",bully:"تنمّر أو تهديد",nsfw:"محتوى غير لائق",spam:"إزعاج",other:"شي ثاني"};
+const WHY={abuse:"كلام مسيء",bully:"تنمّر أو تهديد",nsfw:"محتوى غير لائق",spam:"إزعاج",other:"شي ثاني",msg:"بلاغ عن رسالة",user:"بلاغ عن حساب"};
 let repUnsub=null;
 async function chatBan(uid,n,on){ const r=doc(db,"config","chatban"); const s0=await getDoc(r); const d=s0.exists()?s0.data():{}; const ids=(d.ids||[]).filter(x=>x!==uid), nm=Object.assign({},d.n||{});
   if(on){ ids.push(uid); nm[uid]=String(n||"").slice(0,30); } else delete nm[uid]; await setDoc(r,{ids,n:nm}); }
