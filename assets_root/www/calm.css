@@ -780,41 +780,7 @@ html.calm #blist>li>b{font-size:17px!important}
 /* v424: رأس صفحة الفصل ثابت */
 .qzFix{position:sticky;top:-14px;z-index:6;display:flex;flex-direction:column;gap:10px;margin:-14px -18px 0;padding:14px 18px 12px;background:var(--bg);border-bottom:1px solid var(--hair)}
 .qzFix+.qh-sec{margin-top:12px!important}
-/* v425: الشاشة بالعرض — كل تبويب يبين كامل ومرتب بعمودين بدل ما يطلع جزء منه */
-@media (orientation:landscape) and (min-width:700px){
-  html.calm body .app{max-width:1060px!important}
-  /* الرئيسية: البصمة والعداد بعمود ثابت، والأدوات والإعلانات بعمود يتحرك */
-  .hm{max-width:none!important;display:flex;align-items:flex-start;gap:28px;padding-top:0}
-  .hm-a{flex:0 0 300px;position:sticky;top:8px}
-  .hm-b{flex:1;min-width:0}
-  .hm-b>.hm-rows:first-child{margin-top:4px}
-  .hm-b .hm-car{margin:16px 0 0}
-  .hm-b .ad{padding:0}
-  .hm-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-  /* ملفي: الصورة والأرقام بعمود ثابت، والقوائم بعمود */
-  #cpf{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 26px;align-items:start}
-  #cpf>.cp-top,#cpf>.cp-gear{grid-column:1/-1}
-  #cpf .cp-L{position:sticky;top:8px}
-  #cpf .cp-R>.cp-g:first-child,#cpf .cp-R>.cp-staff:first-child+.cp-g{margin-top:8px}
-  /* المؤقت: البصمة يمين، والوقت والأزرار يسار */
-  #ctm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "fp time" "fp lbl" "fp dots" "fp ctrl" "fp today" "fp live";align-items:center;column-gap:24px}
-  #ctm>.ct-top{grid-area:top}#ctm>.ct-fp{grid-area:fp;margin-top:10px}#ctm>.ct-time{grid-area:time}#ctm>.ct-lbl{grid-area:lbl}#ctm>.ct-dots{grid-area:dots}#ctm>.ct-ctrl{grid-area:ctrl;margin-top:18px}#ctm>.ct-today{grid-area:today}#ctm>.ct-live{grid-area:live}
-}
-/* التلفون بالعرض (الطول قصير): نصغّر البصمة والأرقام حتى تبين كاملة */
-@media (orientation:landscape) and (min-width:700px) and (max-height:600px){
-  .hm-a{flex-basis:270px}
-  #vHome .hm-fp{margin-top:2px}
-  .hm-fp svg{width:118px!important;height:124px!important}
-  .hm-fp::before{width:150px;height:150px}
-  .hm-top b{font-size:17px}
-  .hm-num{font-size:30px;margin-top:2px}
-  .hm-sub{margin-top:6px;font-size:13px}
-  .hm-go{height:44px;margin-top:10px}
-  .hm-live{height:46px;margin-top:10px}
-  html.calm #ctm .cfp,body.focusing #ctm .cfp{width:min(42vh,230px)!important;height:min(44vh,240px)!important}
-  .ct-fp{width:auto}
-  .ct-time{font-size:58px;margin-top:0}
-  .ct-ctrl button.big{width:70px;height:70px}
-  #cpf .cp-hd{padding:18px 14px 14px}
-  #cpf .cp-av{width:86px;height:86px}
+/* v426: التلفون بالعرض — نفس ترتيب الطول، بس الشاشة "أبعد" (أصغر) حتى يبين أكثر */
+@media (orientation:landscape) and (min-width:560px) and (max-height:600px){
+  html.calm{zoom:.7}
 }
