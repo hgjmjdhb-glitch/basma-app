@@ -119,6 +119,10 @@ function pfBuild(){
   v.insertBefore(w,v.firstChild);
   w.insertAdjacentHTML("afterbegin",'<div class="cp-top"><b>ملفي</b></div>');
   { const lc=$("lqCard"); const st=w.querySelector(".cp-st"); if(lc&&st) st.after(lc); }
+  /* v425: عمودين (يبانن جنب بعض بس بالعرض): الصورة والأرقام بعمود، والقوائم بعمود */
+  { const L=document.createElement("div"), R=document.createElement("div"); L.className="cp-L"; R.className="cp-R";
+    [...w.children].forEach(c=>{ if(c.classList.contains("cp-top")||c.classList.contains("cp-gear")) return; if(c.classList.contains("cp-hd")||c.classList.contains("cp-st")||c.id==="lqCard") L.appendChild(c); else R.appendChild(c); });
+    w.append(L,R); }
   $("cpGear").onclick=()=>{ const g=$("setGear"); if(g) g.click(); };
   const go=x=>{ try{ window.showView&&window.showView(x); }catch(e){} };
   const A={ set:()=>{ const g=$("setGear"); if(g) g.click(); }, av:()=>edOpen(), fr:()=>go("fr"), ach:()=>go("ach"), stats:()=>go("stats"), pal:()=>window.palOpen&&window.palOpen(), city:()=>{ const b=$("iqGo"); if(b) b.click(); }, lq:()=>window.lqOpen&&window.lqOpen() };
