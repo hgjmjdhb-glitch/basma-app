@@ -59,7 +59,10 @@ public class RemindReceiver extends BroadcastReceiver {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             long at = SystemClock.elapsedRealtime() + Math.max(1000, delayMs);
-            if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi(c, id, t, b));
+            /* منبّه دقيق بالثانية إذا النظام يسمح (قبل: كان «تقريبي» وممكن يتأخر لحد 45 دقيقة أو أكثر، فالطلاب يحسّون ما يجي) */
+            boolean exact = Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi(c, id, t, b));
+            else if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi(c, id, t, b));
             else am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi(c, id, t, b));
         } catch (Exception ignored) {}
     }
