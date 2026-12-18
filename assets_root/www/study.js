@@ -79,14 +79,14 @@ function teacherSVG(){
 
 /* ---------------- الصوت ---------------- */
 const TTS_URL = "https://basma-push.hgjmjdhb.workers.dev/tts";
-const SILENT = "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq";
+const SILENT = "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAHAAADkQBQUFBQUFBQUFBQUFBQUG1tbW1tbW1tbW1tbW1tioqKioqKioqKioqKioqoqKioqKioqKioqKioqKjFxcXFxcXFxcXFxcXFxeLi4uLi4uLi4uLi4uLi//////////////////8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJANpAAAAAAAAA5G5oLCCAAAAAAD/+xDEAAPAAAGkAAAAIAAANIAAAARMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EsQpg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7EMRTg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sSxH0DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sQxKcDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xLE0IPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE1gPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==";
 const TTS = {
   mode:"", ok:false, voice:null, rate:1, seq:0, timer:null,
   cloud:true, cloudFail:0, err:"", au:null, ac:null, an:null, buf:null, face:null, raf:0, blobs:new Map(),
   unlock(){
     try {
       if (!this.au) { this.au = new Audio(); this.au.preload = "auto"; this.au.setAttribute("playsinline",""); }
-      if (!this.au.src) { this.au.src = SILENT; const p = this.au.play(); if (p && p.catch) p.catch(()=>{}); }
+      if (!this.au.src) { this.au.src = SILENT; this.au.muted = true; const p = this.au.play(); const um = () => { try{ this.au.muted = false; }catch(e){} }; if (p && p.then) p.then(()=>setTimeout(um,250),um); else setTimeout(um,250); }
       if (!this.ac) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) { this.ac = new AC(); const src = this.ac.createMediaElementSource(this.au); this.an = this.ac.createAnalyser(); this.an.fftSize = 512; src.connect(this.an); this.an.connect(this.ac.destination); this.buf = new Uint8Array(this.an.fftSize); }
@@ -149,7 +149,7 @@ const TTS = {
         a.onended = () => end(id === this.seq);
         a.onerror = () => { this.err = "تشغيل الصوت"+(a.error&&a.error.code?" ("+a.error.code+")":""); end("bad"); };
         try{ if (m === 1) a.crossOrigin = "anonymous"; else a.removeAttribute("crossorigin"); }catch(e){}
-        a.src = u; a.playbackRate = this.rate; try{ a.preservesPitch = true; }catch(e){}
+        a.src = u; a.muted = false; a.playbackRate = this.rate; try{ a.preservesPitch = true; }catch(e){}
         const p = a.play(); if (p && p.catch) p.catch(e => { this.err = "الجهاز منع تشغيل الصوت"+(e&&e.name?" ("+e.name+")":""); end(e && e.name === "NotAllowedError" ? null : "bad"); });
         this.lip(true);
         this._end = end;
@@ -277,7 +277,7 @@ const QA = {
   unlock(){
     try {
       if (!this.au) { this.au = new Audio(); this.au.preload = "auto"; this.au.setAttribute("playsinline",""); }
-      if (!this.au.src) { this.au.src = SILENT; const p = this.au.play(); if (p && p.catch) p.catch(()=>{}); }
+      if (!this.au.src) { this.au.src = SILENT; this.au.muted = true; const p = this.au.play(); const um = () => { try{ this.au.muted = false; }catch(e){} }; if (p && p.then) p.then(()=>setTimeout(um,250),um); else setTimeout(um,250); }
     } catch(e){}
   },
   urls(s, a){ const p = n => String(n).padStart(3,"0");
@@ -291,7 +291,7 @@ const QA = {
       const next = () => {
         if (id !== this.seq) return fin(false);
         if (k >= L.length) return fin(null);
-        au.src = L[k++]; au.playbackRate = 1;
+        au.src = L[k++]; au.muted = false; au.playbackRate = 1;
         const p = au.play(); if (p && p.catch) p.catch(e => { if (e && e.name === "NotAllowedError") fin(null); else if (!done) next(); });
       };
       au.onended = () => fin(id === this.seq);
@@ -407,7 +407,7 @@ const QA = {
         iv = setInterval(() => { if (id !== this.seq) return fin(false); if (au.currentTime*1000 >= en) fin(true); }, 50);
       };
       au.onerror = () => fin(null); au.onended = () => fin(id === this.seq);
-      au.src = url; au.playbackRate = 1;
+      au.src = url; au.muted = false; au.playbackRate = 1;
       if (au.readyState >= 1) go(); else au.onloadedmetadata = go;
       to = setTimeout(() => { if (!done && (au.paused || au.currentTime*1000 < st)) fin(null); }, 15000);
     });
