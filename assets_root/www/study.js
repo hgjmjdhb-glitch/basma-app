@@ -1221,7 +1221,7 @@ html.native #stPg .zHero,html.native #stPg .shd,html.native #stH .ib{backdrop-fi
 let pg = null, tk = "m", cur = 0, step = 0, play = null, sheetOn = false, ignorePop = 0;
 /* v404: سجل خطوات داخل الدرس، حتى «رجوع» يرجعك للخطوة اللي قبلها بالضبط (مو لبداية الرحلة) */
 let NS = [], nsR = 0;
-function nsPop(){ const it = NS.pop(); if (!it) return false; nsR = 1; try { lesson(it[0], it[1], true); } finally { nsR = 0; } return true; }
+function nsPop(){ const it = NS.pop(); if (!it) return false; nsR = 1; stBk = 1; try { lesson(it[0], it[1], true); } finally { nsR = 0; } return true; }
 const tch = cls => '<div class="tchW '+(cls||"")+'">'+teacherSVG()+'</div>';
 const AR = n => arN(n);
 function mount(){
@@ -1256,9 +1256,12 @@ function header(t, sub, ring, pdf){
   if (pdf) $("stPdf").onclick = () => { stopAll(); printTopic(pdf); };
   $("stX").onclick = () => { stopAll(); try { history.back(); } catch(e){ back(); } };
 }
-function body(h){ const b = $("stB"); b.innerHTML = h; b.scrollTop = 0; return b; }
+/* v406: كل خطوة تتذكر وين جنت نازل بيها، والرجوع يرجعك لنفس المكان */
+let stKey = "", stScr = {}, stBk = 0;
+function body(h){ const b = $("stB"); if (stKey) stScr[stKey] = b.scrollTop; b.innerHTML = h; const k = cur ? cur + ":" + step : "home"; stKey = k;
+  const y = stBk ? (stScr[k] || 0) : 0; stBk = 0; b.scrollTop = y; if (y) { requestAnimationFrame(() => b.scrollTop = y); setTimeout(() => b.scrollTop = y, 200); } return b; }
 function stopAll(){ if (play) play.stop(); TTS.stop(); QA.stop(); YT.stop(); }
-function back(){ stopAll(); if (sheetOn) { hideSheet(); return; } if (NS.length && nsPop()) return; if (cur) { cur = 0; home(); return; } close(); }
+function back(){ stopAll(); if (sheetOn) { hideSheet(); return; } if (NS.length && nsPop()) return; if (cur) { cur = 0; stBk = 1; home(); return; } close(); }
 function close(){ stopAll(); hideSheet(); if (pg) { pg.remove(); pg = null; } document.body.style.overflow = ""; document.removeEventListener("visibilitychange", onVis); window.STUDY.isOpen = false; }
 function onVis(){ if (document.hidden && play) play.pause(); }
 
@@ -1644,7 +1647,7 @@ window.addEventListener("popstate", () => {
   if (sheetOn) { hideSheet(false); return; }
   stopAll();
   if (NS.length && nsPop()) { try { history.pushState({st:2}, ""); } catch(e){} return; }
-  if (cur) { cur = 0; home(); } else close();
+  if (cur) { cur = 0; stBk = 1; home(); } else close();
 });
 window.addEventListener("basma-exam-closed", () => { if (pg && cur && step === 3) { const l = LOF(cur); if (l.n) lesson(cur, 3, true); } });
 window.STUDY = {
