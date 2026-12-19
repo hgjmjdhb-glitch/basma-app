@@ -3785,18 +3785,35 @@ async function frAddById(raw){
     await frRequest(s.data().uid, s.data().name); return true;
   } catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); return false; }
 }
+/* v452: قبول/رفض الطلب: الشاشة تتحدث فوراً، والضغطة المكررة ما تسوي شي (قبل جانت الضغطة الثانية تطلع خطأ رغم إن العملية تمت) */
+const frBusy=new Set();
+function frDrop(id){ fr.inc=fr.inc.filter(x=>x.id!==id); fr.out=fr.out.filter(x=>x.id!==id); try{ frRender(); renderFrCard(); renderNavBadge(); }catch(_){} }
 async function frAccept(r){
+  if (!r || frBusy.has(r.id)) return; frBusy.add(r.id); frDrop(r.id);
+  const m=frPair(user.id,r.from), fid=m[0]+"_"+m[1];
   try {
-    const m=frPair(user.id,r.from);
-    await setDoc(doc(db,"friendships",m[0]+"_"+m[1]),{m,n:{[user.id]:user.name,[r.from]:r.fn},t:Date.now()});
-    await deleteDoc(doc(db,"friend_req",r.id));
-    toast("صرتوا أصدقاء 🎉"); fr.bt=0; await frLoad(true);
+    await setDoc(doc(db,"friendships",fid),{m,n:{[user.id]:user.name,[r.from]:r.fn},t:Date.now()});
+    try{ await deleteDoc(doc(db,"friend_req",r.id)); }catch(_){}
+    toast("صرتوا أصدقاء 🎉"); fr.bt=0;
   } catch(e){
-    try { const m=frPair(user.id,r.from), fs=await getDoc(doc(db,"friendships",m[0]+"_"+m[1]));
-      if (fs.exists()) { try{ await deleteDoc(doc(db,"friend_req",r.id)); }catch(_){} toast("صرتوا أصدقاء 🎉"); fr.bt=0; await frLoad(true); return; } } catch(e2){}
-    toast("تعذّر قبول الطلب "+errTxt(e)); }
+    let ok=false;
+    for (let k=0;k<3 && !ok;k++){ try{ ok=(await getDoc(doc(db,"friendships",fid))).exists(); }catch(_){} if(!ok) await new Promise(z=>setTimeout(z,700)); }
+    if (ok) { try{ await deleteDoc(doc(db,"friend_req",r.id)); }catch(_){} toast("صرتوا أصدقاء 🎉"); fr.bt=0; }
+    else toast("تعذّر قبول الطلب "+errTxt(e));
+  } finally { frBusy.delete(r.id); await frLoad(true); }
 }
-async function frDel(col,id){ try { await deleteDoc(doc(db,col,id)); await frLoad(false); } catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); } }
+async function frDel(col,id){
+  const key=col+"/"+id; if (frBusy.has(key)) return; frBusy.add(key);
+  const req=col==="friend_req" ? (fr.inc.find(x=>x.id===id)||fr.out.find(x=>x.id===id)) : null;
+  if (col==="friend_req") frDrop(id);
+  try {
+    await deleteDoc(doc(db,col,id));
+    toast(col==="friendships" ? "انحذف من أصدقائك" : (req && req.from===user.id ? "انلغى الطلب" : "انرفض الطلب"));
+  } catch(e){
+    let gone=false; try{ gone=!(await getDoc(doc(db,col,id))).exists(); }catch(_){}
+    if (!gone) toast("تعذّر إتمام العملية "+errTxt(e));
+  } finally { frBusy.delete(key); await frLoad(false); }
+}
 
 
 // ----- v163: تحدي الأصدقاء (منو يدرس أكثر خلال مدة) -----
