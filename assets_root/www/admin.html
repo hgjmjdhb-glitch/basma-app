@@ -74,6 +74,7 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
 #rmView{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
 #rmView.hide{display:none}.rvBox{background:var(--bg);border-radius:16px;padding:14px;width:100%;max-width:560px}
 .rvHd{display:flex;gap:8px;align-items:center;justify-content:space-between}.rvHd b{flex:1;text-align:center}
+.qdR{padding:10px 0;border-top:1px solid #2a2a2a;line-height:1.7}.qdR:first-child{border-top:0}.qdA{margin-top:4px;padding-inline-start:10px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -109,6 +110,11 @@ textarea{direction:rtl;text-align:start;line-height:1.8;margin-top:8px;padding:1
       <div class="lbl">🏠 الغرف الدراسية (مراقبة الدردشة)</div>
       <div class="acts"><button class="btn" id="rmLoad" style="flex:1">عرض الغرف</button><button class="sm" id="cbShow">⛔ الممنوعين من الدردشة</button></div>
       <div id="rmList" class="meta" style="margin-top:8px"></div>
+    </div>
+    <div class="card" id="qdCard">
+      <div class="lbl">🧠 تحديات الاختبارات (منو سواها والنتائج) <span id="qdN" class="meta"></span></div>
+      <div class="acts"><button class="btn" id="qdLoad" style="flex:1">عرض التحديات</button></div>
+      <div id="qdList" class="meta" style="margin-top:8px"></div>
     </div>
     <div id="rmView" class="hide"><div class="rvBox"><div class="rvHd"><button class="sm" id="rvX">✕ سد</button><b id="rvT"></b><button class="sm red" id="rvDel">🗑 احذف الغرفة</button></div><div id="rvMem"></div><div id="rvMsgs"></div></div></div>
     <div class="card" id="upCard">
@@ -377,6 +383,21 @@ async function rmOpenView(code){ rvCode=code; const V=$("rmView"); V.classList.r
       el.querySelector(".rvCb").onclick=async()=>{ if(!confirm("تمنع "+m.n+" من الكتابة بكل الغرف؟")) return; try{ await chatBan(m.u,m.n,true); alert("⛔ انمنع"); }catch(e){ alert(e.message); } }; });
   }catch(e){ $("rvMem").textContent="ما گدرت أفتح الغرفة: "+e.message; } }
 $("rmLoad").onclick=rmLoadList;
+/* سجل تحديات الاختبارات */
+async function qdLoadList(){ const box=$("qdList"); box.textContent="جاري التحميل…";
+  try{ const sn=await getDocs(query(collection(db,"qduel"),orderBy("tc","desc"),limit(150))); const L=[]; sn.forEach(d=>L.push({id:d.id,...d.data()}));
+    if(!L.length){ box.textContent="ماكو تحديات بعد"; $("qdN").textContent=""; return; }
+    const ms=v=>v&&v.toMillis?v.toMillis():(+v||0), fT=s=>{ s=Math.round(s/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+    const done=L.filter(x=>x.st==="on"&&(x.acc||[]).every(u=>(x.r||{})[u]||Date.now()>ms(x.t0)+(x.dur||180)*1000+20000)).length;
+    $("qdN").textContent="("+L.length+" تحدي · "+done+" خلص)";
+    box.innerHTML=L.map(x=>{ const n=x.n||{}, nm=u=>esc(n[u]||"طالب"), acc=(x.acc||[]).filter(u=>!(x.no||[]).includes(u)), r=x.r||{}, end=ms(x.t0)+(x.dur||180)*1000;
+      const fin=x.st==="on"&&(acc.every(u=>r[u])||Date.now()>end+20000);
+      const st=x.st==="pending"?"⏳ بانتظار القبول":x.st==="no"?"❌ انرفض":fin?"✅ خلص":"🔴 شغّال هسه";
+      const R=acc.map(u=>({u,r:r[u]})).sort((a,b)=>!a.r?1:!b.r?-1:(b.r.s-a.r.s)||(a.r.t-b.r.t));
+      const rows=x.st==="on"?R.map((z,i)=>'<div class="qdA">'+(z.r?(i===0&&fin?'🏆':(i+1)+'.'):'…')+' '+nm(z.u)+(z.u===x.by?' 👑':'')+' — '+(z.r?'<b>'+z.r.s+'/'+(x.qi||[]).length+'</b> · ⏱ '+fT(z.r.t):(fin?'ما جاوب':'يجاوب…'))+'</div>').join(""):'<div class="qdA">المدعوين: '+(x.m||[]).filter(u=>u!==x.by).map(u=>nm(u)+((x.acc||[]).includes(u)?' ✓':(x.no||[]).includes(u)?' ✕':'')).join("، ")+'</div>';
+      return '<div class="qdR"><b>'+nm(x.by)+'</b> سوّى تحدي · '+esc(x.sub||"")+' · '+esc(x.ch||"")+'<br><small class="meta">'+st+' · '+(x.m||[]).length+' طلاب · '+(ms(x.tc)?new Date(ms(x.tc)).toLocaleString("ar-IQ-u-nu-latn"):"")+'</small>'+rows+'</div>'; }).join("");
+  }catch(e){ box.textContent="ما گدرت أجيب التحديات: "+e.message+(/permission/i.test(e.message)?" — لازم تتحدث قواعد Firebase":""); } }
+$("qdLoad").onclick=qdLoadList;
 $("rvX").onclick=()=>$("rmView").classList.add("hide");
 $("rvDel").onclick=async()=>{ if(!rvCode||!confirm("تحذف الغرفة "+rvCode+" نهائياً؟")) return; try{ await deleteDoc(doc(db,"rooms",rvCode)); $("rmView").classList.add("hide"); rmLoadList(); }catch(e){ alert(e.message); } };
 $("cbShow").onclick=async()=>{ const box=$("rmList"); try{ const s0=await getDoc(doc(db,"config","chatban")); const d=s0.exists()?s0.data():{}; const ids=d.ids||[];
