@@ -850,3 +850,11 @@ body.focusing #ctm .cfp::before{animation:ctBreath 4.5s ease-in-out infinite}
 @keyframes rzBar{to{height:10px}}
 @media (orientation:landscape) and (min-width:560px){#rzCard{bottom:12px;right:calc(120px + env(safe-area-inset-right,0px))}}
 @media (prefers-reduced-motion:reduce){.rzMan.talk img{animation:none}}
+/* v442: فم الأستاذ يتحرك ويا الصوت + إذا التلفون منع الصوت يطلع «دوس حتى تسمع» */
+.rzMo{position:absolute;left:50px;top:61px;width:15px;height:7px;border-radius:50%;background:#5a2418;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);transform:translateX(-50%) scaleY(.15);transform-origin:50% 30%;transition:transform .06s linear}
+.rzMan.talk img{animation:rzTalk .9s ease-in-out infinite}
+.rzMan.talk .rzMo{animation:none}
+.rzMan.tap+.rzBub::after{content:"🔊 دوس حتى تسمع الأستاذ";display:block;margin-top:6px;font:700 11.5px var(--fd);color:var(--ac)}
+.rzF{position:absolute;left:0;top:0;width:100px;height:192px;transform-origin:30% 100%}
+.rzMan.talk img{animation:none!important}
+.rzMan.talk .rzF{animation:rzTalk .9s ease-in-out infinite}
