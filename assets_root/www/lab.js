@@ -10,7 +10,7 @@ function load(){ if(P) return P; P=FILES.reduce((pr,f)=>pr.then(()=>new Promise(
 /* أستاذ بصمة (الصوت والشخصية) من study.js إذا بعده ما تحمّل */
 function teacher(){ if(window.STUDY){ try{ window.STUDY._tts.info(); }catch(e){} return; } return new Promise(ok=>{ const s=document.createElement("script"); s.src="study.js"; s.onload=ok; s.onerror=ok; document.head.appendChild(s); }); }
 window.labOpen=id=>{ const b=document.getElementById("lbHome"); if(b) b.classList.add("ld");
-  load().then(()=>{ window.L3.open(id); }).catch(()=>{ try{ window.toast&&window.toast("ما تحمّل المختبر، تأكد من النت وجرّب مرة ثانية"); }catch(e){} }).finally(()=>{ if(b) b.classList.remove("ld"); }); };
+  load().then(()=>{ window.L3.open(id); }).catch(()=>{ try{ window.toast&&window.toast("تعذّر تحميل المختبر، تحقّق من الإنترنت وحاول مجدداً"); }catch(e){} }).finally(()=>{ if(b) b.classList.remove("ld"); }); };
 function card(){
   if(document.getElementById("lbHome")) return;
   const anc=document.getElementById("ctHome")||document.querySelector(".bhome #bkRank"); if(!anc) return;

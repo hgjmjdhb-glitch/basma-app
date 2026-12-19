@@ -121,7 +121,7 @@
     try {
       await f.updateDoc(f.doc(f.db, "lg", "cur"), { ["ps." + me]: on ? String(f.user.name || "طالب").slice(0, 30) : f.deleteField() });
       toast(on ? "🏆 اشتركت بالدوري! بالتوفيق" : "انسحبت من الدوري"); LGt = 0; open(); homeSync();
-    } catch(e){ toast("ما صار: " + (e.code === "permission-denied" ? "الدوري اكتمل أو خلص" : (e.code || e.message || ""))); }
+    } catch(e){ toast(e.code === "permission-denied" ? "تعذّر الاشتراك — الدوري اكتمل أو انتهى" : "تعذّر إتمام العملية، حاول مجدداً"); }
   }
 
   /* ---------- إدارة الدوري (المشرف) ---------- */
@@ -151,7 +151,7 @@
       const days = Math.round((new Date(e) - new Date(s)) / 864e5) + 1; if (days > MAXD) { toast("الدوري لازم يكون " + AR(MAXD) + " يوم أو أقل"); return; }
       const [ey, em, ed] = e.split("-").map(Number);
       try { await f.setDoc(f.doc(f.db, "lg", "cur"), { name: name.slice(0, 40), start: s, end: e, endT: new Date(ey, em - 1, ed + 1).getTime(), max: mx, prize: pz, ps: {}, t: Date.now(), by: f.user.id });
-        toast("🏆 انطلق الدوري! يطلع للطلاب بالرئيسية"); LGt = 0; open(); homeSync(); } catch(x){ toast("ما صار: " + (x.code || x.message || "") + " — انشر القواعد الجديدة"); }
+        toast("🏆 انطلق الدوري! يطلع للطلاب بالرئيسية"); LGt = 0; open(); homeSync(); } catch(x){ toast("تعذّر إطلاق الدوري — تأكد من نشر قواعد Firebase الجديدة"); }
     };
     const fin = $("lgFin"); if (fin) fin.onclick = async () => {
       const R = ranking(L, await boards(L, true)).filter(x => x.s > 0);
@@ -162,10 +162,10 @@
         try { const s = await f.getDoc(f.doc(f.db, "config", "lgwin")); const d = s.exists() ? s.data() : {}; const ids = (d.ids || []).filter(x => x !== w.u).concat([w.u]); const hist = (d.h || []).concat([{ u: w.u, n: String(w.n).slice(0, 30), lg: String(L.name).slice(0, 40), e: L.end }]).slice(-50);
           await f.setDoc(f.doc(f.db, "config", "lgwin"), { ids, h: hist }); } catch(x){}
         toast("👑 انعلن الفائز: " + w.n); LGt = 0; open(); homeSync();
-      } catch(x){ toast("ما صار: " + (x.code || x.message || "")); }
+      } catch(x){ toast("تعذّر إعلان الفائز، حاول مجدداً"); }
     };
     const del = $("lgDel"); if (del) del.onclick = () => (window.appConfirm || ((m, o2, cb) => { if (confirm(m)) cb(); }))("تحذف الدوري؟ يروح الترتيب كله.", "احذف", async () => {
-      try { await f.deleteDoc(f.doc(f.db, "lg", "cur")); LG = null; LGt = Date.now(); toast("انحذف الدوري"); open(); homeSync(); } catch(x){ toast("ما صار: " + (x.code || "")); }
+      try { await f.deleteDoc(f.doc(f.db, "lg", "cur")); LG = null; LGt = Date.now(); toast("انحذف الدوري"); open(); homeSync(); } catch(x){ toast("تعذّر حذف الدوري، حاول مجدداً"); }
     });
   }
 

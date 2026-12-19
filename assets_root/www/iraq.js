@@ -405,7 +405,7 @@ var API3={
   sync:tSync, changed:null
 };
 function open3D(k,ask){tSync().then(function(){wGet(k,true);save();
-  import("./zig3d.js").then(function(m){m.open(k,API3,{ask:!!ask})}).catch(function(e){try{window.toast&&window.toast("ما گدرت أفتح المشهد ثلاثي الأبعاد على هذا الجهاز")}catch(_){} console.error(e);});});}
+  import("./zig3d.js").then(function(m){m.open(k,API3,{ask:!!ask})}).catch(function(e){try{window.toast&&window.toast("تعذّر فتح المشهد ثلاثي الأبعاد على هذا الجهاز")}catch(_){} console.error(e);});});}
 window.iqOpen3D=open3D;
 (function(){var st2=document.createElement("style");st2.textContent=`
 .iqSvg .iqP.ghost{opacity:1!important;filter:none!important}

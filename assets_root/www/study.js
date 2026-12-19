@@ -179,7 +179,7 @@ const TTS = {
     const id = ++this.seq;
     if (this.useCloud()) {
       return this.sayCloud(text, id).then(r => { if (r === null) { this.hint(); return this.seq === id ? this.sayLocal(text, ++this.seq) : false; } if (r) { this.cloudFail = 0; this.err = ""; this.hint(); } return r; })
-        .catch(e => { this.cloudFail++; this.err = navigator.onLine === false ? "ما كو نت" : "السيرفر ما رد"+(e&&e.message?" ("+String(e.message).slice(0,30)+")":""); this.hint(); return this.seq === id ? this.sayLocal(text, ++this.seq) : false; });
+        .catch(e => { this.cloudFail++; this.err = navigator.onLine === false ? "لا يوجد اتصال بالإنترنت" : "تعذّر الاتصال بالخادم"; this.hint(); return this.seq === id ? this.sayLocal(text, ++this.seq) : false; });
     }
     return this.sayLocal(text, id);
   },

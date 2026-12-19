@@ -873,7 +873,7 @@ ${cost > W ? `<p class="z3bad">مخزونك ما يكفي. قلل المدة أ�
       sh.querySelector(".z3cancel").onclick = () => sh.remove();
       sh.querySelector(".z3start").onclick = () => { const res = this.API.start(this.k, mins, n); if (res.err) { window.toast && window.toast(res.err); return; } sh.remove(); this.syncWorkers(); this.hudUpdate(true); this.follow = this.workers[this.workers.length - 1]; this.userT = 0; window.toast && window.toast("👷 العمال جايين للموقع"); };
     };
-    if (W < 1) { window.toast && window.toast("مخزونك فاضي، ادرس شوية وارجع"); return; }
+    if (W < 1) { window.toast && window.toast("مخزونك فارغ، ادرس قليلاً ثم ارجع"); return; }
     if (room <= 0) { window.toast && window.toast("المعلم مكتمل"); return; }
     draw(); sh.onclick = e => { if (e.target === sh) sh.remove(); }; this.el.appendChild(sh);
   }

@@ -257,7 +257,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     try{ const L=await window.bsmStaffRooms(); const el=$("stRL"); if(!L.length){ el.textContent="ماكو غرف شغّالة هسه"; return; }
       el.innerHTML=L.map(r=>'<button type="button" class="st-r" data-c="'+esc(r.code)+'"><span><b>'+esc(r.name)+'</b><small>'+r.n+' طالب · '+(r.ph==="f"?"يدرسون":r.ph==="b"?"استراحة":"بانتظار البداية")+' · '+esc(r.code)+'</small></span><i>ادخل</i></button>').join("");
       el.querySelectorAll(".st-r").forEach(b=>b.onclick=()=>{ d.remove(); window.rmOpen&&window.rmOpen(b.dataset.c); });
-    }catch(e){ $("stRL").textContent="ما گدرت أجيب الغرف: "+(e.code||e.message||""); }
+    }catch(e){ $("stRL").textContent="تعذّر تحميل الغرف، حاول مجدداً"; }
   }
   setInterval(()=>{ try{
     if(!(window.bsmMeVer&&window.bsmMeVer())) return; const rows=document.querySelector("#cpf .cp-rows"); if(!rows||$("stRow1")) return;
@@ -286,7 +286,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
         return '<button type="button" class="st-r" data-i="'+i+'"><span><b>'+esc(r.name||r.code)+' '+st+'</b><small>'+esc(r.on||"")+' · '+dt(r.t)+' · '+n+' دخلوها · '+esc(r.code||r.id)+'</small></span><i>افتح</i></button>'; }).join("");
       el.insertAdjacentHTML("beforeend",oldBtn);
       el.querySelectorAll(".st-r").forEach(b=>b.onclick=()=>detail(L[+b.dataset.i])); oldBind(L);
-    }catch(e){ $("rlL").textContent="ما گدرت أجيب السجل: "+(e.code||e.message||""); }
+    }catch(e){ $("rlL").textContent="تعذّر تحميل السجل، حاول مجدداً"; }
   }
   function oldBind(L){ const b=$("rlOld"); if(!b) return; b.onclick=async()=>{ b.disabled=true; b.textContent="جاري التحميل… (ممكن ياخذ شوية)"; const box=$("rlOL");
     try{ const O=await window.bsmOldRooms(new Set(L.map(r=>r.code||r.id))); b.remove();
@@ -294,7 +294,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       box.innerHTML='<h4 class="rl-h">🕰️ غرف قديمة ('+O.length+')</h4>'+O.map((r,i)=>'<button type="button" class="st-r" data-o="'+i+'"><span><b>غرفة '+esc(r.code)+' <em class="rl-x">قديمة</em></b><small>'+r.msgs.length+' رسالة · '+Object.keys(r.mem).length+' كتبوا · '+dt(r.t)+(r.te&&r.te!==r.t?' ← '+dt(r.te):'')+'</small></span><i>افتح</i></button>').join("");
       box.querySelectorAll(".st-r").forEach(x=>x.onclick=async()=>{ const r=O[+x.dataset.o]; const live=window.bsmRoomLive?await window.bsmRoomLive(r.code):null;
         detail(Object.assign({},r,{name:live&&live.name?live.name:"غرفة "+r.code,on:live&&live.hn||"",end:live?null:{w:"old",t:r.te}})); });
-    }catch(e){ b.disabled=false; b.textContent="🕰️ الغرف القديمة اللي انحذفت"; box.innerHTML='<div class="st-h">ما گدرت أجيبها: '+esc(e.code||e.message||"")+'</div>'; } }; }
+    }catch(e){ b.disabled=false; b.textContent="🕰️ الغرف القديمة اللي انحذفت"; box.innerHTML='<div class="st-h">تعذّر تحميل الغرف القديمة، حاول مجدداً</div>'; } }; }
   async function detail(r){
     const c=r.code||r.id, mem=Object.entries(r.mem||{});
     const d=sheet("rlDet",'<div class="cpe-h"><b>'+esc(r.name||c)+'</b>'+X+'</div>'+
@@ -308,7 +308,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     try{ const M=r.msgs||await window.bsmRoomMsgs(c, r.t), el=$("rlM"); if(!M.length){ el.textContent="ما اكو رسائل"; return; }
       let last=""; el.innerHTML=M.map(m=>{ const day=m.t?new Date(m.t).toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"short"}):""; const sep=day!==last?'<div class="rl-day">'+esc(day)+'</div>':""; last=day;
         return sep+'<div class="rl-m"><div><b>'+esc(m.n||"طالب")+'</b><small>'+tm(m.t)+'</small></div>'+(m.r?'<q>'+esc(m.r.n)+': '+esc(m.r.x)+'</q>':'')+'<p>'+esc(m.x)+'</p></div>'; }).join("");
-    }catch(e){ $("rlM").textContent="ما گدرت أجيب الرسائل: "+(e.code||e.message||""); }
+    }catch(e){ $("rlM").textContent="تعذّر تحميل الرسائل، حاول مجدداً"; }
   }
   setInterval(()=>{ try{
     if(!(window.bsmMeVer&&window.bsmMeVer())) return; const r2=$("stRow2"); if(!r2||$("stRow3")) return;

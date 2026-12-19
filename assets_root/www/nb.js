@@ -130,6 +130,6 @@ $("nbPdfB").onclick=async function(){var r=$("nbRange").value,keys=[];
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:"دفتر المهام"});$("nbMsg").textContent="✅ جاهز";return;}catch(e){if(e&&e.name==="AbortError"){$("nbMsg").textContent="";return;}}}
   var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
   $("nbMsg").textContent="✅ نزل الملف ("+keys.length+(keys.length===1?" صفحة)":" صفحات)");
- }catch(e){$("nbMsg").textContent="❌ ما گدرت أسوي الملف: "+(e.message||e);}
+ }catch(e){$("nbMsg").textContent="❌ تعذّر إنشاء الملف، حاول مجدداً";}
 };
 })();

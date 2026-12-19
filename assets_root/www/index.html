@@ -1838,7 +1838,7 @@ function S(){return document.getElementById('splash')}
 function setP(v){ if(v>p){ p=v; var s=S(); if(s) s.style.setProperty('--p',(p/100).toFixed(3)); } }
 var cr=setInterval(function(){ if(done){ clearInterval(cr); return; } if(p<90) setP(p+Math.max(.25,(90-p)*.035));
   var e=Date.now()-t0, st=document.getElementById('spSt'); if(!st) return; var off=navigator.onLine===false, slow=off||e>6500;
-  var tx= off?'ما كو نت… نفتح باللي محفوظ عندك': e>6500?'النت شوية بطيء، ثواني ويكمل…': e>2200?'نجهّز حسابك ودروسك…':'جاري التحميل…';
+  var tx= off?'لا يوجد اتصال… جارٍ فتح النسخة المحفوظة': e>6500?'الاتصال بطيء، يكتمل التحميل خلال ثوانٍ…': e>2200?'نجهّز حسابك ودروسك…':'جاري التحميل…';
   if(st.textContent!==tx) st.textContent=tx; st.classList.toggle('slow',slow); },120);
 window.__bootP=setP;
 window.__bootDone=function(){ if(done) return; done=1; setP(100); var w=Math.max(0,1100-(Date.now()-t0));
@@ -2304,7 +2304,7 @@ async function login(){
     const email = (!regMode && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(name)) ? name.toLowerCase() : await emailOf(name);   // v309: إذا كتب الإيميل اللي وصله من الأدمن
     if (regMode) { pendingName = name; pendingG = regG; evt = "register"; const c = await createUserWithEmailAndPassword(auth, email, pw); try { await updateProfile(c.user, { displayName:name }); } catch(e){} }
     else { evt = "login"; try { await signInWithEmailAndPassword(auth, email, pw); } catch(e1){ const h = await emailOf(name); if (h === email || !/credential|password|not-found/.test(e1.code||"")) throw e1; await signInWithEmailAndPassword(auth, h, pw); } }
-  } catch(e){ pendingName = null; pendingG = null; err.textContent = AERR[e.code] || "صار خطأ، جرّب مرة ثانية"; }
+  } catch(e){ pendingName = null; pendingG = null; err.textContent = AERR[e.code] || "حدث خطأ، حاول مجدداً"; }
   $("lg").disabled = false;
 }
 // ---------- دخول جوجل ----------
@@ -2415,7 +2415,7 @@ $("dnsave").onclick = async () => {
   if (n === user.name) { toast("هذا اسمك الحالي"); return; }
   try { await updateDoc(doc(db,"board",user.id), { name:n }); user.name = n; try { await updateProfile(auth.currentUser, { displayName:n }); } catch(e){}
     $("wn").textContent = n; renderProfile(); renderBoard(); toast("انحفظ الاسم"); }
-  catch(e){ toast("ما كدرت أحفظ، جرّب مرة ثانية"); }
+  catch(e){ toast("تعذّر الحفظ، حاول مجدداً"); }
 };
 
 $("out").onclick = () => { if (iv) { toast("أوقف المؤقت أولاً قبل التبديل"); return; } logout(); };
@@ -2713,7 +2713,7 @@ async function addSession1(k, quiet, G){
   k = Math.round((k||0)*25)/25; if (!(k>0)) return;
   const SJ = (G && G.subj) || curSubj;
   if (!db || !user) { ls("basma_pendm", String((+ls("basma_pendm")||0)+Math.round(k*25))); return; }
-  if (navigator.onLine===false) { pendAdd(k*25); if (!quiet) toast("ما كو نت، دراستك انحفظت بالجوال وتنضاف أول ما يرجع"); return; }
+  if (navigator.onLine===false) { pendAdd(k*25); if (!quiet) toast("لا يوجد اتصال — حُفظت دراستك على جهازك وستُضاف تلقائياً عند عودة الإنترنت"); return; }
   /* v287: الدقايق المعلّقة بالجوال تنضاف ويا هاي الجلسة بنفس الكتابة (حتى ما تبقى معلّقة إذا الطالب يدرس جلسات ورا بعض) */
   if (!(G && G.grant)) { const pm=(+ls("basma_pendm")||0)+(+ls("basma_pend")||0)*25, pu=ls("basma_pendu"); if (pm>0 && (!pu || pu===user.id) && !(G && G.flush)) { ls("basma_pendm",null); ls("basma_pend",null); ls("basma_pendu",null); k = Math.round((k + pm/25)*25)/25; } }
   const r = doc(db,"board",user.id), R = x => Math.round(x*25)/25, k0=k, gr = (G && G.grant) ? doc(db,"grant",user.id) : null;
@@ -3099,11 +3099,11 @@ $("osay").onclick = () => {
         $("ost").textContent = txt==="denied" ? "اسمح لبصمة تستخدم المايكروفون (الإعدادات ← التطبيقات ← بصمة ← الأذونات)، أو اكتب القسم بالأسفل"
           : txt==="network" ? "تحتاج إنترنت حتى أسمعك، جرّب مرة ثانية"
           : txt==="unavailable" ? "التعرف على الصوت مو متوفر بهالجهاز، اكتب القسم بالأسفل وابدأ"
-          : txt==="audio-capture" ? "ما گدرت أشغّل المايكروفون، جرّب مرة ثانية"
-          : "ما سمعتك زين، اضغط وقلها مرة ثانية";
+          : txt==="audio-capture" ? "تعذّر تشغيل المايكروفون، حاول مجدداً"
+          : "لم يتضح الصوت، اضغط وأعد المحاولة";
       }
     };
-    $("ost").textContent="لحظة...";
+    $("ost").textContent="جارٍ الاستماع…";
     try { NB.sttListen(); } catch(e){ $("ost").textContent="ما اشتغل المايكروفون، اكتب القسم بالأسفل"; }
     return;
   }
@@ -3232,7 +3232,7 @@ function upPick(redraw){ if(!db||!user){ toast("سجّل دخول أولاً"); 
   inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; if(!f) return; try{ const img=await upCompress(f);
       await setDoc(doc(db,"avreq",user.id),{img,t:Date.now(),n:String(user.name||"طالب").slice(0,30),st:"p"});
       UI.upSt="p"; try{ localStorage.setItem("basma_up_pend",img); }catch(e){} window.saveUI(); toast("📤 وصلت صورتك للإدارة. من يوافقون عليها تصير صورتك تلقائي"); redraw&&redraw(); }
-    catch(e){ toast("ما گدرت أرفع الصورة "+(typeof errTxt==="function"?errTxt(e):"")); } };
+    catch(e){ toast("تعذّر رفع الصورة "+(typeof errTxt==="function"?errTxt(e):"")); } };
   inp.click(); }
 async function upCheck(){ if(!db||!user) return;
   try{ const sn=await getDoc(doc(db,"avok",user.id)), d=sn.exists()?sn.data():null;
@@ -3505,7 +3505,7 @@ function stLoad(files){
 function stOpen(id,files,ready){
   const go=()=>(window.QREADY?Promise.resolve():window.QLOAD).then(()=>window.STUDY.open(id));
   if(window.STUDY&&ready()) return go();
-  toast("⏳ لحظة، جاي يجهز الأستاذ…");
+  toast("⏳ جارٍ تجهيز الدرس…");
   stLoad(files).then(go).catch(()=>toast("تعذر التحميل، تأكد من الإنترنت"));
 }
 /* رابط ملف موضوع: ?pdf=isl-1 — صفحة الملف ويا زر «احفظ PDF» */
@@ -3598,7 +3598,7 @@ async function qaFind(subj){
       tx.set(wref,{uid:user.id,name:user.name,t:Date.now(),subj}); return null;
     });
     if (id) qaOpen(id); else qaWait();
-  } catch(e){ qaLeave("ما كدرت أبحث ("+(e.code||e.message||"خطأ")+")"); }
+  } catch(e){ qaLeave("تعذّر البحث عن زميل، حاول مجدداً"); }
 }
 function qaWait(){
   qaStop(); qa.state="wait"; qaRender();
@@ -3616,7 +3616,7 @@ function qaOpen(id){
 async function qaSend(){
   const inp=$("qaIn"); if (!inp) return; const t=inp.value.trim(), bad=qaBad(t); if (bad) { toast(bad); return; }
   if (Date.now()-qa.last<800) return; qa.last=Date.now(); inp.value=""; inp.focus();
-  try { await addDoc(collection(db,"qa_rooms",qa.id,"m"),{u:user.id,x:t,t:serverTimestamp()}); } catch(e){ inp.value=t; toast("ما انرسلت، جرّب مرة ثانية"); }
+  try { await addDoc(collection(db,"qa_rooms",qa.id,"m"),{u:user.id,x:t,t:serverTimestamp()}); } catch(e){ inp.value=t; toast("تعذّر الإرسال، حاول مجدداً"); }
 }
 function qaMsgs(){
   const L=$("qaMsgs"), R=qa.room; if (!L) return; const mate=R?(qa.role==="ask"?R.bn:R.an):"";
@@ -3636,7 +3636,7 @@ function qaRender(){
   if (qa.msg) B.appendChild(qaEl("div","hint",qa.msg));
   if (qa.state==="idle") {
     if (!qaG) { B.appendChild(qaEl("div","hint","اختر مرة وحدة، وما تنغيّر بعدين:")); const sg=qaEl("div","seg");
-      [["b","ولد"],["g","بنت"]].forEach(([k,l]) => { const b=qaEl("button","",l); b.onclick=async()=>{ try { await updateDoc(doc(db,"board",user.id),{gd:k}); mine.gd=k; qaRender(); } catch(e){ toast("ما انحفظ، جرّب مرة ثانية"); } }; sg.appendChild(b); }); B.appendChild(sg); return; }
+      [["b","ولد"],["g","بنت"]].forEach(([k,l]) => { const b=qaEl("button","",l); b.onclick=async()=>{ try { await updateDoc(doc(db,"board",user.id),{gd:k}); mine.gd=k; qaRender(); } catch(e){ toast("تعذّر الحفظ، حاول مجدداً"); } }; sg.appendChild(b); }); B.appendChild(sg); return; }
     B.appendChild(qaEl("div","hint","راح تتوصل بـ "+(qaG==="g"?"بنت":"ولد")+" مثلك."));
     /* v417: ماكو اختيار مادة — التحدي لكل المواد */
     const allS=qaEl("div","hint","📚 المحادثة لكل المواد، اسأل زميلك عن أي مادة تريدها."); allS.style.fontWeight="600"; B.appendChild(allS);
@@ -3693,8 +3693,8 @@ const frName = x => { const o=frOther(x), r=M.get(o); return { id:o, name:(r&&r.
 const isFriend = id => fr.list.some(x=>x.m.includes(id));
 const sentTo = id => fr.out.some(x=>x.to===id);
 const incFrom = id => fr.inc.find(x=>x.from===id);
-const ERRS = {"permission-denied":"هالعملية مو مسموحة، حدّث التطبيق وجرّب مرة ثانية","unavailable":"النت ضعيف أو مقطوع، جرّب بعد شوية","deadline-exceeded":"النت بطيء، جرّب مرة ثانية","failed-precondition":"النت ضعيف، جرّب مرة ثانية","not-found":"ما لكيته","already-exists":"موجود من قبل","resource-exhausted":"ضغط على السيرفر، جرّب بعد دقيقة","unauthenticated":"سجّل دخولك من جديد","cancelled":"انلغت العملية، جرّب مرة ثانية","internal":"صار خطأ بالسيرفر، جرّب مرة ثانية"};
-const errTxt = e => { const c=(e&&e.code||"").replace(/^firestore\//,""); if (!navigator.onLine) return "— ما كو نت"; return "— "+(ERRS[c]||"جرّب مرة ثانية"); };
+const ERRS = {"permission-denied":"العملية غير متاحة، حدّث التطبيق وحاول مجدداً","unavailable":"تعذّر الاتصال بالخادم، تحقّق من الإنترنت","deadline-exceeded":"انتهت مهلة الاتصال، حاول مجدداً","failed-precondition":"تعذّر إتمام العملية، حاول مجدداً","not-found":"العنصر غير موجود","already-exists":"موجود مسبقاً","resource-exhausted":"الخادم مشغول حالياً، حاول بعد دقيقة","unauthenticated":"انتهت الجلسة، سجّل الدخول مجدداً","cancelled":"أُلغيت العملية","internal":"حدث خطأ في الخادم، حاول مجدداً"};
+const errTxt = e => { const c=(e&&e.code||"").replace(/^firestore\//,""); if (!navigator.onLine) return "— لا يوجد اتصال بالإنترنت"; return "— "+(ERRS[c]||"حاول مجدداً"); };
 
 let idP=null;
 // الايدي رقم من ١٠ خانات ينعطى تلقائياً أول مرة (create فقط بالقواعد، فما يتكرر)
@@ -3736,7 +3736,7 @@ async function frLoad(full){
     fr.inc = i.docs.map(d=>({id:d.id,...d.data()}));
     fr.out = o.docs.map(d=>({id:d.id,...d.data()}));
     fr.msg = "";
-    try { await frMyId(); } catch(e){ fr.msg = "ما كدرت أجهّز الايدي "+errTxt(e)+" — لازم المدير ينشر ملف firestore.rules الجديد بـ Firebase."; }
+    try { await frMyId(); } catch(e){ fr.msg = "تعذّر إنشاء رقمك التعريفي "+errTxt(e); }
     if (full){ await frFetchBoard(false); frAt=Date.now(); }
     await chLoad();
   } catch(e){ fr.msg = "تعذر تحميل الأصدقاء "+errTxt(e); }
@@ -3749,13 +3749,13 @@ function renderNavBadge(){ const n=fr.inc.length+((typeof ch!=="undefined")?ch.l
 // إرسال طلب لطالب (بالايدي أو من ملفه)
 async function frRequest(uid, name){
   if (!db || !user) return;
-  if (!fr.id) { toast("ايديك لسا ما اتجهز، جرّب بعد لحظة"); return; }
-  if (uid===user.id) { toast("هذا ايديك أنت"); return; }
-  if (isFriend(uid)) { toast("هو صديقك أصلاً"); return; }
+  if (!fr.id) { toast("رقمك التعريفي قيد الإنشاء، حاول بعد قليل"); return; }
+  if (uid===user.id) { toast("هذا رقمك التعريفي"); return; }
+  if (isFriend(uid)) { toast("أنتما صديقان بالفعل"); return; }
   if (fr.list.length>=100) { toast("وصلت الحد الأعلى (١٠٠ صديق)"); return; }
   const inc=incFrom(uid); if (inc) { await frAccept(inc); return; }
-  if (sentTo(uid)) { toast("الطلب مرسل قبل، انتظر القبول"); return; }
-  if (!navigator.onLine) { toast("ما كو نت، جرّب لما يرجع"); return; }
+  if (sentTo(uid)) { toast("أرسلت الطلب مسبقاً، بانتظار القبول"); return; }
+  if (!navigator.onLine) { toast("لا يوجد اتصال بالإنترنت"); return; }
   try {
     await setDoc(doc(db,"friend_req",user.id+"_"+uid),{from:user.id,to:uid,fn:String(user.name||"طالب").slice(0,30),t:Date.now()});
     toast("انرسل الطلب إلى "+(name||"الطالب")); await frLoad(false);
@@ -3767,23 +3767,23 @@ async function frRequest(uid, name){
         getDoc(doc(db,"friendships",m[0]+"_"+m[1])).catch(()=>null),
         getDoc(doc(db,"friend_req",uid+"_"+user.id)).catch(()=>null),
         getDoc(doc(db,"friend_req",user.id+"_"+uid)).catch(()=>null)]);
-      if (fs && fs.exists()) { toast("هو صديقك أصلاً ✓"); await frLoad(true); return; }
+      if (fs && fs.exists()) { toast("أنتما صديقان بالفعل ✓"); await frLoad(true); return; }
       if (inR && inR.exists()) { await frAccept({id:inR.id,...inR.data()}); return; }
-      if (outR && outR.exists()) { toast("الطلب مرسل قبل، انتظر يقبله"); await frLoad(false); return; }
+      if (outR && outR.exists()) { toast("أرسلت الطلب مسبقاً، بانتظار القبول"); await frLoad(false); return; }
     } catch(e2){}
-    toast("ما كدرت أرسل الطلب "+errTxt(e));
+    toast("تعذّر إرسال الطلب "+errTxt(e));
   }
 }
 async function frAddById(raw){
   const id = cleanId(raw);
-  if (!id) { toast("اكتب ايدي صديقك"); return false; }
-  if (!ID_RE.test(id)) { toast("الايدي لازم ١٠ أرقام"); return false; }
-  if (id===fr.id) { toast("هذا ايديك أنت"); return false; }
+  if (!id) { toast("اكتب الرقم التعريفي لصديقك"); return false; }
+  if (!ID_RE.test(id)) { toast("الرقم التعريفي يتكوّن من ١٠ أرقام"); return false; }
+  if (id===fr.id) { toast("هذا رقمك التعريفي"); return false; }
   try {
     const s=await getDoc(doc(db,"friend_ids",id));
-    if (!s.exists()) { toast("ما لكيت هذا الايدي"); return false; }
+    if (!s.exists()) { toast("لا يوجد حساب بهذا الرقم"); return false; }
     await frRequest(s.data().uid, s.data().name); return true;
-  } catch(e){ toast("ما كدرت "+errTxt(e)); return false; }
+  } catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); return false; }
 }
 async function frAccept(r){
   try {
@@ -3794,9 +3794,9 @@ async function frAccept(r){
   } catch(e){
     try { const m=frPair(user.id,r.from), fs=await getDoc(doc(db,"friendships",m[0]+"_"+m[1]));
       if (fs.exists()) { try{ await deleteDoc(doc(db,"friend_req",r.id)); }catch(_){} toast("صرتوا أصدقاء 🎉"); fr.bt=0; await frLoad(true); return; } } catch(e2){}
-    toast("ما كدرت أقبل الطلب "+errTxt(e)); }
+    toast("تعذّر قبول الطلب "+errTxt(e)); }
 }
-async function frDel(col,id){ try { await deleteDoc(doc(db,col,id)); await frLoad(false); } catch(e){ toast("ما كدرت "+errTxt(e)); } }
+async function frDel(col,id){ try { await deleteDoc(doc(db,col,id)); await frLoad(false); } catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); } }
 
 
 // ----- v163: تحدي الأصدقاء (منو يدرس أكثر خلال مدة) -----
@@ -3823,15 +3823,15 @@ async function gCreate(ids, dur){
     ids.forEach(i=>{ const f=fr.list.map(frName).find(x=>x.id===i); n[i]=(f&&f.name)||"صديق"; });
     await addDoc(collection(db,"gchal"),{by:user.id,m:[user.id,...ids],acc:[user.id],no:[],n,dur,s0:Date.now(),base:{[user.id]:tot}});
     toast("⚔️ انرسل التحدي لـ "+ids.length+(ids.length===1?" صديق":" أصدقاء")); confetti(); await chLoad(); chRefresh();
-  } catch(e){ toast("ما كدرت أسوي التحدي "+errTxt(e)); }
+  } catch(e){ toast("تعذّر إنشاء التحدي "+errTxt(e)); }
 }
 async function gJoin(c){
   try { const me=await getDoc(doc(db,"board",user.id)), tot=(me.exists()&&me.data().total)||0;
     await updateDoc(doc(db,"gchal",c.id),{acc:[...c.acc,user.id],["base."+user.id]:tot});
-    toast("دخلت التحدي! يلا 💪"); confetti(); await chLoad(); chRefresh(); } catch(e){ toast("ما كدرت "+errTxt(e)); }
+    toast("دخلت التحدي! يلا 💪"); confetti(); await chLoad(); chRefresh(); } catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); }
 }
-async function gNo(c){ try{ await updateDoc(doc(db,"gchal",c.id),{no:[...(c.no||[]),user.id]}); await chLoad(); chRefresh(); }catch(e){ toast("ما كدرت "+errTxt(e)); } }
-async function gDel(c){ try{ await deleteDoc(doc(db,"gchal",c.id)); await chLoad(); chRefresh(); }catch(e){ toast("ما كدرت "+errTxt(e)); } }
+async function gNo(c){ try{ await updateDoc(doc(db,"gchal",c.id),{no:[...(c.no||[]),user.id]}); await chLoad(); chRefresh(); }catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); } }
+async function gDel(c){ try{ await deleteDoc(doc(db,"gchal",c.id)); await chLoad(); chRefresh(); }catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); } }
 function gPick(pre){
   if (!fr.list.length){ toast("ضيف أصدقاء أولاً"); return; }
   const sel=new Set(pre?[pre]:[]), ov=qaEl("div","ov chPick"), ob=qaEl("div","ob gPick");
@@ -3887,7 +3887,7 @@ async function chSend(id, name, dur){
     if (cur) await deleteDoc(doc(db,"fchal",pid));
     await setDoc(doc(db,"fchal",pid),{m,by:user.id,n:{[user.id]:user.name,[id]:name||"صديق"},st:"pending",dur,t0:Date.now(),s0:0,base:{}});
     toast("⚔️ انرسل التحدي إلى "+(name||"صديقك")); await chLoad(); chRefresh();
-  } catch(e){ toast("ما كدرت أرسل التحدي "+errTxt(e)); }
+  } catch(e){ toast("تعذّر إرسال التحدي "+errTxt(e)); }
 }
 async function chAccept(c){
   try {
@@ -3895,9 +3895,9 @@ async function chAccept(c){
     const base={[user.id]:(a.exists()&&a.data().total)||0,[o]:(b.exists()&&b.data().total)||0};
     await updateDoc(doc(db,"fchal",c.id),{st:"on",s0:Date.now(),base});
     toast("بدأ التحدي! يلا 💪"); confetti(); await chLoad(); chRefresh();
-  } catch(e){ toast("ما كدرت "+errTxt(e)); }
+  } catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); }
 }
-async function chSet(c,st){ try{ await updateDoc(doc(db,"fchal",c.id),{st}); await chLoad(); chRefresh(); }catch(e){ toast("ما كدرت "+errTxt(e)); } }
+async function chSet(c,st){ try{ await updateDoc(doc(db,"fchal",c.id),{st}); await chLoad(); chRefresh(); }catch(e){ toast("تعذّر إتمام العملية "+errTxt(e)); } }
 function chRefresh(){ if (curView==="fr") frRender(); if (curView==="pf"&&pf.id) renderPf(M.get(pf.id)); renderNavBadge(); }
 function chPick(id,name){
   const ov=qaEl("div","ov chPick"); const ob=qaEl("div","ob");
@@ -4087,7 +4087,7 @@ function staffCard(r){
         const b=qaEl("button","frR"); b.type="button"; const a=qaEl("span","fav"); setAv(a,rr&&rr.av,o);
         const nm=qaEl("div","frNm"); const nb=qaEl("b",null,(rr&&rr.name)||(x.n&&x.n[o])||"طالب"); addVB(nb,o); nm.append(nb, qaEl("small",null,x.t?("أصدقاء من "+new Date(x.t).toLocaleDateString("ar-IQ-u-nu-latn")):""));
         b.append(a,nm); b.onclick=()=>openProfile(o); out.appendChild(b); });
-    }catch(e){ out.textContent="ما گدرت أجيب أصدقاءه: "+(e.code||e.message||""); } };
+    }catch(e){ out.textContent="تعذّر تحميل قائمة الأصدقاء"; } };
   bH.onclick=()=>{ out.textContent="";
     const f=qaEl("div","stc-g"); f.appendChild(qaEl("div","hint","كم ساعة تضيف لـ «"+(r.name||"الطالب")+"»؟ تنضاف أول ما يفتح التطبيق."));
     const sel=document.createElement("div"); sel.className="stc-hs"; let hv=1;
@@ -4132,7 +4132,7 @@ function wkBars(days, r){
 }
 function renderPf(r, notFound){
   const B=$("pfBox"); if (!B) return; B.textContent="";
-  if (!r) { const c=mkCard(); c.appendChild(qaEl("div","hint", notFound ? "ما كدرت أفتح هذا الملف." : "جاري التحميل…")); B.appendChild(c); return; }
+  if (!r) { const c=mkCard(); c.appendChild(qaEl("div","hint", notFound ? "تعذّر فتح الملف الشخصي." : "جاري التحميل…")); B.appendChild(c); return; }
   const t=r.total||0, L=levelInfo(t), live=!!(r.live>Date.now());
   const st=(r.day===today||r.day===yesterday) ? (r.streak||0) : 0, best=Math.max(r.best||0, r.streak||0);
   const subs=r.subs||{}, days=r.days||{}, sn=Object.keys(subs).length, hrs=Math.floor(t*25/60);
@@ -4666,7 +4666,7 @@ document.addEventListener("webkitfullscreenchange",exFsSync);
 document.addEventListener("fullscreenchange",()=>{ exFsSync(); if(!document.fullscreenElement){ try{ screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); }catch(e){} } });
 function exView(on){ if(on) exSave(); $("exFs").classList.toggle("hide",!on); if(!on) exFsOff(); const V=$("exVd"); if(V&&!on){ try{ V.pause(); }catch(e){} V.removeAttribute("src"); try{ V.load(); }catch(e){} V.classList.add("hide"); $("exFr").classList.remove("hide"); } $("exView").classList.toggle("hide",!on); $("exBody").classList.toggle("hide",on); exIn=on; if(!on){ $("exFr").src="about:blank"; } }
 function exOpenUrl(u,t){ if(!/^https?:\/\//i.test(u)) return; exView(true); $("exFr").classList.remove("hide"); exHead(t,u); $("exLoad").classList.remove("hide"); const f=$("exFr"); f.onload=()=>$("exLoad").classList.add("hide"); const y=exM==="vd"?ytEmbed(u):""; f.src=y||u; }
-function exOpen(m){ if(!window.QREADY){ toast("⏳ لحظة، جاي يجهز الأسئلة…"); window.QLOAD.then(()=>exOpen(m)); return; } exM=m==="vd"?"vd":"ex"; exS=null; exC=null; exG=null; QH={sub:null,ch:null}; exSync(); exList(); exTmSync(); $("exOv").classList.remove("hide"); document.body.style.overflow="hidden"; try{ history.pushState({ex:1},""); }catch(e){} }
+function exOpen(m){ if(!window.QREADY){ toast("⏳ جارٍ تحميل الأسئلة…"); window.QLOAD.then(()=>exOpen(m)); return; } exM=m==="vd"?"vd":"ex"; exS=null; exC=null; exG=null; QH={sub:null,ch:null}; exSync(); exList(); exTmSync(); $("exOv").classList.remove("hide"); document.body.style.overflow="hidden"; try{ history.pushState({ex:1},""); }catch(e){} }
 function exTmSync(){ const t=$("exTm"); if(!t) return; const on=!!iv && !$("exOv").classList.contains("hide"); t.classList.toggle("hide",!on); if(!on) return; t.classList.toggle("brk",!isF(mode)); t.textContent=(isF(mode)?"📚 ":"☕ ")+fmt(left); }
 setInterval(()=>{ if(!document.hidden && !$("exOv").classList.contains("hide")) exTmSync(); },1000);
 function exClose(){ exFsOff(); exView(false); $("exOv").classList.add("hide"); const st=$("exOv").classList.contains("study"); $("exOv").classList.remove("study"); if(!st) document.body.style.overflow=""; else try{ window.dispatchEvent(new Event("basma-exam-closed")); }catch(e){} }
@@ -5178,7 +5178,7 @@ async function rmCreate(){ const nm=String(RMN.name||"").trim(); if(nm.length<2)
       await setDoc(r,{name:nm.slice(0,30),host:user.id,own:user.id,hn:String(user.name||"").slice(0,30),f:RMN.f,b:RMN.b,t0:null,pub:false,live:Date.now()+4*60000,m:{[user.id]:rmMe()},inv:Object.assign({},...Object.keys(RMN.sel).map(k=>({[k]:true}))),t:Date.now()});
       rmLog(c,{code:c,name:nm.slice(0,30),own:user.id,on:String(user.name||"").slice(0,30),t:Date.now(),mem:{[user.id]:String(user.name||"طالب").slice(0,30)}},true);
       const sel=Object.keys(RMN.sel); RMN.sel={}; rmEnter(c); rmSendInv(c,nm.slice(0,30),sel,true); return;
-    }catch(e){ if(i===4){ toast("ما گدرت أسوي الغرفة "+errTxt(e)); b.disabled=false; b.textContent="سوّي الغرفة وابدي"; return; } } } }
+    }catch(e){ if(i===4){ toast("تعذّر إنشاء الغرفة "+errTxt(e)); b.disabled=false; b.textContent="سوّي الغرفة وابدي"; return; } } } }
 /* v348: سجل الغرف للحساب الرسمي: rlog/{code} = الاسم، الصاحب، وقت الفتح، كل اللي دخلوا، ووقت الحذف وسببه. الرسائل تبقى بـ rooms/{code}/c */
 function rmLog(c,x,full){ if(!db||!user) return; (full?setDoc(doc(db,"rlog",c),x):updateDoc(doc(db,"rlog",c),x)).catch(()=>{}); }
 function rmLogEnd(c,w){ if(!db||!user) return; updateDoc(doc(db,"rlog",c),{end:{t:Date.now(),by:user.id,bn:String(user.name||"").slice(0,30),w}}).catch(()=>{}); }
@@ -5212,7 +5212,7 @@ async function rmJoin(c){ c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"")
     await updateDoc(doc(db,"rooms",c),{["m."+user.id]:x0,live:Date.now()+4*60000}); deleteDoc(doc(db,"rinv",user.id+"_"+c)).catch(()=>{});
     rmLog(c,{["mem."+user.id]:String(user.name||"طالب").slice(0,30)});
     const pre=Object.assign({},d,{m:Object.assign({},d.m||{},{[user.id]:x0})}); rmEnter(c,pre);
-  }catch(e){ toast("ما گدرت أدخل "+errTxt(e)); if(e&&/permission/.test(e.code||"")){ try{ ls("basma_room",null); rmCntRecover(); }catch(_){} deleteDoc(doc(db,"rinv",user.id+"_"+c)).catch(()=>{}); } } }
+  }catch(e){ toast("تعذّر دخول الغرفة "+errTxt(e)); if(e&&/permission/.test(e.code||"")){ try{ ls("basma_room",null); rmCntRecover(); }catch(_){} deleteDoc(doc(db,"rinv",user.id+"_"+c)).catch(()=>{}); } } }
 
 /* ---------- داخل الغرفة ---------- */
 function rmEnter(c,pre){ rmStop(); RM.id=c; RM.view="room"; RM.ph=null; RM.msgs=[]; RM.cnt=null; RM.draft=""; RM.mk="";
@@ -5337,15 +5337,15 @@ function rmMemMenu(m){ const o=$("rmOv"); if(!o) return; let sh=$("r2Sheet"); if
 function rmKick(m,ban){ if(!RM.d||(RM.d.host!==user.id&&!isVer(user.id))) return;
   appConfirm(ban?"تحظر "+m.n+" نهائياً؟ ما يگدر يرجع للغرفة حتى لو عنده الكود.":"تطرد "+m.n+" من الغرفة؟",ban?"احظره":"اطرده",()=>{
     const u={["m."+m.id]:deleteField()}; if(ban){ u["ban."+m.id]=String(m.n||"").slice(0,30); u["inv."+m.id]=deleteField(); }
-    updateDoc(doc(db,"rooms",RM.id),u).then(()=>toast(ban?"⛔ انحظر "+m.n:"🚪 انطرد "+m.n)).catch(e=>toast("ما صار "+errTxt(e))); }); }
-function rmUnban(id,n){ updateDoc(doc(db,"rooms",RM.id),{["ban."+id]:deleteField()}).then(()=>toast("✓ انلغى حظر "+n)).catch(e=>toast("ما صار "+errTxt(e))); }
+    updateDoc(doc(db,"rooms",RM.id),u).then(()=>toast(ban?"⛔ انحظر "+m.n:"🚪 انطرد "+m.n)).catch(e=>toast("تعذّر إتمام العملية "+errTxt(e))); }); }
+function rmUnban(id,n){ updateDoc(doc(db,"rooms",RM.id),{["ban."+id]:deleteField()}).then(()=>toast("✓ انلغى حظر "+n)).catch(e=>toast("تعذّر إتمام العملية "+errTxt(e))); }
 async function rmDelete(){ if(!RM.d||RM.d.host!==user.id) return; const c=RM.id;
   appConfirm("تحذف الغرفة نهائياً؟ كل الأعضاء يطلعون منها، ودراستكم لحد هسة تنحسب.","احذفها",async()=>{
     try{ rmCommit(false); }catch(e){} try{ await deleteDoc(doc(db,"rooms",c)); rmLogEnd(c,"host"); toast("🗑 انحذفت الغرفة"); }catch(e){ toast("ما انحذفت "+errTxt(e)); return; }
     rmLeave(true); }); }
 /* المسؤول يسلّم المسؤولية لعضو */
 function rmGiveHost(m){ if(!RM.d||RM.d.host!==user.id||m.id===user.id) return;
-  appConfirm("تخلي "+m.n+" مسؤول الغرفة؟ (يگدر يبدي ويوقف المؤقت)","سلّمه",()=>updateDoc(doc(db,"rooms",RM.id),{host:m.id,hn:String(m.n||"").slice(0,30)}).then(()=>toast("👑 صار "+m.n+" مسؤول الغرفة")).catch(e=>toast("ما صار "+errTxt(e)))); }
+  appConfirm("تخلي "+m.n+" مسؤول الغرفة؟ (يگدر يبدي ويوقف المؤقت)","سلّمه",()=>updateDoc(doc(db,"rooms",RM.id),{host:m.id,hn:String(m.n||"").slice(0,30)}).then(()=>toast("👑 صار "+m.n+" مسؤول الغرفة")).catch(e=>toast("تعذّر إتمام العملية "+errTxt(e)))); }
 /* حساب الدراسة: الدقايق الحقيقية اللي درستها بالغرفة (بدون الوقت اللي طلعت بيه من التطبيق) تنضاف لمخزونك */
 /* v236: دراسة الغرفة تنحسب كاملة حتى لو طلع من التطبيق (وأصدقاؤه يشوفون «طلع من التطبيق»)،
    ويضل بـ«يدرسون الآن» بالرئيسية لحد نهاية الجولة. العدّ ينحفظ بالجوال حتى ما يضيع إذا انسد التطبيق. */
@@ -5648,8 +5648,8 @@ function rmRoomPane(full){ const P=$("r2P"), d=RM.d, host=d.host===user.id, ph=r
   const C=$("rmCtl");
   C.innerHTML=host?('<div class="r2Ctl">'+(ph.st==="idle"?'<button type="button" class="go" id="rmSt">'+RIC.play+'ابدأ للكل</button>':'<button type="button" class="st" id="rmSp">'+RIC.stop+'وقّف</button>')+'<button type="button" class="inv" id="rmIv">'+RIC.users+'ادعُ</button></div>')
     :('<div class="r2Wait">'+(ph.st==="idle"?"⏳ بانتظار "+rmE(d.hn||"المسؤول")+" يبدي المؤقت":"👑 المسؤول: "+rmE(d.hn||""))+'</div>');
-  if($("rmSt")) $("rmSt").onclick=()=>(rmThPush(),updateDoc(doc(db,"rooms",RM.id),{t0:Date.now()+1500})).catch(e=>toast("ما صار "+errTxt(e)));
-  if($("rmSp")) $("rmSp").onclick=()=>appConfirm("توقف المؤقت للكل؟","وقّف",()=>(rmThPush(),updateDoc(doc(db,"rooms",RM.id),{t0:null})).catch(e=>toast("ما صار "+errTxt(e))));
+  if($("rmSt")) $("rmSt").onclick=()=>(rmThPush(),updateDoc(doc(db,"rooms",RM.id),{t0:Date.now()+1500})).catch(e=>toast("تعذّر إتمام العملية "+errTxt(e)));
+  if($("rmSp")) $("rmSp").onclick=()=>appConfirm("توقف المؤقت للكل؟","وقّف",()=>(rmThPush(),updateDoc(doc(db,"rooms",RM.id),{t0:null})).catch(e=>toast("تعذّر إتمام العملية "+errTxt(e))));
   if($("rmIv")) $("rmIv").onclick=rmGoInv;
   const dl=$("rmDel"); if(dl){ dl.style.display=host?"":"none"; dl.onclick=rmDelete; }
   const bz=$("r2Ban"), bl=Object.entries(d.ban||{}); if(bz){ bz.innerHTML=host&&bl.length?'<div class="r2H"><h4>المحظورين</h4><small>'+rmAr(bl.length)+'</small></div><div class="r2BanL">'+bl.map(([id,n])=>'<div><b>⛔ '+rmE(n||"طالب")+'</b><button type="button" data-ub="'+rmE(id)+'">إلغاء الحظر</button></div>').join("")+'</div>':''; bz.querySelectorAll("[data-ub]").forEach(b=>b.onclick=()=>rmUnban(b.dataset.ub,(d.ban||{})[b.dataset.ub]||"")); }
@@ -5838,8 +5838,8 @@ function rmYtPane(full){ const P=$("r2P"), d=RM.d||{}, Y=RM.yt, host=d.host===us
   P.querySelectorAll("[data-ys]").forEach(b=>b.onclick=()=>{ Y.s=Y.s===b.dataset.ys?"":b.dataset.ys; Y.q=q.value.trim(); ytGo(); });
   P.querySelectorAll("[data-yi]").forEach(b=>b.onclick=()=>{ const v=Y.items[+b.dataset.yi]; ytPlay({id:v.id,t:ytDec(v.t)}); });
   if($("ytClose")) $("ytClose").onclick=()=>{ Y.play=null; rmYtPane(true); };
-  if($("ytPinB")) $("ytPinB").onclick=()=>updateDoc(doc(db,"rooms",RM.id),{yt:{id:Y.play.id,t:String(Y.play.t).slice(0,140)}}).then(()=>toast("📌 انثبت الفيديو للغرفة")).catch(e=>toast("ما صار "+errTxt(e)));
-  if($("ytUnpin")) $("ytUnpin").onclick=()=>updateDoc(doc(db,"rooms",RM.id),{yt:null}).then(()=>{ toast("انشال التثبيت"); rmYtPane(true); }).catch(e=>toast("ما صار "+errTxt(e)));
+  if($("ytPinB")) $("ytPinB").onclick=()=>updateDoc(doc(db,"rooms",RM.id),{yt:{id:Y.play.id,t:String(Y.play.t).slice(0,140)}}).then(()=>toast("📌 انثبت الفيديو للغرفة")).catch(e=>toast("تعذّر إتمام العملية "+errTxt(e)));
+  if($("ytUnpin")) $("ytUnpin").onclick=()=>updateDoc(doc(db,"rooms",RM.id),{yt:null}).then(()=>{ toast("انشال التثبيت"); rmYtPane(true); }).catch(e=>toast("تعذّر إتمام العملية "+errTxt(e)));
   ytPinBind(); }
 function ytPinHTML(pin){ return '<button type="button" class="ytPin" id="ytPinPlay"><img alt="" src="'+ytThumb(pin.id)+'"><span><small>📌 فيديو الغرفة · المسؤول ثبّته</small><b>'+rmE(pin.t)+'</b></span></button>'; }
 function ytPinBind(){ const b=$("ytPinPlay"); if(b) b.onclick=()=>ytPlay({id:RM.d.yt.id,t:RM.d.yt.t}); }
@@ -5849,7 +5849,7 @@ function rmSend(x){ if(!RM.id) return false; if(!chatTermsOk()){ chatTermsAsk();
   const em=/^\p{Extended_Pictographic}+$/u.test(x), d={u:user.id,n:String(user.name||"").slice(0,30),x:String(x).slice(0,200),t:serverTimestamp()};
   if(RM.reply&&!em){ d.r={id:String(RM.reply.id).slice(0,40),u:String(RM.reply.u).slice(0,64),n:String(RM.reply.n||"").slice(0,30),x:String(RM.reply.x||"").slice(0,80)}; RM.reply=null; rmCompDraw(); }
   const room=RM.id;
-  addDoc(collection(db,"rooms",room,"c"),d).catch(e=>{ toast("ما انرسلت "+errTxt(e)); const tx=$("rmTx"); if(tx&&!tx.value&&!em){ tx.value=x; RM.draft=x; } });
+  addDoc(collection(db,"rooms",room,"c"),d).catch(e=>{ toast("تعذّر إرسال الرسالة "+errTxt(e)); const tx=$("rmTx"); if(tx&&!tx.value&&!em){ tx.value=x; RM.draft=x; } });
   return true; }
 /* ---------- الأصدقاء والدعوات ---------- */
 async function rmCopy(c){ let ok=false; try{ await navigator.clipboard.writeText(c); ok=true; }catch(e){}
@@ -5933,7 +5933,7 @@ async function qdCreate(ids,sub,c){
   ids.forEach(i=>{ const r=M.get(i), f=fr.list.map(frName).find(z=>z.id===i); n[i]=String((r&&r.name)||(f&&f.name)||"صديق").slice(0,30); });
   const d={m:[user.id].concat(ids),by:user.id,n,sub,ch:String(c.name).slice(0,80),qi,st:"pending",dur:QD_DUR,tc:serverTimestamp(),r:{},acc:[user.id],no:[]};
   try{ const ref=await addDoc(collection(db,"qduel"),d); QD.lobby=ref.id; QD.lobbyT=0; qdWatch(); qdShow(); qdDraw(); toast(ids.length>1?"⚔️ انرسل التحدي لـ"+ids.length+" أصدقاء":"⚔️ انرسل التحدي"); return true; }
-  catch(e){ toast("ما كدرت أرسل التحدي "+errTxt(e)+(/permission/.test((e&&e.code)||"")?" — لازم تتحدث قواعد Firebase":"")); return false; }
+  catch(e){ toast("تعذّر إرسال التحدي "+errTxt(e)); return false; }
 }
 
 /* ---- المراقبة: الدعوات، بدء التحدي للكل سوا، والنتائج ---- */
@@ -5976,10 +5976,10 @@ async function qdAccept(x){
   await qdReady();
   if(!qdQs(qdFind(x)||{topics:[]}).length){ toast("هالفصل مو موجود بنسختك، حدّث التطبيق"); return; }
   try{ await updateDoc(doc(db,"qduel",x.id),{acc:arrayUnion(user.id)}); QD.lobby=x.id; QD.lobbyT=0; qdShow(); qdDraw(); toast("انضميت! 🔥"); }
-  catch(e){ toast("ما كدرت أنضم "+errTxt(e)); }
+  catch(e){ toast("تعذّر الانضمام "+errTxt(e)); }
 }
 function qdDecline(x){ qdSkipSet(x.id); updateDoc(doc(db,"qduel",x.id),{no:arrayUnion(user.id)}).catch(()=>{}); }
-async function qdGo(x){ try{ await updateDoc(doc(db,"qduel",x.id),{st:"on",t0:serverTimestamp()}); }catch(e){ QD.go[x.id]=0; toast("ما كدرت أبدي "+errTxt(e)); } }
+async function qdGo(x){ try{ await updateDoc(doc(db,"qduel",x.id),{st:"on",t0:serverTimestamp()}); }catch(e){ QD.go[x.id]=0; toast("تعذّر بدء التحدي "+errTxt(e)); } }
 
 /* ---- الشاشة ---- */
 function qdShow(){ let o=$("qdOv"); if(!o){ o=document.createElement("div"); o.id="qdOv"; document.body.appendChild(o); }
@@ -6007,7 +6007,7 @@ async function qdFinish(){ const P=QD.play; if(!P||P.sent) return; P.sent=true; 
   const t=Math.max(0,Math.min(Date.now(),P.end)-P.st);
   qdDraw();
   try{ await updateDoc(doc(db,"qduel",P.id),{["r."+user.id]:{s:P.s,t:Math.round(t)}}); }
-  catch(e){ P.err="ما انحفظت نتيجتك "+errTxt(e); qdDraw(); }
+  catch(e){ P.err="تعذّر حفظ نتيجتك "+errTxt(e); qdDraw(); }
   QD.tm=setInterval(()=>{ if(QD.play) qdDraw(); else clearInterval(QD.tm); },1000); }
 function qdFaces(x,us){ const fc=qaEl("div","qdFaces"); us.forEach(u=>{ const a=qaEl("span","fav"); setAv(a,qdAvOf(u),u); fc.appendChild(a); }); return fc; }
 function qdDraw(){ const o=$("qdOv"); if(!o||o.classList.contains("hide")) return; const me=user&&user.id;
@@ -6164,7 +6164,7 @@ function qpCard(x){ const me=user.id, A=qdAcc(x), r=x.r||{}; const row=qaEl("div
 function qpNew(o){
   const T={sub:"تحدي جديد",ch:QP.sub||"الفصل",fr:"ادعُ أصدقائك"}; o.appendChild(qpTop(T[QP.step]||"تحدي جديد"));
   const B=qaEl("div","qpBody"); o.appendChild(B);
-  if(!window.QREADY){ B.appendChild(qaEl("p","qpEmp","لحظة، جاي يجهز الأسئلة…")); return; }
+  if(!window.QREADY){ B.appendChild(qaEl("p","qpEmp","جارٍ تحميل الأسئلة…")); return; }
   const dots=qaEl("div","qpSteps"); ["sub","ch","fr"].forEach((k,i)=>{ const d=qaEl("i",["sub","ch","fr"].indexOf(QP.step)>=i?"on":""); dots.appendChild(d); }); B.appendChild(dots);
   if(QP.step==="sub"){
     qpIntro(B,"اختار المادة","المواد اللي بيها أسئلة اختيارات.");

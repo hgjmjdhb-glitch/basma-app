@@ -419,7 +419,7 @@ $("ePdf").onclick=async()=>{const K2=kit(); if(!K2){$("eMsg").textContent="حد�
  try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready;
   const blob=K2.pdf(pages(L)), st=await K2.save(blob,"دفتر-الأخطاء.pdf",null,"دفتر الأخطاء");
   $("eMsg").textContent=st==="abort"?"":"✓ نزل الملف ("+ar(L.length)+" غلطة)";
- }catch(e){$("eMsg").textContent="ما گدرت أسوي الملف: "+(e.message||e);}
+ }catch(e){$("eMsg").textContent="تعذّر إنشاء الملف، حاول مجدداً";}
  b.disabled=false; b.querySelector("span").textContent="تنزيل PDF";};
 
 window.elOpen=()=>{load();$("eFm").classList.add("hide");$("eMsg").textContent="";render();if(window.bkOpen)window.bkOpen("elBox","دفتر الأخطاء");};
