@@ -304,7 +304,7 @@ function photo(k,pc,fresh,mini){return "";var P=PH[k];if(!P||!P.src)return "";va
 var SEG=null;
 function hmA(m){return ar(hm(m));}
 function hrs(n){return n===1?"ساعة وحدة":n===2?"ساعتين":n<=10?ar(n)+" ساعات":ar(n)+" ساعة";}
-function ar(n){return String(n).replace(/\d/g,function(d){returnd})}
+function ar(n){return String(n).replace(/\d/g,function(d){return d})}
 function render(){var T=document.getElementById("cityT"),P=document.getElementById("cityP");if(!T)return;
  ORDER.forEach(function(x){if(wFold(x))save();});
  var k=st.cur,c=C[k],b=built(k),w=wallet(),pc=pct(k),world=!!WORLD[k];if(SEG===null)SEG=world?"w":"i";

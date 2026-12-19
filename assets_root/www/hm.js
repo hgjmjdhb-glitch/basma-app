@@ -46,25 +46,25 @@ function sync(){
     const C=window.calmData&&window.calmData(), live=!!(C&&(C.run||!C.full));
     v.classList.toggle("live",live); v.classList.toggle("brk",!!(live&&!C.isF));
     $("hmGo").classList.toggle("hide",live); $("hmCtl").classList.toggle("hide",!live);
-    $("hmTday").classList.toggle("hide",!live); if(live) $("hmTdayN").textContent=($("cnt")&&$("cnt").textContent)||"0";
+    $("hmTday").classList.toggle("hide",!live); if(live) window.__sT($("hmTdayN"),($("cnt")&&$("cnt").textContent)||"0");
     if(live){
       // جلسة شغّالة: البصمة تمتلي ويا الجلسة، والرقم هو وقت المؤقت، وتگدر توكفه من هنا
       const el=C.secs-C.left; fpDraw(C.mode==="open"?Math.min(1,el/3000):el/C.secs);
-      $("hmCnt").textContent=($("time")&&$("time").textContent)||"";
-      $("hmGoal").textContent=(C.run?(C.isF?"⏳ ":"☕ "):"⏸ متوقف · ")+C.lb+(C.isF?" · "+C.subj:"");
-      if($("hmPI").dataset.r!==String(C.run)){ $("hmPI").dataset.r=String(C.run); $("hmPI").innerHTML=C.run?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M7 4v16l13-8z"/>'; $("hmPT").textContent=C.run?"إيقاف مؤقت":"كمّل"; }
+      window.__sT($("hmCnt"),($("time")&&$("time").textContent)||"");
+      window.__sT($("hmGoal"),(C.run?(C.isF?"⏳ ":"☕ "):"⏸ متوقف · ")+C.lb+(C.isF?" · "+C.subj:""));
+      if($("hmPI").dataset.r!==String(C.run)){ $("hmPI").dataset.r=String(C.run); $("hmPI").innerHTML=C.run?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M7 4v16l13-8z"/>'; window.__sT($("hmPT"),C.run?"إيقاف مؤقت":"كمّل"); }
     } else {
       const gb=$("gbar"), w=gb?parseFloat(gb.style.width)||0:0; fpDraw(w/100);
-      $("hmCnt").textContent=($("cnt")&&$("cnt").textContent)||"0";
+      window.__sT($("hmCnt"),($("cnt")&&$("cnt").textContent)||"0");
       const gt=($("gtxt")&&$("gtxt").textContent)||""; const m=gt.match(/من\s+(.+)$/);
-      $("hmGoal").textContent=/حققت/.test(gt)?"حققت هدفك اليوم":(m?"درست اليوم من هدف "+m[1]:"درست اليوم");
+      window.__sT($("hmGoal"),/حققت/.test(gt)?"حققت هدفك اليوم":(m?"درست اليوم من هدف "+m[1]:"درست اليوم"));
     }
-    $("hmStk").textContent=($("stk")&&$("stk").textContent)||"0";
-    const nm=(($("wn")&&$("wn").textContent)||"").trim(); $("hmName").textContent=nm||"يا بطل"; if(window.bsmMeVer&&window.bsmMeVer()) $("hmName").insertAdjacentHTML("beforeend",window.bsmVB);
-    const h=new Date().getHours(); $("hmHi").textContent=h<12?"صباح الخير":h<17?"هلا بيك":"مساء الخير";
-    const run=document.body.classList.contains("run"); $("hmGoT").textContent=run?("كمّل · "+(($("time")&&$("time").textContent)||"")):"ابدأ جلسة";
-    const o=$("subj")&&$("subj").selectedOptions[0]; $("hmSubj").textContent=o?("كمّل "+o.text):"كمّل دراستك";
-    const D=window.clsData&&window.clsData(); if(D){ $("hmLiveN").textContent=D.N; const sig=D.L.slice(0,3).map(x=>x.id).join(","); const lv=$("hmLav"); if(lv.dataset.s!==sig){ lv.dataset.s=sig; lv.textContent=""; D.L.slice(0,3).forEach(x=>{ const s=document.createElement("span"); s.className="fav"; window.clsAv&&window.clsAv(s,x.av); lv.appendChild(s); }); } }
+    window.__sT($("hmStk"),($("stk")&&$("stk").textContent)||"0");
+    const nm=(($("wn")&&$("wn").textContent)||"").trim(); { const vb=(window.bsmMeVer&&window.bsmMeVer())?(window.bsmVB||""):"", sg=(nm||"يا بطل")+"|"+vb, E=$("hmName"); if(E.dataset.s!==sg){ E.dataset.s=sg; E.textContent=nm||"يا بطل"; if(vb) E.insertAdjacentHTML("beforeend",vb); } }
+    const h=new Date().getHours(); window.__sT($("hmHi"),h<12?"صباح الخير":h<17?"هلا بيك":"مساء الخير");
+    const run=document.body.classList.contains("run"); window.__sT($("hmGoT"),run?("كمّل · "+(($("time")&&$("time").textContent)||"")):"ابدأ جلسة");
+    const o=$("subj")&&$("subj").selectedOptions[0]; window.__sT($("hmSubj"),o?("كمّل "+o.text):"كمّل دراستك");
+    const D=window.clsData&&window.clsData(); if(D){ window.__sT($("hmLiveN"),D.N); const sig=D.L.slice(0,3).map(x=>x.id).join(","); const lv=$("hmLav"); if(lv.dataset.s!==sig){ lv.dataset.s=sig; lv.textContent=""; D.L.slice(0,3).forEach(x=>{ const s=document.createElement("span"); s.className="fav"; window.clsAv&&window.clsAv(s,x.av); lv.appendChild(s); }); } }
   }catch(e){}
 }
 /* إعلان الحساب الرسمي فوك بالرئيسية */
@@ -131,7 +131,7 @@ function bind(){
     qa:()=>px("qaOpen"), el:()=>window.elOpen&&window.elOpen(), ach:()=>go("ach"), stats:()=>go("stats"),
     wr:()=>go("wr"), plan:()=>bk("planCard","خطة اليوم"), nb:()=>window.nbOpen&&window.nbOpen(), city:()=>bk("cityT","معالم العراق والعالم"),
     rm:()=>window.rmOpen&&window.rmOpen(), qd:()=>window.qdOpen&&window.qdOpen(), rz:()=>window.rzOpen&&window.rzOpen(), fr:()=>go("fr"), live:()=>{ if(window.clsOpen) window.clsOpen(); else bk("liveCard","يدرسون الآن"); }, pal:()=>{ try{ window.palOpen&&window.palOpen(); }catch(e){} },
-    game:()=>{ const g=$("gameOpen"); if(g&&g.disabled){ try{ window.toast&&window.toast("الألعاب تنفتح بوقت الاستراحة 🎮 خلّص جلستك وارتاح"); }catch(e){} return; } px("gameOpen"); }, set:()=>go("set"), lead:()=>go("lead"), prof:()=>go("prof")
+    game:()=>{ const g=$("gameOpen"); if(g&&g.disabled){ try{ window.toast&&window.toast("الألعاب تنفتح بوقت الاستراحة 🎮 خلّص جلستك وارتاح"); }catch(e){} return; } px("gameOpen"); }, set:()=>{ if($("setQ")) px("setQ"); else if($("setGear")) px("setGear"); else go("prof"); }, lead:()=>go("lead"), prof:()=>go("prof")
   };
   document.querySelectorAll("#vHome [data-hm]").forEach(b=>{ b.onclick=()=>{ const f=A[b.dataset.hm]; if(f) f(); }; });
 }
@@ -140,7 +140,7 @@ function init(){
   if(!$("vHome")) return;
   document.body.classList.add("hasHome");
   bind(); sync();
-  setInterval(sync,500); setInterval(annSync,2000);
+  setInterval(()=>{ if(!document.hidden) sync(); },500); setInterval(()=>{ if(!document.hidden) annSync(); },2000);
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 })();

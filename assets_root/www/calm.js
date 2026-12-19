@@ -80,26 +80,26 @@ const toW=t=>String(t).replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x66
 function isFocusMode(){ const tb=[...document.querySelectorAll("#vTimer .tabs button")]; const k=tb.findIndex(b=>b.classList.contains("on")); return k===0||k===1; }
 function ctSync(){
   if(!$("ctm")) return; const v=$("vTimer"); if(v&&v.classList.contains("hide")) return;
-  const t=($("time")&&$("time").textContent)||""; if(t!==ctTxt){ ctTxt=t; $("ctTime").textContent=t; }
+  const t=($("time")&&$("time").textContent)||""; if(t!==ctTxt){ ctTxt=t; window.__sT($("ctTime"),t); }
   const lblT=toW(($("lbl")&&$("lbl").textContent)||"");
   const run=document.body.classList.contains("run"); const g=$("ctGo");
   if(g.dataset.r!==String(run)){ g.dataset.r=String(run); g.innerHTML=run?IC.pause:IC.play; g.setAttribute("aria-label",run?"إيقاف مؤقت":"ابدأ"); }
   const tb=[...document.querySelectorAll("#vTimer .tabs button")], k=tb.findIndex(b=>b.classList.contains("on"));
   const D0=window.calmData&&window.calmData(), op=D0&&D0.mode==="open";
-  if(op){ $("ctModeSel").value="open"; $("ctMode").textContent="وقت مفتوح"; } else if(k>=0){ $("ctModeSel").value=String(k); $("ctMode").textContent=toW($("ctModeSel").options[k].text); }
+  if(op){ $("ctModeSel").value="open"; window.__sT($("ctMode"),"وقت مفتوح"); } else if(k>=0){ $("ctModeSel").value=String(k); window.__sT($("ctMode"),toW($("ctModeSel").options[k].text)); }
   const rb=$("ctRs"), stopMode=op&&D0&&!D0.full; if(rb.dataset.s!==String(stopMode)){ rb.dataset.s=String(stopMode); rb.innerHTML=stopMode?IC.stop:IC.rs; rb.setAttribute("aria-label",stopMode?"إنهاء الوقت المفتوح":"إعادة"); const lb=rb.nextElementSibling; if(lb) lb.textContent=stopMode?"إنهاء":"إعادة"; }
   const bkL=$("bkL"), task=k===1&&bkL&&bkL.textContent.trim();
-  const o=$("subj")&&$("subj").selectedOptions[0]; $("ctSub").textContent=task?bkL.textContent.trim():(o?o.text:"المادة");
+  const o=$("subj")&&$("subj").selectedOptions[0]; window.__sT($("ctSub"),task?bkL.textContent.trim():(o?o.text:"المادة"));
   const D=window.calmData&&window.calmData(); if(D){ const r=D.done%4; [...$("ctDots").children].forEach((x,i)=>x.className=i<r?"on":(i===r&&run?"cur":"")); }
-  const ln=($("bLiveN")&&$("bLiveN").textContent)||""; $("ctLiveT").textContent=ln||"شوف منو يدرس هسه";
-  $("ctToday").textContent=($("gtxt")&&$("gtxt").textContent)||"";
+  const ln=($("bLiveN")&&$("bLiveN").textContent)||""; window.__sT($("ctLiveT"),ln||"شوف منو يدرس هسه");
+  window.__sT($("ctToday"),($("gtxt")&&$("gtxt").textContent)||"");
   /* v436: «درست اليوم» سطر صغير تحت الوقت، و«الجلسة كذا من ٤» تحت الشحطات */
   let td=$("ctTday"); if(!td){ td=document.createElement("div"); td.id="ctTday"; td.className="ct-tday"; td.innerHTML='درست اليوم <b></b>'; $("ctLbl").after(td); }
   td.querySelector("b").textContent=($("cnt")&&$("cnt").textContent)||"0";
   let dl=$("ctDl"); if(!dl){ dl=document.createElement("div"); dl.id="ctDl"; dl.className="ct-dl"; $("ctDots").after(dl); }
   dl.style.display="none";
   /* v437: سطر واحد تحت الوقت: نوع الجلسة · رقمها، وكل الأرقام نوع واحد */
-  { let L=lblT; if(D&&!op&&isFocusMode()){ const r=D.done%4; L=(L?L+" · ":"")+(run?"الجلسة "+(r+1)+" من 4":(r?"خلصت "+r+" من 4":"4 جلسات ثم استراحة طويلة")); } if($("ctLbl").textContent!==L) $("ctLbl").textContent=L; }
+  { let L=lblT; if(D&&!op&&isFocusMode()){ const r=D.done%4; L=(L?L+" · ":"")+(run?"الجلسة "+(r+1)+" من 4":(r?"خلصت "+r+" من 4":"4 جلسات ثم استراحة طويلة")); } if($("ctLbl").textContent!==L) window.__sT($("ctLbl"),L); }
   document.body.classList.toggle("ctTask",k===1);
 }
 window.ctSync=ctSync;
@@ -160,14 +160,14 @@ function pfSync(){
     /* v378: اللقب بسطر لحاله تحت الاسم بالنص */
     { const B=$("cpId"), t=(($("pid")&&$("pid").textContent)||"").replace(/[^0-9]/g,""); if(B){ B.classList.toggle("hide",!t); const s=B.querySelector("span"); if(s&&s.textContent!=="ID: "+t) s.textContent="ID: "+t; } }
     let ch=""; try{ ch=(window.lqMineChip&&window.lqMineChip())||""; }catch(x){} let L=$("cpLq"); if(!L){ L=document.createElement("div"); L.id="cpLq"; L.className="cpLq"; N.after(L); } if(L.dataset.h!==ch){ L.dataset.h=ch; L.innerHTML=ch; } L.style.display=ch?"":"none"; }
-  $("cpT").textContent=($("ptitle")&&$("ptitle").textContent)||""; try{ const ls=document.querySelector('[data-cp="lq"] small'); const tx=window.lqMineName?window.lqMineName():""; if(ls&&ls.textContent!==tx) ls.textContent=tx; }catch(e){}
-  const xb=$("xpbar"); $("cpX").style.width=(xb&&xb.style.width)||"0%"; $("cpXt").textContent=($("xptxt")&&$("xptxt").textContent)||"";
+  window.__sT($("cpT"),($("ptitle")&&$("ptitle").textContent)||""); try{ const ls=document.querySelector('[data-cp="lq"] small'); const tx=window.lqMineName?window.lqMineName():""; if(ls&&ls.textContent!==tx) ls.textContent=tx; }catch(e){}
+  const xb=$("xpbar"), xw=(xb&&xb.style.width)||"0%"; if($("cpX").style.width!==xw) $("cpX").style.width=xw; window.__sT($("cpXt"),($("xptxt")&&$("xptxt").textContent)||"");
   const D=window.calmData&&window.calmData(); if(!D) return;
-  $("cpH").textContent=Math.floor(D.total*25/60); $("cpS").textContent=D.streak; $("cpP").textContent=D.pts;
-  const B=$("cpBars"); B.textContent=""; let max=1,sum=0; const arr=[];
+  window.__sT($("cpH"),Math.floor(D.total*25/60)); window.__sT($("cpS"),D.streak); window.__sT($("cpP"),D.pts);
+  const B=$("cpBars"); { const sg=JSON.stringify([D.days||null,D.total,D.done,new Date().getDate()]); if(B.dataset.s===sg) return; B.dataset.s=sg; } B.textContent=""; let max=1,sum=0; const arr=[];
   for(let k=6;k>=0;k--){ const d=new Date(Date.now()-k*864e5), key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); const val=k===0?D.done:((D.days||{})[key]||0); arr.push({d,val,t:k===0}); max=Math.max(max,val); sum+=val; }
   arr.forEach(x=>{ const c=document.createElement("span"); c.className="cp-b"+(x.t?" t":""); c.innerHTML='<span class="cp-bw"><i style="height:'+Math.max(6,x.val/max*100)+'%"></i></span><small>'+x.d.toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"narrow"})+'</small>'; B.appendChild(c); });
-  $("cpWs").textContent=(D.fmt?D.fmt(sum*25):"")+" هالأسبوع";
+  window.__sT($("cpWs"),(D.fmt?D.fmt(sum*25):"")+" هالأسبوع");
 }
 setInterval(()=>{ try{ ctSync(); pfSync();
   const t=$("vTimer"), w=$("vWr"); if((t&&!t.classList.contains("hide"))||(w&&!w.classList.contains("hide"))){ const h=document.querySelector('.nav button[data-v="home"]'); if(h&&!h.classList.contains("on")) document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b===h)); }

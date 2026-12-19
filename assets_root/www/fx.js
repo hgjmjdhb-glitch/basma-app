@@ -24,7 +24,7 @@ function build(){P=[];ev={};var n=Math.round(W*H/9000);
  if(sk==="hero"){ev.bolt=performance.now()+r(2500,5000);ev.fly=performance.now()+r(2000,4000);ev.fx=-80;ev.on=0;}
 }
 function bolt(){var px=r(40,W-40),py=0,pts=[[px,py]];while(py<H*.45){py+=r(18,40);px+=r(-24,24);pts.push([px,py]);}return pts;}
-function fr(now){raf=requestAnimationFrame(fr);if(document.hidden)return;var t=now/1000;x.clearRect(0,0,W,H);
+var LIVE=false;function fr(now){if(!LIVE){raf=0;return;}raf=requestAnimationFrame(fr);if(document.hidden)return;var t=now/1000;x.clearRect(0,0,W,H);
  if(sk==="space"){for(var i=0;i<P.length;i++){var s=P[i],a=.35+.65*Math.abs(Math.sin(t*s.v+s.p));x.globalAlpha=a;x.fillStyle="#fff";x.beginPath();x.arc(s.x,s.y,s.s,0,6.3);x.fill();}
    x.globalAlpha=1;if(now>ev.next&&!ev.sh){ev.sh={x:r(W*.3,W),y:r(0,H*.4),l:0};}
    if(ev.sh){var h=ev.sh;h.l+=14;var tx=h.x-h.l,ty=h.y+h.l*.45,g=x.createLinearGradient(tx,ty,tx+120,ty-54);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(1,"rgba(255,255,255,0)");x.strokeStyle=g;x.lineWidth=2;x.beginPath();x.moveTo(tx,ty);x.lineTo(tx+120,ty-54);x.stroke();if(h.l>W*.7){ev.sh=null;ev.next=now+r(2500,6000);}}}
@@ -46,7 +46,7 @@ function fr(now){raf=requestAnimationFrame(fr);if(document.hidden)return;var t=n
      x.restore();if(ev.fx>W+60){ev.fx=-80;ev.fly=now+r(6000,12000);}}
  }
 }
-function set(){var s=R.getAttribute("data-skin")||"";if(s===sk)return;sk=s;var on=!!ART[s]||s==="space"||s==="garden"||s==="snow"||s==="ocean"||s==="hero";art.innerHTML=ART[s]||"";cv.style.display=on?"block":"none";build();if(RM){cancelAnimationFrame(raf);fr(performance.now());cancelAnimationFrame(raf);} }
-rs();set();if(!RM)raf=requestAnimationFrame(fr);
+function set(){var s=R.getAttribute("data-skin")||"";if(s===sk)return;sk=s;var on=!!ART[s]||s==="space"||s==="garden"||s==="snow"||s==="ocean"||s==="hero";art.innerHTML=ART[s]||"";cv.style.display=on?"block":"none";build();LIVE=on&&s!=="";if(!LIVE){x.clearRect(0,0,W,H);}if(RM){var L0=LIVE;LIVE=true;cancelAnimationFrame(raf);fr(performance.now());cancelAnimationFrame(raf);raf=0;LIVE=L0;return;}if(LIVE&&!raf)raf=requestAnimationFrame(fr); }
+rs();set();
 new MutationObserver(set).observe(R,{attributes:true,attributeFilter:["data-skin"]});
 })();

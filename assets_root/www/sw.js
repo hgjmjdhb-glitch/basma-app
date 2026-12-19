@@ -1,10 +1,18 @@
-const C='basma-pomo-v445';
-const A=['./','./index.html','./firebase-config.js','./exams.js','./videos.js','./quiz.js','./quiz_adab.js','./wq_adab.js','./quiz_bio.js','./quiz_bio2.js','./quiz_bio3.js','./wq_bio12.js','./wq_bio34.js','./wq_bio5.js','./vid_bio.js','./quiz_chem1.js','./wq_chem1.js','./quiz_chem2.js','./wq_chem2.js','./quiz_chem3.js','./wq_chem3.js','./quiz_chem4.js','./wq_chem4.js','./quiz_chem5.js','./wq_chem5.js','./quiz_chem6.js','./wq_chem6.js','./quiz_chem7.js','./wq_chem7.js','./mth.js','./fx.js','./nb.js','./el.js','./ytlib.js','./lab.js','./dw.js','./dw_b1.js','./dw_b2.js','./dw_b3.js','./dw_hand.png','./iraq.js','./zig3d.js','./lm3d.js','./cls3d.js','./games.js','./ads.js','./av/b7.webp','./av/b8.webp','./av/b9.webp','./av/b10.webp','./av/g12.webp','./av/g13.webp','./av/g14.webp','./av/b11.webp','./av/g15.webp','./av/g16.webp','./av/b12.webp','./av/b13.webp','./av/b14.webp','./av/g7.webp','./av/g8.webp','./av/g9.webp','./av/g10.webp','./av/g11.webp','./hm.js','./ad_room.webp','./ad_isl.webp','./ad_lab.webp','./ad_adab.webp','./ad_err.webp','./ad_duel.webp','./cls.js','./lq.js','./league.js','./calm.js','./calm.css','./hm_teacher.webp','./study.js','./isl_tafsir.js','./isl_lessons.js','./isl_ex.js','./adab_lessons.js','./adab_iq.js','./adab_ex.js','./quiz_isl.js','./wq_isl.js','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./nt/badge-96.png','./nt/nb-lessons.jpg','./nt/nb-exams.jpg','./nt/nb-challenge.jpg','./nt/nb-remind.jpg','./nt/nb-general.jpg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
+const C='basma-pomo-v450';
+const A=['./','./index.html','./perf.js','./firebase-config.js','./exams.js','./videos.js','./quiz.js','./quiz_adab.js','./wq_adab.js','./quiz_bio.js','./quiz_bio2.js','./quiz_bio3.js','./wq_bio12.js','./wq_bio34.js','./wq_bio5.js','./vid_bio.js','./quiz_chem1.js','./wq_chem1.js','./quiz_chem2.js','./wq_chem2.js','./quiz_chem3.js','./wq_chem3.js','./quiz_chem4.js','./wq_chem4.js','./quiz_chem5.js','./wq_chem5.js','./quiz_chem6.js','./wq_chem6.js','./quiz_chem7.js','./wq_chem7.js','./mth.js','./fx.js','./nb.js','./el.js','./ytlib.js','./lab.js','./dw.js','./dw_b1.js','./dw_b2.js','./dw_b3.js','./dw_hand.png','./iraq.js','./zig3d.js','./lm3d.js','./cls3d.js','./games.js','./ads.js','./av/b7.webp','./av/b8.webp','./av/b9.webp','./av/b10.webp','./av/g12.webp','./av/g13.webp','./av/g14.webp','./av/b11.webp','./av/g15.webp','./av/g16.webp','./av/b12.webp','./av/b13.webp','./av/b14.webp','./av/g7.webp','./av/g8.webp','./av/g9.webp','./av/g10.webp','./av/g11.webp','./hm.js','./ad_room.webp','./ad_isl.webp','./ad_lab.webp','./ad_adab.webp','./ad_err.webp','./ad_duel.webp','./cls.js','./lq.js','./league.js','./calm.js','./calm.css','./hm_teacher.webp','./study.js','./isl_tafsir.js','./isl_lessons.js','./isl_ex.js','./adab_lessons.js','./adab_iq.js','./adab_ex.js','./quiz_isl.js','./wq_isl.js','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./nt/badge-96.png','./nt/nb-lessons.jpg','./nt/nb-exams.jpg','./nt/nb-challenge.jpg','./nt/nb-remind.jpg','./nt/nb-general.jpg'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>fetch(u,{cache:'reload'}).then(r=>{if(r&&r.ok)return c.put(u,r)}).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+/* من الكاش فوراً (أسرع فتح) وتتحدّث نسخته بالخلفية للمرة الجاية */
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin)||e.request.url.includes('/videos/'))return;
-  e.respondWith(fetch(e.request).then(r=>{if(r.status===200){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c)).catch(()=>{})}return r}).catch(()=>caches.match(e.request)));
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=='GET'||u.origin!==self.location.origin||u.pathname.includes('/videos/')||r.headers.has('range')||/\/(sw\.js|files\.json)$/.test(u.pathname))return;
+  e.respondWith((async()=>{
+    const c=await caches.open(C);
+    const hit=await c.match(r.url,{ignoreSearch:true})||(r.mode==='navigate'?await c.match('./index.html'):undefined);
+    const net=fetch(u.href,{cache:'no-cache'}).then(x=>{if(x&&x.status===200)c.put(r.url,x.clone()).catch(()=>{});return x}).catch(()=>null);
+    if(hit){e.waitUntil(net);return hit}
+    return (await net)||Response.error();
+  })());
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
