@@ -27,6 +27,7 @@ const CSS=`
 @media (prefers-reduced-motion:reduce){.cls-hd{animation:none}}
 .cls-scene.cls3{max-width:none;margin:0;overflow:hidden;background:#e9e7e1}
 .cls-scene .cls3c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.cls-scene.cls3::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 42%,transparent 58%,rgba(10,8,6,.34))}
 .cls-scene .cls3t{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .cls3tag{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;padding:3px 10px;border-radius:99px;border:0;background:rgba(10,8,6,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#F6EBD6;font:700 13px var(--fd);line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.35);transform-origin:50% 100%}
 .cls3tag small{margin-inline-start:6px;font-weight:600;opacity:.75;font-size:11px}
@@ -131,7 +132,7 @@ function render(){
   const ov=$("clsOv"); if(!ov||ov.classList.contains("hide")) return;
   const D=(window.clsData&&window.clsData())||{L:[],N:0};
   $("clsN").textContent=D.N;
-  if(render3(D)){ $("clsFoot").innerHTML=(D.N>Math.min(D.L.length,24)?'<span class="cls-more">و'+(D.N-Math.min(D.L.length,24))+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب أو اسمه حتى تشوف ملفه. وتگدر تدوّر الصف بإصبعك.'; return; }
+  if(render3(D)){ const cap=(R3&&R3.cap)||48; $("clsFoot").innerHTML=(D.N>Math.min(D.L.length,cap)?'<span class="cls-more">و'+(D.N-Math.min(D.L.length,cap))+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب أو اسمه حتى تشوف ملفه. وتگدر تدوّر الصف بإصبعك.'; return; }
   const sc=$("clsScene"), W=Math.min(sc.clientWidth||innerWidth,520), k=W/390;
   const per=4, R=Math.max(4,Math.ceil(D.L.length/per)), wb=Math.round(170*k);
   const rows=[]; let y=wb+18*k;
