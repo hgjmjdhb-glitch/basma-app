@@ -142,7 +142,7 @@ body.kbdOpen .nav{display:none!important}
   function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
 
   function sales(){
-    const F6 = [[ICO.clock, "امتحان مثل الوزاري", "نفس النمط والوقت"], [ICO.cam, "يصححها أستاذ", "مو برنامج، ويا ملاحظات"], [ICO.target, "تعرف وين تخسر", "تصلّحه قبل الوزاري"], [ICO.cal, "خطة مو تراكم", "مواعيد ثابتة لكل مادة"], [ICO.cup, "تنافس الدورة", "ترتيب حسب درجتك"], [ICO.phone, "إشعار على جوالك", "المواعيد وتصحيح ورقتك"]];
+    const F6 = [[ICO.clock, "امتحان مثل الوزاري", "نفس النمط والوقت"], [ICO.cam, "يصححها أستاذ", "مو برنامج، ويا ملاحظات"], [ICO.target, "تعرف وين تخسر", "تصلّح ضعفك قبل الامتحان"], [ICO.cal, "خطة مو تراكم", "مواعيد ثابتة لكل مادة"], [ICO.cup, "تنافس الدورة", "متصدرين حسب الدرجات"], [ICO.phone, "إشعار على جوالك", "المواعيد وتصحيح ورقتك"]];
     return '<div class="cSale"><div class="cG">' + F6.map(f => '<div class="cGi"><i>' + f[0] + '</i><div><b>' + f[1] + '</b><span> · ' + f[2] + '</span></div></div>').join("") + '</div>'
       + '<div class="cPrice"><div><span style="font-weight:700;font-size:13px">سعر مراجعة جميع المواد</span><small>أقل من سعر ملزمة وحدة للمادة</small></div><div><b>' + PRICE + '</b> <span style="font-weight:700">دينار</span></div></div>'
       + '<div class="cRow"><input id="crsCode" class="cIn cCode" placeholder="اكتب كود التسجيل" aria-label="كود التسجيل" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" lang="en" dir="ltr"><button id="crsAct" class="cBtn">تفعيل</button></div>'
