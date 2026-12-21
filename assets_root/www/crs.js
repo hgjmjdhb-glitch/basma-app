@@ -85,6 +85,10 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cStat b{display:block;font-size:20px;color:var(--ac)}#crsRoot .cStat span{font-size:11.5px;color:var(--mut)}
 #crsRoot .cBody{margin-top:10px;font-size:14.5px;line-height:1.8;white-space:pre-wrap}
 #crsRoot .cSw{margin-top:-4px}
+#crsRoot .cEx .bt.b4{display:grid;grid-template-columns:1fr 1fr}#crsRoot .cEx .bt.b4 .cBtn{white-space:nowrap}
+#crsRoot .cFs{margin-top:8px;font-size:12.5px;color:var(--ac);font-weight:700}
+#crsOv .cChk{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer}
+#crsOv .cChk input{width:22px;height:22px;accent-color:#F5C542}
 #crsAdm .cTabs{flex-wrap:wrap;border-radius:20px;justify-content:center}
 #crsRoot .cReg{margin:4px 2px -2px;font-size:14px;font-weight:700}
 #crsRoot .cHint{margin:0;text-align:center;font-size:12px;color:var(--mut)}
@@ -118,7 +122,10 @@ body.kbdOpen .nav{display:none!important}
   const S = { enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
   const exC = x => x.c === "f" ? "f" : "h";
   const hasFu = () => !!(S.enr && S.enr.fu);
-  const visEx = () => S.ex.filter(x => exC(x) === "h" || hasFu());
+  const fsOf = e => (e && Array.isArray(e.fs) && e.fs.length) ? e.fs : SUBJ;
+  const mySubj = () => fsOf(S.enr);
+  const visEx = () => S.ex.filter(x => exC(x) === "h" || (hasFu() && mySubj().includes(x.subj)));
+  const visPrep = () => S.prep.filter(p => mySubj().includes(p.subj));
   const me = () => { const f = F(); return f && f.user; };
   const isAdm = () => { const u = me(); return !!u && ADM.includes(u.id); };
   /* رقم ولي الأمر: يقبل 07… أو +964… أو أرقام عربية، ويرجع 9647XXXXXXXXX */
@@ -152,14 +159,14 @@ body.kbdOpen .nav{display:none!important}
   function alerts(){
     if (!S.enr) { badge(0); return; }
     const seenE = lsGet("seenE", []), seenG = lsGet("seenG", []); let n = 0; const now = Date.now();
-    if (hasFu()) { const seenP = lsGet("seenP", []); S.prep.forEach(x => { if (!seenP.includes(x.id)) { n++; if (!lsGet("ntP_" + x.id, 0)) { lsSet("ntP_" + x.id, 1); say("📚 تحضير جديد: " + x.subj, x.title); } } }); }
+    if (hasFu()) { const seenP = lsGet("seenP", []); visPrep().forEach(x => { if (!seenP.includes(x.id)) { n++; if (!lsGet("ntP_" + x.id, 0)) { lsSet("ntP_" + x.id, 1); say("📚 تحضير جديد: " + x.subj, x.title); } } }); }
     visEx().forEach(x => { if (x.close > now && !seenE.includes(x.id)) { n++; if (!lsGet("ntE_" + x.id, 0)) { lsSet("ntE_" + x.id, 1); say("📝 امتحان جديد: " + x.title, x.subj + " · يُغلق " + fmtT(x.close)); } } });
     Object.values(S.subs).forEach(s => { if (s.st === "g" && !seenG.includes(s.eid)) { n++; if (!lsGet("ntG_" + s.eid, 0)) { lsSet("ntG_" + s.eid, 1); const x = S.ex.find(e => e.id === s.eid); say("✅ انصححت ورقتك" + (x ? ": " + x.title : ""), "درجتك " + s.g + " من " + (s.mx || (x && x.max) || 100)); } } });
     badge(n);
   }
   function say(t, b){ try { if (document.hidden && window.bsmNotify) window.bsmNotify(t, b, { tag: "crs" }); else toast(t); } catch(e){} }
   function badge(n){ const b = $("crsBadge"); if (b) { b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hide", !n); } }
-  function markSeen(){ lsSet("seenE", visEx().map(x => x.id)); lsSet("seenG", Object.values(S.subs).filter(s => s.st === "g").map(s => s.eid)); const sp = lsGet("seenP", []); badge(hasFu() ? S.prep.filter(x => !sp.includes(x.id)).length : 0); }
+  function markSeen(){ lsSet("seenE", visEx().map(x => x.id)); lsSet("seenG", Object.values(S.subs).filter(s => s.st === "g").map(s => s.eid)); const sp = lsGet("seenP", []); badge(hasFu() ? visPrep().filter(x => !sp.includes(x.id)).length : 0); }
 
   /* ---------- الرسم ---------- */
   function head(sub, ttl){ return '<div class="cH">' + ICO.doc + '<div><h2>' + (ttl || "مراجعة نصف السنة") + '</h2><small>' + esc(sub) + '</small></div></div>'; }
@@ -169,7 +176,7 @@ body.kbdOpen .nav{display:none!important}
     if (S.enr === null) { R.innerHTML = head("جارٍ التحميل…") + '<div class="cMut">جارٍ التحميل…</div>'; return; }
     let h = "";
     if (S.staff) h += '<div class="cTabs">' + [["ex", "الدورة"], ["adm", "لوحة الإدارة"]].map(([k, t]) => '<button data-ct="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
-    if (S.staff && S.tab === "adm") { R.innerHTML = head("لوحة الإدارة") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
+    if (S.staff && S.tab === "adm") { R.innerHTML = head("لوحة الإدارة", "الدورات") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
     if (!S.enr) { R.innerHTML = head("السادس العلمي · جميع المواد").replace('<div class="cH">','<div class="cH cHs">') + h + sales(); bindTabs(R); bindSales(); return; }
     if (!S.enr.pp && !S.staff) { R.innerHTML = head("أهلاً بيك بالدورة") + h + ppCard(); bindTabs(R); bindPp(); return; }
     if (hasFu()) h += '<div class="cTabs cSw">' + [["h", "نصف السنة"], ["f", "دورة المتابعة"]].map(([k, t]) => '<button data-cv="' + k + '" class="' + (S.view === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
@@ -257,10 +264,11 @@ body.kbdOpen .nav{display:none!important}
   }
   function follow(){
     if (!S.fSub) {
-      return '<div class="cSubs">' + SUBJ.map(sj => { const t = subStat(sj);
+      return '<div class="cSubs">' + mySubj().map(sj => { const t = subStat(sj);
         return '<button class="cSb" data-sj="' + esc(sj) + '">' + (t.nw || t.open ? '<em>' + (t.nw + t.open) + '</em>' : '') + '<b>' + esc(sj) + '</b><span>' + t.P.length + ' تحضير · ' + t.E.length + ' امتحان</span>'
           + '<div class="cBar"><i style="width:' + (t.avg == null ? 0 : t.avg) + '%"></i></div><small>' + (t.avg == null ? "ما كو درجات بعد" : "معدلك " + t.avg + "%") + '</small></button>'; }).join("") + '</div>';
     }
+    if (!mySubj().includes(S.fSub)) { S.fSub = null; return follow(); }
     const sj = S.fSub, t = subStat(sj), now = Date.now();
     lsSet("seenP", Array.from(new Set(lsGet("seenP", []).concat(t.P.map(p => p.id)))));
     let h = '<button class="cBack" data-sj="">' + '→ كل المواد</button>';
@@ -404,7 +412,7 @@ body.kbdOpen .nav{display:none!important}
   async function absent(x, R, L){
     const f = F(), done = new Set(R.map(r => r.uid)), box = document.createElement("div"); L.appendChild(box);
     box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">جارٍ التحميل…</div>';
-    try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const A = []; q.forEach(d => { const e = d.data(); if (!done.has(d.id) && (exC(x) === "h" || e.fu)) A.push(Object.assign({ id: d.id }, e)); });
+    try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const A = []; q.forEach(d => { const e = d.data(); if (!done.has(d.id) && (exC(x) === "h" || (e.fu && fsOf(e).includes(x.subj)))) A.push(Object.assign({ id: d.id }, e)); });
       if (!A.length) { box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">كل المشتركين سلّموا 👏</div>'; return; }
       const G = await genders(A.map(a => a.id)), cls = x.close <= Date.now();
       A.sort((a, b) => String(a.n).localeCompare(String(b.n), "ar"));
@@ -450,10 +458,19 @@ body.kbdOpen .nav{display:none!important}
     try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const L = []; q.forEach(d => L.push(Object.assign({ id: d.id }, d.data()))); L.sort((a, b) => b.t - a.t);
       const G = await genders(L.map(s => s.id));
       B.innerHTML = '<div class="cMut">' + L.length + ' طالب مشترك · ' + L.filter(s => s.fu).length + ' بالمتابعة</div>' + L.map(s => { const g = G[s.id], t = "السلام عليكم، ولي أمر " + ttl(g) + " " + s.n + " المحترم.\n";
-        return '<div class="cEx"><div class="t"><div><b>' + esc(s.n) + '</b><small style="direction:ltr;text-align:right">' + (s.pp ? showPh(s.pp) + " · " : "") + esc(s.code) + '</small></div>' + waBtn(s.pp, t) + '</div><div class="bt"><button class="cBtn ' + (s.fu ? "ac" : "gh") + '" data-fu="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">' + (s.fu ? "المتابعة ✓" : "+ المتابعة") + '</button><button class="cBtn gh" data-pe="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">' + (s.pp ? "تعديل الرقم" : "إضافة رقم") + '</button><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div></div>'; }).join("");
+        return '<div class="cEx"><div class="t"><div><b>' + esc(s.n) + '</b><small style="direction:ltr;text-align:right">' + (s.pp ? showPh(s.pp) + " · " : "") + esc(s.code) + '</small></div>' + waBtn(s.pp, t) + '</div>' + (s.fu ? '<div class="cFs">مواد المتابعة: ' + (Array.isArray(s.fs) && s.fs.length && s.fs.length < SUBJ.length ? esc(s.fs.join("، ")) : "كل المواد") + '</div>' : '') + '<div class="bt b4"><button class="cBtn ' + (s.fu ? "ac" : "gh") + '" data-fu="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">' + (s.fu ? "المتابعة ✓" : "+ المتابعة") + '</button>' + (s.fu ? '<button class="cBtn gh" data-fs="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">المواد</button>' : '') + '<button class="cBtn gh" data-pe="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">' + (s.pp ? "تعديل الرقم" : "إضافة رقم") + '</button><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div></div>'; }).join("");
       B.querySelectorAll("[data-fu]").forEach(b => b.onclick = async () => { const st = L.find(x => x.id === b.dataset.fu); b.disabled = true;
-        try { await f.updateDoc(f.doc(f.db, "crs_enr", st.id), { fu: !st.fu }); st.fu = !st.fu; b.className = "cBtn " + (st.fu ? "ac" : "gh"); b.textContent = st.fu ? "المتابعة ✓" : "+ المتابعة"; toast(st.fu ? "✅ انفتحت دورة المتابعة لـ " + st.n : "انسدت دورة المتابعة عن " + st.n); }
-        catch(e){ toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } b.disabled = false; });
+        try { await f.updateDoc(f.doc(f.db, "crs_enr", st.id), { fu: !st.fu }); toast(!st.fu ? "✅ انفتحت دورة المتابعة لـ " + st.n : "انسدت دورة المتابعة عن " + st.n); admSt(); }
+        catch(e){ b.disabled = false; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } });
+      B.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { const st = L.find(x => x.id === b.dataset.fs), cur = fsOf(st);
+        const o = ov("مواد المتابعة · " + st.n, '<p style="color:#aaa;font-size:14px;margin:4px 0 10px">اختار المواد اللي تطلع عنده بدورة المتابعة:</p>' + SUBJ.map(sj => '<label class="cChk"><input type="checkbox" value="' + esc(sj) + '"' + (cur.includes(sj) ? " checked" : "") + '><span>' + esc(sj) + '</span></label>').join("")
+          + '<button id="fsAll" style="width:100%;margin-top:6px;border:0;border-radius:12px;background:#222;color:#fff;padding:11px;font:inherit;font-size:14px;font-weight:700">تحديد الكل</button><button id="fsSave" style="width:100%;margin-top:8px;border:0;border-radius:12px;background:#F5C542;color:#111;padding:13px;font:inherit;font-size:16px;font-weight:800">حفظ</button>');
+        const boxes = () => [...o.querySelectorAll(".cChk input")];
+        o.querySelector("#fsAll").onclick = () => { const all = boxes().every(i => i.checked); boxes().forEach(i => i.checked = !all); };
+        o.querySelector("#fsSave").onclick = async () => { const sel = boxes().filter(i => i.checked).map(i => i.value); if (!sel.length) { toast("اختار مادة وحدة على الأقل"); return; }
+          const sb = o.querySelector("#fsSave"); sb.disabled = true; sb.textContent = "جارٍ الحفظ…";
+          try { await f.updateDoc(f.doc(f.db, "crs_enr", st.id), { fs: sel.length === SUBJ.length ? [] : sel }); toast("✅ انحفظت مواد " + st.n); o.remove(); admSt(); }
+          catch(e){ sb.disabled = false; sb.textContent = "حفظ"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } }; });
       B.querySelectorAll("[data-pe]").forEach(b => b.onclick = async () => { const st = L.find(x => x.id === b.dataset.pe); const v = prompt("رقم واتساب ولي أمر " + st.n + " (اتركه فارغ حتى تمسحه):", st.pp ? "0" + st.pp.slice(3) : ""); if (v === null) return; const p = v.trim() ? normPh(v) : "";
         if (v.trim() && !p) { toast("الرقم غير صحيح، لازم يبدي بـ 07"); return; } try { await f.updateDoc(f.doc(f.db, "crs_enr", st.id), { pp: p }); toast("✅ انحفظ"); admSt(); } catch(e){ toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } });
       B.querySelectorAll("[data-rv]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تلغي تفعيل هذا الطالب؟ ما يكدر يدخل الدورة بعدها.", "إلغاء التفعيل", async () => { try { const st = L.find(x => x.id === b.dataset.rv); await f.deleteDoc(f.doc(f.db, "crs_enr", b.dataset.rv)); if (st && st.code) { try { await f.updateDoc(f.doc(f.db, "crs_codes", st.code), { uid: "x_" + b.dataset.rv }); } catch(e){} } admSt(); toast("انلغى التفعيل"); } catch(e){ toast("تعذّر الإلغاء"); } }));
