@@ -22,6 +22,7 @@
     target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
     cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
     tg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg>',
     wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-.9-.9.8a4 4 0 0 1-2.3-2.3l.8-.9-.9-2z"/></svg>'
@@ -85,6 +86,10 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cStat b{display:block;font-size:20px;color:var(--ac)}#crsRoot .cStat span{font-size:11.5px;color:var(--mut)}
 #crsRoot .cBody{margin-top:10px;font-size:14.5px;line-height:1.8;white-space:pre-wrap}
 #crsRoot .cSw{margin-top:-4px}
+#crsRoot .cAnn{position:relative;display:flex;gap:11px;align-items:flex-start;margin:0 0 10px;padding:13px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 20%,var(--card)) 0%,var(--card) 70%);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
+#crsRoot .cAnn .ai{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd75e,var(--ac));color:#1a1300}#crsRoot .cAnn .ai svg{width:20px;height:20px}
+#crsRoot .cAnn .at{min-width:0;flex:1}#crsRoot .cAnn b{display:block;font-size:15.5px;margin-bottom:3px}#crsRoot .cAnn .at div{font-size:14px;line-height:1.75;white-space:pre-wrap}#crsRoot .cAnn small{display:block;margin-top:5px;font-size:11.5px;color:var(--mut)}
+#crsRoot .cAnn em{position:absolute;top:10px;left:10px;font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e5484d;color:#fff}
 #crsRoot .cEx .bt.b4{display:grid;grid-template-columns:1fr 1fr}#crsRoot .cEx .bt.b4 .cBtn{white-space:nowrap}
 #crsRoot .cFs{margin-top:8px;font-size:12.5px;color:var(--ac);font-weight:700}
 #crsOv .cChk{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer}
@@ -125,13 +130,15 @@ body.kbdOpen .nav{display:none!important}
   document.head.appendChild(st);
 
   /* ---------- الحالة ---------- */
-  const S = { enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
+  const S = { enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], ann: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
   const exC = x => x.c === "f" ? "f" : "h";
   const hasFu = () => !!(S.enr && S.enr.fu);
   const fsOf = e => (e && Array.isArray(e.fs) && e.fs.length) ? e.fs : SUBJ;
   const mySubj = () => fsOf(S.enr);
   const visEx = () => S.ex.filter(x => exC(x) === "h" || (hasFu() && mySubj().includes(x.subj)));
   const visPrep = () => S.prep.filter(p => mySubj().includes(p.subj));
+  /* الإعلانات: c = a (الكل) / h (نصف السنة) / f (المتابعة)، وتختفي بعد تاريخ end */
+  const visAnn = () => S.ann.filter(a => (!a.end || a.end > Date.now()) && (a.c === "a" || a.c === "h" || (a.c === "f" && hasFu())));
   const me = () => { const f = F(); return f && f.user; };
   const isAdm = () => { const u = me(); return !!u && ADM.includes(u.id); };
   /* رقم ولي الأمر: يقبل 07… أو +964… أو أرقام عربية، ويرجع 9647XXXXXXXXX */
@@ -152,6 +159,7 @@ body.kbdOpen .nav{display:none!important}
     try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; }
     if (S.enr || S.staff) {
       try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_exams"), f.orderBy("open", "desc"), f.limit(60))); S.ex = []; q.forEach(d => S.ex.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ex = []; }
+      if (S.enr || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_ann"), f.orderBy("t", "desc"), f.limit(30))); S.ann = []; q.forEach(d => S.ann.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ann = []; } }
       if (hasFu() || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_prep"), f.orderBy("t", "desc"), f.limit(150))); S.prep = []; q.forEach(d => S.prep.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.prep = []; } }
       if (S.enr) {
         try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", u.id))); S.subs = {}; q.forEach(d => { const x = d.data(); S.subs[x.eid] = x; }); } catch(e){}
@@ -179,6 +187,7 @@ body.kbdOpen .nav{display:none!important}
   function alerts(){
     if (!S.enr) { badge(0); return; }
     const seenE = lsGet("seenE", []), seenG = lsGet("seenG", []); let n = 0; const now = Date.now();
+    { const seenA = lsGet("seenA", []); visAnn().forEach(x => { if (!seenA.includes(x.id)) { n++; if (!lsGet("ntA_" + x.id, 0)) { lsSet("ntA_" + x.id, 1); say("📢 " + x.title, x.x); } } }); }
     if (hasFu()) { const seenP = lsGet("seenP", []); visPrep().forEach(x => { if (!seenP.includes(x.id)) { n++; if (!lsGet("ntP_" + x.id, 0)) { lsSet("ntP_" + x.id, 1); say("📚 تحضير جديد: " + x.subj, x.title); } } }); }
     visEx().forEach(x => { if (x.close > now && !seenE.includes(x.id)) { n++; if (!lsGet("ntE_" + x.id, 0)) { lsSet("ntE_" + x.id, 1); say("📝 امتحان جديد: " + x.title, x.subj + " · يُغلق " + fmtT(x.close)); } } });
     Object.values(S.subs).forEach(s => { if (s.st === "g" && !seenG.includes(s.eid)) { n++; if (!lsGet("ntG_" + s.eid, 0)) { lsSet("ntG_" + s.eid, 1); const x = S.ex.find(e => e.id === s.eid); say("✅ انصححت ورقتك" + (x ? ": " + x.title : ""), "درجتك " + s.g + " من " + (s.mx || (x && x.max) || 100)); } } });
@@ -186,7 +195,7 @@ body.kbdOpen .nav{display:none!important}
   }
   function say(t, b){ try { if (document.hidden && window.bsmNotify) window.bsmNotify(t, b, { tag: "crs" }); else toast(t); } catch(e){} }
   function badge(n){ const b = $("crsBadge"); if (b) { b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hide", !n); } }
-  function markSeen(){ lsSet("seenE", visEx().map(x => x.id)); lsSet("seenG", Object.values(S.subs).filter(s => s.st === "g").map(s => s.eid)); const sp = lsGet("seenP", []); badge(hasFu() ? visPrep().filter(x => !sp.includes(x.id)).length : 0); }
+  function markSeen(){ lsSet("seenE", visEx().map(x => x.id)); lsSet("seenG", Object.values(S.subs).filter(s => s.st === "g").map(s => s.eid)); lsSet("seenA", Array.from(new Set(lsGet("seenA", []).concat(visAnn().map(a => a.id))))); const sp = lsGet("seenP", []); badge(hasFu() ? visPrep().filter(x => !sp.includes(x.id)).length : 0); }
 
   /* ---------- الرسم ---------- */
   function head(sub, ttl){ return '<div class="cH">' + ICO.doc + '<div><h2>' + (ttl || "مراجعة نصف السنة") + '</h2><small>' + esc(sub) + '</small></div></div>'; }
@@ -201,6 +210,7 @@ body.kbdOpen .nav{display:none!important}
     if (!S.enr.pp && !S.staff) { R.innerHTML = head("أهلاً بيك بالدورة") + h + ppCard(); bindTabs(R); bindPp(); return; }
     if (hasFu()) h += '<div class="cTabs cSw">' + [["h", "نصف السنة"], ["f", "دورة المتابعة"]].map(([k, t]) => '<button data-cv="' + k + '" class="' + (S.view === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
     else S.view = "h";
+    if (!S.fSub) h += annBox();
     if (S.view === "f") { R.innerHTML = head(S.fSub ? S.fSub : "تحاضير وامتحانات كل مادة", "دورة المتابعة") + h + follow(); bindTabs(R); bindStudent(); bindFollow(R); markSeen(); return; }
     R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); bindFollow(R); markSeen();
   }
@@ -302,6 +312,10 @@ body.kbdOpen .nav{display:none!important}
     E.forEach(x => { h += exCard(x); });
     return h;
   }
+  function annBox(){
+    const A = visAnn(); if (!A.length) return ""; const seen = lsGet("seenA", []);
+    return A.slice(0, 4).map(a => '<div class="cAnn">' + (seen.includes(a.id) ? '' : '<em>جديد</em>') + '<div class="ai">' + ICO.bell + '</div><div class="at"><b>' + esc(a.title) + '</b><div>' + esc(a.x) + '</div><small>' + esc(fmtT(a.t)) + (a.c === "h" ? " · نصف السنة" : a.c === "f" ? " · دورة المتابعة" : "") + '</small></div></div>').join("");
+  }
   function bindFollow(R){
     R.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => { S.view = b.dataset.cv; S.fSub = null; render(); });
     R.querySelectorAll("[data-sj]").forEach(b => b.onclick = () => { S.fSub = b.dataset.sj || null; render(); try { R.scrollIntoView({ block: "start" }); } catch(e){} });
@@ -367,10 +381,10 @@ body.kbdOpen .nav{display:none!important}
   /* ---------- لوحة الإدارة ---------- */
   function admRender(){
     const A = $("crsAdm"); if (!A) return;
-    const T = [["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
+    const T = [["an", "الإعلانات"], ["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
     A.innerHTML = '<div class="cTabs">' + T.map(([k, t]) => '<button data-at="' + k + '" class="' + (S.sTab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div><div id="crsAB"></div>';
     A.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { S.sTab = b.dataset.at; admRender(); });
-    ({ ex: admEx, pr: admPr, gr: admGr, codes: admCodes, st: admSt })[S.sTab]();
+    ({ an: admAn, ex: admEx, pr: admPr, gr: admGr, codes: admCodes, st: admSt })[S.sTab]();
   }
   const dtl = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); };
   function admEx(){
@@ -395,6 +409,22 @@ body.kbdOpen .nav{display:none!important}
         toast("✅ نزل الامتحان، ويوصل للمشتركين"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
     B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
+  }
+  function admAn(){
+    const B = $("crsAB"), CN = { a: "كل المشتركين", h: "نصف السنة", f: "دورة المتابعة" };
+    B.innerHTML = '<div class="cCard"><h3>إعلان جديد</h3>'
+      + '<label class="cL">لمن</label><select id="nC" class="cIn"><option value="a">كل المشتركين</option><option value="h">نصف السنة</option><option value="f">دورة المتابعة</option></select>'
+      + '<label class="cL">العنوان</label><input id="nT" class="cIn" maxlength="80" placeholder="مثال: مواعيد امتحانات الأسبوع">'
+      + '<label class="cL">نص الإعلان</label><textarea id="nX" class="cIn" rows="6" placeholder="مثال:&#10;الأحد: الأحياء الساعة 8 مساءً&#10;الثلاثاء: الكيمياء الساعة 8 مساءً&#10;الخميس: الفيزياء الساعة 8 مساءً"></textarea>'
+      + '<label class="cL">يختفي بعد (اختياري)</label><input id="nE" type="datetime-local" class="cIn">'
+      + '<button id="nSave" class="cBtn ac" style="width:100%;margin-top:14px">انشر الإعلان</button></div>'
+      + '<div class="cSec">الإعلانات</div>' + (S.ann.length ? S.ann.map(a => '<div class="cEx"><div class="t"><div><b>' + esc(a.title) + '</b><small>' + esc(CN[a.c] || "") + ' · ' + esc(fmtT(a.t)) + (a.end ? (a.end > Date.now() ? ' · يختفي ' : ' · اختفى ') + esc(fmtT(a.end)) : '') + '</small></div><button class="cBtn gh" data-ndel="' + a.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div><div class="cBody" style="font-size:13.5px">' + esc(a.x) + '</div></div>').join("") : '<div class="cMut">ما كو إعلانات بعد</div>');
+    $("nSave").onclick = async () => { const f = F(), t = $("nT").value.trim(), x = $("nX").value.trim(), ev = $("nE").value, end = ev ? new Date(ev).getTime() : 0;
+      if (!t) { toast("اكتب عنوان الإعلان"); return; } if (!x) { toast("اكتب نص الإعلان"); return; } if (end && end <= Date.now()) { toast("وقت الاختفاء لازم يكون بعدين، مو هسة"); return; }
+      const b = $("nSave"); b.disabled = true; b.textContent = "جارٍ النشر…";
+      try { await f.setDoc(f.doc(f.db, "crs_ann", rid(10)), { c: $("nC").value, title: t.slice(0, 80), x: x.slice(0, 2000), end: end || 0, t: Date.now() });
+        toast("✅ انتشر الإعلان ويوصل للطلاب"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "انشر الإعلان"; toast("تعذّر النشر، تأكد من نشر قواعد Firebase الجديدة"); } };
+    B.querySelectorAll("[data-ndel]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الإعلان؟", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_ann", b.dataset.ndel)); S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
   function admPr(){
     const B = $("crsAB");
