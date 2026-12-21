@@ -64,6 +64,7 @@ body.crsOn #rzCard{display:none!important}
 #crsRoot .cLinks a.cLink{margin:0;min-height:52px;font-size:14px;justify-content:flex-start;padding:0 12px}
 #crsRoot .cLinks a.cLink span{display:flex;flex-direction:column;line-height:1.25;text-align:right}
 #crsRoot .cLinks a.cLink small{font-size:11.5px;font-weight:600;opacity:.85;text-align:right}
+#crsRoot .cReg{margin:4px 2px -2px;font-size:14px;font-weight:700}
 #crsRoot .cHint{margin:0;text-align:center;font-size:12px;color:var(--mut)}
 #crsRoot .cSec{font-size:17px;font-weight:800;margin:18px 2px 10px}
 #crsRoot .cEx{background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 10%,transparent);border-radius:18px;padding:14px;margin-bottom:10px}
@@ -143,9 +144,9 @@ body.crsOn #rzCard{display:none!important}
     return '<div class="cSale"><div class="cG">' + F6.map(f => '<div class="cGi">' + f[0] + '<b>' + f[1] + '</b><span>' + f[2] + '</span></div>').join("") + '</div>'
       + '<div class="cPrice"><div><span style="font-weight:700;font-size:13px">سعر مراجعة جميع المواد</span><small>أقل من سعر ملزمة وحدة للمادة</small></div><div><b>' + PRICE + '</b> <span style="font-weight:700">دينار</span></div></div>'
       + '<div class="cRow"><input id="crsCode" class="cIn cCode" placeholder="كود التسجيل BSM-XXXX-XXXX" aria-label="كود التسجيل" autocomplete="off" autocapitalize="characters"><button id="crsAct" class="cBtn">تفعيل</button></div>'
-      + '<div class="cLinks"><a class="cLink tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + '<span>تليكرام<small dir="ltr">@Q4_81</small></span></a>'
+      + '<p class="cReg">للتسجيل في الدورة</p><div class="cLinks"><a class="cLink tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + '<span>تليكرام<small dir="ltr">@Q4_81</small></span></a>'
       + '<a class="cLink wa" href="' + WA + '" target="_blank" rel="noopener">' + ICO.wa + '<span>واتساب<small dir="ltr">0780 351 2092</small></span></a></div>'
-      + '<p class="cHint">للتسجيل راسلنا، ونرسلك كود التفعيل</p></div>';
+      + '</div>';
   }
   function bindSales(){
     const b = $("crsAct"), inp = $("crsCode"); if (!b) return;
