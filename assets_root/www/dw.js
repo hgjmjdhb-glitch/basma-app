@@ -127,6 +127,11 @@ const CSS=`
 .dwTip{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 13px;border-radius:16px;background:rgba(18,22,34,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:13px;line-height:1.65;z-index:4;animation:fin .2s}
 .dwTip b{color:#FFD36B;font-family:var(--fd)}
 .dwTip.hide{display:none}
+.dwSnap{position:absolute;z-index:5;display:flex;gap:5px;padding:5px;border-radius:16px;background:rgba(18,22,34,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 24px -10px rgba(0,0,0,.5);transform:translate(-50%,-100%);animation:fin .18s;white-space:nowrap}
+.dwSnap button{height:36px;padding:0 11px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 12.5px var(--fd);display:flex;align-items:center;gap:6px}
+.dwSnap button:first-child{background:#F5A524;color:#231500}
+.dwSnap button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.dwSnap button.x{padding:0 9px;background:transparent;color:#aab}
 .dwS .pt{cursor:pointer;transition:filter .25s}
 .dwS .pt.hl{filter:drop-shadow(0 0 3px #F5A524) drop-shadow(0 0 7px rgba(245,165,36,.7))}
 .dwS .pt.dim{opacity:.35}
@@ -381,9 +386,56 @@ function draw(){ const B=$("dwB"), svg=B.querySelector("svg"); svg.querySelector
   const toSvg=(x,y)=>{ const p=svg.createSVGPoint(); p.x=x; p.y=y; const m=svg.getScreenCTM().inverse(); const q=p.matrixTransform(m); return [q.x,q.y]; };
   cv.addEventListener("pointerdown",e=>{ cv.setPointerCapture(e.pointerId); const r=cv.getBoundingClientRect(); cur=[[e.clientX-r.left,e.clientY-r.top,...toSvg(e.clientX,e.clientY)]]; strokes.push(cur); });
   cv.addEventListener("pointermove",e=>{ if(!cur) return; const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, l=cur[cur.length-1]; if(Math.hypot(x-l[0],y-l[1])<1.5) return; cur.push([x,y,...toSvg(e.clientX,e.clientY)]); ctx.beginPath(); ctx.moveTo(l[0],l[1]); ctx.lineTo(x,y); ctx.stroke(); });
-  const up=()=>{ cur=null; }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+  const up=()=>{ const s0=cur; cur=null; if(s0) snapAsk(s0); }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",()=>{ cur=null; });
+  cv.addEventListener("pointerdown",()=>snapHide(),true);
   $("dwBt").innerHTML=`<button data-a="guide" class="${DW.guide===0?"":"on"}">${I("eye")}الدليل</button><button data-a="undo" aria-label="تراجع">${I("undo")}</button><button data-a="clr" aria-label="امسح">${I("trash")}</button>`;
   $("dwP").innerHTML=`<div class="dwCard"><h4>${I("draw")}ارسمها بإصبعك</h4><p>ارسم الرسمة مثل ما تنرسم بالامتحان. تگدر تخلي الدليل الخفيف يساعدك أو تطفيه وترسم من ذاكرتك. لما تخلص دوس «قيّم رسمتي».</p><div class="dwBtns"><button class="pr" data-a="grade">${I("check")}قيّم رسمتي</button></div></div>`; }
+/* ===== تحويل الشكل: يرسم شكل تقريبي ← يقترح عليه دائرة، بيضوي، مربع، مستطيل، أو خط مستقيم بنفس الحجم ===== */
+const SNI={c:'<circle cx="12" cy="12" r="8"/>',e:'<ellipse cx="12" cy="12" rx="9.5" ry="6"/>',q:'<rect x="5" y="5" width="14" height="14" rx="1"/>',r:'<rect x="3" y="7" width="18" height="10" rx="1"/>',l:'<path d="M4 19L20 5"/>'};
+function snapHide(){ const o=$("dwSnap"); if(o) o.remove(); }
+function snapFit(P){ const n=P.length; if(n<6) return null;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,L=0; P.forEach((q,i)=>{ x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[0]); y1=Math.max(y1,q[1]); if(i) L+=Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]); });
+  const w=x1-x0, h=y1-y0, sz=Math.max(w,h); if(sz<22) return null;
+  const A=P[0], B=P[n-1], gap=Math.hypot(A[0]-B[0],A[1]-B[1]), O=[];
+  /* خط مستقيم: مفتوح وقريب من الخط بين أوله وآخره */
+  if(gap>sz*0.6){ const dx=B[0]-A[0], dy=B[1]-A[1], d=Math.hypot(dx,dy)||1; let dev=0; P.forEach(q=>{ dev=Math.max(dev,Math.abs((q[0]-A[0])*dy-(q[1]-A[1])*dx)/d); }); if(dev<d*0.09) O.push({k:"l",t:"خط مستقيم",e:dev/d,g:{a:A,b:B}}); return O.length?O:null; }
+  if(gap>sz*0.35||L<sz*2.2) return null;
+  const cx=(x0+x1)/2, cy=(y0+y1)/2;
+  /* بيضوي باتجاه الرسمة (PCA) */
+  let mx=0,my=0; P.forEach(q=>{ mx+=q[0]; my+=q[1]; }); mx/=n; my/=n; let sxx=0,syy=0,sxy=0; P.forEach(q=>{ const a=q[0]-mx,b=q[1]-my; sxx+=a*a; syy+=b*b; sxy+=a*b; });
+  const th=0.5*Math.atan2(2*sxy,sxx-syy), co=Math.cos(th), si=Math.sin(th); let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+  P.forEach(q=>{ const a=q[0]-mx,b=q[1]-my, u=a*co+b*si, v=-a*si+b*co; u0=Math.min(u0,u); u1=Math.max(u1,u); v0=Math.min(v0,v); v1=Math.max(v1,v); });
+  const ra=Math.max(4,(u1-u0)/2), rb=Math.max(4,(v1-v0)/2), ec=[mx+co*(u0+u1)/2-si*(v0+v1)/2, my+si*(u0+u1)/2+co*(v0+v1)/2];
+  let eE=0; P.forEach(q=>{ const a=q[0]-ec[0],b=q[1]-ec[1], u=a*co+b*si, v=-a*si+b*co; eE+=Math.abs(Math.hypot(u/ra,v/rb)-1); }); eE/=n;
+  /* دائرة */
+  const r=(w+h)/4; let eC=0; P.forEach(q=>{ eC+=Math.abs(Math.hypot(q[0]-cx,q[1]-cy)/r-1); }); eC/=n; eC+=Math.abs(w-h)/sz*0.5;
+  /* مربع / مستطيل: بعد النقاط عن أقرب حافة، والزوايا لازم تكون مليانة */
+  let eR=0; P.forEach(q=>{ eR+=Math.min(Math.abs(q[0]-x0),Math.abs(q[0]-x1),Math.abs(q[1]-y0),Math.abs(q[1]-y1))/sz; }); eR/=n; eR*=3.2;
+  const sq=Math.min(w,h)/Math.max(w,h)>0.8, sd=(w+h)/2;
+  O.push(sq?{k:"c",t:"دائرة",e:eC,g:{c:[cx,cy],r}}:{k:"e",t:"بيضوي",e:eE,g:{c:ec,a:ra,b:rb,th}});
+  O.push(sq?{k:"e",t:"بيضوي",e:eE+0.02,g:{c:ec,a:ra,b:rb,th}}:{k:"c",t:"دائرة",e:eC,g:{c:[cx,cy],r}});
+  O.push(sq?{k:"q",t:"مربع",e:eR,g:{x:cx-sd/2,y:cy-sd/2,w:sd,h:sd}}:{k:"r",t:"مستطيل",e:eR,g:{x:x0,y:y0,w,h}});
+  if(sq) O.push({k:"r",t:"مستطيل",e:eR+0.05,g:{x:x0,y:y0,w,h}}); else O.push({k:"q",t:"مربع",e:eR+0.05,g:{x:cx-sd/2,y:cy-sd/2,w:sd,h:sd}});
+  O.sort((a,b)=>a.e-b.e); if(O[0].e>0.32) return null; return O.slice(0,3); }
+function snapPts(o){ const g=o.g, P=[];
+  if(o.k==="l"){ for(let i=0;i<=24;i++){ const t=i/24; P.push([g.a[0]+(g.b[0]-g.a[0])*t,g.a[1]+(g.b[1]-g.a[1])*t]); } }
+  else if(o.k==="c"){ for(let i=0;i<=72;i++){ const t=i/72*Math.PI*2; P.push([g.c[0]+g.r*Math.cos(t),g.c[1]+g.r*Math.sin(t)]); } }
+  else if(o.k==="e"){ const co=Math.cos(g.th), si=Math.sin(g.th); for(let i=0;i<=80;i++){ const t=i/80*Math.PI*2, u=g.a*Math.cos(t), v=g.b*Math.sin(t); P.push([g.c[0]+u*co-v*si,g.c[1]+u*si+v*co]); } }
+  else { const C=[[g.x,g.y],[g.x+g.w,g.y],[g.x+g.w,g.y+g.h],[g.x,g.y+g.h],[g.x,g.y]]; for(let k=0;k<4;k++) for(let i=0;i<12;i++){ const t=i/12; P.push([C[k][0]+(C[k+1][0]-C[k][0])*t,C[k][1]+(C[k+1][1]-C[k][1])*t]); } P.push(C[4]); }
+  return P; }
+function snapAsk(st){ snapHide(); const R=ST.dr; if(!R||MODE!=="draw") return; const O=snapFit(st); if(!O) return;
+  let x0=1e9,y0=1e9,x1=-1e9; st.forEach(q=>{ x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[0]); });
+  const B=$("dwB"), cr=R.cv.getBoundingClientRect(), br=B.getBoundingClientRect(), ox=cr.left-br.left, oy=cr.top-br.top;
+  const d=document.createElement("div"); d.id="dwSnap"; d.className="dwSnap";
+  d.innerHTML=O.map((o,i)=>`<button data-s="${i}"><svg viewBox="0 0 24 24">${SNI[o.k]}</svg>${o.t}</button>`).join("")+`<button class="x" data-s="x" aria-label="خليها مثل ما هي">${I("close")}</button>`;
+  B.appendChild(d); const W=d.offsetWidth; let lx=ox+(x0+x1)/2, ty=oy+y0-8; lx=clamp(lx,W/2+6,B.clientWidth-W/2-6); if(ty<d.offsetHeight+58){ let y1=-1e9; st.forEach(q=>{ y1=Math.max(y1,q[1]); }); ty=Math.min(B.clientHeight-6,oy+y1+d.offsetHeight+10); }
+  d.style.left=lx+"px"; d.style.top=ty+"px";
+  const tm=setTimeout(snapHide,6000);
+  d.addEventListener("pointerdown",e=>e.stopPropagation());
+  d.addEventListener("click",e=>{ e.stopPropagation(); const b=e.target.closest("[data-s]"); if(!b) return; clearTimeout(tm); snapHide(); if(b.dataset.s==="x") return;
+    const o=O[+b.dataset.s], i=R.strokes.indexOf(st); if(i<0) return; const c2=R.cv.getBoundingClientRect(), svg=R.svg, M=svg.getScreenCTM().inverse();
+    R.strokes[i]=snapPts(o).map(q=>{ const p=svg.createSVGPoint(); p.x=c2.left+q[0]; p.y=c2.top+q[1]; const z=p.matrixTransform(M); return [q[0],q[1],z.x,z.y]; });
+    redraw(R); vib(15); }); }
 /* التقييم: نقارن نقاط حدود الرسمة المنهجية بخطوط الطالب (بعد ضبط الموقع والحجم إذا الدليل مطفي) */
 function grade(){ const R=ST.dr; if(!R||!R.strokes.length){ const t=$("dwTip"); t.innerHTML="<b>ارسم أول شي!</b> بعدين دوس قيّم."; t.classList.remove("hide"); return; }
   const svg=R.svg, ref=[]; D.parts.forEach((p,i)=>{ const g=svg.querySelector(`.pt[data-i="${i}"]`); geo(g).forEach(e=>{ let L=0; try{ L=e.getTotalLength(); }catch(x){} const M=e.getCTM&&svg.getCTM()?svg.getCTM().inverse().multiply(e.getCTM()):null; for(let s=0;s<=L;s+=5){ const q=e.getPointAtLength(s); const pt=M?(()=>{ const o=svg.createSVGPoint(); o.x=q.x; o.y=q.y; return o.matrixTransform(M); })():q; ref.push([pt.x,pt.y,i]); } }); });
@@ -421,8 +473,8 @@ function onClick(ev){ const t=ev.target;
   else if(a==="qre"){ mode("quiz"); }
   else if(a==="qnext"){ const q=ST.q, nx=q.list.find(i=>q.ans[i]==null); if(nx!=null) ask(nx); }
   else if(a==="guide"){ DW.guide=DW.guide===0?1:0; b.classList.toggle("on",DW.guide!==0); ST.dr.svg.style.opacity=DW.guide===0?0:0.16; }
-  else if(a==="undo"){ const R=ST.dr; R.strokes.pop(); redraw(R); }
-  else if(a==="clr"){ if(MODE==="draw"&&ST.dr&&ST.dr.svg.style.opacity==="1"){ mode("draw"); return; } const R=ST.dr; R.strokes.length=0; redraw(R); }
+  else if(a==="undo"){ snapHide(); const R=ST.dr; R.strokes.pop(); redraw(R); }
+  else if(a==="clr"){ if(MODE==="draw"&&ST.dr&&ST.dr.svg.style.opacity==="1"){ mode("draw"); return; } snapHide(); const R=ST.dr; R.strokes.length=0; redraw(R); }
   else if(a==="grade"){ grade(); }
 }
 function redraw(R){ const c=R.ctx, cv=R.cv; c.save(); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); c.restore(); R.strokes.forEach(s=>{ c.beginPath(); s.forEach((q,k)=>k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])); c.stroke(); }); }
