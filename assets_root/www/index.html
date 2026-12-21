@@ -1937,7 +1937,7 @@ document.addEventListener('DOMContentLoaded',function(){ setP(30); }); addEventL
     </div>
     <div id="inst" class="card hide"><span id="insttxt" style="flex:1"></span><button class="btn" id="instbtn">تثبيت</button><button class="link" id="instx">×</button></div>
     <div class="pill" id="livepill"><span class="dot"></span>ما أحد يدرس هسة</div>
-    <div class="nav"><div class="in"><button data-v="home" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5"/></svg><span>الرئيسية</span></button><button data-v="timer"><svg class="ic "><use href="#i-timer"/></svg><span>المؤقت</span></button><button data-v="wr"><svg class="ic "><use href="#i-wr"/></svg><span>التراكمات</span></button><button data-v="lead"><svg class="ic "><use href="#i-crown"/></svg><span>المتصدرين</span></button><button data-v="prof"><svg class="ic "><use href="#i-user"/></svg><span>ملفي</span><em class="nbadge hide" id="frBadge">0</em></button></div></div>
+    <div class="nav"><div class="in"><button data-v="home" class="on"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5"/></svg><span>الرئيسية</span></button><button data-v="timer"><svg class="ic "><use href="#i-timer"/></svg><span>المؤقت</span></button><button data-v="wr"><svg class="ic "><use href="#i-wr"/></svg><span>التراكمات</span></button><button data-v="lead"><svg class="ic "><use href="#i-crown"/></svg><span>المتصدرين</span></button><button data-v="crs"><svg class="ic " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/></svg><span>نصف السنة</span><em class="nbadge hide" id="crsBadge">0</em></button><button data-v="prof"><svg class="ic "><use href="#i-user"/></svg><span>ملفي</span><em class="nbadge hide" id="frBadge">0</em></button></div></div>
     <div id="vHome" class="hide view">
 <div class="hm"><div class="hm-a">
 <div class="hm-top"><span><small id="hmHi">هلا بيك</small><b id="hmName"></b></span><span class="hm-stk"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><b id="hmStk">0</b> يوم</span></div>
@@ -2028,6 +2028,7 @@ document.addEventListener('DOMContentLoaded',function(){ setP(30); }); addEventL
 </div>
 
     <div id="vWr" class="hide view"><div id="v82box"></div></div>
+    <div id="vCrs" class="hide view"><div id="crsRoot"></div></div>
     <div id="vLead" class="hide view">
 <div class="card board"><div class="lbHd" id="lbHd"><h3><svg class="ic sm"><use href="#i-trophy"/></svg>المتصدرين</h3>
       <div class="lt"><button data-l="day" class="on">اليوم</button><button data-l="week">الأسبوع</button><button data-l="all">الكل</button><button data-l="fr">أصدقائي</button><button data-l="lg">🏆 الدوري</button></div></div>
@@ -3197,7 +3198,8 @@ const VER = new Set(["G8AwoVf6MfeIZ3SQu5FDqX4NWeB2","G8AwoVf6MfelZ3SQu5FDqX4NWeB
 const VB = '<svg class="vbdg" viewBox="0 0 24 24" aria-label="حساب موثّق" role="img"><path d="M12 1.8l2.5 1.9 3.1-.3 1 3 2.6 1.8-.9 3 .9 3-2.6 1.8-1 3-3.1-.3L12 22.2l-2.5-1.9-3.1.3-1-3-2.6-1.8.9-3-.9-3 2.6-1.8 1-3 3.1.3z" fill="#F2C14E"/><path d="M7.8 12.2l2.8 2.8 5.6-5.8" stroke="#1A1205" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const isVer = id => !!id && VER.has(id);
 const addVB = (el, id) => { if (isVer(id) && el && !el.querySelector(".vbdg")) el.insertAdjacentHTML("beforeend", VB); };
-window.bsmFS = () => ({ db, user, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, getDocs, query, collection, where, documentId, today: () => today });
+window.bsmFS = () => ({ db, user, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, getDocs, query, collection, where, documentId, orderBy, limit, runTransaction, today: () => today });
+window.bsmNotify = (t,b,o) => notify(t,b,o);
 window.bsmSetAv = (el, av, id) => { el.classList.add("fav"); setAv(el, av, id); };
 window.bsmVer = isVer; window.bsmVB = VB; window.bsmVerAdd = id => { VER.add(String(id)); try{ renderBoard(); }catch(e){} };
 /* v344: أدوات الحساب الرسمي */
@@ -3375,7 +3377,8 @@ function _showView(v){
   if (SUBV.includes(v) && !SUBV.includes(curView) && curView!=="pf") subBack=curView;
   if (v==="pf" && curView!=="pf") pf.back = curView;
   curView = v;
-  ["Home","Timer","Wr","Lead","Ach","Stats","Prof","Set","Qa","Fr","Pf"].forEach(n => $("v"+n).classList.toggle("hide", n.toLowerCase()!==v));
+  ["Home","Timer","Wr","Lead","Ach","Stats","Prof","Set","Qa","Fr","Pf","Crs"].forEach(n => $("v"+n).classList.toggle("hide", n.toLowerCase()!==v));
+  if (v==="crs") { try{ window.crsOpen&&window.crsOpen(); }catch(e){} }
   if (v==="home") { try{ window.hmSync&&window.hmSync(); }catch(e){} }
   window.scrollTo(0,0);
   const nvx=(v==="pf"?pf.back:v), nv=SUBV.includes(nvx)?subBack:nvx; document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===nv));
@@ -6438,6 +6441,7 @@ function bSkin(){var B=$("skg");if(!B||!window.SK)return;B.textContent="";["clas
 <script src="cls.js"></script>
 <script src="lq.js"></script>
 <script src="league.js"></script>
+<script src="crs.js"></script>
 <script src="calm.js"></script>
 <style>
 /* v296: مقدمة تسجيل الدخول — الشاشة ظلمة، أستاذ بصمة يدخل من اليسار، يسحب حبل الكلوب، الضوء يشتعل وتطلع شاشة الدخول، وهو يكمل طريقه لليمين */

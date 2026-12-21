@@ -1,0 +1,331 @@
+/* v455: دورة مراجعة نصف السنة — تبويب بالشريط السفلي.
+   الطالب: يفعّل بكود → يشوف الامتحانات → يصوّر ورقته ويسلّمها → توصله الدرجة والملاحظة.
+   الإدارة (المدير والمصححين بـ config/crs.graders): تنزّل امتحانات، تصحح، وتسوي أكواد (المدير بس). */
+(function(){
+  const $ = i => document.getElementById(i);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const F = () => window.bsmFS && window.bsmFS();
+  const toast = t => { try { (window.toast || (() => {}))(t); } catch(e){} };
+  const ADM = ["G8AwoVf6MfeIZ3SQu5FDqX4NWeB2", "G8AwoVf6MfelZ3SQu5FDqX4NWeB2"];
+  const TG = "https://t.me/Q4_81", WA = "https://wa.me/9647803512092?text=" + encodeURIComponent("هلا، أريد أسجل بدورة مراجعة نصف السنة");
+  const PRICE = "25,000", SUBJ = ["الأحياء", "الكيمياء", "الفيزياء", "الرياضيات", "العربي", "الإنكليزي", "الإسلامية"];
+  const MAXP = 4, LS = k => "basma_crs_" + k;
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v == null ? d : JSON.parse(v); } catch(e){ return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch(e){} };
+  const rid = n => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; const r = new Uint32Array(n); crypto.getRandomValues(r); for (let i = 0; i < n; i++) s += A[r[i] % A.length]; return s; };
+  const fmtT = ms => { try { return new Date(ms).toLocaleString("ar-IQ-u-nu-latn", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch(e){ return ""; } };
+  const left = ms => { let s = Math.max(0, Math.floor((ms - Date.now()) / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return d ? d + " يوم و" + h + " ساعة" : h ? h + " ساعة و" + m + " دقيقة" : m + " دقيقة"; };
+  const ICO = {
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
+    cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
+    tg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-.9-.9.8a4 4 0 0 1-2.3-2.3l.8-.9-.9-2z"/></svg>'
+  };
+
+  /* ---------- الشكل ---------- */
+  const st = document.createElement("style");
+  st.textContent = `
+#crsRoot{padding:4px 0 110px;color:var(--tx)}
+#crsRoot .cH{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}
+#crsRoot .cH svg{width:26px;height:26px;color:var(--ac)}
+#crsRoot .cH h2{margin:0;font-size:24px;font-weight:800}
+#crsRoot .cH small{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
+#crsRoot .cCard{background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);border-radius:22px;padding:16px;margin-bottom:12px}
+#crsRoot .cCard h3{margin:0 0 12px;font-size:17px}
+#crsRoot .cF{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+#crsRoot .cF svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ac)}
+#crsRoot .cF b{display:block;font-size:14px}#crsRoot .cF span{font-size:12px;color:var(--mut)}
+#crsRoot .cPrice{background:var(--ac);color:#111;border-radius:20px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#crsRoot .cPrice b{font-size:30px}#crsRoot .cPrice small{display:block;font-size:12px;opacity:.8}
+#crsRoot label.cL{display:block;font-size:14px;font-weight:700;margin:4px 2px 8px}
+#crsRoot .cRow{display:flex;gap:8px}
+#crsRoot input.cIn,#crsRoot textarea.cIn,#crsRoot select.cIn{width:100%;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx) 18%,transparent);background:color-mix(in srgb,var(--tx) 5%,var(--card));color:var(--tx);font:inherit;font-size:15px}
+#crsRoot input.cCode{text-align:center;letter-spacing:1px;font-weight:700;direction:ltr}
+#crsRoot .cBtn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-size:15px;font-weight:700;background:var(--tx);color:var(--bg);cursor:pointer;min-height:46px}
+#crsRoot .cBtn.ac{background:var(--ac);color:#111}#crsRoot .cBtn.gh{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx)}
+#crsRoot .cBtn:disabled{opacity:.5}
+#crsRoot a.cLink{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:16px;text-decoration:none;font-weight:700;font-size:15px;margin-top:10px}
+#crsRoot a.cLink svg{width:20px;height:20px}
+#crsRoot a.tg{background:#1b2733;border:1px solid #2b4a66;color:#cfe6ff}#crsRoot a.wa{background:#12261b;border:1px solid #1f5c3a;color:#c9f5dc}
+#crsRoot .cSec{font-size:17px;font-weight:800;margin:18px 2px 10px}
+#crsRoot .cEx{background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 10%,transparent);border-radius:18px;padding:14px;margin-bottom:10px}
+#crsRoot .cEx .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#crsRoot .cEx b{font-size:15.5px}#crsRoot .cEx small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+#crsRoot .cTag{flex:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--mut)}
+#crsRoot .cTag.on{background:color-mix(in srgb,#34d17a 18%,transparent);color:#34d17a}#crsRoot .cTag.g{background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac)}
+#crsRoot .cEx .bt{display:flex;gap:8px;margin-top:12px}#crsRoot .cEx .bt .cBtn{flex:1;font-size:14px;padding:10px}
+#crsRoot .cNote{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 10%,transparent);font-size:13.5px}
+#crsRoot .cLb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);margin-bottom:6px;border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+#crsRoot .cLb i{font-style:normal;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:color-mix(in srgb,var(--tx) 10%,transparent);flex:none}
+#crsRoot .cLb.me{border-color:var(--ac)}#crsRoot .cLb.top i{background:var(--ac);color:#111}
+#crsRoot .cLb span{flex:1;font-weight:600}#crsRoot .cLb b{color:var(--ac)}
+#crsRoot .cTabs{display:flex;gap:6px;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--tx) 6%,transparent);margin-bottom:14px;overflow-x:auto}
+#crsRoot .cTabs button{flex:none;border:0;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;background:transparent;color:var(--mut)}
+#crsRoot .cTabs button.on{background:var(--ac);color:#111}
+#crsRoot .cPg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#crsRoot .cPg img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#222;cursor:zoom-in}
+#crsRoot .cMut{color:var(--mut);font-size:13px;text-align:center;padding:14px}
+#crsRoot .cCodes{font-family:ui-monospace,monospace;direction:ltr;font-size:13px;line-height:1.9;white-space:pre-wrap;user-select:all}
+#crsOv{position:fixed;inset:0;z-index:9999;background:#0b0b0b;display:flex;flex-direction:column}
+#crsOv .h{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;gap:10px}
+#crsOv .h b{font-size:16px}#crsOv .h button{border:0;border-radius:99px;background:#fff;color:#111;font:inherit;font-weight:700;padding:8px 16px}
+#crsOv .b{flex:1;overflow:auto;padding:0 14px 30px;color:#eee;font-size:16px;line-height:1.9}
+#crsOv .b img{width:100%;border-radius:12px;margin:8px 0;background:#111}`;
+  document.head.appendChild(st);
+
+  /* ---------- الحالة ---------- */
+  const S = { enr: null, ex: [], subs: {}, lb: [], gr: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0 };
+  const me = () => { const f = F(); return f && f.user; };
+  const isAdm = () => { const u = me(); return !!u && ADM.includes(u.id); };
+
+  async function loadGraders(){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "config", "crs")); S.gr = (d.exists() && d.data().graders) || []; } catch(e){ S.gr = []; } }
+  async function load(force){
+    const f = F(), u = me(); if (!f || !f.db || !u) return;
+    if (!force && Date.now() - S.at < 60000) return; S.at = Date.now();
+    await loadGraders(); S.admin = isAdm(); S.staff = S.admin || S.gr.includes(u.id);
+    try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; }
+    if (S.enr || S.staff) {
+      try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_exams"), f.orderBy("open", "desc"), f.limit(60))); S.ex = []; q.forEach(d => S.ex.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ex = []; }
+      if (S.enr) {
+        try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", u.id))); S.subs = {}; q.forEach(d => { const x = d.data(); S.subs[x.eid] = x; }); } catch(e){}
+        try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_scores"), f.orderBy("avg", "desc"), f.limit(50))); S.lb = []; q.forEach(d => S.lb.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.lb = []; }
+      }
+    }
+    alerts();
+  }
+
+  /* ---------- التنبيهات: امتحان جديد، أو ورقة انصححت ---------- */
+  function alerts(){
+    if (!S.enr) { badge(0); return; }
+    const seenE = lsGet("seenE", []), seenG = lsGet("seenG", []); let n = 0; const now = Date.now();
+    S.ex.forEach(x => { if (x.close > now && !seenE.includes(x.id)) { n++; if (!lsGet("ntE_" + x.id, 0)) { lsSet("ntE_" + x.id, 1); say("📝 امتحان جديد: " + x.title, x.subj + " · يُغلق " + fmtT(x.close)); } } });
+    Object.values(S.subs).forEach(s => { if (s.st === "g" && !seenG.includes(s.eid)) { n++; if (!lsGet("ntG_" + s.eid, 0)) { lsSet("ntG_" + s.eid, 1); const x = S.ex.find(e => e.id === s.eid); say("✅ انصححت ورقتك" + (x ? ": " + x.title : ""), "درجتك " + s.g + " من " + (s.mx || (x && x.max) || 100)); } } });
+    badge(n);
+  }
+  function say(t, b){ try { if (document.hidden && window.bsmNotify) window.bsmNotify(t, b, { tag: "crs" }); else toast(t); } catch(e){} }
+  function badge(n){ const b = $("crsBadge"); if (b) { b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hide", !n); } }
+  function markSeen(){ lsSet("seenE", S.ex.map(x => x.id)); lsSet("seenG", Object.values(S.subs).filter(s => s.st === "g").map(s => s.eid)); badge(0); }
+
+  /* ---------- الرسم ---------- */
+  function head(sub){ return '<div class="cH">' + ICO.doc + '<div><h2>مراجعة نصف السنة</h2><small>' + esc(sub) + '</small></div></div>'; }
+  function render(){
+    const R = $("crsRoot"); if (!R) return; const u = me();
+    if (!u) { R.innerHTML = head("السادس العلمي · جميع المواد") + '<div class="cMut">سجّل دخولك حتى تشترك بالدورة</div>'; return; }
+    if (S.enr === null) { R.innerHTML = head("جارٍ التحميل…") + '<div class="cMut">جارٍ التحميل…</div>'; return; }
+    let h = "";
+    if (S.staff) h += '<div class="cTabs">' + [["ex", "الدورة"], ["adm", "لوحة الإدارة"]].map(([k, t]) => '<button data-ct="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
+    if (S.staff && S.tab === "adm") { R.innerHTML = head("لوحة الإدارة") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
+    if (!S.enr) { R.innerHTML = head("السادس العلمي · جميع المواد") + h + sales(); bindTabs(R); bindSales(); return; }
+    R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); markSeen();
+  }
+  function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
+
+  function sales(){
+    const F6 = [[ICO.clock, "امتحان مثل الوزاري بالضبط", "نفس النمط والوقت، حتى تدخل الامتحان متعوّد"], [ICO.cam, "ورقتك يصححها أستاذ، مو برنامج", "تصوّرها وترجعلك مصححة ويا ملاحظات"], [ICO.target, "تعرف وين تخسر درجات", "تصلّح نقاط ضعفك قبل الامتحان"], [ICO.cal, "خطة تمشي عليها، مو تراكم", "مواعيد ثابتة تغطي كل مادة نصف السنة"], [ICO.cup, "تنافس ويا طلاب الدورة", "متصدرين خاص حسب الدرجات يحمسك تكمل"], [ICO.phone, "كلشي يوصلك إشعار على جوالك", "مواعيد الامتحانات، المادة، وتصحيح ورقتك"]];
+    return '<div class="cCard"><h3>ليش تشترك بالدورة؟</h3>' + F6.map(f => '<div class="cF">' + f[0] + '<div><b>' + f[1] + '</b><span>' + f[2] + '</span></div></div>').join("") + '</div>'
+      + '<div class="cPrice"><div><span style="font-weight:700;font-size:13px">سعر مراجعة جميع المواد</span><small>أقل من سعر ملزمة وحدة للمادة</small></div><div><b>' + PRICE + '</b> <span style="font-weight:700">دينار</span></div></div>'
+      + '<label class="cL" for="crsCode">كود التسجيل</label><div class="cRow"><input id="crsCode" class="cIn cCode" placeholder="BSM-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="crsAct" class="cBtn">تفعيل</button></div>'
+      + '<a class="cLink tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + 'للتسجيل راسلنا على تليكرام · <span dir="ltr">@Q4_81</span></a>'
+      + '<a class="cLink wa" href="' + WA + '" target="_blank" rel="noopener">' + ICO.wa + 'أو واتساب · <span dir="ltr">0780 351 2092</span></a>';
+  }
+  function bindSales(){
+    const b = $("crsAct"), inp = $("crsCode"); if (!b) return;
+    inp.oninput = () => { let v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v.startsWith("BSM")) v = v.slice(3); v = v.slice(0, 8); inp.value = v ? "BSM-" + v.slice(0, 4) + (v.length > 4 ? "-" + v.slice(4) : "") : ""; };
+    b.onclick = () => redeem(inp.value.trim());
+  }
+  async function redeem(code){
+    const f = F(), u = me(); if (!f || !u) return;
+    if (!/^BSM-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) { toast("اكتب الكود كامل مثل BSM-XXXX-XXXX"); return; }
+    if (!navigator.onLine) { toast("لا يوجد اتصال بالإنترنت"); return; }
+    const b = $("crsAct"); b.disabled = true; b.textContent = "…";
+    try {
+      await f.runTransaction(f.db, async tx => {
+        const cr = f.doc(f.db, "crs_codes", code), cs = await tx.get(cr);
+        if (!cs.exists()) throw new Error("bad"); const c = cs.data();
+        if (c.used && c.uid !== u.id) throw new Error("used");
+        if (!c.used) tx.update(cr, { used: true, uid: u.id, at: Date.now() });
+        tx.set(f.doc(f.db, "crs_enr", u.id), { code, t: Date.now(), n: String(u.name || "طالب").slice(0, 40) });
+      });
+      toast("🎉 انفعّلت الدورة! أهلاً بيك"); try { window.confettiFx && window.confettiFx(); } catch(e){}
+      S.at = 0; await load(true); render();
+    } catch(e){
+      const m = String(e && e.message || "");
+      toast(m === "bad" ? "الكود غير صحيح، تأكد منه" : m === "used" ? "هذا الكود مستخدم بحساب ثاني" : "تعذّر التفعيل، حاول مجدداً");
+      b.disabled = false; b.textContent = "تفعيل";
+    }
+  }
+
+  function student(){
+    const now = Date.now(), u = me(); let h = '<div class="cSec">الامتحانات</div>';
+    const ex = S.ex.filter(x => x.open <= now + 7 * 86400000);
+    if (!ex.length) h += '<div class="cEx"><div class="cMut">ما كو امتحانات هسة. أول ما ينزل امتحان يوصلك إشعار.</div></div>';
+    ex.forEach(x => {
+      const s = S.subs[x.id], opn = x.open <= now, cls = x.close <= now;
+      let tag = !opn ? '<span class="cTag">يفتح ' + esc(fmtT(x.open)) + '</span>' : s && s.st === "g" ? '<span class="cTag g">' + s.g + ' / ' + (s.mx || x.max) + '</span>' : s ? '<span class="cTag">قيد التصحيح</span>' : cls ? '<span class="cTag">انتهى</span>' : '<span class="cTag on">مفتوح</span>';
+      h += '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + esc(x.subj) + ' · من ' + x.max + ' درجة' + (opn && !cls ? ' · يُغلق بعد ' + left(x.close) : cls ? ' · انتهى ' + esc(fmtT(x.close)) : '') + '</small></div>' + tag + '</div>';
+      if (s && s.st === "g" && s.note) h += '<div class="cNote">📝 ' + esc(s.note) + '</div>';
+      if (opn) h += '<div class="bt"><button class="cBtn gh" data-q="' + x.id + '">عرض الأسئلة</button>' + (!cls && !(s && s.st === "g") ? '<button class="cBtn ac" data-up="' + x.id + '">' + (s ? "عدّل تسليمك" : "صوّر وسلّم") + '</button>' : '') + '</div>';
+      h += '</div>';
+    });
+    h += '<div class="cSec">متصدرين الدورة</div>';
+    if (!S.lb.length) h += '<div class="cMut">الترتيب يطلع بعد أول تصحيح</div>';
+    const myI = S.lb.findIndex(r => r.id === u.id);
+    S.lb.slice(0, 10).forEach((r, i) => { h += '<div class="cLb' + (i < 3 ? " top" : "") + (r.id === u.id ? " me" : "") + '"><i>' + (i + 1) + '</i><span>' + (r.id === u.id ? "أنت" : esc(r.n)) + '</span><b>' + Math.round(r.avg) + ' معدل</b></div>'; });
+    if (myI >= 10) h += '<div class="cLb me"><i>' + (myI + 1) + '</i><span>أنت</span><b>' + Math.round(S.lb[myI].avg) + ' معدل</b></div>';
+    return h;
+  }
+  function bindStudent(){
+    document.querySelectorAll("#crsRoot [data-q]").forEach(b => b.onclick = () => showQ(b.dataset.q));
+    document.querySelectorAll("#crsRoot [data-up]").forEach(b => b.onclick = () => upload(b.dataset.up));
+  }
+
+  /* ---------- نافذة عرض (الأسئلة / الورقة) ---------- */
+  function ov(title, html){
+    let o = $("crsOv"); if (o) o.remove(); o = document.createElement("div"); o.id = "crsOv"; o.className = "ov";
+    o.innerHTML = '<div class="h"><b>' + esc(title) + '</b><button>سد</button></div><div class="b">' + html + '</div>';
+    o.querySelector(".h button").onclick = () => o.remove(); document.body.appendChild(o); return o;
+  }
+  async function showQ(eid){
+    const f = F(), x = S.ex.find(e => e.id === eid); if (!x) return;
+    const o = ov(x.title, '<div style="white-space:pre-wrap">' + esc(x.q || "") + '</div>' + '<div id="crsQi" class="cMut" style="color:#aaa">' + (x.hasImg ? "جارٍ تحميل صورة الأسئلة…" : "") + '</div>');
+    if (x.hasImg) { try { const d = await f.getDoc(f.doc(f.db, "crs_eimg", eid)); const qi = o.querySelector("#crsQi"); if (qi) qi.outerHTML = d.exists() ? '<img alt="ورقة الأسئلة" src="' + d.data().img + '">' : ""; } catch(e){ const qi = o.querySelector("#crsQi"); if (qi) qi.textContent = "تعذّر تحميل الصورة"; } }
+  }
+
+  /* ---------- تصغير الصورة وتوضيح الكتابة قبل الرفع ---------- */
+  function shrink(file, maxSide, limit){
+    return new Promise((res, rej) => { const im = new Image(), url = URL.createObjectURL(file);
+      im.onload = () => { try { const k = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+        const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+        try { g.filter = "contrast(1.18) brightness(1.06)"; } catch(e){} g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+        let q = .7, out = c.toDataURL("image/jpeg", q); while (out.length > limit && q > .32) { q -= .08; out = c.toDataURL("image/jpeg", q); } out.length > limit ? rej(new Error("big")) : res(out); } catch(e){ rej(e); } };
+      im.onerror = () => rej(new Error("img")); im.src = url; });
+  }
+  function pick(){
+    return new Promise(res => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.style.cssText = "position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"; document.body.appendChild(i);
+      i.onchange = () => { res(i.files && i.files[0] || null); setTimeout(() => i.remove(), 500); }; i.click(); setTimeout(() => { try { i.remove(); } catch(e){} }, 180000); });
+  }
+  function upload(eid){
+    const x = S.ex.find(e => e.id === eid); if (!x) return;
+    if (window.BasmaNative && BasmaNative.isNative && !BasmaNative.hasPicker) { toast("حدّث تطبيق بصمة من Google Play حتى تكدر ترفع صور"); return; }
+    const P = [];
+    const o = ov("تسليم: " + x.title, '');
+    const draw = () => { const b = o.querySelector(".b");
+      b.innerHTML = '<p style="margin:6px 0 4px">صوّر كل صفحة من ورقتك بوضوح وبضوء زين. لحد ' + MAXP + ' صفحات.</p><div class="cPg" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + P.map((p, i) => '<div style="position:relative"><img src="' + p + '" alt="صفحة ' + (i + 1) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><button data-rm="' + i + '" style="position:absolute;top:6px;left:6px;border:0;border-radius:99px;background:#000a;color:#fff;padding:4px 10px">حذف</button></div>').join("") + '</div>'
+        + (P.length < MAXP ? '<button id="crsAdd" style="width:100%;margin-top:6px;border:1px dashed #666;border-radius:14px;background:transparent;color:#fff;padding:14px;font:inherit;font-weight:700">＋ أضف صفحة ' + (P.length + 1) + '</button>' : '')
+        + '<button id="crsSend" ' + (P.length ? "" : "disabled") + ' style="width:100%;margin-top:12px;border:0;border-radius:14px;background:' + (P.length ? "#F5C542" : "#444") + ';color:#111;padding:14px;font:inherit;font-size:16px;font-weight:800">سلّم ' + (P.length ? "(" + P.length + " صفحة)" : "") + '</button>';
+      b.querySelectorAll("[data-rm]").forEach(r => r.onclick = () => { P.splice(+r.dataset.rm, 1); draw(); });
+      const a = b.querySelector("#crsAdd"); if (a) a.onclick = async () => { const fl = await pick(); if (!fl) return; a.textContent = "جارٍ تجهيز الصورة…"; try { P.push(await shrink(fl, 1600, 880000)); } catch(e){ toast("تعذّر قراءة الصورة، جرّب صورة ثانية"); } draw(); };
+      const s = b.querySelector("#crsSend"); if (s) s.onclick = () => send(x, P, s, o); };
+    draw();
+  }
+  async function send(x, P, btn, o){
+    const f = F(), u = me(); if (!P.length || !f || !u) return;
+    if (!navigator.onLine) { toast("لا يوجد اتصال بالإنترنت"); return; }
+    if (Date.now() > x.close) { toast("انتهى وقت التسليم"); return; }
+    btn.disabled = true;
+    try {
+      for (let i = 0; i < P.length; i++) { btn.textContent = "جارٍ رفع الصفحة " + (i + 1) + " من " + P.length + "…"; await f.setDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i), { img: P[i], t: Date.now() }); }
+      for (let i = P.length; i < MAXP; i++) { try { await f.deleteDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i)); } catch(e){} }
+      const sub = { eid: x.id, uid: u.id, n: String(u.name || "طالب").slice(0, 40), pages: P.length, t: Date.now(), st: "p" };
+      await f.setDoc(f.doc(f.db, "crs_subs", x.id + "_" + u.id), sub);
+      S.subs[x.id] = sub; o.remove(); toast("✅ وصلت ورقتك، يوصلك إشعار أول ما تنصحح"); render();
+    } catch(e){ btn.disabled = false; btn.textContent = "حاول مرة ثانية"; toast("تعذّر رفع الورقة، تأكد من الإنترنت وحاول مجدداً"); }
+  }
+
+  /* ---------- لوحة الإدارة ---------- */
+  function admRender(){
+    const A = $("crsAdm"); if (!A) return;
+    const T = [["ex", "الامتحانات"], ["gr", "التصحيح"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
+    A.innerHTML = '<div class="cTabs">' + T.map(([k, t]) => '<button data-at="' + k + '" class="' + (S.sTab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div><div id="crsAB"></div>';
+    A.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { S.sTab = b.dataset.at; admRender(); });
+    ({ ex: admEx, gr: admGr, codes: admCodes, st: admSt })[S.sTab]();
+  }
+  const dtl = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); };
+  function admEx(){
+    const B = $("crsAB"), now = Date.now(); let img = null;
+    B.innerHTML = '<div class="cCard"><h3>امتحان جديد</h3>'
+      + '<label class="cL">العنوان</label><input id="aT" class="cIn" placeholder="مثال: امتحان الفصل الأول">'
+      + '<label class="cL">المادة</label><select id="aS" class="cIn">' + SUBJ.map(s => '<option>' + s + '</option>').join("") + '</select>'
+      + '<label class="cL">الأسئلة (نص)</label><textarea id="aQ" class="cIn" rows="6" placeholder="اكتب الأسئلة هنا، أو ارفع صورة ورقة الأسئلة تحت"></textarea>'
+      + '<label class="cL">صورة ورقة الأسئلة (اختياري)</label><button id="aI" class="cBtn gh" style="width:100%">اختيار صورة</button>'
+      + '<label class="cL">يفتح</label><input id="aO" type="datetime-local" class="cIn" value="' + dtl(now) + '"><label class="cL">يُغلق</label><input id="aC" type="datetime-local" class="cIn" value="' + dtl(now + 86400000) + '">'
+      + '<label class="cL">الدرجة الكاملة</label><input id="aM" type="number" class="cIn" value="100" min="1" max="1000">'
+      + '<button id="aSave" class="cBtn ac" style="width:100%;margin-top:14px">نزّل الامتحان</button></div>'
+      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
+    $("aI").onclick = async () => { const fl = await pick(); if (!fl) return; try { img = await shrink(fl, 1800, 900000); $("aI").textContent = "✓ انختارت الصورة (تغيير)"; } catch(e){ toast("تعذّر قراءة الصورة"); } };
+    $("aSave").onclick = async () => {
+      const f = F(), t = $("aT").value.trim(), q = $("aQ").value.trim(), o = new Date($("aO").value).getTime(), c = new Date($("aC").value).getTime(), mx = Math.max(1, Math.min(1000, parseInt($("aM").value, 10) || 100));
+      if (!t) { toast("اكتب عنوان الامتحان"); return; } if (!q && !img) { toast("اكتب الأسئلة أو ارفع صورتها"); return; } if (!(c > o)) { toast("وقت الإغلاق لازم يكون بعد وقت الفتح"); return; }
+      const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10);
+      try { if (img) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
+        await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), subj: $("aS").value, q: q.slice(0, 8000), hasImg: !!img, open: o, close: c, max: mx, t: Date.now() });
+        toast("✅ نزل الامتحان، ويوصل للمشتركين"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
+    };
+    B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
+  }
+  async function admGr(){
+    const B = $("crsAB"), f = F();
+    B.innerHTML = '<label class="cL">اختار الامتحان</label><select id="gE" class="cIn">' + S.ex.map(x => '<option value="' + x.id + '">' + esc(x.title + " · " + x.subj) + '</option>').join("") + '</select><div id="gL" style="margin-top:12px"></div>';
+    if (!S.ex.length) { $("gL").innerHTML = '<div class="cMut">ما كو امتحانات بعد</div>'; return; }
+    const sel = $("gE"); sel.value = S.gE || S.ex[0].id; sel.onchange = () => { S.gE = sel.value; list(); }; list();
+    async function list(){
+      const L = $("gL"), eid = sel.value, x = S.ex.find(e => e.id === eid); L.innerHTML = '<div class="cMut">جارٍ التحميل…</div>';
+      try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("eid", "==", eid))); const R = []; q.forEach(d => R.push(d.data())); R.sort((a, b) => (a.st === "p" ? 0 : 1) - (b.st === "p" ? 0 : 1) || a.t - b.t);
+        const pend = R.filter(r => r.st === "p").length;
+        L.innerHTML = '<div class="cMut">' + R.length + ' تسليم · ' + pend + ' بانتظار التصحيح</div>' + R.map(r => '<div class="cEx"><div class="t"><div><b>' + esc(r.n) + '</b><small>' + r.pages + ' صفحة · ' + esc(fmtT(r.t)) + '</small></div>' + (r.st === "g" ? '<span class="cTag g">' + r.g + ' / ' + (r.mx || x.max) + '</span>' : '<span class="cTag on">جديد</span>') + '</div><div class="bt"><button class="cBtn ' + (r.st === "g" ? "gh" : "ac") + '" data-g="' + r.uid + '">' + (r.st === "g" ? "تعديل التصحيح" : "صحّح") + '</button></div></div>').join("");
+        L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
+        R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < MAXP; i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
+      } catch(e){ L.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
+    }
+  }
+  async function grade(x, r, back){
+    const f = F(); if (!r) return;
+    const o = ov(r.n + " · " + x.title, '<div id="gP" class="cMut" style="color:#aaa">جارٍ تحميل الورقة…</div>'
+      + '<div style="position:sticky;bottom:0;background:#111;border-radius:16px;padding:12px;margin-top:10px"><div style="display:flex;gap:8px;align-items:center"><input id="gG" type="number" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="الدرجة" style="width:110px;padding:12px;border-radius:12px;border:0;font:inherit;font-size:18px;font-weight:800;text-align:center"><span style="color:#aaa">من ' + x.max + '</span></div>'
+      + '<textarea id="gN" rows="3" placeholder="ملاحظة للطالب (اختياري)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:12px;border:0;font:inherit;font-size:15px">' + esc(r.note || "") + '</textarea>'
+      + '<button id="gS" style="width:100%;margin-top:8px;border:0;border-radius:12px;background:#F5C542;color:#111;padding:13px;font:inherit;font-size:16px;font-weight:800">احفظ التصحيح</button></div>');
+    const P = o.querySelector("#gP"); let h = "";
+    for (let i = 0; i < r.pages; i++) { try { const d = await f.getDoc(f.doc(f.db, "crs_pages", x.id + "_" + r.uid + "_" + i)); if (d.exists()) h += '<a href="' + d.data().img + '" target="_blank" rel="noopener"><img alt="صفحة ' + (i + 1) + '" src="' + d.data().img + '"></a>'; } catch(e){} }
+    P.outerHTML = h || '<div class="cMut" style="color:#aaa">' + (r.pages ? "تعذّر تحميل الصفحات" : "الصفحات انحذفت بعد شهر من التصحيح") + '</div>';
+    o.querySelector("#gS").onclick = async () => {
+      const g = Number(o.querySelector("#gG").value), note = o.querySelector("#gN").value.trim().slice(0, 600), b = o.querySelector("#gS");
+      if (!(g >= 0 && g <= x.max)) { toast("اكتب درجة من 0 لـ " + x.max); return; }
+      b.disabled = true; b.textContent = "جارٍ الحفظ…";
+      try { await f.updateDoc(f.doc(f.db, "crs_subs", x.id + "_" + r.uid), { st: "g", g, note, gt: Date.now(), mx: x.max });
+        const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", r.uid))); let sum = 0, cnt = 0; q.forEach(d => { const s = d.data(); if (s.st === "g") { sum += s.g / (s.mx || 100) * 100; cnt++; } });
+        await f.setDoc(f.doc(f.db, "crs_scores", r.uid), { n: r.n, sum: Math.round(sum * 10) / 10, cnt, avg: cnt ? Math.round(sum / cnt * 10) / 10 : 0, t: Date.now() });
+        toast("✅ انحفظ التصحيح ويوصل للطالب"); o.remove(); back(); } catch(e){ b.disabled = false; b.textContent = "احفظ التصحيح"; toast("تعذّر الحفظ، حاول مجدداً"); }
+    };
+  }
+  async function admCodes(){
+    const B = $("crsAB"), f = F();
+    B.innerHTML = '<div class="cCard"><h3>إنشاء أكواد</h3><div class="cRow"><input id="cN" type="number" class="cIn" value="10" min="1" max="100"><button id="cMk" class="cBtn ac">أنشئ</button></div><div id="cNew"></div></div><div class="cSec">كل الأكواد</div><div id="cAll" class="cMut">جارٍ التحميل…</div>';
+    $("cMk").onclick = async () => { const n = Math.max(1, Math.min(100, parseInt($("cN").value, 10) || 10)), b = $("cMk"); b.disabled = true; const out = [];
+      try { for (let i = 0; i < n; i++) { const c = "BSM-" + rid(4) + "-" + rid(4); await f.setDoc(f.doc(f.db, "crs_codes", c), { used: false, t: Date.now() }); out.push(c); }
+        $("cNew").innerHTML = '<p style="margin:12px 0 6px;font-weight:700">الأكواد الجديدة (دوس عليها حتى تنسخها):</p><div class="cCodes" id="cTxt">' + out.join("\n") + '</div><button id="cCp" class="cBtn gh" style="width:100%;margin-top:8px">نسخ الكل</button>';
+        $("cCp").onclick = () => { try { navigator.clipboard.writeText(out.join("\n")); toast("انسخت"); } catch(e){ toast("حدد النص وانسخه"); } }; list(); }
+      catch(e){ toast("تعذّر إنشاء الأكواد، تأكد من نشر قواعد Firebase الجديدة"); } b.disabled = false; };
+    async function list(){ try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_codes"), f.orderBy("t", "desc"), f.limit(300))); const L = []; q.forEach(d => L.push(Object.assign({ id: d.id }, d.data())));
+      const free = L.filter(c => !c.used); $("cAll").outerHTML = '<div id="cAll"><div class="cMut">' + L.length + ' كود · ' + free.length + ' غير مستخدم</div>' + (free.length ? '<p style="font-weight:700;margin:6px 2px">غير مستخدمة:</p><div class="cCodes">' + free.map(c => c.id).join("\n") + '</div>' : '') + (L.length - free.length ? '<p style="font-weight:700;margin:12px 2px 6px">مستخدمة:</p>' + L.filter(c => c.used).map(c => '<div class="cLb"><span class="cCodes" style="flex:1">' + c.id + '</span><small style="color:var(--mut)">' + esc(fmtT(c.at)) + '</small></div>').join("") : '') + '</div>'; }
+      catch(e){ $("cAll").textContent = "تعذّر التحميل"; } }
+    list();
+  }
+  async function admSt(){
+    const B = $("crsAB"), f = F(); B.innerHTML = '<div class="cMut">جارٍ التحميل…</div>';
+    try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const L = []; q.forEach(d => L.push(Object.assign({ id: d.id }, d.data()))); L.sort((a, b) => b.t - a.t);
+      B.innerHTML = '<div class="cMut">' + L.length + ' طالب مشترك</div>' + L.map(s => '<div class="cLb"><span>' + esc(s.n) + '<small style="display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right">' + esc(s.code) + '</small></span><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div>').join("");
+      B.querySelectorAll("[data-rv]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تلغي تفعيل هذا الطالب؟ ما يكدر يدخل الدورة بعدها.", "إلغاء التفعيل", async () => { try { const st = L.find(x => x.id === b.dataset.rv); await f.deleteDoc(f.doc(f.db, "crs_enr", b.dataset.rv)); if (st && st.code) { try { await f.updateDoc(f.doc(f.db, "crs_codes", st.code), { uid: "x_" + b.dataset.rv }); } catch(e){} } admSt(); toast("انلغى التفعيل"); } catch(e){ toast("تعذّر الإلغاء"); } }));
+    } catch(e){ B.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
+  }
+
+  /* ---------- التشغيل ---------- */
+  window.crsOpen = async () => { render(); await load(true); render(); };
+  let tries = 0; const boot = setInterval(async () => { tries++; const u = me(); if (u) { clearInterval(boot); await load(true); } else if (tries > 60) clearInterval(boot); }, 2000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false).then(() => { try { if (!$("vCrs").classList.contains("hide")) render(); } catch(e){} }); });
+  setInterval(() => load(true).catch(() => {}), 10 * 60000);
+})();
