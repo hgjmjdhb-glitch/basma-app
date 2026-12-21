@@ -56,12 +56,15 @@
 body.crsOn #rzCard{display:none!important}
 body.kbdOpen .nav{display:none!important}
 #crsRoot .cSale{display:flex;flex-direction:column;gap:10px}
-#crsRoot .cG{display:flex;flex-direction:column;gap:12px;padding:4px 4px 2px}
-#crsRoot .cGi{display:flex;align-items:center;gap:10px;min-width:0;font-size:14.5px;line-height:1.45}
-#crsRoot .cGi i{flex:none;display:flex;color:var(--ac)}
-#crsRoot .cGi i svg{width:19px;height:19px}
-#crsRoot .cGi div{min-width:0}
-#crsRoot .cGi b{font-weight:800}#crsRoot .cGi span{color:var(--mut)}
+#crsRoot .cG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#crsRoot .cGi{position:relative;overflow:hidden;min-width:0;padding:11px 11px 10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 16%,var(--card)) 0%,var(--card) 62%);border:1px solid color-mix(in srgb,var(--ac) 28%,transparent);box-shadow:0 6px 18px -10px color-mix(in srgb,var(--ac) 55%,transparent);animation:cIn .45s cubic-bezier(.2,.8,.2,1) both}
+#crsRoot .cGi::after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;inset-block-start:-30px;inset-inline-start:-26px;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%);pointer-events:none}
+#crsRoot .cGi:nth-child(2){animation-delay:.05s}#crsRoot .cGi:nth-child(3){animation-delay:.1s}#crsRoot .cGi:nth-child(4){animation-delay:.15s}#crsRoot .cGi:nth-child(5){animation-delay:.2s}#crsRoot .cGi:nth-child(6){animation-delay:.25s}
+@keyframes cIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+#crsRoot .cGi i{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd75e,var(--ac));color:#1a1300;box-shadow:0 4px 10px -4px color-mix(in srgb,var(--ac) 80%,transparent)}
+#crsRoot .cGi i svg{width:18px;height:18px;stroke-width:2.2}
+#crsRoot .cGi div{min-width:0;display:flex;flex-direction:column;gap:1px}
+#crsRoot .cGi b{font-size:14px;font-weight:800;line-height:1.3}#crsRoot .cGi span{font-size:11.5px;color:var(--mut);line-height:1.35}
 #crsRoot .cLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #crsRoot .cLinks a.cLink{margin:0;min-height:52px;font-size:14px;justify-content:flex-start;padding:0 12px}
 #crsRoot .cLinks a.cLink span{display:flex;flex-direction:column;line-height:1.25;text-align:right}
@@ -143,7 +146,7 @@ body.kbdOpen .nav{display:none!important}
 
   function sales(){
     const F6 = [[ICO.clock, "امتحان مثل الوزاري", "نفس النمط والوقت"], [ICO.cam, "يصححها أستاذ", "مو برنامج، ويا ملاحظات"], [ICO.target, "تعرف وين تخسر", "تصلّح ضعفك قبل الامتحان"], [ICO.cal, "خطة مو تراكم", "مواعيد ثابتة لكل مادة"], [ICO.cup, "تنافس الدورة", "متصدرين حسب الدرجات"], [ICO.phone, "إشعار على جوالك", "المواعيد وتصحيح ورقتك"]];
-    return '<div class="cSale"><div class="cG">' + F6.map(f => '<div class="cGi"><i>' + f[0] + '</i><div><b>' + f[1] + '</b><span> · ' + f[2] + '</span></div></div>').join("") + '</div>'
+    return '<div class="cSale"><div class="cG">' + F6.map(f => '<div class="cGi"><i>' + f[0] + '</i><div><b>' + f[1] + '</b><span>' + f[2] + '</span></div></div>').join("") + '</div>'
       + '<div class="cPrice"><div><span style="font-weight:700;font-size:13px">سعر مراجعة جميع المواد</span><small>أقل من سعر ملزمة وحدة للمادة</small></div><div><b>' + PRICE + '</b> <span style="font-weight:700">دينار</span></div></div>'
       + '<div class="cRow"><input id="crsCode" class="cIn cCode" placeholder="اكتب كود التسجيل" aria-label="كود التسجيل" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" lang="en" dir="ltr"><button id="crsAct" class="cBtn">تفعيل</button></div>'
       + '<p class="cReg">للتسجيل في الدورة</p><div class="cLinks"><a class="cLink tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + '<span>تليكرام<small dir="ltr">@Q4_81</small></span></a>'
