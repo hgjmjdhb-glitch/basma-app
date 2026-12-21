@@ -22,6 +22,8 @@
     target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
     cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>',
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
     tg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg>',
@@ -86,6 +88,15 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cStat b{display:block;font-size:20px;color:var(--ac)}#crsRoot .cStat span{font-size:11.5px;color:var(--mut)}
 #crsRoot .cBody{margin-top:10px;font-size:14.5px;line-height:1.8;white-space:pre-wrap}
 #crsRoot .cSw{margin-top:-4px}
+#crsRoot .cChB{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;padding:12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);background:var(--card);color:var(--tx);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#crsRoot .cChB svg{width:20px;height:20px;color:var(--ac)}
+#crsRoot .cChB em,#crsRoot .cTh em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+#crsRoot .cChB em.hide{display:none}
+#crsRoot .cMs{padding:6px 9px;background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:color-mix(in srgb,var(--ac) 40%,transparent);color:var(--ac);cursor:pointer}
+#crsRoot .cTh{position:relative;width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px;margin-bottom:8px;border-radius:16px;border:1px solid color-mix(in srgb,var(--tx) 10%,transparent);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+#crsRoot .cTh .av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac);font-weight:800;font-size:17px}
+#crsRoot .cTh .tx{flex:1;min-width:0}#crsRoot .cTh b{display:block;font-size:15px}#crsRoot .cTh span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crsRoot .cTh small{flex:none;font-size:10.5px;color:var(--mut);max-width:80px;text-align:left}#crsRoot .cTh em{position:absolute;bottom:8px;left:10px}#crsRoot .cTh small{align-self:flex-start}
 #crsRoot .cAnn{position:relative;display:flex;gap:11px;align-items:flex-start;margin:0 0 10px;padding:13px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 20%,var(--card)) 0%,var(--card) 70%);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
 #crsRoot .cAnn .ai{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd75e,var(--ac));color:#1a1300}#crsRoot .cAnn .ai svg{width:20px;height:20px}
 #crsRoot .cAnn .at{min-width:0;flex:1}#crsRoot .cAnn b{display:block;font-size:15.5px;margin-bottom:3px}#crsRoot .cAnn .at div{font-size:14px;line-height:1.75;white-space:pre-wrap}#crsRoot .cAnn small{display:block;margin-top:5px;font-size:11.5px;color:var(--mut)}
@@ -116,6 +127,21 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cPg img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#222;cursor:zoom-in}
 #crsRoot .cMut{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 #crsRoot .cCodes{font-family:ui-monospace,monospace;direction:ltr;font-size:13px;line-height:1.9;white-space:pre-wrap;user-select:all}
+#crsChat{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;background:var(--bg,#0b0b0b);color:var(--tx,#fff)}
+#crsChat .hd{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid color-mix(in srgb,var(--tx,#fff) 10%,transparent)}
+#crsChat .hd .x{border:0;background:transparent;color:inherit;font-size:24px;width:40px;height:40px;cursor:pointer}
+#crsChat .hd .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd75e,var(--ac,#F5C542));color:#1a1300}#crsChat .hd .av svg{width:20px;height:20px}
+#crsChat .hd b{display:block;font-size:16px}#crsChat .hd small{font-size:12px;color:var(--mut,#999)}
+#crsChat .ls{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+#crsChat .em{margin:auto;text-align:center;color:var(--mut,#999);font-size:14px;line-height:1.8;max-width:280px}
+#crsChat .b{max-width:80%;padding:9px 12px 6px;border-radius:18px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+#crsChat .b small{display:block;margin-top:2px;font-size:10.5px;opacity:.65}
+#crsChat .b.me{align-self:flex-start;background:var(--ac,#F5C542);color:#1a1300;border-bottom-right-radius:6px}
+#crsChat .b.ot{align-self:flex-end;background:color-mix(in srgb,var(--tx,#fff) 10%,transparent);border-bottom-left-radius:6px}
+#crsChat .ft{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid color-mix(in srgb,var(--tx,#fff) 10%,transparent)}
+#crsChat textarea{flex:1;resize:none;max-height:120px;padding:11px 14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--tx,#fff) 15%,transparent);background:color-mix(in srgb,var(--tx,#fff) 6%,transparent);color:inherit;font:inherit;font-size:15px}
+#crsChat .ft button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--ac,#F5C542);color:#1a1300;display:flex;align-items:center;justify-content:center;cursor:pointer}#crsChat .ft button svg{width:20px;height:20px;transform:scaleX(-1)}#crsChat .ft button:disabled{opacity:.5}
+body.chatOn #rzCard{display:none!important}
 #crsPpOv{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
 #crsPpOv .bx{width:100%;max-width:380px;background:var(--card,#151515);color:var(--tx,#fff);border:1px solid color-mix(in srgb,var(--ac,#F5C542) 40%,transparent);border-radius:24px;padding:22px 18px;text-align:center;animation:cIn .3s both}
 #crsPpOv .ic{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd75e,var(--ac,#F5C542));color:#1a1300}#crsPpOv .ic svg{width:26px;height:26px}
@@ -130,7 +156,7 @@ body.kbdOpen .nav{display:none!important}
   document.head.appendChild(st);
 
   /* ---------- الحالة ---------- */
-  const S = { enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], ann: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
+  const S = { th: null, thL: [], unA: 0, enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], ann: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
   const exC = x => x.c === "f" ? "f" : "h";
   const hasFu = () => !!(S.enr && S.enr.fu);
   const fsOf = e => (e && Array.isArray(e.fs) && e.fs.length) ? e.fs : SUBJ;
@@ -166,7 +192,53 @@ body.kbdOpen .nav{display:none!important}
         try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_scores"), f.orderBy("avg", "desc"), f.limit(50))); S.lb = []; q.forEach(d => S.lb.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.lb = []; }
       }
     }
-    alerts(); ppGate();
+    alerts(); ppGate(); chatWatch();
+  }
+  /* ---------- المراسلة بين الأستاذ وطلاب الدورة ---------- */
+  let wU = null, wS = null;
+  function chatWatch(){
+    const f = F(), u = me(); if (!f || !f.onSnapshot || !u) return;
+    if (S.enr && !S.staff && !wU) {
+      wU = f.onSnapshot(f.doc(f.db, "crs_chat", u.id), sn => { const old = S.th; S.th = sn.exists() ? sn.data() : null; chatBadge();
+        const n = S.th && S.th.us || 0; if (n && (!old || (old.lt || 0) < S.th.lt) && !$("crsChat")) say("💬 رسالة من الأستاذ", S.th.last || ""); }, () => {});
+    }
+    if (S.staff && !wS) {
+      wS = f.onSnapshot(f.query(f.collection(f.db, "crs_chat"), f.orderBy("lt", "desc"), f.limit(80)), q => { const prev = S.unA; S.thL = []; q.forEach(d => S.thL.push(Object.assign({ id: d.id }, d.data())));
+        S.unA = S.thL.filter(t => (t.ua || 0) > 0).length; chatBadge(); if (S.unA > prev && !$("crsChat")) { const t = S.thL.find(t => t.ua > 0); say("💬 رسالة من " + (t && t.n || "طالب"), t && t.last || ""); }
+        if (S.staff && S.tab === "adm" && S.sTab === "ch" && $("crsAB")) admCh(); }, () => {});
+    }
+  }
+  function chatBadge(){
+    const n = S.staff ? S.unA : (S.th && S.th.us || 0);
+    document.querySelectorAll(".cChN").forEach(e => { e.textContent = n > 9 ? "9+" : String(n); e.classList.toggle("hide", !n); });
+    if (n) { const b = $("crsBadge"); if (b && b.classList.contains("hide")) { b.textContent = String(n); b.classList.remove("hide"); } }
+  }
+  let cUn = null;
+  function chatOpen(uid, name){
+    const f = F(), u = me(); if (!f || !u) return; const mine = S.staff ? "a" : "s";
+    let o = $("crsChat"); if (o) o.remove(); if (cUn) { try { cUn(); } catch(e){} cUn = null; }
+    o = document.createElement("div"); o.id = "crsChat";
+    o.innerHTML = '<div class="hd"><button class="x" aria-label="رجوع">→</button><div class="av">' + ICO.chat + '</div><div><b>' + esc(S.staff ? name : "الأستاذ") + '</b><small>' + (S.staff ? "طالب بالدورة" : "دورات بصمة") + '</small></div></div>'
+      + '<div class="ls" id="crsChL"><div class="em">جارٍ التحميل…</div></div>'
+      + '<div class="ft"><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
+    document.body.appendChild(o); document.body.classList.add("chatOn");
+    const close = () => { if (cUn) { try { cUn(); } catch(e){} cUn = null; } o.remove(); document.body.classList.remove("chatOn"); };
+    o.querySelector(".x").onclick = close;
+    const L = o.querySelector("#crsChL"), I = o.querySelector("#crsChI"), B = o.querySelector("#crsChS");
+    I.addEventListener("input", () => { I.style.height = "auto"; I.style.height = Math.min(120, I.scrollHeight) + "px"; });
+    const tRef = f.doc(f.db, "crs_chat", uid);
+    const clear = () => f.updateDoc(tRef, S.staff ? { ua: 0 } : { us: 0 }).catch(() => {});
+    cUn = f.onSnapshot(f.query(f.collection(f.db, "crs_chat", uid, "m"), f.orderBy("t", "asc"), f.limit(200)), q => {
+      const M = []; q.forEach(d => M.push(d.data()));
+      L.innerHTML = M.length ? M.map(m => '<div class="b ' + (m.f === mine ? "me" : "ot") + '"><div>' + esc(m.x) + '</div><small>' + esc(fmtT(m.t)) + '</small></div>').join("") : '<div class="em">' + (S.staff ? "ما كو رسائل بعد. اكتب أول رسالة للطالب." : "تكدر تراسل الأستاذ هنا بأي سؤال عن الدورة، والرد يوصلك إشعار.") + '</div>';
+      L.scrollTop = L.scrollHeight; clear();
+    }, () => { L.innerHTML = '<div class="em">تعذّر تحميل الرسائل، تأكد من نشر قواعد Firebase الجديدة</div>'; });
+    const send = async () => { const x = I.value.trim(); if (!x) return; B.disabled = true; const t = Date.now();
+      try { await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: x.slice(0, 1000), t });
+        const up = { last: x.slice(0, 80), lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = (S.enr && S.enr.n) || u.name || "طالب"; }
+        await f.setDoc(tRef, up, { merge: true }); I.value = ""; I.style.height = "auto"; }
+      catch(e){ toast("تعذّر إرسال الرسالة"); } B.disabled = false; I.focus(); };
+    B.onclick = send; I.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); send(); } });
   }
   /* رقم ولي الأمر إجباري: أي مشترك ما عنده رقم تطلعله نافذة ما تنسد إلا ما يحفظ الرقم */
   function ppGate(){
@@ -210,9 +282,9 @@ body.kbdOpen .nav{display:none!important}
     if (!S.enr.pp && !S.staff) { R.innerHTML = head("أهلاً بيك بالدورة") + h + ppCard(); bindTabs(R); bindPp(); return; }
     if (hasFu()) h += '<div class="cTabs cSw">' + [["h", "نصف السنة"], ["f", "دورة المتابعة"]].map(([k, t]) => '<button data-cv="' + k + '" class="' + (S.view === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
     else S.view = "h";
-    if (!S.fSub) h += annBox();
-    if (S.view === "f") { R.innerHTML = head(S.fSub ? S.fSub : "تحاضير وامتحانات كل مادة", "دورة المتابعة") + h + follow(); bindTabs(R); bindStudent(); bindFollow(R); markSeen(); return; }
-    R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); bindFollow(R); markSeen();
+    if (!S.fSub) h += annBox() + '<button class="cChB" id="crsChB">' + ICO.chat + '<span>راسل الأستاذ</span><em class="cChN hide"></em></button>';
+    if (S.view === "f") { R.innerHTML = head(S.fSub ? S.fSub : "تحاضير وامتحانات كل مادة", "دورة المتابعة") + h + follow(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen(); return; }
+    R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen();
   }
   function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
 
@@ -316,6 +388,7 @@ body.kbdOpen .nav{display:none!important}
     const A = visAnn(); if (!A.length) return ""; const seen = lsGet("seenA", []);
     return A.slice(0, 4).map(a => '<div class="cAnn">' + (seen.includes(a.id) ? '' : '<em>جديد</em>') + '<div class="ai">' + ICO.bell + '</div><div class="at"><b>' + esc(a.title) + '</b><div>' + esc(a.x) + '</div><small>' + esc(fmtT(a.t)) + (a.c === "h" ? " · نصف السنة" : a.c === "f" ? " · دورة المتابعة" : "") + '</small></div></div>').join("");
   }
+  function bindChat(R){ const b = R.querySelector("#crsChB"); if (b) b.onclick = () => chatOpen(me().id, ""); chatBadge(); }
   function bindFollow(R){
     R.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => { S.view = b.dataset.cv; S.fSub = null; render(); });
     R.querySelectorAll("[data-sj]").forEach(b => b.onclick = () => { S.fSub = b.dataset.sj || null; render(); try { R.scrollIntoView({ block: "start" }); } catch(e){} });
@@ -381,10 +454,10 @@ body.kbdOpen .nav{display:none!important}
   /* ---------- لوحة الإدارة ---------- */
   function admRender(){
     const A = $("crsAdm"); if (!A) return;
-    const T = [["an", "الإعلانات"], ["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
+    const T = [["ch", "الرسائل" + (S.unA ? " (" + S.unA + ")" : "")], ["an", "الإعلانات"], ["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
     A.innerHTML = '<div class="cTabs">' + T.map(([k, t]) => '<button data-at="' + k + '" class="' + (S.sTab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div><div id="crsAB"></div>';
     A.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { S.sTab = b.dataset.at; admRender(); });
-    ({ an: admAn, ex: admEx, pr: admPr, gr: admGr, codes: admCodes, st: admSt })[S.sTab]();
+    ({ ch: admCh, an: admAn, ex: admEx, pr: admPr, gr: admGr, codes: admCodes, st: admSt })[S.sTab]();
   }
   const dtl = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); };
   function admEx(){
@@ -409,6 +482,13 @@ body.kbdOpen .nav{display:none!important}
         toast("✅ نزل الامتحان، ويوصل للمشتركين"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
     B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
+  }
+  function admCh(){
+    const B = $("crsAB"); if (!B) return;
+    B.innerHTML = (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
+      : '<div class="cMut">ما كو رسائل بعد. من يراسلك طالب تطلع هنا، وتكدر تبدي انت مراسلة أي مشترك من تبويب المشتركين.</div>');
+    B.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { const t = S.thL.find(x => x.id === b.dataset.th); chatOpen(t.id, t.n || "طالب"); });
+    chatBadge();
   }
   function admAn(){
     const B = $("crsAB"), CN = { a: "كل المشتركين", h: "نصف السنة", f: "دورة المتابعة" };
@@ -508,10 +588,11 @@ body.kbdOpen .nav{display:none!important}
     try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const L = []; q.forEach(d => L.push(Object.assign({ id: d.id }, d.data()))); L.sort((a, b) => b.t - a.t);
       const G = await genders(L.map(s => s.id));
       B.innerHTML = '<div class="cMut">' + L.length + ' طالب مشترك · ' + L.filter(s => s.fu).length + ' بالمتابعة</div>' + L.map(s => { const g = G[s.id], t = "السلام عليكم، ولي أمر " + ttl(g) + " " + s.n + " المحترم.\n";
-        return '<div class="cEx"><div class="t"><div><b>' + esc(s.n) + '</b><small style="direction:ltr;text-align:right">' + (s.pp ? showPh(s.pp) + " · " : "") + esc(s.code) + '</small></div>' + waBtn(s.pp, t) + '</div>' + (s.fu ? '<div class="cFs">مواد المتابعة: ' + (Array.isArray(s.fs) && s.fs.length && s.fs.length < SUBJ.length ? esc(s.fs.join("، ")) : "كل المواد") + '</div>' : '') + '<div class="bt b4"><button class="cBtn ' + (s.fu ? "ac" : "gh") + '" data-fu="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">' + (s.fu ? "المتابعة ✓" : "+ المتابعة") + '</button>' + (s.fu ? '<button class="cBtn gh" data-fs="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">المواد</button>' : '') + '<button class="cBtn gh" data-pe="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">' + (s.pp ? "تعديل الرقم" : "إضافة رقم") + '</button><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div></div>'; }).join("");
+        return '<div class="cEx"><div class="t"><div><b>' + esc(s.n) + '</b><small style="direction:ltr;text-align:right">' + (s.pp ? showPh(s.pp) + " · " : "") + esc(s.code) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cWa cMs" data-ms="' + s.id + '" aria-label="مراسلة الطالب">' + ICO.chat + '</button>' + waBtn(s.pp, t) + '</div></div>' + (s.fu ? '<div class="cFs">مواد المتابعة: ' + (Array.isArray(s.fs) && s.fs.length && s.fs.length < SUBJ.length ? esc(s.fs.join("، ")) : "كل المواد") + '</div>' : '') + '<div class="bt b4"><button class="cBtn ' + (s.fu ? "ac" : "gh") + '" data-fu="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">' + (s.fu ? "المتابعة ✓" : "+ المتابعة") + '</button>' + (s.fu ? '<button class="cBtn gh" data-fs="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">المواد</button>' : '') + '<button class="cBtn gh" data-pe="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">' + (s.pp ? "تعديل الرقم" : "إضافة رقم") + '</button><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div></div>'; }).join("");
       B.querySelectorAll("[data-fu]").forEach(b => b.onclick = async () => { const st = L.find(x => x.id === b.dataset.fu); b.disabled = true;
         try { await f.updateDoc(f.doc(f.db, "crs_enr", st.id), { fu: !st.fu }); toast(!st.fu ? "✅ انفتحت دورة المتابعة لـ " + st.n : "انسدت دورة المتابعة عن " + st.n); admSt(); }
         catch(e){ b.disabled = false; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } });
+      B.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { const st = L.find(x => x.id === b.dataset.ms); chatOpen(st.id, st.n); });
       B.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { const st = L.find(x => x.id === b.dataset.fs), cur = fsOf(st);
         const o = ov("مواد المتابعة · " + st.n, '<p style="color:#aaa;font-size:14px;margin:4px 0 10px">اختار المواد اللي تطلع عنده بدورة المتابعة:</p>' + SUBJ.map(sj => '<label class="cChk"><input type="checkbox" value="' + esc(sj) + '"' + (cur.includes(sj) ? " checked" : "") + '><span>' + esc(sj) + '</span></label>').join("")
           + '<button id="fsAll" style="width:100%;margin-top:6px;border:0;border-radius:12px;background:#222;color:#fff;padding:11px;font:inherit;font-size:14px;font-weight:700">تحديد الكل</button><button id="fsSave" style="width:100%;margin-top:8px;border:0;border-radius:12px;background:#F5C542;color:#111;padding:13px;font:inherit;font-size:16px;font-weight:800">حفظ</button>');
