@@ -111,6 +111,12 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cPg img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#222;cursor:zoom-in}
 #crsRoot .cMut{color:var(--mut);font-size:13px;text-align:center;padding:14px}
 #crsRoot .cCodes{font-family:ui-monospace,monospace;direction:ltr;font-size:13px;line-height:1.9;white-space:pre-wrap;user-select:all}
+#crsPpOv{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+#crsPpOv .bx{width:100%;max-width:380px;background:var(--card,#151515);color:var(--tx,#fff);border:1px solid color-mix(in srgb,var(--ac,#F5C542) 40%,transparent);border-radius:24px;padding:22px 18px;text-align:center;animation:cIn .3s both}
+#crsPpOv .ic{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd75e,var(--ac,#F5C542));color:#1a1300}#crsPpOv .ic svg{width:26px;height:26px}
+#crsPpOv h3{margin:0 0 8px;font-size:19px}#crsPpOv p{margin:0 0 16px;font-size:14px;line-height:1.7;color:var(--mut,#aaa)}
+#crsPpOv input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx,#fff) 18%,transparent);background:color-mix(in srgb,var(--tx,#fff) 6%,transparent);color:inherit;font:inherit;font-size:19px;font-weight:800;text-align:center;letter-spacing:1px}
+#crsPpOv button{width:100%;margin-top:10px;border:0;border-radius:14px;padding:14px;background:var(--ac,#F5C542);color:#111;font:inherit;font-size:16px;font-weight:800}#crsPpOv button:disabled{opacity:.6}
 #crsOv{position:fixed;inset:0;z-index:9999;background:#0b0b0b;display:flex;flex-direction:column}
 #crsOv .h{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;gap:10px}
 #crsOv .h b{font-size:16px}#crsOv .h button{border:0;border-radius:99px;background:#fff;color:#111;font:inherit;font-weight:700;padding:8px 16px}
@@ -152,7 +158,21 @@ body.kbdOpen .nav{display:none!important}
         try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_scores"), f.orderBy("avg", "desc"), f.limit(50))); S.lb = []; q.forEach(d => S.lb.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.lb = []; }
       }
     }
-    alerts();
+    alerts(); ppGate();
+  }
+  /* رقم ولي الأمر إجباري: أي مشترك ما عنده رقم تطلعله نافذة ما تنسد إلا ما يحفظ الرقم */
+  function ppGate(){
+    const need = S.enr && !S.enr.pp && !S.staff; let o = $("crsPpOv");
+    if (!need) { if (o) o.remove(); return; } if (o) return;
+    o = document.createElement("div"); o.id = "crsPpOv";
+    o.innerHTML = '<div class="bx"><div class="ic">' + ICO.phone + '</div><h3>رقم واتساب ولي الأمر</h3><p>لازم تضيف رقم واتساب أبوك أو أمك حتى تكمل بالدورة. نستخدمه بس حتى نبلغهم بنتايجك أو إذا فاتك امتحان.</p>'
+      + '<input id="crsPpI" type="tel" inputmode="tel" placeholder="07XX XXX XXXX" autocomplete="tel" maxlength="20" dir="ltr"><button id="crsPpB">حفظ</button></div>';
+    document.body.appendChild(o);
+    const b = o.querySelector("#crsPpB"), i = o.querySelector("#crsPpI");
+    b.onclick = async () => { const p = normPh(i.value); if (!p) { toast("اكتب رقم عراقي صحيح يبدي بـ 07"); return; }
+      const f = F(), u = me(); b.disabled = true; b.textContent = "جارٍ الحفظ…";
+      try { await f.updateDoc(f.doc(f.db, "crs_enr", u.id), { pp: p }); S.enr.pp = p; o.remove(); toast("✅ انحفظ رقم ولي الأمر"); try { if (!$("vCrs").classList.contains("hide")) render(); } catch(e){} }
+      catch(e){ b.disabled = false; b.textContent = "حفظ"; toast("تعذّر الحفظ، حاول مجدداً"); } };
   }
 
   /* ---------- التنبيهات: امتحان جديد، أو ورقة انصححت ---------- */
