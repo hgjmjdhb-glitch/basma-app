@@ -69,6 +69,12 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cLinks a.cLink{margin:0;min-height:52px;font-size:14px;justify-content:flex-start;padding:0 12px}
 #crsRoot .cLinks a.cLink span{display:flex;flex-direction:column;line-height:1.25;text-align:right}
 #crsRoot .cLinks a.cLink small{font-size:11.5px;font-weight:600;opacity:.85;text-align:right}
+#crsRoot .cWa{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 11px;border-radius:12px;background:#163a26;border:1px solid #23613d;color:#7ee2a5;font-weight:700;font-size:12.5px;text-decoration:none}
+#crsRoot .cWa svg{width:17px;height:17px}#crsRoot .cWa.off{background:transparent;border-color:color-mix(in srgb,var(--tx) 12%,transparent);color:var(--mut)}
+#crsRoot .cPp{border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);background:color-mix(in srgb,var(--ac) 8%,var(--card));border-radius:18px;padding:16px;margin-top:6px}
+#crsRoot .cPp h3{margin:0 0 6px;font-size:17px}#crsRoot .cPp p{margin:0 0 12px;color:var(--mut);font-size:13.5px;line-height:1.6}
+#crsRoot .cPh{direction:ltr;text-align:center;font-size:18px;font-weight:800;letter-spacing:1px}
+#crsRoot .cAbs{display:flex;align-items:center;gap:8px;justify-content:space-between}
 #crsRoot .cReg{margin:4px 2px -2px;font-size:14px;font-weight:700}
 #crsRoot .cHint{margin:0;text-align:center;font-size:12px;color:var(--mut)}
 #crsRoot .cSec{font-size:17px;font-weight:800;margin:18px 2px 10px}
@@ -101,6 +107,15 @@ body.kbdOpen .nav{display:none!important}
   const S = { enr: null, ex: [], subs: {}, lb: [], gr: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0 };
   const me = () => { const f = F(); return f && f.user; };
   const isAdm = () => { const u = me(); return !!u && ADM.includes(u.id); };
+  /* رقم ولي الأمر: يقبل 07… أو +964… أو أرقام عربية، ويرجع 9647XXXXXXXXX */
+  const normPh = v => { let d = String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g, c => "۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("0")) d = "964" + d.slice(1); else if (d.length === 10 && d[0] === "7") d = "964" + d; return /^9647\d{9}$/.test(d) ? d : ""; };
+  const showPh = p => p ? "0" + p.slice(3, 6) + " " + p.slice(6, 9) + " " + p.slice(9) : "";
+  const waTo = (p, t) => "https://wa.me/" + p + "?text=" + encodeURIComponent(t);
+  const kid = g => g === "g" ? "ابنتكم" : g === "b" ? "ابنكم" : "ابنكم/ابنتكم";
+  const ttl = g => g === "g" ? "الطالبة" : g === "b" ? "الطالب" : "الطالب/ة";
+  async function genders(ids){ const f = F(), M = {}; await Promise.all(ids.map(async id => { try { const d = await f.getDoc(f.doc(f.db, "board", id)); M[id] = d.exists() ? (d.data().gd || "") : ""; } catch(e){ M[id] = ""; } })); return M; }
+  function waBtn(p, t){ return p ? '<a class="cWa" href="' + waTo(p, t) + '" target="_blank" rel="noopener" aria-label="واتساب ولي الأمر">' + ICO.wa + '<span>ولي الأمر</span></a>' : '<span class="cWa off">' + ICO.wa + '<span>ما كو رقم</span></span>'; }
 
   async function loadGraders(){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "config", "crs")); S.gr = (d.exists() && d.data().graders) || []; } catch(e){ S.gr = []; } }
   async function load(force){
@@ -140,6 +155,7 @@ body.kbdOpen .nav{display:none!important}
     if (S.staff) h += '<div class="cTabs">' + [["ex", "الدورة"], ["adm", "لوحة الإدارة"]].map(([k, t]) => '<button data-ct="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
     if (S.staff && S.tab === "adm") { R.innerHTML = head("لوحة الإدارة") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
     if (!S.enr) { R.innerHTML = head("السادس العلمي · جميع المواد").replace('<div class="cH">','<div class="cH cHs">') + h + sales(); bindTabs(R); bindSales(); return; }
+    if (!S.enr.pp && !S.staff) { R.innerHTML = head("أهلاً بيك بالدورة") + h + ppCard(); bindTabs(R); bindPp(); return; }
     R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); markSeen();
   }
   function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
@@ -180,6 +196,17 @@ body.kbdOpen .nav{display:none!important}
     }
   }
 
+  function ppCard(){
+    return '<div class="cPp"><h3>رقم واتساب ولي الأمر</h3><p>خطوة وحدة قبل ما تبدي: اكتب رقم واتساب أبوك أو أمك. نستخدمه بس حتى نبلغهم بنتايج الامتحانات أو إذا فاتك امتحان.</p>'
+      + '<input id="crsPh" class="cIn cPh" type="tel" inputmode="tel" placeholder="07XX XXX XXXX" autocomplete="tel" maxlength="20"><button id="crsPhS" class="cBtn ac" style="width:100%;margin-top:10px">حفظ ودخول الدورة</button></div>';
+  }
+  function bindPp(){
+    const b = $("crsPhS"), i = $("crsPh"); if (!b) return;
+    b.onclick = async () => { const p = normPh(i.value); if (!p) { toast("اكتب رقم عراقي صحيح يبدي بـ 07"); return; }
+      const f = F(), u = me(); b.disabled = true; b.textContent = "جارٍ الحفظ…";
+      try { await f.updateDoc(f.doc(f.db, "crs_enr", u.id), { pp: p }); S.enr.pp = p; toast("✅ انحفظ الرقم"); render(); }
+      catch(e){ b.disabled = false; b.textContent = "حفظ ودخول الدورة"; toast("تعذّر الحفظ، حاول مجدداً"); } };
+  }
   function student(){
     const now = Date.now(), u = me(); let h = '<div class="cSec">الامتحانات</div>';
     const ex = S.ex.filter(x => x.open <= now + 7 * 86400000);
@@ -299,9 +326,23 @@ body.kbdOpen .nav{display:none!important}
         const pend = R.filter(r => r.st === "p").length;
         L.innerHTML = '<div class="cMut">' + R.length + ' تسليم · ' + pend + ' بانتظار التصحيح</div>' + R.map(r => '<div class="cEx"><div class="t"><div><b>' + esc(r.n) + '</b><small>' + r.pages + ' صفحة · ' + esc(fmtT(r.t)) + '</small></div>' + (r.st === "g" ? '<span class="cTag g">' + r.g + ' / ' + (r.mx || x.max) + '</span>' : '<span class="cTag on">جديد</span>') + '</div><div class="bt"><button class="cBtn ' + (r.st === "g" ? "gh" : "ac") + '" data-g="' + r.uid + '">' + (r.st === "g" ? "تعديل التصحيح" : "صحّح") + '</button></div></div>').join("");
         L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
+        absent(x, R, L);
         R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < MAXP; i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
       } catch(e){ L.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
     }
+  }
+  /* اللي ما امتحنوا: كل مشترك ما سلّم، ويم اسمه زر واتساب لولي أمره برسالة جاهزة */
+  async function absent(x, R, L){
+    const f = F(), done = new Set(R.map(r => r.uid)), box = document.createElement("div"); L.appendChild(box);
+    box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">جارٍ التحميل…</div>';
+    try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const A = []; q.forEach(d => { if (!done.has(d.id)) A.push(Object.assign({ id: d.id }, d.data())); });
+      if (!A.length) { box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">كل المشتركين سلّموا 👏</div>'; return; }
+      const G = await genders(A.map(a => a.id)), cls = x.close <= Date.now();
+      A.sort((a, b) => String(a.n).localeCompare(String(b.n), "ar"));
+      box.innerHTML = '<div class="cSec">ما امتحنوا (' + A.length + ')' + (cls ? '' : ' · الامتحان بعده مفتوح') + '</div>' + A.map(a => {
+        const g = G[a.id], t = "السلام عليكم، ولي أمر " + ttl(g) + " " + a.n + " المحترم.\nنود إعلامكم أن " + kid(g) + " لم " + (g === "g" ? "تقدّم" : "يقدّم") + " امتحان «" + x.title + "» لمادة " + x.subj + " ضمن دورة مراجعة نصف السنة في تطبيق بصمة" + (cls ? "، وقد انتهى موعده " + fmtT(x.close) : "، وآخر موعد للتسليم " + fmtT(x.close)) + ".\nنرجو متابعة " + (g === "g" ? "ابنتكم" : g === "b" ? "ابنكم" : "ذلك") + "، وشكراً لتعاونكم.";
+        return '<div class="cLb cAbs"><span>' + esc(a.n) + (a.pp ? '<small style="display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right">' + showPh(a.pp) + '</small>' : '') + '</span>' + waBtn(a.pp, t) + '</div>'; }).join("");
+    } catch(e){ box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">تعذّر التحميل</div>'; }
   }
   async function grade(x, r, back){
     const f = F(); if (!r) return;
@@ -338,7 +379,11 @@ body.kbdOpen .nav{display:none!important}
   async function admSt(){
     const B = $("crsAB"), f = F(); B.innerHTML = '<div class="cMut">جارٍ التحميل…</div>';
     try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const L = []; q.forEach(d => L.push(Object.assign({ id: d.id }, d.data()))); L.sort((a, b) => b.t - a.t);
-      B.innerHTML = '<div class="cMut">' + L.length + ' طالب مشترك</div>' + L.map(s => '<div class="cLb"><span>' + esc(s.n) + '<small style="display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right">' + esc(s.code) + '</small></span><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div>').join("");
+      const G = await genders(L.map(s => s.id));
+      B.innerHTML = '<div class="cMut">' + L.length + ' طالب مشترك</div>' + L.map(s => { const g = G[s.id], t = "السلام عليكم، ولي أمر " + ttl(g) + " " + s.n + " المحترم.\n";
+        return '<div class="cEx"><div class="t"><div><b>' + esc(s.n) + '</b><small style="direction:ltr;text-align:right">' + (s.pp ? showPh(s.pp) + " · " : "") + esc(s.code) + '</small></div>' + waBtn(s.pp, t) + '</div><div class="bt"><button class="cBtn gh" data-pe="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">' + (s.pp ? "تعديل الرقم" : "إضافة رقم") + '</button><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div></div>'; }).join("");
+      B.querySelectorAll("[data-pe]").forEach(b => b.onclick = async () => { const st = L.find(x => x.id === b.dataset.pe); const v = prompt("رقم واتساب ولي أمر " + st.n + " (اتركه فارغ حتى تمسحه):", st.pp ? "0" + st.pp.slice(3) : ""); if (v === null) return; const p = v.trim() ? normPh(v) : "";
+        if (v.trim() && !p) { toast("الرقم غير صحيح، لازم يبدي بـ 07"); return; } try { await f.updateDoc(f.doc(f.db, "crs_enr", st.id), { pp: p }); toast("✅ انحفظ"); admSt(); } catch(e){ toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } });
       B.querySelectorAll("[data-rv]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تلغي تفعيل هذا الطالب؟ ما يكدر يدخل الدورة بعدها.", "إلغاء التفعيل", async () => { try { const st = L.find(x => x.id === b.dataset.rv); await f.deleteDoc(f.doc(f.db, "crs_enr", b.dataset.rv)); if (st && st.code) { try { await f.updateDoc(f.doc(f.db, "crs_codes", st.code), { uid: "x_" + b.dataset.rv }); } catch(e){} } admSt(); toast("انلغى التفعيل"); } catch(e){ toast("تعذّر الإلغاء"); } }));
     } catch(e){ B.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
   }
