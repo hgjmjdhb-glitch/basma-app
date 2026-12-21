@@ -34,6 +34,7 @@
 #crsRoot .cH{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}
 #crsRoot .cH svg{width:26px;height:26px;color:var(--ac)}
 #crsRoot .cH h2{margin:0;font-size:24px;font-weight:800}
+#crsRoot .cHs{margin:2px 2px 10px}#crsRoot .cHs h2{font-size:21px}
 #crsRoot .cH small{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
 #crsRoot .cCard{background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);border-radius:22px;padding:16px;margin-bottom:12px}
 #crsRoot .cCard h3{margin:0 0 12px;font-size:17px}
@@ -52,6 +53,18 @@
 #crsRoot a.cLink{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:16px;text-decoration:none;font-weight:700;font-size:15px;margin-top:10px}
 #crsRoot a.cLink svg{width:20px;height:20px}
 #crsRoot a.tg{background:#1b2733;border:1px solid #2b4a66;color:#cfe6ff}#crsRoot a.wa{background:#12261b;border:1px solid #1f5c3a;color:#c9f5dc}
+body.crsOn #rzCard{display:none!important}
+#crsRoot .cSale{display:flex;flex-direction:column;gap:10px}
+#crsRoot .cG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#crsRoot .cGi{background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);border-radius:16px;padding:10px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#crsRoot .cGi svg{width:18px;height:18px;color:var(--ac);margin-bottom:2px}
+#crsRoot .cGi b{font-size:13.5px;line-height:1.35}#crsRoot .cGi span{font-size:11.5px;color:var(--mut);line-height:1.35}
+#crsRoot .cSale .cPrice{margin:0;padding:10px 16px}#crsRoot .cSale .cPrice b{font-size:26px}
+#crsRoot .cLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#crsRoot .cLinks a.cLink{margin:0;min-height:52px;font-size:14px;justify-content:flex-start;padding:0 12px}
+#crsRoot .cLinks a.cLink span{display:flex;flex-direction:column;line-height:1.25;text-align:right}
+#crsRoot .cLinks a.cLink small{font-size:11.5px;font-weight:600;opacity:.85;text-align:right}
+#crsRoot .cHint{margin:0;text-align:center;font-size:12px;color:var(--mut)}
 #crsRoot .cSec{font-size:17px;font-weight:800;margin:18px 2px 10px}
 #crsRoot .cEx{background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 10%,transparent);border-radius:18px;padding:14px;margin-bottom:10px}
 #crsRoot .cEx .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -120,18 +133,19 @@
     let h = "";
     if (S.staff) h += '<div class="cTabs">' + [["ex", "الدورة"], ["adm", "لوحة الإدارة"]].map(([k, t]) => '<button data-ct="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
     if (S.staff && S.tab === "adm") { R.innerHTML = head("لوحة الإدارة") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
-    if (!S.enr) { R.innerHTML = head("السادس العلمي · جميع المواد") + h + sales(); bindTabs(R); bindSales(); return; }
+    if (!S.enr) { R.innerHTML = head("السادس العلمي · جميع المواد").replace('<div class="cH">','<div class="cH cHs">') + h + sales(); bindTabs(R); bindSales(); return; }
     R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); markSeen();
   }
   function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
 
   function sales(){
-    const F6 = [[ICO.clock, "امتحان مثل الوزاري بالضبط", "نفس النمط والوقت، حتى تدخل الامتحان متعوّد"], [ICO.cam, "ورقتك يصححها أستاذ، مو برنامج", "تصوّرها وترجعلك مصححة ويا ملاحظات"], [ICO.target, "تعرف وين تخسر درجات", "تصلّح نقاط ضعفك قبل الامتحان"], [ICO.cal, "خطة تمشي عليها، مو تراكم", "مواعيد ثابتة تغطي كل مادة نصف السنة"], [ICO.cup, "تنافس ويا طلاب الدورة", "متصدرين خاص حسب الدرجات يحمسك تكمل"], [ICO.phone, "كلشي يوصلك إشعار على جوالك", "مواعيد الامتحانات، المادة، وتصحيح ورقتك"]];
-    return '<div class="cCard"><h3>ليش تشترك بالدورة؟</h3>' + F6.map(f => '<div class="cF">' + f[0] + '<div><b>' + f[1] + '</b><span>' + f[2] + '</span></div></div>').join("") + '</div>'
+    const F6 = [[ICO.clock, "امتحان مثل الوزاري", "نفس النمط والوقت"], [ICO.cam, "يصححها أستاذ", "مو برنامج، ويا ملاحظات"], [ICO.target, "تعرف وين تخسر", "تصلّح ضعفك قبل الامتحان"], [ICO.cal, "خطة مو تراكم", "مواعيد ثابتة لكل مادة"], [ICO.cup, "تنافس الدورة", "متصدرين حسب الدرجات"], [ICO.phone, "إشعار على جوالك", "المواعيد وتصحيح ورقتك"]];
+    return '<div class="cSale"><div class="cG">' + F6.map(f => '<div class="cGi">' + f[0] + '<b>' + f[1] + '</b><span>' + f[2] + '</span></div>').join("") + '</div>'
       + '<div class="cPrice"><div><span style="font-weight:700;font-size:13px">سعر مراجعة جميع المواد</span><small>أقل من سعر ملزمة وحدة للمادة</small></div><div><b>' + PRICE + '</b> <span style="font-weight:700">دينار</span></div></div>'
-      + '<label class="cL" for="crsCode">كود التسجيل</label><div class="cRow"><input id="crsCode" class="cIn cCode" placeholder="BSM-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="crsAct" class="cBtn">تفعيل</button></div>'
-      + '<a class="cLink tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + 'للتسجيل راسلنا على تليكرام · <span dir="ltr">@Q4_81</span></a>'
-      + '<a class="cLink wa" href="' + WA + '" target="_blank" rel="noopener">' + ICO.wa + 'أو واتساب · <span dir="ltr">0780 351 2092</span></a>';
+      + '<div class="cRow"><input id="crsCode" class="cIn cCode" placeholder="كود التسجيل BSM-XXXX-XXXX" aria-label="كود التسجيل" autocomplete="off" autocapitalize="characters"><button id="crsAct" class="cBtn">تفعيل</button></div>'
+      + '<div class="cLinks"><a class="cLink tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + '<span>تليكرام<small dir="ltr">@Q4_81</small></span></a>'
+      + '<a class="cLink wa" href="' + WA + '" target="_blank" rel="noopener">' + ICO.wa + '<span>واتساب<small dir="ltr">0780 351 2092</small></span></a></div>'
+      + '<p class="cHint">للتسجيل راسلنا، ونرسلك كود التفعيل</p></div>';
   }
   function bindSales(){
     const b = $("crsAct"), inp = $("crsCode"); if (!b) return;
@@ -325,6 +339,8 @@
 
   /* ---------- التشغيل ---------- */
   window.crsOpen = async () => { render(); await load(true); render(); };
+  /* أستاذ بصمة العائم ما يطلع فوك شاشة الدورة حتى ما يغطي أزرار التسجيل */
+  setInterval(() => { try { const v = $("vCrs"); document.body.classList.toggle("crsOn", !!v && !v.classList.contains("hide")); } catch(e){} }, 500);
   let tries = 0; const boot = setInterval(async () => { tries++; const u = me(); if (u) { clearInterval(boot); await load(true); } else if (tries > 60) clearInterval(boot); }, 2000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(false).then(() => { try { if (!$("vCrs").classList.contains("hide")) render(); } catch(e){} }); });
   setInterval(() => load(true).catch(() => {}), 10 * 60000);
