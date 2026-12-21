@@ -56,15 +56,12 @@
 body.crsOn #rzCard{display:none!important}
 body.kbdOpen .nav{display:none!important}
 #crsRoot .cSale{display:flex;flex-direction:column;gap:10px}
-#crsRoot .cG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 20%,transparent);border-radius:20px;padding:6px 4px;overflow:hidden}
-#crsRoot .cGi{display:flex;align-items:center;gap:8px;padding:10px 8px;min-width:0;position:relative}
-#crsRoot .cGi:nth-child(odd)::after{content:"";position:absolute;inset-block:12px;inset-inline-end:0;width:1px;background:color-mix(in srgb,var(--tx) 9%,transparent)}
-#crsRoot .cGi:nth-child(n+3)::before{content:"";position:absolute;top:0;inset-inline:10px;height:1px;background:color-mix(in srgb,var(--tx) 9%,transparent)}
-#crsRoot .cGi i{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}
-#crsRoot .cGi i svg{width:17px;height:17px}
-#crsRoot .cGi div{min-width:0;display:flex;flex-direction:column}
-#crsRoot .cGi b{font-size:13px;line-height:1.35}#crsRoot .cGi span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);line-height:1.35}
-#crsRoot .cSale .cPrice{margin:0;padding:10px 16px}#crsRoot .cSale .cPrice b{font-size:26px}
+#crsRoot .cG{display:flex;flex-direction:column;gap:12px;padding:4px 4px 2px}
+#crsRoot .cGi{display:flex;align-items:center;gap:10px;min-width:0;font-size:14.5px;line-height:1.45}
+#crsRoot .cGi i{flex:none;display:flex;color:var(--ac)}
+#crsRoot .cGi i svg{width:19px;height:19px}
+#crsRoot .cGi div{min-width:0}
+#crsRoot .cGi b{font-weight:800}#crsRoot .cGi span{color:var(--mut)}
 #crsRoot .cLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #crsRoot .cLinks a.cLink{margin:0;min-height:52px;font-size:14px;justify-content:flex-start;padding:0 12px}
 #crsRoot .cLinks a.cLink span{display:flex;flex-direction:column;line-height:1.25;text-align:right}
@@ -146,7 +143,7 @@ body.kbdOpen .nav{display:none!important}
 
   function sales(){
     const F6 = [[ICO.clock, "امتحان مثل الوزاري", "نفس النمط والوقت"], [ICO.cam, "يصححها أستاذ", "مو برنامج، ويا ملاحظات"], [ICO.target, "تعرف وين تخسر", "تصلّحه قبل الوزاري"], [ICO.cal, "خطة مو تراكم", "مواعيد ثابتة لكل مادة"], [ICO.cup, "تنافس الدورة", "ترتيب حسب درجتك"], [ICO.phone, "إشعار على جوالك", "المواعيد وتصحيح ورقتك"]];
-    return '<div class="cSale"><div class="cG">' + F6.map(f => '<div class="cGi"><i>' + f[0] + '</i><div><b>' + f[1] + '</b><span>' + f[2] + '</span></div></div>').join("") + '</div>'
+    return '<div class="cSale"><div class="cG">' + F6.map(f => '<div class="cGi"><i>' + f[0] + '</i><div><b>' + f[1] + '</b><span> · ' + f[2] + '</span></div></div>').join("") + '</div>'
       + '<div class="cPrice"><div><span style="font-weight:700;font-size:13px">سعر مراجعة جميع المواد</span><small>أقل من سعر ملزمة وحدة للمادة</small></div><div><b>' + PRICE + '</b> <span style="font-weight:700">دينار</span></div></div>'
       + '<div class="cRow"><input id="crsCode" class="cIn cCode" placeholder="اكتب كود التسجيل" aria-label="كود التسجيل" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" lang="en" dir="ltr"><button id="crsAct" class="cBtn">تفعيل</button></div>'
       + '<p class="cReg">للتسجيل في الدورة</p><div class="cLinks"><a class="cLink tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + '<span>تليكرام<small dir="ltr">@Q4_81</small></span></a>'
