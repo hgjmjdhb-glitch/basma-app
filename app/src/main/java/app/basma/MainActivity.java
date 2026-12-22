@@ -190,7 +190,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        if (saved != null) web.restoreState(saved); else web.loadUrl(HOME);
+        String lk = getIntent() != null ? getIntent().getStringExtra("link") : null;
+        if (lk != null && lk.startsWith("https://" + HOST)) web.loadUrl(lk);
+        else if (saved != null) web.restoreState(saved); else web.loadUrl(HOME);
         checkUpdate();
     }
 
