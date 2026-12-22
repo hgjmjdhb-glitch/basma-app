@@ -155,11 +155,57 @@ body.chatOn #rzCard{display:none!important}
 #crsPpOv h3{margin:0 0 8px;font-size:19px}#crsPpOv p{margin:0 0 16px;font-size:14px;line-height:1.7;color:var(--mut,#aaa)}
 #crsPpOv input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx,#fff) 18%,transparent);background:color-mix(in srgb,var(--tx,#fff) 6%,transparent);color:inherit;font:inherit;font-size:19px;font-weight:800;text-align:center;letter-spacing:1px}
 #crsPpOv button{width:100%;margin-top:10px;border:0;border-radius:14px;padding:14px;background:var(--ac,#F5C542);color:#111;font:inherit;font-size:16px;font-weight:800}#crsPpOv button:disabled{opacity:.6}
-#crsOv{position:fixed;inset:0;z-index:9999;background:#0b0b0b;display:flex;flex-direction:column}
-#crsOv .h{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;gap:10px}
-#crsOv .h b{font-size:16px}#crsOv .h button{border:0;border-radius:99px;background:#fff;color:#111;font:inherit;font-weight:700;padding:8px 16px}
-#crsOv .b{flex:1;overflow:auto;padding:0 14px 30px;color:#eee;font-size:16px;line-height:1.9}
-#crsOv .b img{width:100%;border-radius:12px;margin:8px 0;background:#111}`;
+#crsOv{position:fixed;inset:0;z-index:9999;background:var(--bg,#0b0b0b);color:var(--tx,#fff);display:flex;flex-direction:column}
+#crsOv.ov,#crsIv.ov,#crsMk.ov{padding:0!important;align-items:stretch!important;justify-content:flex-start!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#crsOv.ov{background:var(--bg,#0b0b0b)!important}#crsIv.ov{background:#000!important}#crsMk.ov{background:#0d0d10!important}
+#crsOv .h{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid var(--hair,#222);flex:none}
+#crsOv .h .bk{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:color-mix(in srgb,var(--tx,#fff) 8%,transparent);color:var(--tx,#fff);font:inherit;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#crsOv .h .tt{flex:1;min-width:0}#crsOv .h .tt b{display:block;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#crsOv .h .tt small{display:block;font-size:12.5px;color:var(--mut,#999);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crsOv .b{flex:1;overflow:auto;padding:14px 16px 30px;font-size:16px;line-height:1.9;-webkit-overflow-scrolling:touch}
+#crsOv .b>img,#crsOv .b a>img{width:100%;border-radius:14px;margin:8px 0;background:#fff}
+#crsOv .ft{flex:none;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair,#222);background:var(--bg,#0b0b0b)}
+#crsOv .oB,#crsOv .oG{border:0;border-radius:16px;min-height:52px;padding:0 16px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+#crsOv .oB{flex:1.4;background:var(--ac,#F5C542);color:var(--onac,#111)}#crsOv .oB:disabled{opacity:.45}
+#crsOv .oG{flex:1;background:color-mix(in srgb,var(--tx,#fff) 8%,transparent);color:var(--tx,#fff)}
+#crsOv .uTip{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:18px;background:color-mix(in srgb,var(--ac,#F5C542) 12%,var(--card,#151515));border:1px solid color-mix(in srgb,var(--ac,#F5C542) 25%,transparent);font-size:14px;line-height:1.7;margin-bottom:14px}
+#crsOv .uTip i{font-style:normal;font-size:24px;line-height:1}#crsOv .uTip b{display:block;font-size:15px}
+#crsOv .uPg{border-radius:20px;background:var(--card,#151515);border:1px solid var(--hair,#222);margin-bottom:14px;overflow:hidden}
+#crsOv .uPg .ph{display:flex;align-items:center;gap:8px;padding:10px 12px}#crsOv .uPg .ph b{flex:1;font-size:15px}
+#crsOv .uPg .ph button{width:38px;height:38px;border-radius:12px;border:0;background:color-mix(in srgb,var(--tx,#fff) 8%,transparent);color:var(--tx,#fff);font-size:16px;cursor:pointer}
+#crsOv .uPg .ph button.rm{color:#ff6b6b}
+#crsOv .uPg .im{display:block;width:100%;border:0;padding:0;background:#fff;cursor:zoom-in}#crsOv .uPg .im img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;margin:0;border-radius:0}
+#crsOv .uEm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:220px;border-radius:22px;border:2px dashed color-mix(in srgb,var(--ac,#F5C542) 55%,transparent);background:color-mix(in srgb,var(--ac,#F5C542) 6%,transparent);color:var(--tx,#fff);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+#crsOv .uEm i{font-style:normal;font-size:44px}#crsOv .uEm small{font-size:13px;font-weight:600;color:var(--mut,#999)}
+#crsOv .uBar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--tx,#fff) 10%,transparent);overflow:hidden;margin-top:10px}#crsOv .uBar i{display:block;height:100%;width:0;background:var(--ac,#F5C542);transition:width .3s}
+#crsOv .gSc{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:linear-gradient(150deg,color-mix(in srgb,var(--ac,#F5C542) 22%,var(--card,#151515)),var(--card,#151515));border:1px solid color-mix(in srgb,var(--ac,#F5C542) 30%,transparent);margin-bottom:14px}
+#crsOv .gSc .n{font-size:34px;font-weight:900;line-height:1;color:var(--ac,#F5C542);direction:ltr}#crsOv .gSc .n small{font-size:16px;color:var(--mut,#999)}#crsOv .gSc p{margin:0;font-size:14px;line-height:1.7;white-space:pre-wrap}
+#crsIv{position:fixed;inset:0;z-index:10001;background:#000;display:flex;flex-direction:column;color:#fff}
+#crsIv .ih{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}#crsIv .ih b{flex:1;text-align:center;font-size:15px}
+#crsIv .ih button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+#crsIv .is{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;-webkit-overflow-scrolling:touch}#crsIv .is img{width:100%;height:auto;display:block;margin:auto 0}
+#crsIv.z .is img{width:230%;max-width:none}
+#crsIv .in{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}#crsIv .in button{flex:1;min-height:48px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;font-size:15px}
+#crsMk{position:fixed;inset:0;z-index:9999;background:#0d0d10;color:#fff;display:flex;flex-direction:column}
+#crsMk .h{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
+#crsMk .h .bk{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;font-weight:800}
+#crsMk .h .tt{flex:1;min-width:0}#crsMk .h b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#crsMk .h small{display:block;font-size:12px;color:#9a9aa5}
+#crsMk .tb{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px 10px 6px;flex:none;align-items:center}#crsMk .tb::-webkit-scrollbar{display:none}
+#crsMk .tb button{flex:none;min-width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 10px}
+#crsMk .tb button.on{background:#fff;color:#111}#crsMk .tb .sp{flex:none;width:1px;height:28px;background:rgba(255,255,255,.15);margin:0 2px}#crsMk .tb .br{flex-basis:100%;height:0}
+#crsMk .tb .cl{min-width:34px;width:34px;height:34px;border-radius:50%;padding:0;border:3px solid transparent}#crsMk .tb .cl.on{border-color:#fff;background-clip:padding-box}
+#crsMk .st{flex:1;overflow:auto;position:relative;background:#1b1b20;-webkit-overflow-scrolling:touch;direction:ltr}
+#crsMk .st .cv{margin:0 auto;display:block;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+#crsMk .st.draw .cv{touch-action:none;cursor:crosshair}
+#crsMk .st .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:15px}
+#crsMk .pn{display:flex;gap:8px;align-items:center;padding:8px 10px;overflow-x:auto;flex:none;scrollbar-width:none}#crsMk .pn::-webkit-scrollbar{display:none}
+#crsMk .pn button{flex:none;height:38px;min-width:38px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:14px}#crsMk .pn button.on{background:var(--ac,#F5C542);color:#111}#crsMk .pn button em{font-style:normal;color:#ff6b6b;margin-inline-start:4px}
+#crsMk .gb{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#15151a;border-top:1px solid rgba(255,255,255,.08)}
+#crsMk .gb .r{display:flex;gap:8px;align-items:center}
+#crsMk .gb input{width:92px;flex:none;height:50px;border-radius:14px;border:0;background:#fff;color:#111;font:inherit;font-size:22px;font-weight:900;text-align:center}
+#crsMk .gb .of{flex:none;color:#aaa;font-size:14px}
+#crsMk .gb .nt{flex:1;min-width:0;height:50px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px;padding:0 12px}
+#crsMk .gb .sv{width:100%;margin-top:8px;height:52px;border:0;border-radius:16px;background:var(--ac,#F5C542);color:#111;font:inherit;font-size:16px;font-weight:900}#crsMk .gb .sv:disabled{opacity:.6}
+#crsMk .tx{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;background:#222;border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:3}
+#crsMk .tx input{flex:1;min-width:0;height:46px;border-radius:12px;border:0;padding:0 12px;font:inherit;font-size:16px}#crsMk .tx button{flex:none;height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--ac,#F5C542);color:#111;font:inherit;font-weight:800}`;
   document.head.appendChild(st);
 
   /* ---------- الحالة ---------- */
@@ -396,7 +442,7 @@ body.chatOn #rzCard{display:none!important}
       let tag = !opn ? '<span class="cTag">يفتح ' + esc(fmtT(x.open)) + '</span>' : s && s.st === "g" ? '<span class="cTag g">' + s.g + ' / ' + (s.mx || x.max) + '</span>' : s ? '<span class="cTag">قيد التصحيح</span>' : cls ? '<span class="cTag">انتهى</span>' : '<span class="cTag on">مفتوح</span>';
       h += '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + esc(x.subj) + ' · من ' + x.max + ' درجة' + (opn && !cls ? ' · يُغلق بعد ' + left(x.close) : cls ? ' · انتهى ' + esc(fmtT(x.close)) : '') + '</small></div>' + tag + '</div>';
       if (s && s.st === "g" && s.note) h += '<div class="cNote">📝 ' + esc(s.note) + '</div>';
-      if (opn) h += '<div class="bt"><button class="cBtn gh" data-q="' + x.id + '">عرض الأسئلة</button>' + (!cls && !(s && s.st === "g") ? '<button class="cBtn ac" data-up="' + x.id + '">' + (s ? "عدّل تسليمك" : "صوّر وسلّم") + '</button>' : '') + '</div>';
+      if (opn) h += '<div class="bt"><button class="cBtn gh" data-q="' + x.id + '">عرض الأسئلة</button>' + (s && s.st === "g" ? '<button class="cBtn ac" data-mk="' + x.id + '">📄 ورقتك المصححة</button>' : !cls ? '<button class="cBtn ac" data-up="' + x.id + '">' + (s ? "عدّل تسليمك" : "صوّر وسلّم") + '</button>' : '') + '</div>';
       h += '</div>';
     return h;
   }
@@ -452,13 +498,25 @@ body.chatOn #rzCard{display:none!important}
   function bindStudent(){
     document.querySelectorAll("#crsRoot [data-q]").forEach(b => b.onclick = () => showQ(b.dataset.q));
     document.querySelectorAll("#crsRoot [data-up]").forEach(b => b.onclick = () => upload(b.dataset.up));
+    document.querySelectorAll("#crsRoot [data-mk]").forEach(b => b.onclick = () => showMarked(b.dataset.mk));
   }
 
   /* ---------- نافذة عرض (الأسئلة / الورقة) ---------- */
-  function ov(title, html){
+  function ov(title, html, sub){
     let o = $("crsOv"); if (o) o.remove(); o = document.createElement("div"); o.id = "crsOv"; o.className = "ov";
-    o.innerHTML = '<div class="h"><b>' + esc(title) + '</b><button>سد</button></div><div class="b">' + html + '</div>';
-    o.querySelector(".h button").onclick = () => o.remove(); document.body.appendChild(o); return o;
+    o.innerHTML = '<div class="h"><button class="bk" aria-label="رجوع">➜</button><div class="tt"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div><div class="b">' + html + '</div>';
+    o.querySelector(".h .bk").onclick = () => o.remove(); document.body.appendChild(o); return o;
+  }
+  /* عارض صور بملء الشاشة: تكبير، وتنقل بين الصفحات */
+  function viewImgs(L, i){
+    if (!L || !L.length) return; let o = $("crsIv"); if (o) o.remove(); o = document.createElement("div"); o.id = "crsIv"; o.className = "ov"; i = i || 0;
+    const draw = () => { o.innerHTML = '<div class="ih"><button class="bk" aria-label="رجوع">➜</button><b>صفحة ' + (i + 1) + ' من ' + L.length + '</b><button class="zm" aria-label="تكبير">🔍</button></div><div class="is"><img src="' + L[i] + '" alt=""></div>'
+        + (L.length > 1 ? '<div class="in"><button class="nx"' + (i >= L.length - 1 ? ' disabled style="opacity:.35"' : '') + '>التالية ←</button><button class="pv"' + (i <= 0 ? ' disabled style="opacity:.35"' : '') + '>→ السابقة</button></div>' : '');
+      o.querySelector(".bk").onclick = () => o.remove();
+      o.querySelector(".zm").onclick = () => o.classList.toggle("z");
+      o.querySelector(".is img").ondblclick = () => o.classList.toggle("z");
+      const nx = o.querySelector(".nx"), pv = o.querySelector(".pv"); if (nx) nx.onclick = () => { if (i < L.length - 1) { i++; draw(); } }; if (pv) pv.onclick = () => { if (i > 0) { i--; draw(); } }; };
+    draw(); document.body.appendChild(o);
   }
   async function showQ(eid){
     const f = F(), x = S.ex.find(e => e.id === eid); if (!x) return;
@@ -482,32 +540,55 @@ body.chatOn #rzCard{display:none!important}
   function upload(eid){
     const x = S.ex.find(e => e.id === eid); if (!x) return;
     if (window.BasmaNative && BasmaNative.isNative && !BasmaNative.hasPicker) { toast("حدّث تطبيق بصمة من Google Play حتى تكدر ترفع صور"); return; }
-    const P = [];
-    const o = ov("تسليم: " + x.title, '');
-    const draw = () => { const b = o.querySelector(".b");
-      b.innerHTML = '<p style="margin:6px 0 4px">صوّر كل صفحة من ورقتك بوضوح وبضوء زين، وضيف كل الصفحات اللي تحتاجها.</p><div class="cPg" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + P.map((p, i) => '<div style="position:relative"><img src="' + p + '" alt="صفحة ' + (i + 1) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><button data-rm="' + i + '" style="position:absolute;top:6px;left:6px;border:0;border-radius:99px;background:#000a;color:#fff;padding:4px 10px">حذف</button></div>').join("") + '</div>'
-        + (P.length < MAXP ? '<button id="crsAdd" style="width:100%;margin-top:6px;border:1px dashed #666;border-radius:14px;background:transparent;color:#fff;padding:14px;font:inherit;font-weight:700">＋ أضف صفحة ' + (P.length + 1) + '</button>' : '')
-        + '<button id="crsSend" ' + (P.length ? "" : "disabled") + ' style="width:100%;margin-top:12px;border:0;border-radius:14px;background:' + (P.length ? "#F5C542" : "#444") + ';color:#111;padding:14px;font:inherit;font-size:16px;font-weight:800">سلّم ' + (P.length ? "(" + P.length + " صفحة)" : "") + '</button>';
-      b.querySelectorAll("[data-rm]").forEach(r => r.onclick = () => { P.splice(+r.dataset.rm, 1); draw(); });
-      const a = b.querySelector("#crsAdd"); if (a) a.onclick = async () => { const fl = await pick(); if (!fl) return; a.textContent = "جارٍ تجهيز الصورة…"; try { P.push(await shrink(fl, 1600, 880000)); } catch(e){ toast("تعذّر قراءة الصورة، جرّب صورة ثانية"); } draw(); };
-      const s = b.querySelector("#crsSend"); if (s) s.onclick = () => send(x, P, s, o); };
+    const P = [], o = ov("تسليم الورقة", "", x.title + " · " + x.subj + " · يُغلق بعد " + left(x.close));
+    const ft = document.createElement("div"); ft.className = "ft"; o.appendChild(ft);
+    let busy = false;
+    const add = async () => { if (busy) return; const fl = await pick(); if (!fl) return; busy = true; draw("جارٍ تجهيز الصورة…"); try { P.push(await shrink(fl, 2000, 880000)); } catch(e){ toast("تعذّر قراءة الصورة، جرّب صورة ثانية"); } busy = false; draw(); setTimeout(() => { const b = o.querySelector(".b"); b.scrollTop = b.scrollHeight; }, 60); };
+    const draw = (msg) => { const b = o.querySelector(".b");
+      b.innerHTML = '<div class="uTip"><i>📸</i><div><b>صوّر كل صفحة لوحدها</b>خلي الورقة كاملة بالصورة، وبضوء زين، والجوال عمودي فوكها. تكدر تضيف كل الصفحات اللي تحتاجها.</div></div>'
+        + (P.length ? P.map((p, i) => '<div class="uPg"><div class="ph"><b>صفحة ' + (i + 1) + '</b>' + (i > 0 ? '<button data-up="' + i + '" aria-label="قدّم الصفحة">↑</button>' : '') + (i < P.length - 1 ? '<button data-dn="' + i + '" aria-label="أخّر الصفحة">↓</button>' : '') + '<button class="rm" data-rm="' + i + '" aria-label="احذف الصفحة">🗑</button></div><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button></div>').join("")
+          : '<button class="uEm" id="crsAdd0"><i>📷</i>صوّر أول صفحة<small>أو اختارها من المعرض</small></button>')
+        + (msg ? '<div class="cMut" style="text-align:center;color:var(--mut)">' + esc(msg) + '</div>' : '');
+      ft.innerHTML = (P.length && P.length < MAXP ? '<button class="oG" id="crsAdd">＋ صفحة</button>' : '') + '<button class="oB" id="crsSend"' + (P.length && !busy ? '' : ' disabled') + '>سلّم الورقة' + (P.length ? ' (' + P.length + ')' : '') + '</button>';
+      b.querySelectorAll("[data-rm]").forEach(r => r.onclick = () => (window.appConfirm || ((m, t, fn) => confirm(m) && fn()))("تحذف صفحة " + (+r.dataset.rm + 1) + "؟", "حذف", () => { P.splice(+r.dataset.rm, 1); draw(); }));
+      b.querySelectorAll("[data-up]").forEach(r => r.onclick = () => { const i = +r.dataset.up; [P[i - 1], P[i]] = [P[i], P[i - 1]]; draw(); });
+      b.querySelectorAll("[data-dn]").forEach(r => r.onclick = () => { const i = +r.dataset.dn; [P[i + 1], P[i]] = [P[i], P[i + 1]]; draw(); });
+      b.querySelectorAll("[data-v]").forEach(r => r.onclick = () => viewImgs(P, +r.dataset.v));
+      const a0 = b.querySelector("#crsAdd0"), a = ft.querySelector("#crsAdd"); if (a0) a0.onclick = add; if (a) a.onclick = add;
+      const s = ft.querySelector("#crsSend"); if (s) s.onclick = () => send(x, P, s, o); };
     draw();
+    /* إذا سلّم قبل: نجيب صفحاته حتى يعدّل عليها بدل ما يعيد كلشي */
+    const old = S.subs[x.id];
+    if (old && old.pages > 0) { (async () => { const f = F(), u = me(); busy = true; draw("جارٍ تحميل تسليمك السابق…");
+      for (let i = 0; i < old.pages; i++) { try { const d = await f.getDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i)); if (d.exists()) P.push(d.data().img); } catch(e){} }
+      busy = false; draw(); })(); }
   }
   async function send(x, P, btn, o){
     const f = F(), u = me(); if (!P.length || !f || !u) return;
     if (!navigator.onLine) { toast("لا يوجد اتصال بالإنترنت"); return; }
     if (Date.now() > x.close) { toast("انتهى وقت التسليم"); return; }
-    btn.disabled = true;
+    btn.disabled = true; const ad = o.querySelector("#crsAdd"); if (ad) ad.disabled = true;
+    const b = o.querySelector(".b"); b.insertAdjacentHTML("afterbegin", '<div class="uTip" id="crsUpP"><i>⏳</i><div><b id="crsUpT">جارٍ الرفع…</b><div class="uBar"><i id="crsUpB"></i></div></div></div>'); b.scrollTop = 0;
+    const prog = (i) => { const t = $("crsUpT"), bar = $("crsUpB"); if (t) t.textContent = "جارٍ رفع الصفحة " + (i + 1) + " من " + P.length + "…"; if (bar) bar.style.width = Math.round(i / P.length * 100) + "%"; };
     try {
-      for (let i = 0; i < P.length; i++) { btn.textContent = "جارٍ رفع الصفحة " + (i + 1) + " من " + P.length + "…"; await f.setDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i), { img: P[i], t: Date.now() }); }
+      for (let i = 0; i < P.length; i++) { prog(i); btn.textContent = "جارٍ الرفع " + (i + 1) + "/" + P.length; await f.setDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i), { img: P[i], t: Date.now() }); }
       const prevN = (S.subs[x.id] && S.subs[x.id].pages) || 0; for (let i = P.length; i < Math.min(MAXP, Math.max(prevN, 4)); i++) { try { await f.deleteDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i)); } catch(e){} }
       const sub = { eid: x.id, uid: u.id, n: String(u.name || "طالب").slice(0, 40), pages: P.length, t: Date.now(), st: "p" };
       await f.setDoc(f.doc(f.db, "crs_subs", x.id + "_" + u.id), sub);
       S.subs[x.id] = sub; o.remove(); toast("✅ وصلت ورقتك، يوصلك إشعار أول ما تنصحح"); render();
-    } catch(e){ btn.disabled = false; btn.textContent = "حاول مرة ثانية"; toast("تعذّر رفع الورقة، تأكد من الإنترنت وحاول مجدداً"); }
+    } catch(e){ btn.disabled = false; btn.textContent = "حاول مرة ثانية"; if (ad) ad.disabled = false; const p = $("crsUpP"); if (p) p.remove(); toast("تعذّر رفع الورقة، تأكد من الإنترنت وحاول مجدداً"); }
   }
-
-  /* ---------- لوحة الإدارة ---------- */
+  /* الطالب يشوف ورقته المصححة (بتأشير الأستاذ) ودرجته وملاحظته */
+  async function showMarked(eid){
+    const f = F(), u = me(), x = S.ex.find(e => e.id === eid), s = S.subs[eid]; if (!x || !s || !u) return;
+    const o = ov("ورقتك المصححة", '<div class="gSc"><div class="n">' + s.g + ' <small>/ ' + (s.mx || x.max) + '</small></div><p>' + (s.note ? esc(s.note) : "ما كو ملاحظة من الأستاذ") + '</p></div><div id="crsMkL" class="cMut" style="color:var(--mut);text-align:center">جارٍ تحميل الصفحات…</div>', x.title + " · " + x.subj);
+    const L = [];
+    for (let i = 0; i < (s.pages || 0); i++) { let img = ""; try { if (s.mk) { const d = await f.getDoc(f.doc(f.db, "crs_mk", eid + "_" + u.id + "_" + i)); if (d.exists()) img = d.data().img; } } catch(e){}
+      if (!img) { try { const d = await f.getDoc(f.doc(f.db, "crs_pages", eid + "_" + u.id + "_" + i)); if (d.exists()) img = d.data().img; } catch(e){} } if (img) L.push(img); }
+    const box = o.querySelector("#crsMkL"); if (!box) return;
+    box.outerHTML = L.length ? L.map((p, i) => '<div class="uPg"><div class="ph"><b>صفحة ' + (i + 1) + '</b></div><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button></div>').join("") : '<div class="cMut" style="color:var(--mut);text-align:center">' + (s.pages ? "تعذّر تحميل الصفحات" : "الصفحات انحذفت بعد شهر من التصحيح") + '</div>';
+    o.querySelectorAll("[data-v]").forEach(b => b.onclick = () => viewImgs(L, +b.dataset.v));
+  }
   function admRender(){
     const A = $("crsAdm"); if (!A) return;
     const T = [["ch", "الرسائل" + (S.unA ? " (" + S.unA + ")" : "")], ["an", "الإعلانات"], ["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
@@ -606,7 +687,7 @@ body.chatOn #rzCard{display:none!important}
         L.innerHTML = '<div class="cMut">' + R.length + ' تسليم · ' + pend + ' بانتظار التصحيح</div>' + R.map(r => '<div class="cEx"><div class="t"><div><b>' + esc(r.n) + '</b><small>' + r.pages + ' صفحة · ' + esc(fmtT(r.t)) + '</small></div>' + (r.st === "g" ? '<span class="cTag g">' + r.g + ' / ' + (r.mx || x.max) + '</span>' : '<span class="cTag on">جديد</span>') + '</div><div class="bt"><button class="cBtn ' + (r.st === "g" ? "gh" : "ac") + '" data-g="' + r.uid + '">' + (r.st === "g" ? "تعديل التصحيح" : "صحّح") + '</button></div></div>').join("");
         L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
         absent(x, R, L);
-        R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < Math.min(MAXP, r.pages || MAXP); i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
+        R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < Math.min(MAXP, r.pages || MAXP); i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); try { await f.deleteDoc(f.doc(f.db, "crs_mk", eid + "_" + r.uid + "_" + i)); } catch(e){} await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
       } catch(e){ L.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
     }
   }
@@ -623,23 +704,98 @@ body.chatOn #rzCard{display:none!important}
         return '<div class="cLb cAbs"><span>' + esc(a.n) + (a.pp ? '<small style="display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right">' + showPh(a.pp) + '</small>' : '') + '</span>' + waBtn(a.pp, t) + '</div>'; }).join("");
     } catch(e){ box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">تعذّر التحميل</div>'; }
   }
+  /* ---------- المصحح: تأشير بالقلم وعلامات ✓ ✗ وكتابة على ورقة الطالب ---------- */
   async function grade(x, r, back){
     const f = F(); if (!r) return;
-    const o = ov(r.n + " · " + x.title, '<div id="gP" class="cMut" style="color:#aaa">جارٍ تحميل الورقة…</div>'
-      + '<div style="position:sticky;bottom:0;background:#111;border-radius:16px;padding:12px;margin-top:10px"><div style="display:flex;gap:8px;align-items:center"><input id="gG" type="number" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="الدرجة" style="width:110px;padding:12px;border-radius:12px;border:0;font:inherit;font-size:18px;font-weight:800;text-align:center"><span style="color:#aaa">من ' + x.max + '</span></div>'
-      + '<textarea id="gN" rows="3" placeholder="ملاحظة للطالب (اختياري)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:12px;border:0;font:inherit;font-size:15px">' + esc(r.note || "") + '</textarea>'
-      + '<button id="gS" style="width:100%;margin-top:8px;border:0;border-radius:12px;background:#F5C542;color:#111;padding:13px;font:inherit;font-size:16px;font-weight:800">احفظ التصحيح</button></div>');
-    const P = o.querySelector("#gP"); let h = "";
-    for (let i = 0; i < r.pages; i++) { try { const d = await f.getDoc(f.doc(f.db, "crs_pages", x.id + "_" + r.uid + "_" + i)); if (d.exists()) h += '<a href="' + d.data().img + '" target="_blank" rel="noopener"><img alt="صفحة ' + (i + 1) + '" src="' + d.data().img + '"></a>'; } catch(e){} }
-    P.outerHTML = h || '<div class="cMut" style="color:#aaa">' + (r.pages ? "تعذّر تحميل الصفحات" : "الصفحات انحذفت بعد شهر من التصحيح") + '</div>';
+    let o = $("crsMk"); if (o) o.remove(); o = document.createElement("div"); o.id = "crsMk"; o.className = "ov";
+    const COL = ["#E5242B", "#14A44D", "#1E6BFF"];
+    const T = { tool: "pen", col: COL[0], thick: 0, zoom: 1, pg: 0 };
+    o.innerHTML = '<div class="h"><button class="bk" aria-label="رجوع">➜</button><div class="tt"><b>' + esc(r.n) + '</b><small>' + esc(x.title) + ' · ' + esc(x.subj) + '</small></div></div>'
+      + '<div class="tb">'
+      + '<button data-t="pen" aria-label="قلم">✏️</button><button data-t="ok" aria-label="صح">✓</button><button data-t="no" aria-label="خطأ">✗</button><button data-t="txt" aria-label="كتابة">Aa</button><button data-t="mv" aria-label="تحريك">✋</button>'
+      + '<span class="sp"></span><button data-a="undo" aria-label="تراجع">↶</button><button data-a="clr" aria-label="مسح تأشير الصفحة">🧽</button><span class="br"></span>'
+      + COL.map(c => '<button class="cl" data-c="' + c + '" style="background:' + c + '" aria-label="لون"></button>').join("")
+      + '<button data-w="1" aria-label="سماكة">●</button><span class="sp"></span>'
+      + '<button data-a="zo" aria-label="تصغير">－</button><button data-a="zi" aria-label="تكبير">＋</button></div>'
+      + '<div class="st draw"><div class="ld">جارٍ تحميل الورقة…</div><canvas class="cv"></canvas></div>'
+      + '<div class="pn"></div>'
+      + '<div class="gb"><div class="r"><input id="gG" type="number" inputmode="numeric" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="—"><span class="of">من ' + x.max + '</span><input class="nt" id="gN" maxlength="600" placeholder="ملاحظة للطالب (اختياري)" value="' + esc(r.note || "") + '"></div><button class="sv" id="gS">احفظ التصحيح وأرسله للطالب</button></div>';
+    document.body.appendChild(o);
+    const st = o.querySelector(".st"), cv = o.querySelector(".cv"), g = cv.getContext("2d"), pn = o.querySelector(".pn");
+    const PG = []; // {img, W, H, ops:[], dirty}
+    const close = () => { const dirty = PG.some(p => p.ops.length); if (dirty && !o.dataset.saved) (window.appConfirm || ((m, t, fn) => confirm(m) && fn()))("عندك تأشير ما انحفظ. تطلع بدون حفظ؟", "اطلع", () => o.remove()); else o.remove(); };
+    o.querySelector(".bk").onclick = close;
+    /* تحميل الصفحات: إذا مصححة قبل نبدي من النسخة المأشّرة */
+    const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+    for (let i = 0; i < (r.pages || 0); i++) { let src = "";
+      try { if (r.mk) { const d = await f.getDoc(f.doc(f.db, "crs_mk", x.id + "_" + r.uid + "_" + i)); if (d.exists()) src = d.data().img; } } catch(e){}
+      if (!src) { try { const d = await f.getDoc(f.doc(f.db, "crs_pages", x.id + "_" + r.uid + "_" + i)); if (d.exists()) src = d.data().img; } catch(e){} }
+      if (src) { const im = await load(src); if (im) PG.push({ img: im, W: im.naturalWidth, H: im.naturalHeight, ops: [] }); } }
+    const ld = o.querySelector(".ld");
+    if (!PG.length) { ld.textContent = r.pages ? "تعذّر تحميل الصفحات" : "الصفحات انحذفت بعد شهر من التصحيح"; } else ld.remove();
+    const cur = () => PG[T.pg];
+    const unit = () => (cur() ? cur().W : 1000) / 1000;
+    function paint(){ const p = cur(); if (!p) return; if (cv.width !== p.W) cv.width = p.W; if (cv.height !== p.H) cv.height = p.H;
+      g.fillStyle = "#fff"; g.fillRect(0, 0, p.W, p.H); g.drawImage(p.img, 0, 0, p.W, p.H);
+      p.ops.forEach(op => drawOp(op)); }
+    function drawOp(op){ const u = op.u;
+      g.save(); g.strokeStyle = g.fillStyle = op.c; g.lineCap = g.lineJoin = "round";
+      if (op.k === "pen") { g.lineWidth = op.w * u; g.beginPath(); op.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); if (op.p.length === 1) g.lineTo(op.p[0][0] + .1, op.p[0][1]); g.stroke(); }
+      else if (op.k === "ok") { const s = 34 * u; g.lineWidth = 7 * u; g.beginPath(); g.moveTo(op.x - s * .55, op.y); g.lineTo(op.x - s * .12, op.y + s * .45); g.lineTo(op.x + s * .65, op.y - s * .55); g.stroke(); }
+      else if (op.k === "no") { const s = 26 * u; g.lineWidth = 7 * u; g.beginPath(); g.moveTo(op.x - s, op.y - s); g.lineTo(op.x + s, op.y + s); g.moveTo(op.x + s, op.y - s); g.lineTo(op.x - s, op.y + s); g.stroke(); }
+      else if (op.k === "txt") { g.font = "800 " + Math.round(40 * u) + "px Tahoma, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl"; g.lineWidth = 6 * u; g.strokeStyle = "rgba(255,255,255,.85)"; g.strokeText(op.t, op.x, op.y); g.fillText(op.t, op.x, op.y); }
+      g.restore(); }
+    function fit(){ const p = cur(); if (!p) return; const W = st.clientWidth - 16, H = st.clientHeight - 16; const k = Math.min(W / p.W, H / p.H) * T.zoom;
+      cv.style.width = Math.round(p.W * k) + "px"; cv.style.height = Math.round(p.H * k) + "px"; cv.style.margin = T.zoom > 1 ? "8px" : "8px auto"; }
+    function pages(){ pn.innerHTML = PG.map((p, i) => '<button data-p="' + i + '" class="' + (i === T.pg ? "on" : "") + '">صفحة ' + (i + 1) + (p.ops.length ? '<em>●</em>' : '') + '</button>').join("");
+      pn.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { T.pg = +b.dataset.p; T.zoom = 1; tools(); paint(); fit(); pages(); st.scrollTop = 0; }); }
+    function tools(){ o.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === T.tool)); o.querySelectorAll("[data-c]").forEach(b => b.classList.toggle("on", b.dataset.c === T.col));
+      const w = o.querySelector("[data-w]"); w.textContent = T.thick ? "⬤" : "●"; st.classList.toggle("draw", T.tool !== "mv"); }
+    o.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { T.tool = b.dataset.t; if (T.tool === "ok") T.col = COL[1]; if (T.tool === "no") T.col = COL[0]; tools(); });
+    o.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { T.col = b.dataset.c; if (T.tool === "mv") T.tool = "pen"; tools(); });
+    o.querySelector("[data-w]").onclick = () => { T.thick = T.thick ? 0 : 1; tools(); };
+    o.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a, p = cur(); if (!p) return;
+      if (a === "undo") { p.ops.pop(); paint(); pages(); }
+      else if (a === "clr") { if (!p.ops.length) return; (window.appConfirm || ((m, t, fn) => confirm(m) && fn()))("تمسح كل التأشير الجديد بهاي الصفحة؟", "امسح", () => { p.ops = []; paint(); pages(); }); }
+      else if (a === "zi" || a === "zo") { const cx = (st.scrollLeft + st.clientWidth / 2) / Math.max(1, st.scrollWidth), cy = (st.scrollTop + st.clientHeight / 2) / Math.max(1, st.scrollHeight);
+        T.zoom = a === "zi" ? Math.min(4, T.zoom * 1.5) : Math.max(1, T.zoom / 1.5); fit();
+        requestAnimationFrame(() => { st.scrollLeft = cx * st.scrollWidth - st.clientWidth / 2; st.scrollTop = cy * st.scrollHeight - st.clientHeight / 2; });
+        if (a === "zi" && T.tool === "pen" && !o.dataset.zt) { o.dataset.zt = 1; toast("للتحريك وقت التكبير اختار ✋"); } } });
+    /* الرسم */
+    const pos = e => { const b = cv.getBoundingClientRect(), p = cur(); return [(e.clientX - b.left) / b.width * p.W, (e.clientY - b.top) / b.height * p.H]; };
+    let live = null, ptrs = 0;
+    cv.addEventListener("pointerdown", e => { ptrs++; if (T.tool === "mv" || !cur() || ptrs > 1) { if (live) { cur().ops.pop(); live = null; paint(); } return; }
+      e.preventDefault(); const [px, py] = pos(e);
+      if (T.tool === "pen") { live = { k: "pen", c: T.col, w: T.thick ? 9 : 4.5, u: unit(), p: [[px, py]] }; cur().ops.push(live); try { cv.setPointerCapture(e.pointerId); } catch(_){} paint(); }
+      else if (T.tool === "ok" || T.tool === "no") { cur().ops.push({ k: T.tool, c: T.col, u: unit(), x: px, y: py }); paint(); pages(); try { navigator.vibrate && navigator.vibrate(12); } catch(_){} }
+      else if (T.tool === "txt") askText(px, py); });
+    cv.addEventListener("pointermove", e => { if (!live) return; e.preventDefault(); const q = pos(e), l = live.p[live.p.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 1.5 * live.u) return; live.p.push(q); drawOp({ k: "pen", c: live.c, w: live.w, u: live.u, p: [l, q] }); });
+    const up = () => { ptrs = Math.max(0, ptrs - 1); if (live) { live = null; pages(); } };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") up(); });
+    function askText(px, py){ let bx = o.querySelector(".tx"); if (bx) bx.remove(); bx = document.createElement("div"); bx.className = "tx";
+      bx.innerHTML = '<input dir="auto" placeholder="اكتب: مثلاً 5/10 أو ممتاز" maxlength="30"><button>حط</button>'; st.appendChild(bx); const ip = bx.querySelector("input"); setTimeout(() => ip.focus(), 50);
+      const ok = () => { const t = ip.value.trim(); bx.remove(); if (!t) return; cur().ops.push({ k: "txt", c: T.col, u: unit(), x: px, y: py, t }); paint(); pages(); };
+      bx.querySelector("button").onclick = ok; ip.onkeydown = e => { if (e.key === "Enter") ok(); }; }
+    addEventListener("resize", () => { if (document.body.contains(o)) fit(); });
+    tools(); pages(); paint(); requestAnimationFrame(fit);
+    /* الحفظ: الصفحات اللي انأشّر عليها تنحفظ صورة جديدة، والطالب يشوفها */
+    const exp = p => { const c = document.createElement("canvas"), k = Math.min(1, 2000 / Math.max(p.W, p.H)); c.width = Math.round(p.W * k); c.height = Math.round(p.H * k); const cx = c.getContext("2d");
+      cx.drawImage(cv.width === p.W && cur() === p ? cv : (paintTo(p), cv), 0, 0, c.width, c.height);
+      let q = .85, out = c.toDataURL("image/jpeg", q); while (out.length > 880000 && q > .4) { q -= .08; out = c.toDataURL("image/jpeg", q); } return out.length > 880000 ? null : out; };
+    function paintTo(p){ const keep = T.pg; T.pg = PG.indexOf(p); paint(); T.pg = keep; }
     o.querySelector("#gS").onclick = async () => {
-      const g = Number(o.querySelector("#gG").value), note = o.querySelector("#gN").value.trim().slice(0, 600), b = o.querySelector("#gS");
-      if (!(g >= 0 && g <= x.max)) { toast("اكتب درجة من 0 لـ " + x.max); return; }
-      b.disabled = true; b.textContent = "جارٍ الحفظ…";
-      try { await f.updateDoc(f.doc(f.db, "crs_subs", x.id + "_" + r.uid), { st: "g", g, note, gt: Date.now(), mx: x.max });
+      const gv = Number(o.querySelector("#gG").value), note = o.querySelector("#gN").value.trim().slice(0, 600), b = o.querySelector("#gS");
+      if (o.querySelector("#gG").value === "" || !(gv >= 0 && gv <= x.max)) { toast("اكتب درجة من 0 لـ " + x.max); o.querySelector("#gG").focus(); return; }
+      b.disabled = true; let mk = !!r.mk;
+      try {
+        const D = PG.map((p, i) => [p, i]).filter(([p]) => p.ops.length);
+        for (let k = 0; k < D.length; k++) { const [p, i] = D[k]; b.textContent = "جارٍ حفظ الصفحة " + (i + 1) + "…"; const img = exp(p); if (!img) throw new Error("big"); await f.setDoc(f.doc(f.db, "crs_mk", x.id + "_" + r.uid + "_" + i), { img, t: Date.now() }); mk = true; }
+        paint(); b.textContent = "جارٍ الحفظ…";
+        await f.updateDoc(f.doc(f.db, "crs_subs", x.id + "_" + r.uid), Object.assign({ st: "g", g: gv, note, gt: Date.now(), mx: x.max }, mk ? { mk: true } : {}));
         const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", r.uid))); let sum = 0, cnt = 0; q.forEach(d => { const s = d.data(), ex0 = S.ex.find(e => e.id === s.eid); if (s.st === "g" && !(ex0 && exC(ex0) === "f")) { sum += s.g / (s.mx || 100) * 100; cnt++; } });
         await f.setDoc(f.doc(f.db, "crs_scores", r.uid), { n: r.n, sum: Math.round(sum * 10) / 10, cnt, avg: cnt ? Math.round(sum / cnt * 10) / 10 : 0, t: Date.now() });
-        toast("✅ انحفظ التصحيح ويوصل للطالب"); pushTo([r.uid], "✅ انصححت ورقتك", x.title + " · درجتك " + g + " من " + x.max, "crs-gr", exC(x) === "f" ? "f:" + (x.subj || "") : "h"); o.remove(); back(); } catch(e){ b.disabled = false; b.textContent = "احفظ التصحيح"; toast("تعذّر الحفظ، حاول مجدداً"); }
+        o.dataset.saved = 1; toast("✅ انحفظ التصحيح ووصل للطالب"); pushTo([r.uid], "✅ انصححت ورقتك", x.title + " · درجتك " + gv + " من " + x.max, "crs-gr", exC(x) === "f" ? "f:" + (x.subj || "") : "h"); o.remove(); back();
+      } catch(e){ b.disabled = false; b.textContent = "احفظ التصحيح وأرسله للطالب"; const c = e && (e.code || e.message) || ""; toast(/permission/i.test(c) ? "لازم تنشر قواعد Firebase الجديدة (crs_mk)" : "تعذّر الحفظ، حاول مجدداً"); }
     };
   }
   async function admCodes(){
