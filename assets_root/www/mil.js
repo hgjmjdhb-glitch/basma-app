@@ -127,7 +127,14 @@
       S.push(pick);
     }
     S.sort(function(a, b){ return a.d - b.d; });
-    return S.map(function(x){ var idx = shuffle([0, 1, 2, 3]); return { s: x.s, q: x.q, e: x.e, o: idx.map(function(i){ return x.o[i]; }), a: idx.indexOf(x.a) }; });
+    var out = S.map(mix); out.pool = P; out.used = used; return out;
+  }
+  function mix(x){ var idx = shuffle([0, 1, 2, 3]); return { s: x.s, q: x.q, e: x.e, d: x.d, o: idx.map(function(i){ return x.o[i]; }), a: idx.indexOf(x.a) }; }
+  /* تبديل السؤال: سؤال جديد بنفس الصعوبة تقريباً */
+  function swapQ(set, i){
+    var P = set.pool, N = P.length, c = .35 + .63 * Math.pow(i / 14, .85), lo = Math.floor(N * Math.max(0, c - .06)), hi = Math.min(N - 1, Math.ceil(N * Math.min(1, c + .06)));
+    for (var t = 0; t < 40; t++) { var k = lo + Math.floor(Math.random() * (hi - lo + 1)); if (!set.used[k]) { set.used[k] = 1; return mix(P[k]); } }
+    for (var k2 = 0; k2 < N; k2++) if (!set.used[k2]) { set.used[k2] = 1; return mix(P[k2]); } return null;
   }
 
 
@@ -199,7 +206,7 @@
   '#milRoot .wdIt b{font-size:11.5px;line-height:1.35;font-weight:800;color:#eee9ff;min-height:31px;display:flex;align-items:center}#milRoot .wdIt small{font-size:11px;font-weight:900;color:#ffd970}#milRoot .wdIt small.own{color:#7dffb0}#milRoot .wdIt small.wr{color:#9fd3ff}',
   '#milRoot .wdIt em{position:absolute;top:6px;left:6px;font-style:normal;font-size:12px}',
   /* وسائل المساعدة */
-  '#milRoot .lifes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}',
+  '#milRoot .lifes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}#milRoot .lf{font-size:11.5px!important;gap:5px!important;padding:0 4px}#milRoot .lf svg{width:16px!important;height:16px!important}',
   '#milRoot .lf{position:relative;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:12.5px;background:linear-gradient(180deg,rgba(120,110,255,.22),rgba(60,50,180,.12));box-shadow:inset 0 0 0 1px rgba(170,160,255,.35),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .15s,opacity .3s}',
   '#milRoot .lf svg{width:18px;height:18px;color:#ffd970}#milRoot .lf b{font-size:14px;color:#ffd970;font-weight:900}#milRoot .lf:active{transform:scale(.96)}',
   '#milRoot .lf:disabled{opacity:.28;filter:saturate(0)}#milRoot .lf:disabled::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:2px;background:#ff6b6b;transform:rotate(-12deg);border-radius:2px}',
@@ -267,7 +274,8 @@
     on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg>',
     t: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2-2.4 3.2M12 16.5h.01"/></svg>',
-    a: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V13M10 20V7M15 20v-9M20 20V4"/></svg>'
+    a: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V13M10 20V7M15 20v-9M20 20V4"/></svg>',
+    sw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>'
   };
 
   function open(){
@@ -294,12 +302,13 @@
       + host(hi, true)
       + '<div class="pick"><h4>اختار المادة</h4><div class="chips">' + subs.map(function(s){ return '<button data-s="' + esc(s[0]) + '" class="' + (SUB === s[0] ? "on" : "") + '">' + esc(s[1]) + '</button>'; }).join("") + '</div></div>'
       + '<div class="rec"><div><b>' + fmt(lsGet("best", 0)) + '</b><span>أعلى ربح (دينار)</span></div><div><b>' + lsGet("plays", 0) + '</b><span>مرات اللعب</span></div><div><b>' + lsGet("wins", 0) + '</b><span>ربحت المليون</span></div></div></div>'
+      + (window.BT ? '<div style="font-size:12px;color:#b9b2e8;font-weight:700;text-align:center;margin-top:8px">رصيد الأزياء: <b style="color:#ffd970">' + fmt(BT.wallet()) + '</b> دينار' + (lsGet("bday", "") !== new Date().toDateString() ? ' · 🎁 أول لعبة اليوم أرباحها ×2' : '') + '</div>' : '')
       + '<div class="ft"><button class="btn gh" id="mWd" style="flex:.8">👔 أزياء الأستاذ</button><button class="btn" id="mGo">ابدأ اللعبة</button></div>');
     $("mWd").onclick = function(){ SFX.play("tap"); vStop(); wardrobe(); };
     R.querySelectorAll("[data-s]").forEach(function(b){ b.onclick = function(){ SUB = b.dataset.s; R.querySelectorAll("[data-s]").forEach(function(x){ x.classList.toggle("on", x === b); }); SFX.play("tap"); }; });
     $("mGo").onclick = function(){
       ax(); unlockVoice(); var set = buildSet(SUB); if (!set) { say("الأسئلة بعدها تتحمّل، جرّب بعد ثواني."); return; }
-      G = { set: set, i: 0, life: { h: 1, t: 1, a: 1 }, over: false, busy: true }; lsSet("plays", lsGet("plays", 0) + 1);
+      G = { set: set, i: 0, life: { h: 1, t: 1, a: 1, s: 1 }, log: [], over: false, busy: true, subj: SUB }; lsSet("plays", lsGet("plays", 0) + 1);
       vGet(qLine(0, set[0]).voice).catch(function(){});
       SFX.play("intro"); bedStart(); say(pickOne(SAY.start), null, function(){ qScreen(); });
     };
@@ -315,7 +324,7 @@
     frame(hd('<div class="mBrand">من سيربح السادس<b>السؤال ' + (G.i + 1) + ' من 15</b></div><button class="ib" data-l aria-label="سلّم الجوائز">' + IC.lad + '</button>')
       + prog() + '<div class="amt"><b>' + fmt(LAD[G.i]) + '</b><span>دينار</span></div><div class="sub">' + esc(x.s) + (SAFE[G.i] ? " · ★ مبلغ مضمون" : "") + '</div>'
       + host(ql.text)
-      + '<div class="lifes"><button class="lf" data-lf="h"' + (G.life.h ? "" : " disabled") + '><b>50:50</b></button><button class="lf" data-lf="t"' + (G.life.t ? "" : " disabled") + '>' + IC.t + 'اسأل الأستاذ</button><button class="lf" data-lf="a"' + (G.life.a ? "" : " disabled") + '>' + IC.a + 'رأي الطلاب</button></div>'
+      + '<div class="lifes"><button class="lf" data-lf="h"' + (G.life.h ? "" : " disabled") + '><b>50:50</b></button><button class="lf" data-lf="t"' + (G.life.t ? "" : " disabled") + '>' + IC.t + 'الأستاذ</button><button class="lf" data-lf="a"' + (G.life.a ? "" : " disabled") + '>' + IC.a + 'الطلاب</button><button class="lf" data-lf="s"' + (G.life.s && G.i >= 5 ? "" : " disabled") + ' title="تنفتح بعد 50 ألف">' + IC.sw + (G.i >= 5 ? 'بدّل' : '🔒 بدّل') + '</button></div>'
       + '<div class="qc"><span class="qn">' + fmt(LAD[G.i]) + ' دينار</span>' + esc(x.q) + '<div class="tmr" id="mTm"><svg viewBox="0 0 42 42"><circle class="bg" cx="21" cy="21" r="18"/><circle class="fg" cx="21" cy="21" r="18" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg><b></b></div></div>'
       + '<div class="ans">' + x.o.map(function(o, k){ return '<button class="an" data-k="' + k + '"><i>' + L[k] + '</i><span>' + esc(o) + '</span></button>'; }).join("") + '</div>'
       + '<div class="ft"><button class="btn gh" id="mQuit">' + (G.i ? "انسحب بـ " + fmt(won()) + " دينار" : "انسحب") + '</button></div>');
@@ -334,7 +343,7 @@
     clearInterval(TM); G.tmOn = true; var end = Date.now() + T * 1000, last = T;
     TM = setInterval(function(){ if (!R || !G || G.over) { clearInterval(TM); return; } if (G.locked || R.querySelector(".pop")) { end += 250; return; }
       var left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (left !== last) { last = left; setTm(left, T); if (left <= 10 && left > 0) SFX.play("tick"); }
-      if (left === 0) { clearInterval(TM); G.locked = true; SFX.play("bad"); var x = G.set[G.i], right = R.querySelector('[data-k="' + x.a + '"]'); if (right) right.classList.add("ok");
+      if (left === 0) { clearInterval(TM); G.locked = true; SFX.play("bad"); vib([80, 60, 120]); rec(G.set[G.i], -1, false); var x = G.set[G.i], right = R.querySelector('[data-k="' + x.a + '"]'); if (right) right.classList.add("ok");
         R.querySelectorAll(".an").forEach(function(e){ if (e !== right) e.classList.add("dim"); });
         say("خلص الوقت! الجواب الصحيح جان " + L[x.a] + ".", "خلص الوقت! الجواب الصحيح جان: " + x.o[x.a], function(){ setTimeout(function(){ finish(false); }, 600); }); } }, 250);
   }
@@ -354,18 +363,28 @@
     say(pickOne(SAY.wait));
     setTimeout(function(){
       var right = R.querySelector('[data-k="' + x.a + '"]'); b.classList.remove("sel");
-      if (ok) { b.classList.add("ok"); SFX.play("ok"); flash("rgba(60,230,130,.35)"); G.i++;
+      rec(x, k, ok);
+      if (ok) { b.classList.add("ok"); SFX.play("ok"); flash("rgba(60,230,130,.35)"); vib(30); G.i++;
         var safe = SAFE[G.i - 1], last = G.i >= 15;
         if (last) { lsSet("wins", lsGet("wins", 0) + 1); return setTimeout(function(){ finish(true); }, 1200); }
         if (safe) { SFX.play("win"); confetti(40); }
         say(safe ? pickOne(SAY.ok) + " " + SAY.safe : pickOne(SAY.ok), null, function(){ setTimeout(function(){ G.locked = false; qScreen(); }, 500); });
-      } else { b.classList.add("bad"); if (right) { right.classList.remove("dim"); right.classList.add("ok"); } SFX.play("bad"); flash("rgba(255,60,80,.3)");
+      } else { vib([80, 60, 120]); b.classList.add("bad"); if (right) { right.classList.remove("dim"); right.classList.add("ok"); } SFX.play("bad"); flash("rgba(255,60,80,.3)");
         say(pickOne(SAY.bad) + " الجواب الصحيح " + L[x.a] + ".", pickOne(SAY.bad) + " الجواب الصحيح: " + x.o[x.a], function(){ setTimeout(function(){ finish(false); }, 700); }); }
     }, 3300);
   }
 
+  function vib(p){ try { if (!muted() && navigator.vibrate) navigator.vibrate(p); } catch(e){} }
+  /* كل جواب ينحفظ للمراجعة، والغلط يروح لدفتر الأخطاء */
+  function rec(x, k, ok){
+    try { G.log.push({ q: x.q, o: x.o, a: x.a, e: x.e, s: x.s, my: k, ok: ok, lv: G.i });
+      if (window.elAns) window.elAns({ q: x.q, o: x.o, a: x.a, e: x.e }, ok, { sub: x.s, src: "من سيربح السادس", my: k >= 0 ? x.o[k] : "خلص الوقت" });
+      lsSet("right", lsGet("right", 0) + (ok ? 1 : 0)); } catch(e){}
+  }
   function life(t, btn){
-    if (!G || G.locked || G.over || !G.life[t]) return; G.life[t] = 0; btn.disabled = true; SFX.play("life"); var x = G.set[G.i];
+    if (!G || G.locked || G.over || !G.life[t]) return;
+    if (t === "s") { if (G.i < 5) { say("تبديل السؤال ينفتح بعد ما توصل خمسين ألف."); return; } var nx = swapQ(G.set, G.i); if (!nx) return; G.life.s = 0; SFX.play("life"); G.set[G.i] = nx; clearInterval(TM); G.locked = false; G.tmOn = false; say("تمام، بدّلنا السؤال إلك."); setTimeout(qScreen, 900); return; }
+    G.life[t] = 0; btn.disabled = true; SFX.play("life"); var x = G.set[G.i];
     var live = [0, 1, 2, 3].filter(function(k){ var e = R.querySelector('[data-k="' + k + '"]'); return e && !e.classList.contains("gone"); });
     if (t === "h") { shuffle(live.filter(function(k){ return k !== x.a; })).slice(0, 2).forEach(function(k){ R.querySelector('[data-k="' + k + '"]').classList.add("gone"); }); say("شلنا جوابين غلط. بقى جوابين، واحد منهم صح."); return; }
     var hard = G.i / 14, sure = Math.random() < (0.92 - hard * 0.4), guess = sure ? x.a : pickOne(live.filter(function(k){ return k !== x.a; }).concat([x.a]));
@@ -395,7 +414,8 @@
   function finish(good, quit){
     G.over = true; clearInterval(TM); bedStop(); var all = G.i >= 15, amt = all ? LAD[14] : good ? won() : safeWon(), x = G.set[Math.min(G.i, 14)];
     if (amt > lsGet("best", 0)) lsSet("best", amt);
-    var wal = window.BT ? BT.add(amt) : 0;
+    var day = new Date().toDateString(), bonus = amt > 0 && lsGet("bday", "") !== day; if (amt > 0) lsSet("bday", day);
+    var gain = bonus ? amt * 2 : amt, wal = window.BT ? BT.add(gain) : 0;
     var nq = function(n){ return n === 0 ? "ما جاوبت ولا سؤال صح" : n === 1 ? "جاوبت سؤال واحد صح" : n === 2 ? "جاوبت سؤالين صح" : "جاوبت " + n + (n <= 10 ? " أسئلة" : " سؤال") + " صح"; };
     var line = all ? "مبروك! ربحت المليون! إنت بطل السادس." : quit ? "قرار حكيم. طلعت بـ " + fmt(amt) + " دينار." : amt ? "طلعت بالمبلغ المضمون، " + fmt(amt) + " دينار. حظ أوفر المرة الجاية." : "ما ربحت هالمرة، بس كل غلطة تعلّمك معلومة. جرّب مرة ثانية.";
     var voice = all ? "مبروك! ربحت المليون! إنت بطل السادس." : quit ? "قرار حكيم. طلعت بـ " + (G.i ? LADW[G.i - 1] : "صفر") + " دينار." : amt ? "طلعت بالمبلغ المضمون. حظ أوفر المرة الجاية." : line;
@@ -403,9 +423,11 @@
       + '<div class="st">' + host(line) + '<div style="font-size:13px;color:#b9b2e8;font-weight:800">ربحت</div><div class="big" id="mBig">0<small> دينار</small></div>'
       + '<div style="font-size:14px;color:#d9d3ff;font-weight:700">' + nq(G.i) + '</div>'
       + (!good && !all ? '<div class="note">الجواب الصحيح: <b>' + L[x.a] + ' · ' + esc(x.o[x.a]) + '</b>' + (x.e ? '<br>💡 ' + esc(x.e) : '') + '</div>' : '')
-      + (window.BT ? '<div class="wal" style="width:100%"><span>' + (amt ? "+" + fmt(amt) + " انضافت لرصيد الأزياء 👔" : "رصيد أزياء الأستاذ") + '</span><b>' + fmt(wal) + '</b></div>' : '')
-      + '<div class="rec"><div><b>' + fmt(lsGet("best", 0)) + '</b><span>أعلى ربح</span></div><div><b>' + lsGet("plays", 0) + '</b><span>مرات اللعب</span></div></div></div>'
-      + '<div class="ft"><button class="btn" id="mAgain">العب مرة ثانية</button>' + (window.BT ? '<button class="btn gh" id="mWd2">👔 الأزياء</button>' : '') + '<button class="btn gh" id="mEnd" style="flex:.6">خروج</button></div>');
+      + (window.BT ? '<div class="wal" style="width:100%"><span>' + (amt ? "+" + fmt(gain) + " لرصيد الأزياء 👔" + (bonus ? "<br><b style=\"font-size:11px;color:#7dffb0\">🎁 مكافأة أول لعبة اليوم ×2</b>" : "") : "رصيد أزياء الأستاذ") + '</span><b>' + fmt(wal) + '</b></div>' : '')
+      + (G.log.length ? '<button class="btn gh" id="mRev" style="width:100%;flex:none;min-height:44px;font-size:14px">📋 راجع أسئلة اللعبة (' + G.log.length + ')</button>' : '')
+      + '<div class="rec"><div><b>' + fmt(lsGet("best", 0)) + '</b><span>أعلى ربح</span></div><div><b>' + lsGet("plays", 0) + '</b><span>مرات اللعب</span></div><div><b>' + lsGet("right", 0) + '</b><span>جواب صح</span></div></div></div>'
+      + '<div class="ft"><button class="btn" id="mAgain">العب ثانية</button>' + (window.BT ? '<button class="btn gh" id="mWd2">👔 الأزياء</button>' : '') + '<button class="btn gh" id="mEnd" style="flex:.6">خروج</button></div>');
+    if ($("mRev")) $("mRev").onclick = function(){ SFX.play("tap"); review(); };
     if ($("mWd2")) $("mWd2").onclick = function(){ SFX.play("tap"); vStop(); G = null; wardrobe(); };
     if (all) { SFX.play("win"); confetti(90); } else if (amt) SFX.play("ok");
     countUp($("mBig"), amt); say(line, voice);
@@ -413,6 +435,17 @@
     $("mEnd").onclick = close;
   }
   function wardrobe(){ if (!window.btShop) return; vStop(); window.btShop(function(){ if (R) startScreen(); }); }
+  function review(){
+    var L2 = G.log;
+    pop('<h3>مراجعة الأسئلة</h3><div style="max-height:60vh;overflow:auto;text-align:right;display:grid;gap:8px;margin-bottom:14px">' + L2.map(function(r, i){
+      return '<div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px ' + (r.ok ? "rgba(60,230,130,.35)" : "rgba(255,90,106,.4)") + '"><div style="font-size:11px;color:#a79fe0;font-weight:800">' + (r.ok ? "✅" : "❌") + ' السؤال ' + (i + 1) + ' · ' + fmt(LAD[r.lv]) + ' دينار · ' + esc(r.s) + '</div>'
+        + '<div style="font-size:14px;font-weight:800;line-height:1.7;margin:4px 0">' + esc(r.q) + '</div>'
+        + '<div style="font-size:13px;color:#7dffb0;font-weight:700">الصحيح: ' + esc(r.o[r.a]) + '</div>'
+        + (!r.ok ? '<div style="font-size:13px;color:#ff8a95;font-weight:700">جوابك: ' + (r.my >= 0 ? esc(r.o[r.my]) : "خلص الوقت") + '</div>' : '')
+        + (r.e ? '<div style="font-size:12.5px;color:#cfc9f5;margin-top:4px;line-height:1.7">💡 ' + esc(r.e) + '</div>' : '') + '</div>'; }).join("") + '</div>'
+      + (L2.some(function(r){ return !r.ok; }) ? '<p style="font-size:12.5px;margin:-4px 0 12px">الأسئلة اللي غلطت بيها انحفظت بـ «دفتر الأخطاء» حتى تراجعها.</p>' : '')
+      + '<div class="ft"><button class="btn" id="mRvOk">تمام</button></div>', function(p){ p.querySelector("#mRvOk").onclick = function(){ p.remove(); }; });
+  }
   function countUp(el, n){ if (!el) return; var t0 = performance.now(), d = 1400; (function st(t){ var p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); el.firstChild.nodeValue = fmt(Math.round(n * e)); if (p < 1 && R) requestAnimationFrame(st); })(t0); }
   function flash(c){ if (!R) return; var f = document.createElement("div"); f.className = "flash"; f.style.background = "radial-gradient(circle at 50% 60%," + c + ",transparent 70%)"; R.appendChild(f); setTimeout(function(){ f.remove(); }, 800); }
   function confetti(n){ if (!R) return; var box = document.createElement("div"), C = ["#f5c542", "#ffe48a", "#9b87ff", "#7fe0ff", "#ff7ab6", "#7dffb0"]; box.className = "fx";
