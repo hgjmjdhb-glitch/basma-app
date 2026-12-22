@@ -205,7 +205,19 @@ body.chatOn #rzCard{display:none!important}
 #crsMk .gb .nt{flex:1;min-width:0;height:50px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px;padding:0 12px}
 #crsMk .gb .sv{width:100%;margin-top:8px;height:52px;border:0;border-radius:16px;background:var(--ac,#F5C542);color:#111;font:inherit;font-size:16px;font-weight:900}#crsMk .gb .sv:disabled{opacity:.6}
 #crsMk .tx{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;background:#222;border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:3}
-#crsMk .tx input{flex:1;min-width:0;height:46px;border-radius:12px;border:0;padding:0 12px;font:inherit;font-size:16px}#crsMk .tx button{flex:none;height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--ac,#F5C542);color:#111;font:inherit;font-weight:800}`;
+#crsMk .tx input{flex:1;min-width:0;height:46px;border-radius:12px;border:0;padding:0 12px;font:inherit;font-size:16px}#crsMk .tx button{flex:none;height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--ac,#F5C542);color:#111;font:inherit;font-weight:800}
+#crsSc{position:fixed;inset:0;z-index:10002;display:flex;flex-direction:column;background:#0b0b0d!important;color:#fff;padding:0!important;align-items:stretch!important;justify-content:flex-start!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#crsSc .h{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;flex:none}
+#crsSc .h .bk{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:19px;font-weight:800}
+#crsSc .h .tt{flex:1;min-width:0}#crsSc .h b{display:block;font-size:17px}#crsSc .h small{display:block;font-size:12.5px;color:#a3a3ad}
+#crsSc .sa{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+#crsSc .sw{position:relative;touch-action:none}#crsSc .si{display:block;border-radius:6px}#crsSc .sq{position:absolute;inset:0;touch-action:none}
+#crsSc .sr{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:6px;transition:opacity .15s;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#crsSc .sc{display:flex;gap:8px;justify-content:center;padding:6px 12px;flex:none;flex-wrap:wrap}
+#crsSc .sc button{height:44px;padding:0 14px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;font-weight:800}#crsSc .sc button.on{background:#fff;color:#111}
+#crsSc .ft{flex:none;display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+#crsSc .oB,#crsSc .oG{border:0;border-radius:16px;min-height:52px;padding:0 16px;font:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#crsSc .oB{flex:1.5;background:var(--ac,#F5C542);color:#111}#crsSc .oB:disabled{opacity:.5}#crsSc .oG{flex:1;background:rgba(255,255,255,.12);color:#fff}`;
   document.head.appendChild(st);
 
   /* ---------- الحالة ---------- */
@@ -537,15 +549,121 @@ body.chatOn #rzCard{display:none!important}
     return new Promise(res => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.style.cssText = "position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"; document.body.appendChild(i);
       i.onchange = () => { res(i.files && i.files[0] || null); setTimeout(() => i.remove(), 500); }; i.click(); setTimeout(() => { try { i.remove(); } catch(e){} }, 180000); });
   }
+  /* ---------- ماسح الأوراق: يكتشف الورقة، يعدّلها، ويوضّح الكتابة ويشيل الظل ---------- */
+  function fileImg(file){ return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(u), 2000); }; im.onerror = () => rej(new Error("img")); im.src = u; }); }
+  function scDetect(cv){
+    const W = cv.width, H = cv.height, k = 360 / Math.max(W, H), w = Math.max(8, Math.round(W * k)), h = Math.max(8, Math.round(H * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.drawImage(cv, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, L = new Uint8Array(w * h), hist = new Array(256).fill(0);
+    for (let i = 0; i < w * h; i++) { const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); const v = Math.round((r * 299 + gg * 587 + b * 114) / 1000 - (mx - mn) * .5); L[i] = Math.max(0, v); hist[L[i]]++; }
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i]; let sB = 0, wB = 0, best = 0, th = 128; const N = w * h;
+    for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = N - wB; if (!wF) break; sB += t * hist[t]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = t; } }
+    const M = new Uint8Array(N); for (let i = 0; i < N; i++) M[i] = L[i] > th ? 1 : 0;
+    const lab = new Int32Array(N), q = new Int32Array(N); let bestA = 0, bestId = 0, id = 0;
+    for (let s = 0; s < N; s++) { if (!M[s] || lab[s]) continue; id++; let qh = 0, qt = 0, a = 0; q[qt++] = s; lab[s] = id;
+      while (qh < qt) { const p = q[qh++]; a++; const x = p % w, y = (p / w) | 0; if (x > 0 && M[p - 1] && !lab[p - 1]) { lab[p - 1] = id; q[qt++] = p - 1; } if (x < w - 1 && M[p + 1] && !lab[p + 1]) { lab[p + 1] = id; q[qt++] = p + 1; } if (y > 0 && M[p - w] && !lab[p - w]) { lab[p - w] = id; q[qt++] = p - w; } if (y < h - 1 && M[p + w] && !lab[p + w]) { lab[p + w] = id; q[qt++] = p + w; } }
+      if (a > bestA) { bestA = a; bestId = id; } }
+    const full = [[0, 0], [W, 0], [W, H], [0, H]];
+    if (bestA < N * .12 || bestA > N * .985) return full;
+    let tl = [0, 0, 1e9], tr = [0, 0, -1e9], br = [0, 0, -1e9], bl = [0, 0, 1e9];
+    for (let p = 0; p < N; p++) { if (lab[p] !== bestId) continue; const x = p % w, y = (p / w) | 0, s1 = x + y, s2 = x - y;
+      if (s1 < tl[2]) tl = [x, y, s1]; if (s1 > br[2]) br = [x, y, s1]; if (s2 > tr[2]) tr = [x, y, s2]; if (s2 < bl[2]) bl = [x, y, s2]; }
+    const sc = P => [Math.min(W, Math.max(0, (P[0] + .5) / k)), Math.min(H, Math.max(0, (P[1] + .5) / k))];
+    const Q = [sc(tl), sc(tr), sc(br), sc(bl)];
+    const area = Math.abs((Q[0][0] * Q[1][1] - Q[1][0] * Q[0][1]) + (Q[1][0] * Q[2][1] - Q[2][0] * Q[1][1]) + (Q[2][0] * Q[3][1] - Q[3][0] * Q[2][1]) + (Q[3][0] * Q[0][1] - Q[0][0] * Q[3][1])) / 2;
+    return area < W * H * .12 ? full : Q;
+  }
+  function scHomog(src, dst){ // يحسب تحويل يودّي نقاط dst إلى src
+    const A = [], B = [];
+    for (let i = 0; i < 4; i++) { const [x, y] = dst[i], [u, v] = src[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); }
+    for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+      for (let r = 0; r < 8; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; B[r] -= f * B[c]; } }
+    return B.map((b, i) => b / A[i][i]).concat([1]);
+  }
+  function scWarp(cv, Q){
+    const dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    let ow = Math.max(dd(Q[0], Q[1]), dd(Q[3], Q[2])), oh = Math.max(dd(Q[0], Q[3]), dd(Q[1], Q[2])); const k = Math.min(1, 2000 / Math.max(ow, oh)); ow = Math.max(50, Math.round(ow * k)); oh = Math.max(50, Math.round(oh * k));
+    const Hm = scHomog(Q, [[0, 0], [ow, 0], [ow, oh], [0, oh]]), sw = cv.width, sh = cv.height, S = cv.getContext("2d").getImageData(0, 0, sw, sh).data;
+    const o = document.createElement("canvas"); o.width = ow; o.height = oh; const og = o.getContext("2d"), D = og.createImageData(ow, oh), dt = D.data;
+    for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+      const zz = Hm[6] * x + Hm[7] * y + 1, u = (Hm[0] * x + Hm[1] * y + Hm[2]) / zz, v = (Hm[3] * x + Hm[4] * y + Hm[5]) / zz;
+      const x0 = Math.max(0, Math.min(sw - 2, u | 0)), y0 = Math.max(0, Math.min(sh - 2, v | 0)), fx = Math.min(1, Math.max(0, u - x0)), fy = Math.min(1, Math.max(0, v - y0)), i0 = (y0 * sw + x0) * 4, i1 = i0 + sw * 4, di = (y * ow + x) * 4;
+      for (let c = 0; c < 3; c++) { const a = S[i0 + c] + (S[i0 + 4 + c] - S[i0 + c]) * fx, b = S[i1 + c] + (S[i1 + 4 + c] - S[i1 + c]) * fx; dt[di + c] = a + (b - a) * fy; }
+      dt[di + 3] = 255; }
+    og.putImageData(D, 0, 0); return o;
+  }
+  function scEnhance(src, mode){
+    const w = src.width, h = src.height, o = document.createElement("canvas"); o.width = w; o.height = h; const og = o.getContext("2d"); og.drawImage(src, 0, 0);
+    if (mode === "orig") return o;
+    /* خلفية الورقة (الإضاءة والظل): نصغّر ونشيل الحبر ونكبّر بنعومة */
+    const bw = Math.max(4, Math.round(w / 20)), bh = Math.max(4, Math.round(h / 20)), b = document.createElement("canvas"); b.width = bw; b.height = bh; const bg = b.getContext("2d"); bg.imageSmoothingQuality = "high"; bg.drawImage(src, 0, 0, bw, bh);
+    let bd = bg.getImageData(0, 0, bw, bh); for (let pass = 0; pass < 3; pass++) { const s = bd.data, t = new Uint8ClampedArray(s); for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = (y * bw + x) * 4; for (let c = 0; c < 3; c++) { let m = s[i + c]; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= bw || yy >= bh) continue; const v = s[((yy * bw + xx) * 4) + c]; if (v > m) m = v; } t[i + c] = m; } } bd = new ImageData(t, bw, bh); }
+    bg.putImageData(bd, 0, 0); const B = document.createElement("canvas"); B.width = w; B.height = h; const Bg = B.getContext("2d"); Bg.imageSmoothingQuality = "high"; Bg.filter = "blur(" + Math.round(Math.max(w, h) / 90) + "px)"; Bg.drawImage(b, 0, 0, w, h);
+    const BD = Bg.getImageData(0, 0, w, h).data, D = og.getImageData(0, 0, w, h), d = D.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const lb = Math.max(40, (BD[i] * 299 + BD[i + 1] * 587 + BD[i + 2] * 114) / 1000), l = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000, r = l / lb;
+      if (mode === "bw") { const v = r > .86 ? 255 : r < .5 ? 0 : (r - .5) / .36 * 255; d[i] = d[i + 1] = d[i + 2] = v; }
+      else if (r > .9) { d[i] = d[i + 1] = d[i + 2] = 255; }
+      else { const n = 255 / lb, t = r < .7 ? 1 : 1 - (r - .7) / .2 * 0; for (let c = 0; c < 3; c++) { const v = (d[i + c] * n - 28) * 1.2 * t; d[i + c] = r > .8 ? v + (255 - v) * (r - .8) / .1 : v; } }
+    }
+    og.putImageData(D, 0, 0); return o;
+  }
+  function scRot(src){ const o = document.createElement("canvas"); o.width = src.height; o.height = src.width; const g = o.getContext("2d"); g.translate(o.width, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0); return o; }
+  function scJpeg(cv){ let q = .86, out = cv.toDataURL("image/jpeg", q); while (out.length > 880000 && q > .4) { q -= .07; out = cv.toDataURL("image/jpeg", q); }
+    if (out.length > 880000) { const c = document.createElement("canvas"), k = .75; c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k); c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height); return scJpeg(c); } return out; }
+  async function scanDoc(file){
+    const im = await fileImg(file); const k0 = Math.min(1, 2600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const src = document.createElement("canvas"); src.width = Math.round(im.naturalWidth * k0); src.height = Math.round(im.naturalHeight * k0); src.getContext("2d").drawImage(im, 0, 0, src.width, src.height);
+    const auto = scDetect(src), full = [[0, 0], [src.width, 0], [src.width, src.height], [0, src.height]];
+    let Q = auto.map(p => p.slice()), mode = "clr", res = null, warped = null;
+    return new Promise(done => {
+      let o = $("crsSc"); if (o) o.remove(); o = document.createElement("div"); o.id = "crsSc"; o.className = "ov"; document.body.appendChild(o);
+      const finish = v => { o.remove(); done(v); };
+      function step1(){
+        o.innerHTML = '<div class="h"><button class="bk" aria-label="رجوع">➜</button><div class="tt"><b>حدّد الورقة</b><small>اسحب النقاط الأربعة على زوايا الورقة</small></div></div>'
+          + '<div class="sa"><div class="sw"><canvas class="si"></canvas><svg class="sq"></svg></div></div>'
+          + '<div class="sc"><button data-q="auto">✨ تلقائي</button><button data-q="full">🔲 كل الصورة</button></div>'
+          + '<div class="ft"><button class="oB" id="scNext">التالي ←</button></div>';
+        o.querySelector(".bk").onclick = () => finish(null);
+        const cvs = o.querySelector(".si"), svg = o.querySelector(".sq"), wrap = o.querySelector(".sw"), area = o.querySelector(".sa");
+        const lay = () => { const aw = area.clientWidth - 24, ah = area.clientHeight - 24, k = Math.min(aw / src.width, ah / src.height); const dw = Math.round(src.width * k), dh = Math.round(src.height * k);
+          cvs.width = dw; cvs.height = dh; cvs.getContext("2d").drawImage(src, 0, 0, dw, dh); wrap.style.width = dw + "px"; wrap.style.height = dh + "px"; svg.setAttribute("viewBox", "0 0 " + dw + " " + dh); svg.setAttribute("width", dw); svg.setAttribute("height", dh); wrap.dataset.k = k; draw(); };
+        const draw = () => { const k = +wrap.dataset.k || 1, P = Q.map(p => [p[0] * k, p[1] * k]), W = cvs.width, H = cvs.height;
+          svg.innerHTML = '<path d="M0 0H' + W + 'V' + H + 'H0Z M' + P.map(p => p.join(" ")).join(" L") + 'Z" fill="rgba(0,0,0,.55)" fill-rule="evenodd"/><polygon points="' + P.map(p => p.join(",")).join(" ") + '" fill="none" stroke="#F5C542" stroke-width="3"/>'
+            + P.map((p, i) => '<circle data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="16" fill="rgba(245,197,66,.35)" stroke="#fff" stroke-width="3"/>').join(""); };
+        let drag = -1; const pt = e => { const r = svg.getBoundingClientRect(), k = +wrap.dataset.k || 1; return [Math.max(0, Math.min(src.width, (e.clientX - r.left) / k)), Math.max(0, Math.min(src.height, (e.clientY - r.top) / k))]; };
+        svg.addEventListener("pointerdown", e => { const p = pt(e), k = +wrap.dataset.k || 1; let bi = -1, bd = 1e9; Q.forEach((q, i) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]) * k; if (dd < bd) { bd = dd; bi = i; } }); if (bd < 60) { drag = bi; try { svg.setPointerCapture(e.pointerId); } catch(_){} e.preventDefault(); } });
+        svg.addEventListener("pointermove", e => { if (drag < 0) return; e.preventDefault(); Q[drag] = pt(e); draw(); });
+        const up = () => { drag = -1; }; svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+        o.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { Q = (b.dataset.q === "auto" ? auto : full).map(p => p.slice()); draw(); });
+        o.querySelector("#scNext").onclick = () => { const b = o.querySelector("#scNext"); b.disabled = true; b.textContent = "جارٍ التوضيح…"; setTimeout(() => { try { warped = scWarp(src, Q); step2(); } catch(e){ toast("تعذّر تعديل الصورة"); b.disabled = false; b.textContent = "التالي ←"; } }, 30); };
+        requestAnimationFrame(lay);
+      }
+      function step2(){
+        o.innerHTML = '<div class="h"><button class="bk" aria-label="رجوع">➜</button><div class="tt"><b>وضوح الورقة</b><small>اختار الشكل الأوضح، وبعدها أضفها</small></div></div>'
+          + '<div class="sa"><img class="sr" alt=""></div>'
+          + '<div class="sc"><button data-m="clr">✨ واضح</button><button data-m="bw">⚫ أبيض وأسود</button><button data-m="orig">🖼 أصلي</button><button data-r="1" aria-label="تدوير">↻</button></div>'
+          + '<div class="ft"><button class="oG" id="scBack">✂️ قص</button><button class="oB" id="scOk">✓ أضف الصفحة</button></div>';
+        o.querySelector(".bk").onclick = () => finish(null); o.querySelector("#scBack").onclick = step1;
+        const img = o.querySelector(".sr");
+        const show = () => { o.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m === mode)); img.style.opacity = .5; setTimeout(() => { res = scEnhance(warped, mode); img.src = res.toDataURL("image/jpeg", .8); img.style.opacity = 1; }, 20); };
+        o.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mode = b.dataset.m; show(); });
+        o.querySelector("[data-r]").onclick = () => { warped = scRot(warped); show(); };
+        o.querySelector("#scOk").onclick = () => { const b = o.querySelector("#scOk"); b.disabled = true; b.textContent = "…"; setTimeout(() => { try { finish(scJpeg(res || warped)); } catch(e){ finish(null); } }, 20); };
+        show();
+      }
+      step1();
+    });
+  }
   function upload(eid){
     const x = S.ex.find(e => e.id === eid); if (!x) return;
     if (window.BasmaNative && BasmaNative.isNative && !BasmaNative.hasPicker) { toast("حدّث تطبيق بصمة من Google Play حتى تكدر ترفع صور"); return; }
     const P = [], o = ov("تسليم الورقة", "", x.title + " · " + x.subj + " · يُغلق بعد " + left(x.close));
     const ft = document.createElement("div"); ft.className = "ft"; o.appendChild(ft);
     let busy = false;
-    const add = async () => { if (busy) return; const fl = await pick(); if (!fl) return; busy = true; draw("جارٍ تجهيز الصورة…"); try { P.push(await shrink(fl, 2000, 880000)); } catch(e){ toast("تعذّر قراءة الصورة، جرّب صورة ثانية"); } busy = false; draw(); setTimeout(() => { const b = o.querySelector(".b"); b.scrollTop = b.scrollHeight; }, 60); };
+    const add = async () => { if (busy) return; const fl = await pick(); if (!fl) return; busy = true; draw("جارٍ فتح الصورة…"); try { const img = await scanDoc(fl); if (img) P.push(img); } catch(e){ try { P.push(await shrink(fl, 2000, 880000)); } catch(_){ toast("تعذّر قراءة الصورة، جرّب صورة ثانية"); } } busy = false; draw(); setTimeout(() => { const b = o.querySelector(".b"); b.scrollTop = b.scrollHeight; }, 60); };
     const draw = (msg) => { const b = o.querySelector(".b");
-      b.innerHTML = '<div class="uTip"><i>📸</i><div><b>صوّر كل صفحة لوحدها</b>خلي الورقة كاملة بالصورة، وبضوء زين، والجوال عمودي فوكها. تكدر تضيف كل الصفحات اللي تحتاجها.</div></div>'
+      b.innerHTML = '<div class="uTip"><i>📸</i><div><b>صوّر كل صفحة لوحدها</b>صوّرها على سطح غامق إذا تكدر، وبعدها التطبيق يقص الورقة ويعدّلها ويوضّح الكتابة ويشيل الظل وحده. تكدر تضيف كل الصفحات اللي تحتاجها.</div></div>'
         + (P.length ? P.map((p, i) => '<div class="uPg"><div class="ph"><b>صفحة ' + (i + 1) + '</b>' + (i > 0 ? '<button data-up="' + i + '" aria-label="قدّم الصفحة">↑</button>' : '') + (i < P.length - 1 ? '<button data-dn="' + i + '" aria-label="أخّر الصفحة">↓</button>' : '') + '<button class="rm" data-rm="' + i + '" aria-label="احذف الصفحة">🗑</button></div><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button></div>').join("")
           : '<button class="uEm" id="crsAdd0"><i>📷</i>صوّر أول صفحة<small>أو اختارها من المعرض</small></button>')
         + (msg ? '<div class="cMut" style="text-align:center;color:var(--mut)">' + esc(msg) + '</div>' : '');
