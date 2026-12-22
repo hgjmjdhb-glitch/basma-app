@@ -35,17 +35,34 @@
       (b.chapters || []).forEach(function(c){ (c.topics || [c]).forEach(function(t){ (t.qs || []).forEach(function(q){
         if (!q || !q.q || !q.o || q.o.length < 4) return;
         var o = q.o.slice(0, 4); if (o.some(function(x){ return !x || /^(كل|جميع) ما (سبق|ذكر)|^لا شيء مما|^كلا? الجوابين/.test(String(x)); })) return;
-        out.push({ s: b.subject, q: (q.s ? "«" + q.s + "» " : "") + String(q.q).replace(/^«وزاري[^»]*»\s*/, ""), o: o, a: q.a || 0, e: q.e || "" });
+        out.push({ s: b.subject, q: (q.s ? "«" + q.s + "» " : "") + String(q.q).replace(/^«وزاري[^»]*»\s*/, ""), o: o, a: q.a || 0, e: q.e || "", wz: /وزاري/.test(q.q), st: !!q.s });
       }); }); });
     });
     return out;
   }
+  /* صعوبة السؤال (تقدير): كلما الخيارات متشابهة وطويلة، أو بيها أرقام وحساب، أو السؤال وزاري أو إعراب = أصعب */
+  function words(t){ return String(t).replace(/[^\u0600-\u06FFa-zA-Z0-9٠-٩]+/g, " ").trim().split(/\s+/).filter(function(w){ return w.length > 1; }); }
+  function sim(a, b){ var A = words(a), B = words(b); if (!A.length || !B.length) return 0; var n = 0; A.forEach(function(w){ if (B.indexOf(w) >= 0) n++; }); return n / Math.max(A.length, B.length); }
+  function diff(x){
+    var o = x.o, ov = 0, c = 0; for (var i = 0; i < 4; i++) for (var j = i + 1; j < 4; j++) { ov += sim(o[i], o[j]); c++; } ov /= c;
+    var len = (x.q + o.join(" ")).length, olen = o.reduce(function(a, t){ return a + String(t).length; }, 0) / 4;
+    var num = o.filter(function(t){ return /[0-9٠-٩]/.test(t); }).length >= 3 ? 1 : 0;
+    var neg = /(ليس|لا ي|عدا|باستثناء|غير صحيح|خطأ|خاطئ)/.test(x.q) ? 1 : 0;
+    return ov * 3 + Math.min(1, olen / 60) * 1.6 + Math.min(1, len / 260) * 1.2 + num * 1.4 + (x.wz ? .8 : 0) + (x.st ? .9 : 0) + neg * .9;
+  }
   function buildSet(subj){
-    var P = shuffle(pool(subj)); if (P.length < 15) return null;
-    // الأسئلة القصيرة أسهل غالباً: نرتّب الخمسة عشر حسب الطول تقريباً
-    var S = P.slice(0, 15).map(function(x){ x.len = (x.q + x.o.join("")).length; return x; }).sort(function(a, b){ return a.len - b.len; });
-    var spare = P.slice(15, 40);
-    return S.map(function(x){ var idx = shuffle([0, 1, 2, 3]); return { s: x.s, q: x.q, e: x.e, o: idx.map(function(i){ return x.o[i]; }), a: idx.indexOf(x.a) }; }).concat([]).map(function(x){ x.spare = spare; return x; });
+    var P = pool(subj); if (P.length < 40) return null;
+    P.forEach(function(x){ x.d = diff(x) + Math.random() * .25; }); P.sort(function(a, b){ return a.d - b.d; });
+    var N = P.length, used = {}, S = [];
+    for (var i = 0; i < 15; i++) {
+      // السؤال الأول من الأسئلة المتوسطة، والأخير من أصعب 4٪ — كل سؤال أصعب من اللي قبله
+      var c = .35 + .63 * Math.pow(i / 14, .85), lo = Math.floor(N * Math.max(0, c - .05)), hi = Math.min(N - 1, Math.ceil(N * Math.min(1, c + .05)));
+      var pick = null; for (var t = 0; t < 30 && !pick; t++) { var k = lo + Math.floor(Math.random() * (hi - lo + 1)); if (!used[k]) { used[k] = 1; pick = P[k]; } }
+      if (!pick) for (var k2 = hi; k2 >= 0; k2--) if (!used[k2]) { used[k2] = 1; pick = P[k2]; break; }
+      S.push(pick);
+    }
+    S.sort(function(a, b){ return a.d - b.d; });
+    return S.map(function(x){ var idx = shuffle([0, 1, 2, 3]); return { s: x.s, q: x.q, e: x.e, o: idx.map(function(i){ return x.o[i]; }), a: idx.indexOf(x.a) }; });
   }
 
   /* ---------- كلام الأستاذ ---------- */
@@ -73,6 +90,7 @@
     + '#milRoot .lf:disabled{opacity:.28;filter:grayscale(1);box-shadow:none}#milRoot .lf svg{width:20px;height:20px}'
     + '#milRoot .qbox{position:relative;margin:0 0 12px;padding:16px 18px;min-height:86px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:16.5px;line-height:1.7;background:linear-gradient(180deg,#141a5c,#070b33);border:2px solid #aab8ff;border-radius:999px/40px;box-shadow:0 0 0 4px rgba(20,26,92,.6),0 0 24px rgba(120,140,255,.35)}'
     + '#milRoot .qbox small{position:absolute;top:-11px;right:50%;transform:translateX(50%);background:#F5C542;color:#1a1300;font-size:11px;font-weight:900;padding:2px 10px;border-radius:99px;white-space:nowrap}'
+    + '#milRoot .tm{position:absolute;bottom:-14px;right:50%;transform:translateX(50%);min-width:34px;height:28px;padding:0 8px;border-radius:99px;background:#0b1050;border:2px solid #aab8ff;font-style:normal;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}#milRoot .tm.lo{border-color:#ff6b6b;color:#ff8a8a;animation:milBlink .5s infinite}#milRoot .qbox{margin-bottom:22px!important}'
     + '#milRoot .ans{display:grid;grid-template-columns:1fr;gap:9px}'
     + '#milRoot .an{position:relative;display:flex;align-items:center;gap:8px;min-height:50px;padding:9px 20px;border-radius:999px;border:2px solid #aab8ff;background:linear-gradient(180deg,#141a5c,#070b33);text-align:right;font-weight:700;font-size:15px;line-height:1.45;transition:background .2s,border-color .2s,transform .15s}'
     + '#milRoot .an::before,#milRoot .an::after{content:"";position:absolute;top:50%;width:14px;height:2px;background:#aab8ff}#milRoot .an::before{right:-14px}#milRoot .an::after{left:-14px}'
@@ -110,7 +128,7 @@
     R = document.createElement("div"); R.id = "milRoot"; document.body.appendChild(R); document.body.style.overflow = "hidden";
     startScreen();
   }
-  function close(){ if (R) { R.remove(); R = null; } G = null; document.body.style.overflow = ""; }
+  function close(){ clearInterval(TM); if (R) { R.remove(); R = null; } G = null; document.body.style.overflow = ""; }
   function frame(inner){
     R.innerHTML = '<div class="rays"></div><div class="wrap">' + inner + '</div>';
     var x = R.querySelector("[data-x]"); if (x) x.onclick = function(){ if (G && G.i > 0 && !G.over) confirmQuit(); else close(); };
@@ -126,7 +144,7 @@
       + '<div class="start"><div class="logo"><b>من سيربح</b><strong>السادس</strong></div>'
       + '<div class="host" style="min-height:0;margin:4px 0"><img src="hm_teacher.webp" alt="أستاذ بصمة"><div class="bub in" id="milSay" style="margin-bottom:30px">' + esc(pickOne(SAY.hi)) + '</div></div>'
       + '<div style="font-weight:800;font-size:14px;color:#c9c6f0">اختار المادة</div><div class="subs">' + subs.map(function(s){ return '<button data-s="' + esc(s[0]) + '" class="' + (SUB === s[0] ? "on" : "") + '">' + esc(s[1]) + '</button>'; }).join("") + '</div>'
-      + '<div class="best">' + (best ? "أعلى ربح إلك: <b style=\"color:#F5C542\">" + fmt(best) + " دينار</b> · لعبت " + plays + " مرة" : "15 سؤال · 3 وسائل مساعدة · مبلغين مضمونين") + '</div></div>'
+      + '<div class="best">' + (best ? "أعلى ربح إلك: <b style=\"color:#F5C542\">" + fmt(best) + " دينار</b> · لعبت " + plays + " مرة" : "15 سؤال، كل سؤال أصعب من اللي قبله · وقت محدد · 3 وسائل مساعدة") + '</div></div>'
       + '<div class="foot"><button class="btn" id="milGo">ابدأ اللعبة</button></div>');
     R.querySelectorAll("[data-s]").forEach(function(b){ b.onclick = function(){ SUB = b.dataset.s; R.querySelectorAll("[data-s]").forEach(function(x){ x.classList.toggle("on", x === b); }); SFX.pick(); }; });
     $("milGo").onclick = function(){ ac(); var set = buildSet(SUB); if (!set) { say("الأسئلة بعدها تتحمل، جرّب بعد ثواني."); return; } G = { set: set, i: 0, life: { h: 1, t: 1, a: 1 }, over: false, busy: false }; lsSet("plays", lsGet("plays", 0) + 1); qScreen(); };
@@ -140,16 +158,24 @@
     frame(topBar('<div class="prize">' + fmt(LAD[G.i]) + ' دينار<small>السؤال ' + (G.i + 1) + ' من 15 · ' + esc(x.s) + '</small></div><button class="ib" data-l aria-label="سلم الجوائز">' + IC.lad + '</button>')
       + '<div class="host"><img src="hm_teacher.webp" alt="أستاذ بصمة"><div class="bub" id="milSay"></div></div>'
       + '<div class="lifes"><button class="lf" data-lf="h"' + (G.life.h ? "" : " disabled") + ' aria-label="حذف إجابتين">50:50</button><button class="lf" data-lf="t"' + (G.life.t ? "" : " disabled") + ' aria-label="اسأل الأستاذ">' + IC.t + '</button><button class="lf" data-lf="a"' + (G.life.a ? "" : " disabled") + ' aria-label="رأي الطلاب">' + IC.a + '</button></div>'
-      + '<div class="qbox"><small>' + fmt(LAD[G.i]) + ' دينار</small>' + esc(x.q) + '</div>'
+      + '<div class="qbox"><small>' + fmt(LAD[G.i]) + ' دينار</small><em id="milTm" class="tm"></em>' + esc(x.q) + '</div>'
       + '<div class="ans">' + x.o.map(function(o, k){ return '<button class="an" data-k="' + k + '"><b>' + L[k] + ':</b><span>' + esc(o) + '</span></button>'; }).join("") + '</div>'
       + '<div class="foot"><button class="btn gh" id="milQuit">' + (G.i ? "انسحب بـ " + fmt(won()) + " دينار" : "انسحب") + '</button></div>');
-    say(SAY.q(G.i));
+    say(SAY.q(G.i)); timer();
     R.querySelector("[data-l]").onclick = ladder;
     R.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ choose(+b.dataset.k); }; });
     R.querySelectorAll("[data-lf]").forEach(function(b){ b.onclick = function(){ life(b.dataset.lf, b); }; });
     $("milQuit").onclick = function(){ if (G.busy) return; if (!G.i) { close(); return; } confirmQuit(); };
   }
 
+  var TM = null;
+  function timer(){
+    clearInterval(TM); var T = G.i < 5 ? 30 : G.i < 10 ? 45 : 60, end = Date.now() + T * 1000, el = $("milTm");
+    if (!el) return; TM = setInterval(function(){ if (!R || !G || G.over) { clearInterval(TM); return; } if (G.busy || R.querySelector(".pop")) { end += 250; }
+      var left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); el.textContent = left; el.classList.toggle("lo", left <= 10);
+      if (left <= 5 && left > 0 && !G.busy && !R.querySelector(".pop")) tone(900, .06, "square", .05);
+      if (left === 0) { clearInterval(TM); G.busy = true; SFX.bad(); var x = G.set[G.i], right = R.querySelector('[data-k="' + x.a + '"]'); if (right) right.classList.add("ok"); say("خلص الوقت! ⏰ الجواب الصحيح جان (" + L[x.a] + ")."); setTimeout(function(){ G.busy = false; finish(false); }, 2600); } }, 250);
+  }
   function choose(k){
     if (G.busy || G.over) return; var b = R.querySelector('[data-k="' + k + '"]'); if (!b || b.classList.contains("gone")) return;
     R.querySelectorAll(".an").forEach(function(x){ x.classList.remove("sel"); }); b.classList.add("sel"); SFX.pick(); say(pickOne(SAY.sure));
@@ -159,7 +185,7 @@
     });
   }
   function lock(k, b){
-    G.busy = true; SFX.lock(); say("خلينا نشوف…"); var x = G.set[G.i], ok = k === x.a;
+    G.busy = true; clearInterval(TM); SFX.lock(); say("خلينا نشوف…"); var x = G.set[G.i], ok = k === x.a;
     setTimeout(function(){
       var right = R.querySelector('[data-k="' + x.a + '"]');
       if (ok) { b.classList.remove("sel"); b.classList.add("ok"); SFX.ok(); say(pickOne(SAY.ok));
@@ -173,7 +199,7 @@
     if (G.busy || !G.life[t]) return; G.life[t] = 0; btn.disabled = true; SFX.life(); var x = G.set[G.i];
     var live = [0, 1, 2, 3].filter(function(k){ var e = R.querySelector('[data-k="' + k + '"]'); return e && !e.classList.contains("gone"); });
     if (t === "h") { var wrong = shuffle(live.filter(function(k){ return k !== x.a; })).slice(0, 2); wrong.forEach(function(k){ R.querySelector('[data-k="' + k + '"]').classList.add("gone"); }); say("شلنا جوابين غلط. بقى جوابين، واحد منهم صح."); return; }
-    var hard = G.i / 14, sure = Math.random() < (0.95 - hard * 0.3);
+    var hard = G.i / 14, sure = Math.random() < (0.92 - hard * 0.4);
     var guess = sure ? x.a : pickOne(live.filter(function(k){ return k !== x.a; }).concat([x.a]));
     if (t === "t") { say(sure ? pickOne(["أنا متأكد تقريباً إنه (" + L[guess] + ")، هاي من المادة اللي أكدنا عليها.", "حسب ما أتذكر الجواب (" + L[guess] + ")، بس القرار قرارك."]) : "صراحة محتار… أميل لـ (" + L[guess] + ") بس مو متأكد ١٠٠٪."); return; }
     // رأي الطلاب
@@ -199,7 +225,7 @@
     });
   }
   function finish(good){
-    G.over = true; var amt = G.i >= 15 ? LAD[14] : good ? won() : safeWon(); var x = G.set[Math.min(G.i, 14)];
+    G.over = true; clearInterval(TM); var amt = G.i >= 15 ? LAD[14] : good ? won() : safeWon(); var x = G.set[Math.min(G.i, 14)];
     if (amt > lsGet("best", 0)) lsSet("best", amt);
     var title = G.i >= 15 ? "🎉 مبروك! ربحت المليون!" : good ? "انسحبت بذكاء 👏" : "انتهت اللعبة";
     var nq = function(n){ return n === 0 ? "ما جاوبت ولا سؤال صح" : n === 1 ? "جاوبت سؤال واحد صح" : n === 2 ? "جاوبت سؤالين صح" : "جاوبت " + n + (n <= 10 ? " أسئلة" : " سؤال") + " صح"; };
