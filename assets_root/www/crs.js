@@ -178,7 +178,12 @@ body.chatOn #rzCard{display:none!important}
   const waTo = (p, t) => "https://wa.me/" + p + "?text=" + encodeURIComponent(t);
   const kid = g => g === "g" ? "ابنتكم" : g === "b" ? "ابنكم" : "ابنكم/ابنتكم";
   const ttl = g => g === "g" ? "الطالبة" : g === "b" ? "الطالب" : "الطالب/ة";
-  async function genders(ids){ const f = F(), M = {}; await Promise.all(ids.map(async id => { try { const d = await f.getDoc(f.doc(f.db, "board", id)); M[id] = d.exists() ? (d.data().gd || "") : ""; } catch(e){ M[id] = ""; } })); return M; }
+  /* اسم حساب الطالب (من ملفه بالتطبيق) + جنسه، مع ذاكرة مؤقتة */
+  const PRF = {};
+  async function profs(ids){ const f = F(); await Promise.all([...new Set(ids)].filter(id => !PRF[id]).map(async id => { try { const d = await f.getDoc(f.doc(f.db, "board", id)); const v = d.exists() ? d.data() : {}; PRF[id] = { n: v.name || "", gd: v.gd || "" }; } catch(e){ PRF[id] = { n: "", gd: "" }; } })); return PRF; }
+  const myName = () => { try { const h = document.querySelector("#hmName,.hmName"); const u = me(); return (window.bsmMyName && window.bsmMyName()) || (u && u.name) || (S.enr && S.enr.n) || ""; } catch(e){ return ""; } };
+  const accN = (id, fb) => (PRF[id] && PRF[id].n) || fb || "طالب";
+  async function genders(ids){ await profs(ids); const M = {}; ids.forEach(id => M[id] = PRF[id] ? PRF[id].gd : ""); return M; }
   function waBtn(p, t){ return p ? '<a class="cWa" href="' + waTo(p, t) + '" target="_blank" rel="noopener" aria-label="واتساب ولي الأمر">' + ICO.wa + '<span>ولي الأمر</span></a>' : '<span class="cWa off">' + ICO.wa + '<span>ما كو رقم</span></span>'; }
 
   async function loadGraders(){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "config", "crs")); S.gr = (d.exists() && d.data().graders) || []; } catch(e){ S.gr = []; } }
@@ -240,7 +245,7 @@ body.chatOn #rzCard{display:none!important}
     }, () => { L.innerHTML = '<div class="em">تعذّر تحميل الرسائل، تأكد من نشر قواعد Firebase الجديدة</div>'; });
     const send = async () => { const x = I.value.trim(); if (!x) return; B.disabled = true; const t = Date.now();
       try { await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: x.slice(0, 1000), t });
-        const up = { last: x.slice(0, 80), lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = (S.enr && S.enr.n) || u.name || "طالب"; }
+        const up = { last: x.slice(0, 80), lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = String(myName() || "طالب").slice(0, 40); }
         await f.setDoc(tRef, up, { merge: true }); I.value = ""; I.style.height = "auto"; }
       catch(e){ toast("تعذّر إرسال الرسالة"); } B.disabled = false; I.focus(); };
     B.onclick = send;
@@ -249,7 +254,7 @@ body.chatOn #rzCard{display:none!important}
     FI.onchange = async () => { const fs = [...FI.files].slice(0, 4); FI.value = ""; if (!fs.length) return; AB.disabled = true; B.disabled = true;
       let ok = 0; for (const fl of fs) { try { toast("جارٍ رفع الصورة…"); const img = await shrink(fl, 1280, 420000), t = Date.now();
           await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: "", img, t });
-          const up = { last: "📷 صورة", lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = (S.enr && S.enr.n) || u.name || "طالب"; }
+          const up = { last: "📷 صورة", lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = String(myName() || "طالب").slice(0, 40); }
           await f.setDoc(tRef, up, { merge: true }); ok++; } catch(e){ toast(e && e.message === "big" ? "الصورة كبيرة هواية، جرّب صورة ثانية" : "تعذّر رفع الصورة"); } }
       if (ok) toast(ok > 1 ? "✅ انرسلت " + ok + " صور" : "✅ انرسلت الصورة"); AB.disabled = false; B.disabled = false; }; I.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); send(); } });
   }
@@ -498,6 +503,8 @@ body.chatOn #rzCard{display:none!important}
   }
   function admCh(){
     const B = $("crsAB"); if (!B) return;
+    const miss = S.thL.filter(t => !PRF[t.id]).map(t => t.id); if (miss.length) { profs(miss).then(() => { if (S.sTab === "ch" && $("crsAB")) admCh(); }); }
+    S.thL.forEach(t => t.n = accN(t.id, t.n));
     B.innerHTML = (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
       : '<div class="cMut">ما كو رسائل بعد. من يراسلك طالب تطلع هنا، وتكدر تبدي انت مراسلة أي مشترك من تبويب المشتركين.</div>');
     B.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { const t = S.thL.find(x => x.id === b.dataset.th); chatOpen(t.id, t.n || "طالب"); });
@@ -542,7 +549,7 @@ body.chatOn #rzCard{display:none!important}
     const sel = $("gE"); sel.value = S.gE || S.ex[0].id; sel.onchange = () => { S.gE = sel.value; list(); }; list();
     async function list(){
       const L = $("gL"), eid = sel.value, x = S.ex.find(e => e.id === eid); L.innerHTML = '<div class="cMut">جارٍ التحميل…</div>';
-      try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("eid", "==", eid))); const R = []; q.forEach(d => R.push(d.data())); R.sort((a, b) => (a.st === "p" ? 0 : 1) - (b.st === "p" ? 0 : 1) || a.t - b.t);
+      try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("eid", "==", eid))); const R = []; q.forEach(d => R.push(d.data())); await profs(R.map(r => r.uid)); R.forEach(r => r.n = accN(r.uid, r.n)); R.sort((a, b) => (a.st === "p" ? 0 : 1) - (b.st === "p" ? 0 : 1) || a.t - b.t);
         const pend = R.filter(r => r.st === "p").length;
         L.innerHTML = '<div class="cMut">' + R.length + ' تسليم · ' + pend + ' بانتظار التصحيح</div>' + R.map(r => '<div class="cEx"><div class="t"><div><b>' + esc(r.n) + '</b><small>' + r.pages + ' صفحة · ' + esc(fmtT(r.t)) + '</small></div>' + (r.st === "g" ? '<span class="cTag g">' + r.g + ' / ' + (r.mx || x.max) + '</span>' : '<span class="cTag on">جديد</span>') + '</div><div class="bt"><button class="cBtn ' + (r.st === "g" ? "gh" : "ac") + '" data-g="' + r.uid + '">' + (r.st === "g" ? "تعديل التصحيح" : "صحّح") + '</button></div></div>').join("");
         L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
@@ -557,7 +564,7 @@ body.chatOn #rzCard{display:none!important}
     box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">جارٍ التحميل…</div>';
     try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const A = []; q.forEach(d => { const e = d.data(); if (!done.has(d.id) && (exC(x) === "h" || (e.fu && fsOf(e).includes(x.subj)))) A.push(Object.assign({ id: d.id }, e)); });
       if (!A.length) { box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">كل المشتركين سلّموا 👏</div>'; return; }
-      const G = await genders(A.map(a => a.id)), cls = x.close <= Date.now();
+      const G = await genders(A.map(a => a.id)), cls = x.close <= Date.now(); A.forEach(a => a.n = accN(a.id, a.n));
       A.sort((a, b) => String(a.n).localeCompare(String(b.n), "ar"));
       box.innerHTML = '<div class="cSec">ما امتحنوا (' + A.length + ')' + (cls ? '' : ' · الامتحان بعده مفتوح') + '</div>' + A.map(a => {
         const g = G[a.id], t = "السلام عليكم، ولي أمر " + ttl(g) + " " + a.n + " المحترم.\nنود إعلامكم أن " + kid(g) + " لم " + (g === "g" ? "تقدّم" : "يقدّم") + " امتحان «" + x.title + "» لمادة " + x.subj +  " ضمن " + (exC(x) === "f" ? "دورة المتابعة" : "دورة مراجعة نصف السنة") + " في تطبيق بصمة" + (cls ? "، وقد انتهى موعده " + fmtT(x.close) : "، وآخر موعد للتسليم " + fmtT(x.close)) + ".\nنرجو متابعة " + (g === "g" ? "ابنتكم" : g === "b" ? "ابنكم" : "ذلك") + "، وشكراً لتعاونكم.";
@@ -599,7 +606,7 @@ body.chatOn #rzCard{display:none!important}
   async function admSt(){
     const B = $("crsAB"), f = F(); B.innerHTML = '<div class="cMut">جارٍ التحميل…</div>';
     try { const q = await f.getDocs(f.collection(f.db, "crs_enr")); const L = []; q.forEach(d => L.push(Object.assign({ id: d.id }, d.data()))); L.sort((a, b) => b.t - a.t);
-      const G = await genders(L.map(s => s.id));
+      const G = await genders(L.map(s => s.id)); L.forEach(s => s.n = accN(s.id, s.n));
       B.innerHTML = '<div class="cMut">' + L.length + ' طالب مشترك · ' + L.filter(s => s.fu).length + ' بالمتابعة</div>' + L.map(s => { const g = G[s.id], t = "السلام عليكم، ولي أمر " + ttl(g) + " " + s.n + " المحترم.\n";
         return '<div class="cEx"><div class="t"><div><b>' + esc(s.n) + '</b><small style="direction:ltr;text-align:right">' + (s.pp ? showPh(s.pp) + " · " : "") + esc(s.code) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cWa cMs" data-ms="' + s.id + '" aria-label="مراسلة الطالب">' + ICO.chat + '</button>' + waBtn(s.pp, t) + '</div></div>' + (s.fu ? '<div class="cFs">مواد المتابعة: ' + (Array.isArray(s.fs) && s.fs.length && s.fs.length < SUBJ.length ? esc(s.fs.join("، ")) : "كل المواد") + '</div>' : '') + '<div class="bt b4"><button class="cBtn ' + (s.fu ? "ac" : "gh") + '" data-fu="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">' + (s.fu ? "المتابعة ✓" : "+ المتابعة") + '</button>' + (s.fu ? '<button class="cBtn gh" data-fs="' + s.id + '" style="min-height:34px;padding:6px 10px;font-size:13px">المواد</button>' : '') + '<button class="cBtn gh" data-pe="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">' + (s.pp ? "تعديل الرقم" : "إضافة رقم") + '</button><button class="cBtn gh" data-rv="' + s.id + '" style="min-height:34px;padding:6px 12px;font-size:13px">إلغاء التفعيل</button></div></div>'; }).join("");
       B.querySelectorAll("[data-fu]").forEach(b => b.onclick = async () => { const st = L.find(x => x.id === b.dataset.fu); b.disabled = true;
