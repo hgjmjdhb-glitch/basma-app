@@ -740,7 +740,9 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">العنوان</label><input id="aT" class="cIn" placeholder="مثال: امتحان الفصل الأول">'
       + '<label class="cL">المادة</label><select id="aS" class="cIn">' + SUBJ.map(s => '<option>' + s + '</option>').join("") + '</select>'
       + '<label class="cL">الأسئلة (نص)</label><textarea id="aQ" class="cIn" rows="6" placeholder="اكتب الأسئلة هنا، أو ارفع صورة ورقة الأسئلة تحت"></textarea>'
-      + '<label class="cL">نموذج الإجابة للتصحيح الذكي (اختياري، الطالب ما يشوفه)</label><textarea id="aA" class="cIn" rows="4" placeholder="جواب كل سؤال ودرجته، مثلاً: س1 (10): ..."></textarea>'
+      + '<label class="cL">📏 قواعد التصحيح (شنو ينقص وشكد) · الطالب ما يشوفها</label><textarea id="aR" class="cIn" rows="4" placeholder="' + KEY_RULES_PH + '"></textarea>'
+      + '<label class="cL">✍️ نموذج الإجابة ودرجة كل سؤال (نص)</label><textarea id="aA" class="cIn" rows="4" placeholder="' + KEY_TXT_PH + '"></textarea>'
+      + '<label class="cL">📷 صور نموذج الإجابة (اختياري)</label><button id="aKI" class="cBtn gh" style="width:100%">إضافة صورة للنموذج</button><div id="aKIp" class="cIp"></div>'
       + '<label class="cL">صورة ورقة الأسئلة (اختياري)</label><button id="aI" class="cBtn gh" style="width:100%">اختيار صورة</button><div id="aIp" class="cIp"></div>'
       + '<label class="cL">يفتح</label><input id="aO" type="datetime-local" class="cIn" value="' + dtl(now) + '"><label class="cL">يُغلق</label><input id="aC" type="datetime-local" class="cIn" value="' + dtl(now + 86400000) + '">'
       + '<label class="cL">الدرجة الكاملة</label><input id="aM" type="number" class="cIn" value="100" min="1" max="1000">'
@@ -748,15 +750,19 @@ body.chatOn #rzCard{display:none!important}
       + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
     const imgUI = () => { const b = $("aI"), pv = $("aIp"); if (b) b.textContent = img ? "✓ انختارت الصورة (تغيير)" : "اختيار صورة"; if (pv) { pv.innerHTML = img ? '<img src="' + img + '" alt=""><button type="button" class="cBtn gh" id="aIx">شيل الصورة</button>' : ""; const x = $("aIx"); if (x) x.onclick = () => { img = S.exImg = null; imgUI(); }; } };
     imgUI();
+    const kUI = () => { const K = S.keyImgs || [], pv = $("aKIp"), b = $("aKI"); if (b) b.textContent = K.length ? "＋ صورة ثانية للنموذج (" + K.length + ")" : "إضافة صورة للنموذج";
+      if (pv) { pv.innerHTML = K.map((p, i) => '<img src="' + p + '" alt=""><button type="button" class="cBtn gh" data-kx="' + i + '">شيل صورة ' + (i + 1) + '</button>').join(""); pv.querySelectorAll("[data-kx]").forEach(x2 => x2.onclick = () => { S.keyImgs.splice(+x2.dataset.kx, 1); kUI(); }); } };
+    kUI();
+    $("aKI").onclick = async () => { S.keyImgs = S.keyImgs || []; if (S.keyImgs.length >= 8) { toast("لحد 8 صور"); return; } const im = await keyImgAdd(); if (im) { S.keyImgs.push(im); kUI(); } };
     $("aI").onclick = async () => { const fl = await pick(); if (!fl) return; try { img = S.exImg = await shrink(fl, 1800, 900000); imgUI(); } catch(e){ toast("تعذّر قراءة الصورة"); } };
     $("aSave").onclick = async () => {
       const f = F(), t = $("aT").value.trim(), q = $("aQ").value.trim(), o = new Date($("aO").value).getTime(), c = new Date($("aC").value).getTime(), mx = Math.max(1, Math.min(1000, parseInt($("aM").value, 10) || 100));
       if (!t) { toast("اكتب عنوان الامتحان"); return; } if (!q && !img) { toast("اكتب الأسئلة أو ارفع صورتها"); return; } if (!(c > o)) { toast("وقت الإغلاق لازم يكون بعد وقت الفتح"); return; }
       const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10);
       try { if (img) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
-        { const ak = ($("aA").value || "").trim(); if (ak) { try { await f.setDoc(f.doc(f.db, "crs_key", id), { key: ak.slice(0, 20000), t: Date.now() }); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
+        { const ak = ($("aA").value || "").trim(), ar = ($("aR").value || "").trim(), ki = S.keyImgs || []; if (ak || ar || ki.length) { try { await keySave(id, ar, ak, ki, 0); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
         await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), c: $("aK").value === "f" ? "f" : "h", subj: $("aS").value, q: q.slice(0, 8000), hasImg: !!img, open: o, close: c, max: mx, t: Date.now() });
-        toast("✅ نزل الامتحان، ويوصل للمشتركين"); drClear("ex"); S.exImg = null; { const kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value; pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
+        toast("✅ نزل الامتحان، ويوصل للمشتركين"); drClear("ex"); S.exImg = null; S.keyImgs = []; { const kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value; pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
     B.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.key); if (x) keyEdit(x); });
     B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
@@ -836,21 +842,50 @@ body.chatOn #rzCard{display:none!important}
   /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
   const AI_MODELS = ["gemini-4-argon", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
   const AI_URL = () => NOTIFY.replace(/\/send$/, "/grade");
-  async function aiKey(eid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_key", eid)); return d.exists() ? String(d.data().key || "") : ""; } catch(e){ return ""; } }
+  /* نموذج الإجابة: قواعد التصحيح (نص) + الأجوبة (نص) + صور النموذج. كله بـ crs_key والطالب ما يوصله */
+  async function aiKeyAll(eid){ const f = F(), R = { rules: "", key: "", imgs: [] };
+    try { const d = await f.getDoc(f.doc(f.db, "crs_key", eid)); if (d.exists()) { const v = d.data(); R.rules = String(v.rules || ""); R.key = String(v.key || "");
+      for (let i = 0; i < (v.n || 0); i++) { try { const g = await f.getDoc(f.doc(f.db, "crs_key", eid + "_i" + i)); if (g.exists() && g.data().img) R.imgs.push(g.data().img); } catch(e){} } } } catch(e){}
+    return R; }
+  async function aiKey(eid){ const k = await aiKeyAll(eid); return k.key; }
+  async function keySave(eid, rules, key, imgs, prevN){ const f = F();
+    for (let i = 0; i < imgs.length; i++) await f.setDoc(f.doc(f.db, "crs_key", eid + "_i" + i), { img: imgs[i], t: Date.now() });
+    for (let i = imgs.length; i < (prevN || 0); i++) { try { await f.deleteDoc(f.doc(f.db, "crs_key", eid + "_i" + i)); } catch(e){} }
+    await f.setDoc(f.doc(f.db, "crs_key", eid), { rules: String(rules || "").slice(0, 8000), key: String(key || "").slice(0, 20000), n: imgs.length, t: Date.now() }); }
+  async function keyImgAdd(){ const fl = await pick(); if (!fl) return null; try { return await scanDoc(fl); } catch(e){ try { return await shrink(fl, 2000, 880000); } catch(_){ toast("تعذّر قراءة الصورة"); return null; } } }
+  const KEY_RULES_PH = "مثلاً:&#10;- كل خطأ إملائي بمصطلح علمي: نقص نص درجة&#10;- إذا نسى الوحدة: نقص درجة&#10;- القانون صح والتعويض غلط: ينطى نص درجة السؤال&#10;- الجواب بدون خطوات: ربع الدرجة";
+  const KEY_TXT_PH = "مثلاً:&#10;س1 (10): الهرمون مادة كيميائية تفرزها الغدد الصم... (4 للتعريف + 3 لكل مثال)&#10;س2 (20): الجواب 15 م/ث (5 قانون، 5 تعويض، 5 حساب، 5 جواب ويا الوحدة)";
   function keyEdit(x){
-    const o = ov("نموذج الإجابة", '<p style="margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.8">اكتب جواب كل سؤال ودرجته. الطالب ما يشوفه، بس الذكاء الاصطناعي يصحح عليه. كل ما يكون مفصّل أكثر، يصحح أدق.</p><textarea id="kT" rows="14" style="width:100%;box-sizing:border-box;border-radius:16px;border:1px solid var(--hair);background:var(--card);color:var(--tx);font:inherit;font-size:15px;line-height:1.8;padding:12px" placeholder="مثال:&#10;س1 (10 درجات): الهرمون مادة كيميائية تفرزها الغدد الصم... (5 للتعريف + 5 للأمثلة)&#10;س2 (20 درجة): ..."></textarea>', x.title + " · " + x.subj);
+    const ta = 'width:100%;box-sizing:border-box;border-radius:16px;border:1px solid var(--hair);background:var(--card);color:var(--tx);font:inherit;font-size:15px;line-height:1.8;padding:12px';
+    const o = ov("نموذج الإجابة", '<p style="margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.8">الطالب ما يشوف هذا. الذكاء الاصطناعي يصحح عليه ويطبّق قواعدك بالحرف.</p>'
+      + '<b style="display:block;margin-bottom:6px">📏 قواعد التصحيح (شنو ينقص وشكد)</b><textarea id="kR" rows="6" style="' + ta + '" placeholder="' + KEY_RULES_PH + '"></textarea>'
+      + '<b style="display:block;margin:14px 0 6px">✍️ الأجوبة ودرجة كل سؤال (نص)</b><textarea id="kT" rows="8" style="' + ta + '" placeholder="' + KEY_TXT_PH + '"></textarea>'
+      + '<b style="display:block;margin:14px 0 6px">📷 صور النموذج</b><div id="kI"></div>', x.title + " · " + x.subj);
     const ft = document.createElement("div"); ft.className = "ft"; ft.innerHTML = '<button class="oB" id="kS">احفظ النموذج</button>'; o.appendChild(ft);
-    aiKey(x.id).then(k => { const t = o.querySelector("#kT"); if (t && !t.value) t.value = k; });
-    o.querySelector("#kS").onclick = async () => { const f = F(), b = o.querySelector("#kS"); b.disabled = true; try { await f.setDoc(f.doc(f.db, "crs_key", x.id), { key: o.querySelector("#kT").value.trim().slice(0, 20000), t: Date.now() }); toast("✅ انحفظ النموذج"); o.remove(); } catch(e){ b.disabled = false; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة (crs_key)"); } };
+    let imgs = [], prevN = 0;
+    const drawI = () => { const box = o.querySelector("#kI"); if (!box) return;
+      box.innerHTML = imgs.map((p, i) => '<div class="uPg"><div class="ph"><b>صورة ' + (i + 1) + '</b><button class="rm" data-ki="' + i + '" aria-label="احذف">🗑</button></div><button class="im" data-kv="' + i + '"><img src="' + p + '" alt=""></button></div>').join("")
+        + '<button class="uEm" id="kAdd" style="min-height:110px"><i>📷</i>' + (imgs.length ? "أضف صورة ثانية" : "صوّر النموذج أو اختاره من المعرض") + '</button>';
+      box.querySelectorAll("[data-ki]").forEach(b => b.onclick = () => { imgs.splice(+b.dataset.ki, 1); drawI(); });
+      box.querySelectorAll("[data-kv]").forEach(b => b.onclick = () => viewImgs(imgs, +b.dataset.kv));
+      box.querySelector("#kAdd").onclick = async () => { if (imgs.length >= 8) { toast("لحد 8 صور"); return; } const im = await keyImgAdd(); if (im) { imgs.push(im); drawI(); } }; };
+    drawI();
+    aiKeyAll(x.id).then(k => { const r = o.querySelector("#kR"), t = o.querySelector("#kT"); if (r && !r.value) r.value = k.rules; if (t && !t.value) t.value = k.key; imgs = k.imgs; prevN = k.imgs.length; drawI(); });
+    o.querySelector("#kS").onclick = async () => { const b = o.querySelector("#kS"); b.disabled = true; b.textContent = "جارٍ الحفظ…";
+      try { await keySave(x.id, o.querySelector("#kR").value.trim(), o.querySelector("#kT").value.trim(), imgs, prevN); toast("✅ انحفظ النموذج"); o.remove(); }
+      catch(e){ b.disabled = false; b.textContent = "احفظ النموذج"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة (crs_key)"); } };
   }
   async function aiGrade(x, imgs){
-    const f = F(), key = await aiKey(x.id); let qimg = "";
+    const f = F(), K = await aiKeyAll(x.id), key = K.key, rules = K.rules; let qimg = "";
     if (x.hasImg) { try { const d = await f.getDoc(f.doc(f.db, "crs_eimg", x.id)); if (d.exists()) qimg = d.data().img; } catch(e){} }
     const b64 = s => String(s).replace(/^data:image\/\w+;base64,/, "");
     const prompt = "أنت مصحح خبير ودقيق جداً لامتحانات السادس الإعدادي في العراق (منهج وزارة التربية العراقية).\n"
       + "المادة: " + x.subj + " · عنوان الامتحان: " + x.title + " · الدرجة الكاملة: " + x.max + "\n\n"
       + "الأسئلة:\n" + (x.q || "(الأسئلة بالصورة المرفقة أولاً)") + "\n\n"
-      + (key ? "نموذج الإجابة وتوزيع الدرجات من الأستاذ (اعتمد عليه بالكامل):\n" + key + "\n\n" : "ما كو نموذج إجابة من الأستاذ: صحّح حسب المنهج العراقي وبصرامة، ووزّع الدرجات بالتساوي إذا ما مذكورة.\n\n")
+      + (rules ? "قواعد التصحيح من الأستاذ (إلزامية، طبّقها حرفياً على كل سؤال واذكر بالسبب أي قاعدة نقصت بيها):\n" + rules + "\n\n" : "")
+      + (key ? "نموذج الإجابة وتوزيع الدرجات من الأستاذ (اعتمد عليه بالكامل):\n" + key + "\n\n" : "")
+      + (K.imgs.length ? "نموذج الإجابة موجود أيضاً بالصور المرفقة باسم «صورة نموذج الإجابة» (اعتمد عليها بالكامل).\n\n" : "")
+      + (!key && !K.imgs.length ? "ما كو نموذج إجابة من الأستاذ: صحّح حسب المنهج العراقي وبصرامة، ووزّع الدرجات بالتساوي إذا ما مذكورة.\n\n" : "")
       + "بعدها صور ورقة الطالب بالترتيب: صفحة 1 ثم 2 ... (" + imgs.length + " صفحة).\n\n"
       + "تعليمات التصحيح:\n- اقرأ خط الطالب بتمعّن، ولا تخمّن. إذا جزء ما ينقرا علّمه unreadable وخلي درجته 0 واذكر السبب.\n- قيّم المعنى مو حرفية الكلام. الحل الصحيح بطريقة مختلفة ياخذ درجته كاملة.\n- بالمسائل وزّع درجات الخطوات حسب النموذج، وانتبه للوحدات والإشارات.\n- لا تعطي درجة لجواب ما موجود. السؤال المتروك = blank.\n- راجع تصحيح كل سؤال مرتين، وتأكد إن total يساوي مجموع score بالضبط وما يتجاوز " + x.max + ".\n\n"
       + "أخرج JSON فقط بدون أي كلام ثاني، بهذا الشكل:\n"
@@ -858,6 +893,7 @@ body.chatOn #rzCard{display:none!important}
       + "page = رقم صفحة الطالب اللي بيها جوابه. x و y = مكان نهاية جواب الطالب على تلك الصفحة كنسبة من 0 لـ 1 (x من يسار الصورة، y من أعلاها) حتى نحط العلامة جنبه. conf = ثقتك بتصحيح هذا السؤال من 0 لـ 1.";
     const parts = [{ text: prompt }];
     if (qimg) parts.push({ text: "صورة ورقة الأسئلة:" }, { inline_data: { mime_type: "image/jpeg", data: b64(qimg) } });
+    K.imgs.forEach((im, i) => parts.push({ text: "صورة نموذج الإجابة " + (i + 1) + ":" }, { inline_data: { mime_type: "image/jpeg", data: b64(im) } }));
     imgs.forEach((im, i) => parts.push({ text: "ورقة الطالب · صفحة " + (i + 1) + ":" }, { inline_data: { mime_type: "image/jpeg", data: b64(im) } }));
     const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, responseMimeType: "application/json" } });
     const tk = await f.idToken(); let last = "";
