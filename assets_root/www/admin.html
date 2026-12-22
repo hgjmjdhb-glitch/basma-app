@@ -455,19 +455,10 @@ async function pwOpen(r){
     '<label>اسم الدخول (اللي يكتبه الطالب بشاشة الدخول)</label><input id="pwNm" autocomplete="off" spellcheck="false" autocapitalize="off" value="'+esc(r.name||"")+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid var(--ring);background:var(--bg);color:var(--tx);margin-bottom:4px"><div id="pwNmS" class="pwN" style="margin-bottom:10px"></div>'+
     '<label>كلمة المرور الجديدة</label><div class="pwR"><input id="pwIn" dir="ltr" autocomplete="off" spellcheck="false" value="'+pwGen()+'"><button type="button" id="pwGen" title="ولّد وحدة">🎲</button></div>'+
     '<small class="pwN">٦ حروف أو أكثر. بعد التغيير ابعثها للطالب، وهو يگدر يغيّرها بعدين.</small>'+
-    '<button type="button" class="pwGo" id="pwGo">غيّر كلمة المرور</button><div id="pwDone"></div>'+
-    '<div class="pwN" style="margin-top:14px;border-top:1px solid var(--ring);padding-top:12px">إذا ما دخل بكلمة المرور: اطلعله <b>كود دخول</b> لمرة وحدة (يشتغل ساعة). يدخل بيه، ويختار كلمة مرور جديدة بنفسه.</div><button type="button" class="pwGo" id="pwCode" style="background:#2f8bff;color:#fff">🔐 اطلع كود دخول</button><div id="pwCodeR"></div></div>';
+    '<button type="button" class="pwGo" id="pwGo">غيّر كلمة المرور</button><div id="pwDone"></div></div>';
   document.body.appendChild(o);
   const close=()=>o.remove(); o.querySelector(".pwX").onclick=close; o.onclick=e=>{ if(e.target===o) close(); };
   $("pwGen").onclick=()=>{ $("pwIn").value=pwGen(); };
-  $("pwCode").onclick=async()=>{ const b=$("pwCode"); b.disabled=true; b.textContent="⏳";
-    try{ const j=await ntCall("/admin/code",{uid:r.id}); const c=j.code.slice(0,4)+"-"+j.code.slice(4);
-      const msg="هلا "+r.name+" 👋\nكود دخولك لتطبيق بصمة (يشتغل مرة وحدة، خلال ساعة):\n\n🔐 "+c+"\n\nبشاشة الدخول اضغط «عندي كود دخول من الأستاذ» واكتبه، وبعدها اختار كلمة مرور جديدة.";
-      $("pwCodeR").innerHTML='<div class="pwOk" style="font-size:26px;letter-spacing:3px;direction:ltr">'+c+'</div><div class="pwA"><button type="button" id="pwCWa">📤 ابعثه واتساب</button><button type="button" id="pwCCp">📋 نسخ</button></div>';
-      $("pwCWa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
-      $("pwCCp").onclick=async()=>{ try{ await navigator.clipboard.writeText(msg); $("pwCCp").textContent="✓ اننسخ"; }catch(e){ prompt("انسخ:",msg); } };
-      b.textContent="🔐 كود جديد"; b.disabled=false;
-    }catch(e){ b.disabled=false; b.textContent="🔐 اطلع كود دخول"; alert("ما طلع الكود: "+(e.message||e)+"\n(لازم سيرفر super-base يكون v8)"); } };
   let email="";
   const nmCheck=async()=>{ const S=$("pwNmS"); if(!S) return; const n=loginNorm($("pwNm").value); if(n.length<2){ S.textContent=""; return; }
     if(!email){ S.textContent=""; return; } if(!/@basma\.app$/i.test(email)){ S.innerHTML='ℹ️ حسابه مو باسم مستخدم (إيميل حقيقي)، يدخل بالإيميل فوك'; return; }
