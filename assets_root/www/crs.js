@@ -243,7 +243,7 @@ body.chatOn #rzCard{display:none!important}
     o = document.createElement("div"); o.id = "crsChat";
     o.innerHTML = '<div class="hd"><button class="x" aria-label="رجوع">→</button><div class="av">' + ICO.chat + '</div><div><b>' + esc(S.staff ? name : "الأستاذ") + '</b><small>' + (S.staff ? "طالب بالدورة" : "دورات بصمة") + '</small></div></div>'
       + '<div class="ls" id="crsChL"><div class="em">جارٍ التحميل…</div></div>'
-      + '<div class="ft"><button class="at" id="crsChA" aria-label="إرسال صورة">' + ICO.img + '</button><input type="file" id="crsChF" accept="image/*" multiple hidden><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
+      + '<div class="ft"><button class="at" id="crsChA" aria-label="إرسال صورة">' + ICO.img + '</button><input type="file" id="crsChF" accept="image/*" style="position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
     document.body.appendChild(o); document.body.classList.add("chatOn");
     const close = () => { if (cUn) { try { cUn(); } catch(e){} cUn = null; } o.remove(); document.body.classList.remove("chatOn"); };
     o.querySelector(".x").onclick = close;
@@ -262,7 +262,7 @@ body.chatOn #rzCard{display:none!important}
         const up = { last: x.slice(0, 80), lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = String(myName() || "طالب").slice(0, 40); }
         await f.setDoc(tRef, up, { merge: true }); I.value = ""; I.style.height = "auto";
         if (S.staff) pushTo([uid], "💬 رسالة من الأستاذ", x.slice(0, 160), "crs-msg"); else pushTo(ADM, "💬 رسالة من " + String(myName() || "طالب").slice(0, 30), x.slice(0, 160), "crs-msg"); }
-      catch(e){ toast("تعذّر إرسال الرسالة"); } B.disabled = false; I.focus(); };
+      catch(e){ toast("تعذّر إرسال الرسالة (" + (e && (e.code || e.message) || "?") + ")"); } B.disabled = false; I.focus(); };
     B.onclick = send;
     const FI = o.querySelector("#crsChF"), AB = o.querySelector("#crsChA");
     AB.onclick = () => FI.click();
@@ -271,7 +271,7 @@ body.chatOn #rzCard{display:none!important}
           await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: "", img, t });
           const up = { last: "📷 صورة", lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = String(myName() || "طالب").slice(0, 40); }
           await f.setDoc(tRef, up, { merge: true }); ok++;
-          if (S.staff) pushTo([uid], "💬 رسالة من الأستاذ", "📷 صورة", "crs-msg"); else pushTo(ADM, "💬 رسالة من " + String(myName() || "طالب").slice(0, 30), "📷 صورة", "crs-msg"); } catch(e){ toast(e && e.message === "big" ? "الصورة كبيرة هواية، جرّب صورة ثانية" : "تعذّر رفع الصورة"); } }
+          if (S.staff) pushTo([uid], "💬 رسالة من الأستاذ", "📷 صورة", "crs-msg"); else pushTo(ADM, "💬 رسالة من " + String(myName() || "طالب").slice(0, 30), "📷 صورة", "crs-msg"); } catch(e){ const cd = e && (e.code || e.message) || "?"; toast(cd === "big" ? "الصورة كبيرة هواية، جرّب صورة ثانية" : cd === "img" ? "ما انفتحت الصورة، جرّب صورة من المعرض بصيغة JPG" : /permission/.test(cd) ? "Firebase رفض الصورة: القواعد ما تحدّثت (" + cd + ")" : "تعذّر رفع الصورة (" + cd + ")"); } }
       if (ok) toast(ok > 1 ? "✅ انرسلت " + ok + " صور" : "✅ انرسلت الصورة"); AB.disabled = false; B.disabled = false; }; I.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); send(); } });
   }
   /* رقم ولي الأمر إجباري: أي مشترك ما عنده رقم تطلعله نافذة ما تنسد إلا ما يحفظ الرقم */
