@@ -182,7 +182,7 @@ body.chatOn #rzCard{display:none!important}
   const kid = g => g === "g" ? "ابنتكم" : g === "b" ? "ابنكم" : "ابنكم/ابنتكم";
   const ttl = g => g === "g" ? "الطالبة" : g === "b" ? "الطالب" : "الطالب/ة";
   /* ---------- إشعارات للجوال حتى لو التطبيق مسكّر (عن طريق سيرفر basma-notify) ---------- */
-  const NOTIFY = (() => { try { return localStorage.getItem("basma_notify_url") || "https://basma-notify.hgjmjdhb.workers.dev/send"; } catch(e){ return "https://basma-notify.hgjmjdhb.workers.dev/send"; } })();
+  const NOTIFY = (() => { try { return localStorage.getItem("basma_notify_url") || "https://super-base-7591.hgjmjdhb.workers.dev/send"; } catch(e){ return "https://super-base-7591.hgjmjdhb.workers.dev/send"; } })();
   async function pushTo(uids, title, body, tag){
     try { uids = [...new Set((uids || []).filter(Boolean))]; if (!uids.length) return null; const f = F(); if (!f || !f.idToken) return null;
       const tk = await f.idToken(); const r = await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids, title: String(title).slice(0, 80), body: String(body || "").slice(0, 180), tag: tag || "crs" }) });
