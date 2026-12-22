@@ -444,11 +444,15 @@ async function grantOpen(r){
 }
 const NT_URL="https://super-base-7591.hgjmjdhb.workers.dev";
 async function ntCall(path,body){ const tk=await auth.currentUser.getIdToken(true); const r=await fetch(NT_URL+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify(body||{})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error) throw new Error(j.error||("HTTP "+r.status)); return j; }
+async function shaHex(t){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const loginNorm=n=>String(n||"").trim().replace(/\s+/g," ");
+const emailOfName=async n=>"u"+(await shaHex("basma:"+loginNorm(n).toLowerCase())).slice(0,32)+"@basma.app";
 async function pwOpen(r){
   let o=document.getElementById("pwOv"); if(o) o.remove();
   o=document.createElement("div"); o.id="pwOv";
   o.innerHTML='<div class="pwBox"><div class="pwH"><b>🔑 كلمة مرور '+esc(r.name)+'</b><button type="button" class="pwX" aria-label="إغلاق">✕</button></div>'+
     '<div class="pwI" id="pwInfo">⏳ جاري جلب معلومات الحساب…</div>'+
+    '<label>اسم الدخول (اللي يكتبه الطالب بشاشة الدخول)</label><input id="pwNm" autocomplete="off" spellcheck="false" autocapitalize="off" value="'+esc(r.name||"")+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:14px;border:1.5px solid var(--ring);background:var(--bg);color:var(--tx);margin-bottom:4px"><div id="pwNmS" class="pwN" style="margin-bottom:10px"></div>'+
     '<label>كلمة المرور الجديدة</label><div class="pwR"><input id="pwIn" dir="ltr" autocomplete="off" spellcheck="false" value="'+pwGen()+'"><button type="button" id="pwGen" title="ولّد وحدة">🎲</button></div>'+
     '<small class="pwN">٦ حروف أو أكثر. بعد التغيير ابعثها للطالب، وهو يگدر يغيّرها بعدين.</small>'+
     '<button type="button" class="pwGo" id="pwGo">غيّر كلمة المرور</button><div id="pwDone"></div></div>';
@@ -456,16 +460,22 @@ async function pwOpen(r){
   const close=()=>o.remove(); o.querySelector(".pwX").onclick=close; o.onclick=e=>{ if(e.target===o) close(); };
   $("pwGen").onclick=()=>{ $("pwIn").value=pwGen(); };
   let email="";
-  try{ const u=await ntCall("/admin/user",{uid:r.id}); email=u.email||"";
+  const nmCheck=async()=>{ const S=$("pwNmS"); if(!S) return; const n=loginNorm($("pwNm").value); if(n.length<2){ S.textContent=""; return; }
+    if(!email){ S.textContent=""; return; } if(!/@basma\.app$/i.test(email)){ S.innerHTML='ℹ️ حسابه مو باسم مستخدم (إيميل حقيقي)، يدخل بالإيميل فوك'; return; }
+    S.innerHTML=(await emailOfName(n))===email.toLowerCase()?'✅ يكدر يدخل بهذا الاسم':'⚠️ حسابه مو مسجّل بهذا الاسم بالضبط. إذا تحفظ، راح نخلي هذا الاسم هو اسم دخوله'; };
+  $("pwNm").oninput=nmCheck;
+  try{ const u=await ntCall("/admin/user",{uid:r.id}); email=u.email||""; nmCheck();
     const g=(u.prov||[]).includes("google.com"), pw=(u.prov||[]).includes("password");
     $("pwInfo").innerHTML='📧 <b dir="ltr">'+esc(email||"—")+'</b><br>'+(g&&!pw?'⚠️ هذا الطالب يدخل بحساب Google، ما يحتاج كلمة مرور (إذا غيرتها يگدر يدخل بالإيميل وكلمة المرور هم).':(pw?'يدخل بالإيميل وكلمة المرور':''))+(u.last?'<br><span style="color:var(--mut)">آخر دخول: '+new Date(u.last).toLocaleString("ar-IQ-u-nu-latn")+'</span>':'')+(u.disabled?'<br>⛔ الحساب موقوف':'');
   }catch(e){ $("pwInfo").innerHTML='⚠️ ما گدرت أجيب الحساب: '+esc(e.message||e)+'<br><span style="color:var(--mut)">تأكد إنك حدّثت كود سيرفر super-base-7591 (لازم يطلع بيه v:6).</span>'; }
   $("pwGo").onclick=async()=>{ const pw=$("pwIn").value.trim(); if(pw.length<6) return alert("كلمة المرور لازم ٦ حروف أو أكثر");
     if(!confirm("تغيّر كلمة مرور "+r.name+" إلى: "+pw+" ؟")) return;
     $("pwGo").disabled=true; $("pwGo").textContent="⏳ جاري التغيير…";
-    try{ const j=await ntCall("/admin/setpw",{uid:r.id,pw});
-      const em=(j.email||email); const msg="هلا "+r.name+" 👋\nكلمة مرورك الجديدة بتطبيق بصمة:\n\n👤 بخانة اسم المستخدم اكتب هذا الإيميل بالضبط:\n"+em+"\n🔑 كلمة المرور:\n"+pw+"\n\nبشاشة الدخول اختار «سجّل دخول»، وانسخ الإيميل وكلمة المرور ولصقهم حتى ما يصير غلط.";
-      $("pwDone").innerHTML='<div class="pwOk">✅ تغيّرت كلمة المرور'+(j.changed===false?' (⚠️ تأكد: فايربيس ما سجّل تغيير)':'')+'</div><div class="pwN" style="margin-top:6px">الطالب يدخل بالإيميل: <b dir="ltr">'+esc(em)+'</b></div><div class="pwA"><button type="button" id="pwWa">📤 ابعثها واتساب</button><button type="button" id="pwCp">📋 نسخ</button></div>';
+    const nm=loginNorm($("pwNm").value); let newEm="";
+    if(nm.length>=2 && (!email || /@basma\.app$/i.test(email))) newEm=await emailOfName(nm);
+    try{ const j=await ntCall("/admin/setpw",newEm?{uid:r.id,pw,email:newEm}:{uid:r.id,pw});
+      const em=(j.email||email); if(newEm) email=em; const useNm=newEm&&/@basma\.app$/i.test(em); const msg="هلا "+r.name+" 👋\nمعلومات دخولك بتطبيق بصمة:\n\n👤 اسم المستخدم:\n"+(useNm?nm:em)+"\n🔑 كلمة المرور:\n"+pw+"\n\nبشاشة الدخول اختار «سجّل دخول»، وانسخهم ولصقهم حتى ما يصير غلط."+(useNm?"\n(إذا ما دخل، اكتب بدل الاسم هذا الإيميل: "+em+")":"");
+      $("pwDone").innerHTML='<div class="pwOk">✅ تغيّرت كلمة المرور'+(j.changed===false?' (⚠️ تأكد: فايربيس ما سجّل تغيير)':'')+'</div><div class="pwN" style="margin-top:6px">'+(useNm?'يدخل باسم: <b>'+esc(nm)+'</b> أو الإيميل: ':'يدخل بالإيميل: ')+'<b dir="ltr">'+esc(em)+'</b></div><div class="pwA"><button type="button" id="pwWa">📤 ابعثها واتساب</button><button type="button" id="pwCp">📋 نسخ</button></div>';
       $("pwWa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
       $("pwCp").onclick=async()=>{ try{ await navigator.clipboard.writeText(msg); $("pwCp").textContent="✓ اننسخ"; }catch(e){ prompt("انسخ:",msg); } };
       $("pwGo").textContent="تم ✓";
