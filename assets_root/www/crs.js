@@ -701,7 +701,7 @@ body.chatOn #rzCard{display:none!important}
       const prevN = (S.subs[x.id] && S.subs[x.id].pages) || 0; for (let i = P.length; i < Math.min(MAXP, Math.max(prevN, 4)); i++) { try { await f.deleteDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i)); } catch(e){} }
       const sub = { eid: x.id, uid: u.id, n: String(u.name || "طالب").slice(0, 40), pages: P.length, t: Date.now(), st: "p" };
       await f.setDoc(f.doc(f.db, "crs_subs", x.id + "_" + u.id), sub);
-      S.subs[x.id] = sub; o.remove(); toast("✅ وصلت ورقتك، يوصلك إشعار أول ما تنصحح"); render();
+      S.subs[x.id] = sub; o.remove(); toast("✅ وصلت ورقتك، يوصلك إشعار أول ما تنصحح"); render(); autoKick(x.id);
     } catch(e){ btn.disabled = false; btn.textContent = "حاول مرة ثانية"; if (ad) ad.disabled = false; const p = $("crsUpP"); if (p) p.remove(); toast("تعذّر رفع الورقة، تأكد من الإنترنت وحاول مجدداً"); }
   }
   /* الطالب يشوف ورقته المصححة (بتأشير الأستاذ) ودرجته وملاحظته */
@@ -822,6 +822,12 @@ body.chatOn #rzCard{display:none!important}
         L.innerHTML = '<div class="cMut">' + R.length + ' تسليم · ' + pend + ' بانتظار التصحيح</div>' + R.map(r => '<div class="cEx"><div class="t"><div><b>' + esc(r.n) + '</b><small>' + r.pages + ' صفحة · ' + esc(fmtT(r.t)) + '</small></div>' + (r.st === "g" ? '<span class="cTag g">' + r.g + ' / ' + (r.mx || x.max) + '</span>' : '<span class="cTag on">جديد</span>') + '</div><div class="bt"><button class="cBtn ' + (r.st === "g" ? "gh" : "ac") + '" data-g="' + r.uid + '">' + (r.st === "g" ? "تعديل التصحيح" : "صحّح") + '</button></div></div>').join("");
         L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
         absent(x, R, L);
+        /* حالة التصحيح التلقائي لكل ورقة جديدة، وإذا ورقة ما انصححت بعد نطلب تصحيحها */
+        let kicks = 0;
+        for (const r of R.filter(r => r.st === "p")) { const a = await aiDraft(eid, r.uid), btn = L.querySelector('[data-g="' + r.uid + '"]'), card = btn && btn.closest(".cEx"), tag = card && card.querySelector(".cTag"); if (!tag) continue;
+          if (a && a.st === "ok" && +a.subT === +r.t) { let tot = ""; try { const res = JSON.parse(a.res); tot = res.questions.reduce((s2, q) => s2 + (Number(q.score) || 0), 0); } catch(e){} tag.textContent = "🤖 " + tot + " / " + x.max + " · راجع"; tag.className = "cTag g"; btn.textContent = "راجع وأرسل"; }
+          else if (a && a.st === "err" && +a.subT === +r.t) { tag.textContent = "⚠️ التصحيح التلقائي فشل"; tag.className = "cTag"; tag.title = a.err || ""; }
+          else { tag.textContent = "🤖 جارٍ التصحيح…"; if (Date.now() - r.t > 60000 && kicks < 5) { kicks++; autoKick(eid, r.uid); } } }
         R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < Math.min(MAXP, r.pages || MAXP); i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); try { await f.deleteDoc(f.doc(f.db, "crs_mk", eid + "_" + r.uid + "_" + i)); } catch(e){} await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
       } catch(e){ L.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
     }
@@ -839,6 +845,10 @@ body.chatOn #rzCard{display:none!important}
         return '<div class="cLb cAbs"><span>' + esc(a.n) + (a.pp ? '<small style="display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right">' + showPh(a.pp) + '</small>' : '') + '</span>' + waBtn(a.pp, t) + '</div>'; }).join("");
     } catch(e){ box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">تعذّر التحميل</div>'; }
   }
+  /* ---------- التصحيح التلقائي: السيرفر يصحح أول ما الطالب يسلّم، والنتيجة مسودة بس للأستاذ ---------- */
+  const AUTO_URL = () => NOTIFY.replace(/\/send$/, "/autograde");
+  async function autoKick(eid, uid){ try { const f = F(), tk = await f.idToken(); fetch(AUTO_URL(), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify(uid ? { eid, uid } : { eid }), keepalive: true }).catch(() => {}); } catch(e){} }
+  async function aiDraft(eid, uid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_ai", eid + "_" + uid)); return d.exists() ? d.data() : null; } catch(e){ return null; } }
   /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
   const AI_MODELS = ["gemini-4-argon", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
   const AI_URL = () => NOTIFY.replace(/\/send$/, "/grade");
@@ -929,7 +939,7 @@ body.chatOn #rzCard{display:none!important}
       + '<button data-a="zo" aria-label="تصغير">－</button><button data-a="zi" aria-label="تكبير">＋</button></div>'
       + '<div class="st draw"><div class="ld">جارٍ تحميل الورقة…</div><canvas class="cv"></canvas></div>'
       + '<div class="pn"></div>'
-      + '<div class="gb"><button class="ai" id="gAI">🤖 صحّح بالذكاء الاصطناعي</button><div class="r"><input id="gG" type="number" inputmode="numeric" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="—"><span class="of">من ' + x.max + '</span><input class="nt" id="gN" maxlength="600" placeholder="ملاحظة للطالب (اختياري)" value="' + esc(r.note || "") + '"></div><button class="sv" id="gS">احفظ التصحيح وأرسله للطالب</button></div>';
+      + '<div class="gb"><button class="ai" id="gAI">🤖 أعد التصحيح بدقة أعلى</button><div class="r"><input id="gG" type="number" inputmode="numeric" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="—"><span class="of">من ' + x.max + '</span><input class="nt" id="gN" maxlength="600" placeholder="ملاحظة للطالب (اختياري)" value="' + esc(r.note || "") + '"></div><button class="sv" id="gS">احفظ التصحيح وأرسله للطالب</button></div>';
     document.body.appendChild(o);
     const st = o.querySelector(".st"), cv = o.querySelector(".cv"), g = cv.getContext("2d"), pn = o.querySelector(".pn");
     const PG = []; // {img, W, H, ops:[], dirty}
@@ -989,8 +999,7 @@ body.chatOn #rzCard{display:none!important}
     addEventListener("resize", () => { if (document.body.contains(o)) fit(); });
     tools(); pages(); paint(); requestAnimationFrame(fit);
     const aiB = o.querySelector("#gAI");
-    aiB.onclick = async () => { if (!PG.length) return; aiB.disabled = true; let n = 0; const tm = setInterval(() => { n++; aiB.textContent = "🤖 جارٍ التصحيح… " + n + " ث"; }, 1000); aiB.textContent = "🤖 جارٍ التصحيح…";
-      try { const res = await aiGrade(x, PG.map(p => p.img.src));
+    function applyAI(res){
         PG.forEach(p => p.ops = p.ops.filter(op => !op.ai));
         let sum = 0; res.questions.forEach(q => { const sc = Math.max(0, Number(q.score) || 0); sum += sc; const pi = Math.max(0, Math.min(PG.length - 1, (parseInt(q.page, 10) || 1) - 1)), p = PG[pi], u = p.W / 1000;
           const X = Math.max(60 * u, Math.min(p.W - 40 * u, (Number(q.x) || .5) * p.W)), Y = Math.max(40 * u, Math.min(p.H - 30 * u, (Number(q.y) || .5) * p.H)), st0 = String(q.status || "");
@@ -999,9 +1008,14 @@ body.chatOn #rzCard{display:none!important}
           const lt = sc + "/" + (q.max != null ? q.max : "?"), hw = lt.length * 12 * u + 10 * u; p.ops.push({ k: "txt", c, u, x: Math.max(hw, Math.min(p.W - hw, X - 50 * u - hw)), y: Y, t: lt, ai: 1 }); });
         const tot = Math.round(Math.min(x.max, Math.max(0, Number.isFinite(+res.total) && Math.abs(+res.total - sum) < .01 ? +res.total : sum)) * 2) / 2;
         o.querySelector("#gG").value = tot; if (res.note && !o.querySelector("#gN").value.trim()) o.querySelector("#gN").value = String(res.note).slice(0, 600);
-        paint(); pages(); aiPanel(res, tot, sum);
+        paint(); pages(); aiPanel(res, tot, sum); }
+    if (r.st !== "g" && !r.mk) aiDraft(x.id, r.uid).then(a => { if (!document.body.contains(o) || !a) return;
+      if (a.st === "ok" && +a.subT === +r.t) { try { const res = JSON.parse(a.res); res.model = a.model; applyAI(res); toast("🤖 هذا التصحيح التلقائي، راجعه وعدّل إذا تحتاج، وبعدها أرسل"); } catch(e){} }
+      else if (a.st === "err") toast("⚠️ التصحيح التلقائي ما اشتغل: " + String(a.err || "").slice(0, 80)); });
+    aiB.onclick = async () => { if (!PG.length) return; aiB.disabled = true; let n = 0; const tm = setInterval(() => { n++; aiB.textContent = "🤖 جارٍ التصحيح… " + n + " ث"; }, 1000); aiB.textContent = "🤖 جارٍ التصحيح…";
+      try { const res = await aiGrade(x, PG.map(p => p.img.src)); applyAI(res);
       } catch(e){ const m = String(e && e.message || e); toast(m === "net" ? "ما كدر يوصل للسيرفر، تأكد من النت" : /GEMINI secret/.test(m) ? "ضيف مفتاح Gemini بالسيرفر (GEMINI)" : /forbidden|unauthorized/.test(m) ? "حسابك ما مسموح يستخدم التصحيح الذكي" : "التصحيح الذكي ما اشتغل: " + m.slice(0, 120)); }
-      clearInterval(tm); aiB.disabled = false; aiB.textContent = "🤖 صحّح بالذكاء الاصطناعي"; };
+      clearInterval(tm); aiB.disabled = false; aiB.textContent = "🤖 أعد التصحيح بدقة أعلى"; };
     function aiPanel(res, tot, sum){ let pn2 = o.querySelector(".aiR"); if (pn2) pn2.remove(); pn2 = document.createElement("div"); pn2.className = "aiR";
       const ic = s2 => ({ full: "✅", part: "🟠", wrong: "❌", blank: "⬜", unreadable: "❓" })[s2] || "•";
       const low = res.questions.filter(q => q.status === "unreadable" || (q.conf != null && +q.conf < .7)).length;
