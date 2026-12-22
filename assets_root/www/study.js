@@ -1222,7 +1222,7 @@ let pg = null, tk = "m", cur = 0, step = 0, play = null, sheetOn = false, ignore
 /* v404: سجل خطوات داخل الدرس، حتى «رجوع» يرجعك للخطوة اللي قبلها بالضبط (مو لبداية الرحلة) */
 let NS = [], nsR = 0;
 function nsPop(){ const it = NS.pop(); if (!it) return false; nsR = 1; stBk = 1; try { lesson(it[0], it[1], true); } finally { nsR = 0; } return true; }
-const tch = cls => '<div class="tchW '+(cls||"")+'">'+teacherSVG()+'</div>';
+const tch = cls => '<div class="tchW '+(cls||"")+'">'+(window.BT&&BT.dressSVG?BT.dressSVG(teacherSVG()):teacherSVG())+'</div>';
 const AR = n => arN(n);
 function mount(){
   if (!$("stCss")) { const s = document.createElement("style"); s.id = "stCss"; s.textContent = CSS; document.head.appendChild(s); }
@@ -1662,7 +1662,7 @@ window.STUDY = {
     home();
   },
   close, back, pdfView,
-  _svg: teacherSVG,
+  _svg: () => (window.BT&&BT.dressSVG?BT.dressSVG(teacherSVG()):teacherSVG()),
   _tts: TTS, _qa: QA, _segs: t => segs(t), _det: (id, n) => { const o = C; C = SUBJECTS[id]; loadP(); const r = scenes(LOF(n)); C = o; return r; }
 };
 window.ADAB = { open(){ window.STUDY.open("adab"); }, close, get isOpen(){ return window.STUDY.isOpen; } };

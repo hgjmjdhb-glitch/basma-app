@@ -1,188 +1,189 @@
-/* أستاذ بصمة — شخصية كاملة مرسومة (SVG) بملابس تتبدّل: نظارات، شفقات، سترات، قمصان وربطات، بناطيل، أحذية، إكسسوارات
-   window.BT.svg(outfit, {talk, cls}) يرجع الرسمة. window.BT.ITEMS قائمة الملابس ويا أسعارها. */
+/* أزياء أستاذ بصمة — نفس الأستاذ (hm_teacher.webp / رسمة دروس الإسلامية والأدب) بس ملابسه تتبدّل
+   - البدلة والقميص والربطة: طبقات ملوّنة مأخوذة من صورة الأستاذ نفسها (مجلد bt/)
+   - النظارات والشفقات والإكسسوارات: رسمات فوك راسه
+   - الرصيد = الفلوس اللي يربحها الطالب بـ «من سيربح السادس»
+   window.BT.html() / BT.dressSVG(svg) / window.btShop() */
 (function(){
-  var SK = "#c68a5e", SKD = "#a8714a", HR = "#231712";
-  /* ---------- قائمة الملابس ---------- */
   var ITEMS = [
-    /* سترات */
-    { id: "j_suit", c: "jk", n: "بدلة كحلي", p: 0, v: { t: "suit", a: "#1c2550", b: "#141b3d" } },
-    { id: "j_black", c: "jk", n: "بدلة سوداء فخمة", p: 180000, v: { t: "suit", a: "#17171c", b: "#0b0b0f" } },
-    { id: "j_grey", c: "jk", n: "بدلة رصاصي", p: 150000, v: { t: "suit", a: "#5d6472", b: "#454b57" } },
-    { id: "j_brown", c: "jk", n: "بليزر بني", p: 200000, v: { t: "suit", a: "#6b4428", b: "#52331d" } },
-    { id: "j_wine", c: "jk", n: "بليزر خمري", p: 260000, v: { t: "suit", a: "#6e1f33", b: "#531524" } },
-    { id: "j_white", c: "jk", n: "بدلة بيضاء", p: 450000, v: { t: "suit", a: "#eceae4", b: "#d3d0c7" } },
-    { id: "j_gold", c: "jk", n: "سترة ذهبية للأبطال", p: 900000, v: { t: "suit", a: "#d6a531", b: "#b2861f" } },
-    { id: "j_leather", c: "jk", n: "جاكيت جلد", p: 320000, v: { t: "leather", a: "#1d1a19", b: "#0e0c0c" } },
-    { id: "j_hoodie", c: "jk", n: "هودي رمادي", p: 120000, v: { t: "hoodie", a: "#7a808c", b: "#5e636e" } },
-    { id: "j_hoodie2", c: "jk", n: "هودي أسود", p: 140000, v: { t: "hoodie", a: "#25262b", b: "#17181c" } },
-    { id: "j_track", c: "jk", n: "تراكسوت رياضي", p: 160000, v: { t: "track", a: "#1d4fd6", b: "#163ea8" } },
-    { id: "j_track2", c: "jk", n: "تراكسوت أحمر", p: 160000, v: { t: "track", a: "#c62a36", b: "#9c1f29" } },
-    { id: "j_sweat", c: "jk", n: "بلوز صوف", p: 100000, v: { t: "sweater", a: "#2f6b4f", b: "#24543d" } },
-    { id: "j_lab", c: "jk", n: "صدرية المختبر", p: 220000, v: { t: "lab", a: "#f4f6f8", b: "#d9dee3" } },
-    { id: "j_dish", c: "jk", n: "دشداشة بيضاء", p: 280000, v: { t: "dish", a: "#f1efe9", b: "#d8d4ca" } },
-    { id: "j_dish2", c: "jk", n: "دشداشة رصاصية", p: 280000, v: { t: "dish", a: "#9aa0a8", b: "#7f858d" } },
-    /* قمصان وربطات */
-    { id: "t_gold", c: "tie", n: "ربطة ذهبية", p: 0, v: { t: "tie", a: "#f2c14e", s: "#ffffff" } },
-    { id: "t_red", c: "tie", n: "ربطة حمراء", p: 30000, v: { t: "tie", a: "#c3273b", s: "#ffffff" } },
-    { id: "t_blue", c: "tie", n: "ربطة زرقاء", p: 30000, v: { t: "tie", a: "#2f6fe0", s: "#ffffff" } },
-    { id: "t_stripe", c: "tie", n: "ربطة مخططة", p: 45000, v: { t: "tie", a: "#1f2a5a", st: "#f2c14e", s: "#ffffff" } },
-    { id: "t_bow", c: "tie", n: "بابيون أسود", p: 60000, v: { t: "bow", a: "#111", s: "#ffffff" } },
-    { id: "t_bowr", c: "tie", n: "بابيون أحمر", p: 60000, v: { t: "bow", a: "#b3172b", s: "#ffffff" } },
-    { id: "t_blue_sh", c: "tie", n: "قميص سمائي بلا ربطة", p: 40000, v: { t: "none", s: "#bcd7f5" } },
-    { id: "t_pink_sh", c: "tie", n: "قميص وردي وربطة كحلي", p: 55000, v: { t: "tie", a: "#1c2550", s: "#f5c9d3" } },
-    { id: "t_black_sh", c: "tie", n: "قميص أسود وربطة ذهبية", p: 90000, v: { t: "tie", a: "#e2b13c", s: "#1b1b1f" } },
-    /* بناطيل */
-    { id: "p_navy", c: "pt", n: "بنطلون كحلي", p: 0, v: { a: "#18203f" } },
-    { id: "p_black", c: "pt", n: "بنطلون أسود", p: 50000, v: { a: "#121216" } },
-    { id: "p_grey", c: "pt", n: "بنطلون رصاصي", p: 50000, v: { a: "#5a606c" } },
-    { id: "p_khaki", c: "pt", n: "بنطلون بيج", p: 70000, v: { a: "#b99d72" } },
-    { id: "p_jeans", c: "pt", n: "جينز أزرق", p: 90000, v: { a: "#3c5f95", j: 1 } },
-    { id: "p_jeansb", c: "pt", n: "جينز أسود", p: 90000, v: { a: "#2b2e36", j: 1 } },
-    { id: "p_white", c: "pt", n: "بنطلون أبيض", p: 120000, v: { a: "#e8e6df" } },
-    { id: "p_track", c: "pt", n: "بنطلون رياضي", p: 80000, v: { a: "#1a1c24", sp: "#ffffff" } },
-    /* أحذية */
-    { id: "s_black", c: "sh", n: "حذاء رسمي أسود", p: 0, v: { a: "#0d0d10", t: "f" } },
-    { id: "s_brown", c: "sh", n: "حذاء جلد بني", p: 60000, v: { a: "#5a341b", t: "f" } },
-    { id: "s_white", c: "sh", n: "سنيكرز أبيض", p: 90000, v: { a: "#f4f4f4", sole: "#d9d9d9", t: "s" } },
-    { id: "s_red", c: "sh", n: "سنيكرز أحمر", p: 110000, v: { a: "#d62d3a", sole: "#ffffff", t: "s" } },
-    { id: "s_gold", c: "sh", n: "حذاء ذهبي", p: 400000, v: { a: "#d6a531", t: "f" } },
-    /* نظارات */
-    { id: "g_none", c: "gl", n: "بدون نظارات", p: 0, v: { t: "none" } },
-    { id: "g_round", c: "gl", n: "نظارة دائرية", p: 35000, v: { t: "round", a: "#1a1a1a" } },
-    { id: "g_square", c: "gl", n: "نظارة مربعة سوداء", p: 45000, v: { t: "square", a: "#121212" } },
-    { id: "g_gold", c: "gl", n: "نظارة ذهبية", p: 120000, v: { t: "round", a: "#d6a531", thin: 1 } },
-    { id: "g_sun", c: "gl", n: "نظارة شمسية", p: 90000, v: { t: "sun", a: "#111" } },
-    { id: "g_avi", c: "gl", n: "نظارة طيار", p: 150000, v: { t: "avi", a: "#c9a24a" } },
-    { id: "g_red", c: "gl", n: "نظارة حمراء عصرية", p: 70000, v: { t: "square", a: "#c62a36" } },
-    /* شفقات وأغطية رأس */
-    { id: "h_none", c: "hat", n: "بدون", p: 0, v: { t: "none" } },
-    { id: "h_cap", c: "hat", n: "شفقة سوداء", p: 50000, v: { t: "cap", a: "#18181d", b: "#0c0c10" } },
-    { id: "h_capr", c: "hat", n: "شفقة حمراء", p: 50000, v: { t: "cap", a: "#c62a36", b: "#931c26" } },
-    { id: "h_capb", c: "hat", n: "شفقة زرقاء بصمة", p: 70000, v: { t: "cap", a: "#2849c9", b: "#1d36a0", logo: 1 } },
-    { id: "h_beanie", c: "hat", n: "طاقية صوف", p: 60000, v: { t: "beanie", a: "#d0752c", b: "#b0601f" } },
-    { id: "h_fedora", c: "hat", n: "برنيطة كلاسيك", p: 180000, v: { t: "fedora", a: "#2a2a30", b: "#7a5230" } },
-    { id: "h_grad", c: "hat", n: "قبعة التخرج", p: 250000, v: { t: "grad", a: "#14141a", b: "#f2c14e" } },
-    { id: "h_shmagh", c: "hat", n: "يشماغ وعگال", p: 300000, v: { t: "shmagh", a: "#ffffff", b: "#c3273b" } },
-    { id: "h_crown", c: "hat", n: "تاج بطل المليون", p: 2000000, v: { t: "crown", a: "#f2c14e", b: "#c3273b" } },
-    /* إكسسوارات */
-    { id: "a_none", c: "acc", n: "بدون", p: 0, v: { t: "none" } },
-    { id: "a_watch", c: "acc", n: "ساعة ذهبية", p: 150000, v: { t: "watch", a: "#e2b13c" } },
-    { id: "a_pen", c: "acc", n: "قلم بالجيب", p: 25000, v: { t: "pen", a: "#2f6fe0" } },
-    { id: "a_rose", c: "acc", n: "وردة بالجيب", p: 40000, v: { t: "rose", a: "#d62d3a" } },
-    { id: "a_book", c: "acc", n: "كتاب الأحياء", p: 60000, v: { t: "book", a: "#2f8f5b" } },
-    { id: "a_mic", c: "acc", n: "مايك المقدّم", p: 200000, v: { t: "mic", a: "#222" } },
-    { id: "a_trophy", c: "acc", n: "كأس البطولة", p: 600000, v: { t: "trophy", a: "#f2c14e" } }
+    { id: "s_navy", c: "suit", n: "بدلة كحلي (الأصلية)", p: 0, col: "#1c2550" },
+    { id: "s_black", c: "suit", n: "بدلة سوداء فخمة", p: 120000, col: "#141418" },
+    { id: "s_grey", c: "suit", n: "بدلة رصاصي", p: 100000, col: "#626874" },
+    { id: "s_brown", c: "suit", n: "بدلة بني", p: 140000, col: "#70482c" },
+    { id: "s_wine", c: "suit", n: "بدلة خمري", p: 180000, col: "#762036" },
+    { id: "s_green", c: "suit", n: "بدلة زيتوني", p: 160000, col: "#1e5c40" },
+    { id: "s_royal", c: "suit", n: "بدلة زرقاء ملكية", p: 200000, col: "#2848be" },
+    { id: "s_purple", c: "suit", n: "بدلة بنفسجي", p: 220000, col: "#54308c" },
+    { id: "s_beige", c: "suit", n: "بدلة بيج صيفية", p: 240000, col: "#c4aa80" },
+    { id: "s_plaid", c: "suit", n: "بدلة مربعات", p: 300000, col: "#464652" },
+    { id: "s_white", c: "suit", n: "بدلة بيضاء", p: 450000, col: "#ecebe4" },
+    { id: "s_gold", c: "suit", n: "بدلة ذهبية للأبطال", p: 900000, col: "#deaa34" },
+    { id: "h_white", c: "shirt", n: "قميص أبيض (الأصلي)", p: 0, col: "#f8f8f6" },
+    { id: "h_sky", c: "shirt", n: "قميص سمائي", p: 40000, col: "#b0d2f5" },
+    { id: "h_pink", c: "shirt", n: "قميص وردي", p: 40000, col: "#f5c8d4" },
+    { id: "h_cream", c: "shirt", n: "قميص كريمي", p: 50000, col: "#f4e8cd" },
+    { id: "h_black", c: "shirt", n: "قميص أسود", p: 90000, col: "#28282e" },
+    { id: "t_gold", c: "tie", n: "ربطة ذهبية (الأصلية)", p: 0, col: "#f2b43c" },
+    { id: "t_red", c: "tie", n: "ربطة حمراء", p: 30000, col: "#cd263a" },
+    { id: "t_blue", c: "tie", n: "ربطة زرقاء", p: 30000, col: "#2e6ee1" },
+    { id: "t_green", c: "tie", n: "ربطة خضراء", p: 35000, col: "#28965a" },
+    { id: "t_purple", c: "tie", n: "ربطة بنفسجي", p: 35000, col: "#8246c8" },
+    { id: "t_pink", c: "tie", n: "ربطة وردية", p: 35000, col: "#f078aa" },
+    { id: "t_black", c: "tie", n: "ربطة سوداء", p: 45000, col: "#18181c" },
+    { id: "t_silver", c: "tie", n: "ربطة فضية", p: 70000, col: "#bec4ce" },
+    { id: "t_bow", c: "tie", n: "بابيون أسود", p: 60000, col: "#111111", bow: "#111" },
+    { id: "t_bowr", c: "tie", n: "بابيون أحمر", p: 60000, col: "#b3172b", bow: "#b3172b" },
+    { id: "t_none", c: "tie", n: "بدون ربطة", p: 20000, col: "none", none: 1 },
+    { id: "g_none", c: "gl", n: "بدون نظارات", p: 0 },
+    { id: "g_round", c: "gl", n: "نظارة دائرية", p: 35000 },
+    { id: "g_square", c: "gl", n: "نظارة مربعة سوداء", p: 45000 },
+    { id: "g_red", c: "gl", n: "نظارة حمراء عصرية", p: 60000 },
+    { id: "g_gold", c: "gl", n: "نظارة ذهبية", p: 120000 },
+    { id: "g_sun", c: "gl", n: "نظارة شمسية", p: 90000 },
+    { id: "g_avi", c: "gl", n: "نظارة طيار", p: 150000 },
+    { id: "c_none", c: "hat", n: "بدون", p: 0 },
+    { id: "c_cap", c: "hat", n: "شفقة سوداء", p: 50000 },
+    { id: "c_capr", c: "hat", n: "شفقة حمراء", p: 50000 },
+    { id: "c_capb", c: "hat", n: "شفقة بصمة الزرقاء", p: 80000 },
+    { id: "c_beanie", c: "hat", n: "طاقية صوف", p: 60000 },
+    { id: "c_fedora", c: "hat", n: "برنيطة كلاسيك", p: 180000 },
+    { id: "c_grad", c: "hat", n: "قبعة التخرج", p: 250000 },
+    { id: "c_shmagh", c: "hat", n: "يشماغ وعگال", p: 300000 },
+    { id: "c_crown", c: "hat", n: "تاج بطل المليون", p: 2000000 },
+    { id: "a_none", c: "acc", n: "بدون", p: 0 },
+    { id: "a_pen", c: "acc", n: "قلم بالجيب", p: 25000 },
+    { id: "a_rose", c: "acc", n: "وردة حمراء", p: 40000 },
+    { id: "a_medal", c: "acc", n: "وسام التفوق", p: 150000 },
+    { id: "a_mic", c: "acc", n: "مايك المقدّم", p: 200000 },
+    { id: "a_chain", c: "acc", n: "سلسلة ذهبية", p: 350000 }
   ];
-  var CATS = [["jk", "السترات"], ["tie", "القميص والربطة"], ["pt", "البناطيل"], ["sh", "الأحذية"], ["gl", "النظارات"], ["hat", "الشفقات"], ["acc", "إكسسوارات"]];
-  var DEF = { jk: "j_suit", tie: "t_gold", pt: "p_navy", sh: "s_black", gl: "g_none", hat: "h_none", acc: "a_none" };
+  var CATS = [["suit", "البدلة"], ["shirt", "القميص"], ["tie", "الربطة"], ["gl", "النظارات"], ["hat", "الشفقات"], ["acc", "إكسسوارات"]];
+  var DEF = { suit: "s_navy", shirt: "h_white", tie: "t_gold", gl: "g_none", hat: "c_none", acc: "a_none" };
   var BY = {}; ITEMS.forEach(function(x){ BY[x.id] = x; });
-  function V(o, c){ var it = BY[o && o[c]] || BY[DEF[c]]; return it.v; }
 
-  /* ---------- الرسم ---------- */
-  function svg(o, opt){
-    opt = opt || {}; o = o || DEF;
-    var jk = V(o, "jk"), tie = V(o, "tie"), pt = V(o, "pt"), sh = V(o, "sh"), gl = V(o, "gl"), hat = V(o, "hat"), acc = V(o, "acc");
-    var long = jk.t === "dish", h = [];
-    h.push('<svg class="btSvg ' + (opt.cls || "") + '" viewBox="0 0 200 440" xmlns="http://www.w3.org/2000/svg" aria-label="أستاذ بصمة">');
-    h.push('<defs><pattern id="btChk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="' + (hat.a || "#fff") + '"/><path d="M0 0h4v4H0zM4 4h4v4H4z" fill="' + (hat.b || "#c3273b") + '" opacity=".85"/></pattern>'
-      + '<linearGradient id="btShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>');
-    h.push('<ellipse cx="100" cy="428" rx="64" ry="9" fill="#000" opacity=".28"/>');
-    // البنطلون
-    if (!long) {
-      h.push('<path d="M55 262h45l-2 150H68z" fill="' + pt.a + '"/><path d="M100 262h45l-13 150h-30z" fill="' + pt.a + '"/>');
-      h.push('<path d="M55 262h90l-1 14H56z" fill="#000" opacity=".25"/><rect x="94" y="262" width="12" height="14" rx="2" fill="#c9a24a" opacity=".9"/>');
-      if (pt.j) h.push('<path d="M78 290v118M122 290v118" stroke="#fff" stroke-opacity=".18" stroke-width="1.4" stroke-dasharray="3 3"/>');
-      if (pt.sp) h.push('<path d="M58 272l11 138M142 272l-11 138" stroke="' + pt.sp + '" stroke-width="4"/>');
-      h.push('<path d="M55 262h90l-13 150H68z" fill="url(#btShade)"/>');
-    }
-    // الحذاء
-    if (sh.t === "s") h.push('<path d="M60 408q20-10 42 0v12H58z" fill="' + sh.a + '"/><path d="M98 408q22-10 44 0l2 12H98z" fill="' + sh.a + '"/><rect x="56" y="417" width="48" height="6" rx="3" fill="' + sh.sole + '"/><rect x="96" y="417" width="50" height="6" rx="3" fill="' + sh.sole + '"/><path d="M68 412l14-3M108 412l14-3" stroke="#000" stroke-opacity=".25" stroke-width="1.5"/>');
-    else h.push('<path d="M58 410q22-9 44 0l1 12H56q-3-8 2-12z" fill="' + sh.a + '"/><path d="M98 410q23-9 46 0q5 4 2 12H97z" fill="' + sh.a + '"/><path d="M64 412q10-3 20 0M106 412q10-3 20 0" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>');
-    // الرقبة
-    h.push('<rect x="88" y="128" width="24" height="28" rx="8" fill="' + SKD + '"/>');
-    // القميص
-    h.push('<path d="M52 172q8-20 36-22h24q28 2 36 22l2 98H50z" fill="' + tie.s + '"/>');
-    // الجسم حسب نوع السترة
-    var A = jk.a, B = jk.b;
-    if (jk.t === "suit" || jk.t === "lab") {
-      var bot = jk.t === "lab" ? 340 : 274;
-      h.push('<path d="M50 174q8-22 38-24l12 52v' + (bot - 202) + 'H50z" fill="' + A + '"/><path d="M150 174q-8-22-38-24l-12 52v' + (bot - 202) + 'h50z" fill="' + A + '"/>');
-      h.push('<path d="M88 150l12 52-16-12 6-12-14-6zM112 150l-12 52 16-12-6-12 14-6z" fill="' + B + '"/>');
-      h.push('<circle cx="100" cy="224" r="3" fill="' + B + '"/><circle cx="100" cy="246" r="3" fill="' + B + '"/><path d="M118 214h18" stroke="' + B + '" stroke-width="3"/>');
-      if (jk.t === "lab") h.push('<path d="M60 250h22v24H60zM118 250h22v24h-22z" fill="none" stroke="' + B + '" stroke-width="2"/>');
-    } else if (jk.t === "leather") {
-      h.push('<path d="M50 174q8-22 38-24h24q30 2 38 24v100H50z" fill="' + A + '"/><path d="M100 160v114" stroke="#9a9a9a" stroke-width="2"/><path d="M88 150l-6 22 18-10 18 10-6-22" fill="' + B + '"/>');
-      h.push('<path d="M60 230h28M112 230h28" stroke="#888" stroke-width="2"/><path d="M50 262h100v12H50z" fill="' + B + '"/>');
-    } else if (jk.t === "hoodie") {
-      h.push('<path d="M50 174q8-22 38-24h24q30 2 38 24v100H50z" fill="' + A + '"/><path d="M76 154q24 22 48 0q-4 18-24 22q-20-4-24-22z" fill="' + B + '"/><path d="M93 172v26M107 172v26" stroke="#eee" stroke-width="2" stroke-linecap="round"/><path d="M70 236h60l-6 28H76z" fill="' + B + '"/>');
-    } else if (jk.t === "track") {
-      h.push('<path d="M50 174q8-22 38-24h24q30 2 38 24v100H50z" fill="' + A + '"/><path d="M100 152v122" stroke="#e8e8e8" stroke-width="3"/><path d="M86 150l14 10 14-10" fill="none" stroke="' + B + '" stroke-width="6"/><path d="M50 266h100v8H50z" fill="' + B + '"/>');
-    } else if (jk.t === "sweater") {
-      h.push('<path d="M50 174q8-22 38-24h24q30 2 38 24v100H50z" fill="' + A + '"/><path d="M84 152q16 14 32 0" fill="none" stroke="' + B + '" stroke-width="7"/><path d="M52 264h96v10H52z" fill="' + B + '"/><path d="M60 200h80M60 214h80" stroke="' + B + '" stroke-opacity=".5" stroke-width="2"/>');
-    } else if (jk.t === "dish") {
-      h.push('<path d="M50 174q8-22 38-24h24q30 2 38 24l6 238H44z" fill="' + A + '"/><path d="M100 152v70" stroke="' + B + '" stroke-width="2"/><circle cx="100" cy="176" r="2" fill="' + B + '"/><circle cx="100" cy="192" r="2" fill="' + B + '"/><path d="M118 214h16" stroke="' + B + '" stroke-width="2"/>');
-      h.push('<path d="M44 412l6-238q8-22 38-24h24q30 2 38 24l6 238z" fill="url(#btShade)"/>');
-    }
-    // الربطة
-    if (jk.t === "suit" || jk.t === "lab") {
-      if (tie.t === "tie") { h.push('<path d="M96 152h8l3 8-3 6 5 50-9 12-9-12 5-50-3-6z" fill="' + tie.a + '"/>'); if (tie.st) h.push('<path d="M95 176l10-6M94 192l12-7M93 208l13-8" stroke="' + tie.st + '" stroke-width="2.5"/>'); }
-      else if (tie.t === "bow") h.push('<path d="M100 158l-14-8v16zM100 158l14-8v16z" fill="' + tie.a + '"/><circle cx="100" cy="158" r="4" fill="' + tie.a + '"/>');
-      h.push('<path d="M88 150l12 14 12-14" fill="none" stroke="' + tie.s + '" stroke-width="4"/>');
-    }
-    // الأذرع
-    var armC = A, cuff = jk.t === "dish" ? B : (jk.t === "suit" || jk.t === "lab") ? tie.s : B;
-    h.push('<path d="M50 176q-14 30-12 92h16q0-50 10-76z" fill="' + armC + '"/><path d="M150 176q14 30 12 92h-16q0-50-10-76z" fill="' + armC + '"/>');
-    if (jk.t === "track") h.push('<path d="M45 190l-3 76M155 190l3 76" stroke="#fff" stroke-width="3"/>');
-    h.push('<rect x="38" y="262" width="16" height="7" rx="2" fill="' + cuff + '"/><rect x="146" y="262" width="16" height="7" rx="2" fill="' + cuff + '"/>');
-    h.push('<circle cx="46" cy="276" r="9" fill="' + SK + '"/><circle cx="154" cy="276" r="9" fill="' + SK + '"/>');
-    // إكسسوارات
-    if (acc.t === "watch") h.push('<rect x="38" y="256" width="16" height="8" rx="2" fill="' + acc.a + '"/><circle cx="46" cy="260" r="3.2" fill="#fff8e0" stroke="#8a6a1a"/>');
-    if (acc.t === "pen") h.push('<rect x="120" y="198" width="4" height="18" rx="2" fill="' + acc.a + '"/><rect x="119" y="196" width="6" height="4" rx="1" fill="#c9a24a"/>');
-    if (acc.t === "rose") h.push('<circle cx="124" cy="206" r="6" fill="' + acc.a + '"/><path d="M124 210v10" stroke="#2f7a3c" stroke-width="2"/><circle cx="122" cy="204" r="2.5" fill="#ff8a93"/>');
-    if (acc.t === "book") h.push('<g transform="rotate(-12 154 262)"><rect x="140" y="244" width="30" height="38" rx="3" fill="' + acc.a + '"/><rect x="143" y="247" width="24" height="32" fill="#fff" opacity=".18"/><path d="M147 258h16M147 264h12" stroke="#fff" stroke-width="2"/></g><circle cx="154" cy="276" r="9" fill="' + SK + '"/>');
-    if (acc.t === "mic") h.push('<path d="M154 278l14-44" stroke="' + acc.a + '" stroke-width="8" stroke-linecap="round"/><circle cx="170" cy="226" r="12" fill="#55565c"/><path d="M161 222h18M160 228h20M162 234h16" stroke="#2a2b30" stroke-width="2"/><circle cx="154" cy="276" r="9" fill="' + SK + '"/>');
-    if (acc.t === "trophy") h.push('<path d="M142 236h28v6q0 18-14 20q-14-2-14-20z" fill="' + acc.a + '"/><path d="M142 240q-8 0-8 8t10 8M170 240q8 0 8 8t-10 8" fill="none" stroke="' + acc.a + '" stroke-width="3"/><rect x="152" y="262" width="8" height="8" fill="' + acc.a + '"/><rect x="146" y="268" width="20" height="5" rx="2" fill="#8a6a1a"/><circle cx="154" cy="278" r="8" fill="' + SK + '"/>');
-    // اليشماغ: الطرف النازل يكون ورا الراس
-    if (hat.t === "shmagh") h.push('<path d="M54 96q-4-64 46-64t46 64l14 84q-30-8-36-40l-6-36H82l-6 36q-6 32-36 40z" fill="url(#btChk)"/>');
-    // الرأس
-    h.push('<ellipse cx="62" cy="96" rx="7" ry="11" fill="' + SKD + '"/><ellipse cx="138" cy="96" rx="7" ry="11" fill="' + SKD + '"/>');
-    h.push('<ellipse cx="100" cy="92" rx="38" ry="46" fill="' + SK + '"/>');
-    // الشعر (يختفي تحت بعض أغطية الرأس)
-    if (["shmagh", "crown2"].indexOf(hat.t) < 0) h.push('<path d="M62 92q-4-48 38-52q42 4 38 52q-4-22-10-26q-14 8-30 6q-18-2-26-8q-8 8-10 28z" fill="' + HR + '"/>');
-    // الحواجب والعيون
-    h.push('<path d="M76 80q10-6 20-1M104 79q10-5 20 1" stroke="' + HR + '" stroke-width="4" fill="none" stroke-linecap="round"/>');
-    h.push('<g class="btEye"><ellipse cx="87" cy="92" rx="4.6" ry="5.2" fill="#1b1410"/><ellipse cx="113" cy="92" rx="4.6" ry="5.2" fill="#1b1410"/><circle cx="88.6" cy="90.4" r="1.4" fill="#fff"/><circle cx="114.6" cy="90.4" r="1.4" fill="#fff"/></g>');
-    h.push('<path d="M100 96q-5 12-2 15q4 2 7-1" fill="none" stroke="' + SKD + '" stroke-width="2.4" stroke-linecap="round"/>');
-    // اللحية والشوارب والفم
-    h.push('<path d="M63 96q2 46 37 52q35-6 37-52q-6 24-14 28q-10-8-23-8t-23 8q-8-4-14-28z" fill="' + HR + '"/>');
-    h.push('<path d="M83 117q17-10 34 0q-17-3-34 0z" fill="' + HR + '" stroke="' + HR + '" stroke-width="3" stroke-linejoin="round"/>');
-    h.push('<ellipse class="btMo" cx="100" cy="125" rx="8" ry="4.2" fill="#5a1d1d"/><path class="btSm" d="M92 124q8 5 16 0" stroke="#3a1212" stroke-width="2.2" fill="none" stroke-linecap="round"/>');
-    // النظارات
-    if (gl.t === "round") h.push('<g fill="' + (gl.thin ? "rgba(255,240,200,.08)" : "rgba(255,255,255,.08)") + '" stroke="' + gl.a + '" stroke-width="' + (gl.thin ? 2 : 3) + '"><circle cx="86" cy="92" r="10"/><circle cx="114" cy="92" r="10"/><path d="M96 92q4-3 8 0M76 90l-12-3M124 90l12-3" fill="none"/></g>');
-    if (gl.t === "square") h.push('<g fill="rgba(255,255,255,.08)" stroke="' + gl.a + '" stroke-width="3.4"><rect x="74" y="84" width="22" height="16" rx="3"/><rect x="104" y="84" width="22" height="16" rx="3"/><path d="M96 91h8M74 89l-10-2M126 89l10-2" fill="none"/></g>');
-    if (gl.t === "sun") h.push('<g stroke="' + gl.a + '" stroke-width="3"><path d="M73 86h25v6q0 10-12 10t-13-10zM102 86h25v6q0 10-13 10t-12-10z" fill="#0c0c10"/><path d="M98 89h4M73 88l-9-2M127 88l9-2" fill="none"/></g><path d="M78 90l6-2M107 90l6-2" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>');
-    if (gl.t === "avi") h.push('<g stroke="' + gl.a + '" stroke-width="2.2"><path d="M74 86q12-4 24 0q0 16-12 16q-12 0-12-16zM102 86q12-4 24 0q0 16-12 16q-12 0-12-16z" fill="rgba(60,40,10,.55)"/><path d="M98 87h4M80 84q20-6 40 0M74 88l-10-2M126 88l10-2" fill="none"/></g>');
-    // أغطية الرأس
-    if (hat.t === "cap") { h.push('<path d="M61 76q2-40 39-40q37 0 39 40z" fill="' + hat.a + '"/><path d="M100 36v40" stroke="' + hat.b + '" stroke-width="2"/><ellipse cx="100" cy="78" rx="46" ry="8" fill="' + hat.b + '"/><circle cx="100" cy="37" r="3" fill="' + hat.b + '"/>'); if (hat.logo) h.push('<text x="100" y="66" text-anchor="middle" font-size="12" font-weight="900" fill="#f2c14e" font-family="sans-serif">بصمة</text>'); }
-    if (hat.t === "beanie") h.push('<path d="M60 80q0-46 40-46t40 46z" fill="' + hat.a + '"/><rect x="58" y="68" width="84" height="16" rx="7" fill="' + hat.b + '"/><circle cx="100" cy="32" r="8" fill="' + hat.b + '"/><path d="M70 72v8M82 72v8M94 72v8M106 72v8M118 72v8M130 72v8" stroke="' + hat.a + '" stroke-width="2"/>');
-    if (hat.t === "fedora") h.push('<ellipse cx="100" cy="72" rx="60" ry="10" fill="' + hat.a + '"/><path d="M68 70q0-38 32-40q32 2 32 40z" fill="' + hat.a + '"/><path d="M68 62q32 6 64 0v8q-32 6-64 0z" fill="' + hat.b + '"/><path d="M92 34q8 8 16 0" stroke="#000" stroke-opacity=".3" stroke-width="3" fill="none"/>');
-    if (hat.t === "grad") h.push('<path d="M66 70q0-20 34-20t34 20v8q-34-10-68 0z" fill="' + hat.a + '"/><path d="M100 26l62 22-62 22-62-22z" fill="' + hat.a + '"/><path d="M100 48l48-1v32" stroke="' + hat.b + '" stroke-width="2.5" fill="none"/><path d="M144 78h8l-4 14z" fill="' + hat.b + '"/><circle cx="100" cy="48" r="3.5" fill="' + hat.b + '"/>');
-    if (hat.t === "shmagh") h.push('<path d="M58 86q0-54 42-54t42 54q-4-6-8-8q-6-14-34-14t-34 14q-4 2-8 8z" fill="url(#btChk)"/><path d="M56 92q2-12 8-18M144 92q-2-12-8-18" stroke="url(#btChk)" stroke-width="8" fill="none"/><ellipse cx="100" cy="54" rx="40" ry="9" fill="none" stroke="#111" stroke-width="6"/><ellipse cx="100" cy="46" rx="36" ry="8" fill="none" stroke="#111" stroke-width="5"/>');
-    if (hat.t === "crown") h.push('<path d="M64 70l6-36 16 20 14-28 14 28 16-20 6 36z" fill="' + hat.a + '" stroke="#a87a10" stroke-width="2"/><rect x="62" y="64" width="76" height="12" rx="3" fill="' + hat.a + '" stroke="#a87a10" stroke-width="2"/><circle cx="100" cy="70" r="4" fill="' + hat.b + '"/><circle cx="80" cy="70" r="3" fill="#2f6fe0"/><circle cx="120" cy="70" r="3" fill="#2fbf6b"/>');
-    h.push('</svg>');
-    return h.join("");
-  }
-  /* الحالة: الرصيد والملابس المشتراة واللبس الحالي (محفوظة بالجهاز) */
   function lg(k, d){ try { var v = localStorage.getItem("basma_bt_" + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }
   function ls(k, v){ try { localStorage.setItem("basma_bt_" + k, JSON.stringify(v)); } catch(e){} }
+  function fmt(n){ return Number(n).toLocaleString("en-US"); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function shade(hex, f){ var m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return hex; var n = parseInt(m[1], 16), r = Math.min(255, Math.round((n >> 16 & 255) * f)), g = Math.min(255, Math.round((n >> 8 & 255) * f)), b = Math.min(255, Math.round((n & 255) * f)); return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+
+  /* رسمات فوك الراس بإحداثيات موحّدة: العيون عند ±20 والراس من فوك عند -84 */
+  function headArt(o){
+    var g = o.gl, h = o.hat, s = "";
+    if (h === "c_shmagh") s += '<defs><pattern id="btChk" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff"/><path d="M0 0h3.5v3.5H0zM3.5 3.5H7V7H3.5z" fill="#c3273b" opacity=".85"/></pattern></defs>'
+      + '<path d="M-70 -20q-2-82 70-82t70 82l10 150q-26-4-34-44l-8-70q-10-28-38-28t-38 28l-8 70q-8 40-34 44z" fill="url(#btChk)"/>';
+    if (g === "g_round" || g === "g_gold") { var c = g === "g_gold" ? "#d6a531" : "#141414", w = g === "g_gold" ? 2.2 : 3.2;
+      s += '<g fill="rgba(255,255,255,.1)" stroke="' + c + '" stroke-width="' + w + '"><circle cx="-20" cy="0" r="12.5"/><circle cx="20" cy="0" r="12.5"/><path d="M-7.5 -1q7.5-5 15 0M-32.5 -2l-20-4M32.5 -2l20-4" fill="none"/></g>'; }
+    if (g === "g_red") s += '<g fill="rgba(255,255,255,.1)" stroke="#c62a36" stroke-width="3.4"><rect x="-33" y="-9" width="26" height="19" rx="5"/><rect x="7" y="-9" width="26" height="19" rx="5"/><path d="M-7 -1q7-4 14 0M-33 -3l-20-4M33 -3l20-4" fill="none"/></g>';
+    if (g === "g_square") s += '<g fill="rgba(255,255,255,.08)" stroke="#111" stroke-width="4"><rect x="-34" y="-10" width="27" height="20" rx="3"/><rect x="7" y="-10" width="27" height="20" rx="3"/><path d="M-7 -1h14M-34 -4l-19-3M34 -4l19-3" fill="none"/></g>';
+    if (g === "g_sun") s += '<g stroke="#111" stroke-width="3"><path d="M-35 -8h29v7q0 12-14 12t-15-12zM6 -8h29v7q0 12-15 12t-14-12z" fill="#0c0c10"/><path d="M-6 -4h12M-35 -5l-18-3M35 -5l18-3" fill="none"/></g><path d="M-29 -3l8-3M12 -3l8-3" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>';
+    if (g === "g_avi") s += '<g stroke="#c9a24a" stroke-width="2.4"><path d="M-35 -8q15-5 29 0q0 20-14 20q-15 0-15-20zM6 -8q15-5 29 0q0 20-15 20q-14 0-14-20z" fill="rgba(60,40,10,.6)"/><path d="M-6 -7h12M-28 -12q28-8 56 0M-35 -6l-18-3M35 -6l18-3" fill="none"/></g>';
+    if (h === "c_cap" || h === "c_capr" || h === "c_capb") { var A = h === "c_capr" ? "#c62a36" : h === "c_capb" ? "#2849c9" : "#18181d", B = h === "c_capr" ? "#921c26" : h === "c_capb" ? "#1c349c" : "#0b0b0f";
+      s += '<path d="M-64 -44q0-58 64-58t64 58z" fill="' + A + '"/><path d="M0 -102v58" stroke="' + B + '" stroke-width="2.4"/><ellipse cx="0" cy="-44" rx="70" ry="11" fill="' + B + '"/><circle cx="0" cy="-101" r="4" fill="' + B + '"/>';
+      if (h === "c_capb") s += '<circle cx="0" cy="-70" r="12" fill="#f2c14e"/><path d="M-5 -74q5-6 10 0M-7 -69q7-7 14 0M-5 -64q5-4 10 0" stroke="#2849c9" stroke-width="2" fill="none"/>'; }
+    if (h === "c_beanie") s += '<path d="M-64 -36q0-70 64-70t64 70z" fill="#d0752c"/><rect x="-67" y="-52" width="134" height="22" rx="10" fill="#b0601f"/><circle cx="0" cy="-106" r="11" fill="#b0601f"/><path d="M-50 -48v14M-30 -48v14M-10 -48v14M10 -48v14M30 -48v14M50 -48v14" stroke="#d0752c" stroke-width="3"/>';
+    if (h === "c_fedora") s += '<ellipse cx="0" cy="-52" rx="92" ry="15" fill="#2a2a30"/><path d="M-50 -54q0-60 50-62q50 2 50 62z" fill="#2a2a30"/><path d="M-50 -66q50 9 100 0v12q-50 9-100 0z" fill="#7a5230"/><path d="M-12 -112q12 12 24 0" stroke="#000" stroke-opacity=".3" stroke-width="4" fill="none"/>';
+    if (h === "c_grad") s += '<path d="M-54 -58q0-28 54-28t54 28v12q-54-14-108 0z" fill="#14141a"/><path d="M0 -122l96 32-96 32-96-32z" fill="#14141a"/><circle cx="0" cy="-90" r="5" fill="#f2c14e"/><path d="M0 -90l74-1v46" stroke="#f2c14e" stroke-width="3" fill="none"/><path d="M68 -46h12l-6 20z" fill="#f2c14e"/>';
+    if (h === "c_shmagh") s += '<path d="M-66 -34q0-70 66-70t66 70q-6-10-12-12q-10-22-54-22t-54 22q-6 2-12 12z" fill="url(#btChk)"/><ellipse cx="0" cy="-74" rx="58" ry="12" fill="none" stroke="#111" stroke-width="8"/><ellipse cx="0" cy="-86" rx="52" ry="11" fill="none" stroke="#111" stroke-width="7"/>';
+    if (h === "c_crown") s += '<path d="M-50 -60l8-54 24 30 18-42 18 42 24-30 8 54z" fill="#f2c14e" stroke="#a87a10" stroke-width="3"/><rect x="-54" y="-66" width="108" height="18" rx="4" fill="#f2c14e" stroke="#a87a10" stroke-width="3"/><circle cx="0" cy="-57" r="6" fill="#c3273b"/><circle cx="-30" cy="-57" r="4.5" fill="#2f6fe0"/><circle cx="30" cy="-57" r="4.5" fill="#2fbf6b"/>';
+    if (o.acc === "a_mic") s += '<path d="M-62 4q-6 40 30 48" stroke="#222" stroke-width="4" fill="none"/><ellipse cx="-28" cy="52" rx="9" ry="6" fill="#333"/><rect x="-70" y="-14" width="14" height="26" rx="6" fill="#222"/>';
+    return s;
+  }
+  /* إكسسوارات الصدر: p = الجيب، n = تحت الياقة */
+  function bodyArt(o, p, n, k){
+    var a = o.acc, s = "";
+    if (a === "a_pen") s += '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + k + ')"><rect x="-6" y="-14" width="4.5" height="22" rx="2" fill="#2f6fe0"/><rect x="2" y="-12" width="4.5" height="20" rx="2" fill="#c3273b"/><rect x="-7" y="-16" width="14" height="4" rx="1.5" fill="#d6a531"/></g>';
+    if (a === "a_rose") s += '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + k + ')"><path d="M0 2v16" stroke="#2f7a3c" stroke-width="2.5"/><path d="M0 10q-8-2-9 4q6 2 9-4z" fill="#2f7a3c"/><circle cx="0" cy="-4" r="8.5" fill="#d62d3a"/><path d="M-4 -6q4-5 8 0q-2 4-4 2t-4-2z" fill="#ff8a93"/></g>';
+    if (a === "a_medal") s += '<g transform="translate(' + n[0] + ' ' + n[1] + ') scale(' + k + ')"><path d="M-14 -6l10 32h8l10-32" fill="#c3273b"/><path d="M-4 -6l4 32 4-32" fill="#f2c14e"/><circle cx="0" cy="38" r="13" fill="#f2c14e" stroke="#a87a10" stroke-width="2.5"/><path d="M0 30l2.6 5.4 5.9.8-4.3 4.1 1 5.9L0 43.4l-5.3 2.8 1-5.9-4.2-4.1 5.9-.8z" fill="#fff4c8"/></g>';
+    if (a === "a_chain") s += '<g transform="translate(' + n[0] + ' ' + n[1] + ') scale(' + k + ')"><path d="M-26 -8q26 46 52 0" fill="none" stroke="#f2c14e" stroke-width="3.5" stroke-dasharray="3 2"/><circle cx="0" cy="16" r="7" fill="#f2c14e" stroke="#a87a10" stroke-width="2"/></g>';
+    return s;
+  }
+
   var BT = {
-    ITEMS: ITEMS, CATS: CATS, DEF: DEF, BY: BY, svg: svg,
+    ITEMS: ITEMS, CATS: CATS, DEF: DEF, BY: BY,
     wallet: function(){ return lg("wallet", 0); },
     add: function(n){ var w = lg("wallet", 0) + Math.max(0, n | 0); ls("wallet", w); return w; },
-    owned: function(){ var o = lg("own", []); Object.keys(DEF).forEach(function(c){ if (o.indexOf(DEF[c]) < 0) o.push(DEF[c]); }); return o; },
-    outfit: function(){ var o = lg("fit", {}), r = {}; Object.keys(DEF).forEach(function(c){ r[c] = o[c] && BY[o[c]] ? o[c] : DEF[c]; }); return r; },
-    wear: function(id){ var it = BY[id]; if (!it || BT.owned().indexOf(id) < 0) return false; var o = BT.outfit(); o[it.c] = id; ls("fit", o); return true; },
-    buy: function(id){ var it = BY[id], w = lg("wallet", 0); if (!it) return "x"; if (BT.owned().indexOf(id) >= 0) return "own"; if (w < it.p) return "poor"; ls("wallet", w - it.p); var o = lg("own", []); o.push(id); ls("own", o); BT.wear(id); return "ok"; }
+    owned: function(){ var o = lg("own2", []); Object.keys(DEF).forEach(function(c){ if (o.indexOf(DEF[c]) < 0) o.push(DEF[c]); }); return o; },
+    outfit: function(){ var o = lg("fit2", {}), r = {}; Object.keys(DEF).forEach(function(c){ r[c] = o[c] && BY[o[c]] && BY[o[c]].c === c ? o[c] : DEF[c]; }); return r; },
+    wear: function(id){ var it = BY[id]; if (!it || BT.owned().indexOf(id) < 0) return false; var o = BT.outfit(); o[it.c] = id; ls("fit2", o); try { document.dispatchEvent(new Event("bt:change")); } catch(e){} return true; },
+    buy: function(id){ var it = BY[id], w = lg("wallet", 0); if (!it) return "x"; if (BT.owned().indexOf(id) >= 0) return "own"; if (w < it.p) return "poor"; ls("wallet", w - it.p); var o = lg("own2", []); o.push(id); ls("own2", o); BT.wear(id); return "ok"; },
+    /* صورة الأستاذ (hm_teacher.webp) ويا الملابس. opt.bare = بدون غلاف · opt.mouth = فم يتحرك ويا الكلام */
+    html: function(opt){
+      opt = opt || {}; var o = opt.fit || BT.outfit(), L = ['<img src="hm_teacher.webp" alt="أستاذ بصمة" draggable="false">'];
+      if (o.suit !== "s_navy") L.push('<img src="bt/' + o.suit + '.webp" alt="" draggable="false">');
+      if (o.shirt !== "h_white") L.push('<img src="bt/' + o.shirt + '.webp" alt="" draggable="false">');
+      var t = BY[o.tie], sh = o.shirt.slice(2);
+      if (t.none || t.bow) L.push('<img src="bt/n_' + sh + '.webp" alt="" draggable="false">'); else if (o.tie !== "t_gold") L.push('<img src="bt/' + o.tie + '.webp" alt="" draggable="false">');
+      var ov = '<g transform="translate(118 99) scale(1.15)">' + headArt(o) + '</g>' + bodyArt(o, [64, 262], [117, 206], 1.15);
+      if (t.bow) ov += '<g transform="translate(117 208)"><path d="M0 0l-17-10v20zM0 0l17-10v20z" fill="' + t.bow + '"/><circle r="5" fill="' + t.bow + '"/></g>';
+      if (opt.mouth) ov += '<ellipse class="btMouth" cx="117" cy="143" rx="9" ry="4.5" fill="#5a2418"/>';
+      L.push('<svg class="btO" viewBox="0 0 234 449" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + ov + '</svg>');
+      return opt.bare ? L.join("") : '<span class="btW ' + (opt.cls || "") + '">' + L.join("") + '</span>';
+    },
+    /* رسمة الأستاذ بدروس الإسلامية والأدب (study.js) ويا الملابس */
+    dressSVG: function(svg, fit){
+      try {
+        var o = fit || BT.outfit(), s = BY[o.suit], sh = BY[o.shirt], t = BY[o.tie];
+        if (o.suit !== "s_navy") { var c = s.col; svg = svg.replace('stop-color="#2A2F45"', 'stop-color="' + shade(c, 1.3) + '"').replace('stop-color="#151927"', 'stop-color="' + c + '"').replace('stop-color="#0B0D16"', 'stop-color="' + shade(c, .55) + '"').split('fill="#1E2336"').join('fill="' + shade(c, .8) + '"'); }
+        if (o.shirt !== "h_white") svg = svg.split('fill="#F4F2EE"').join('fill="' + sh.col + '"').split('fill="#fff" stroke="#d6d3cc"').join('fill="' + shade(sh.col, 1.05) + '" stroke="' + shade(sh.col, .85) + '"');
+        var tieRx = /<path d="M113 228h14l5 44-12 18-12-18z" fill="url\(#adBgd\)"\/><path d="M113 228h14l-3 9h-8z" fill="#B9791A"\/>/, stripes = '<path d="M115 246l14 9M113 262l16 10" stroke="#8a5a12" stroke-width="1.6" opacity=".55"/>';
+        if (t.none || t.bow) svg = svg.replace(tieRx, t.bow ? '<path d="M120 226l-18-10v20zM120 226l18-10v20z" fill="' + t.bow + '"/><circle cx="120" cy="226" r="5.5" fill="' + t.bow + '"/>' : "").replace(stripes, "");
+        else if (o.tie !== "t_gold") svg = svg.replace(tieRx, '<path d="M113 228h14l5 44-12 18-12-18z" fill="' + t.col + '"/><path d="M113 228h14l-3 9h-8z" fill="' + shade(t.col, .7) + '"/>').replace(stripes, "");
+        var head = '<g transform="translate(120 104)">' + headArt(o) + '</g>', body = bodyArt(o, [74, 250], [120, 216], 1);
+        var k = svg.lastIndexOf("</g></g></svg>");
+        if (k > 0) svg = svg.slice(0, k) + head + "</g>" + body + "</g></svg>";
+      } catch(e){}
+      return svg;
+    }
   };
-  window.BT = BT;
+
+  /* ---------- شاشة «أزياء أستاذ بصمة» ---------- */
+  var CSS = [
+    '.btW{position:relative;display:inline-block;line-height:0}.btW>img{display:block;width:100%;height:auto}.btW>img+img,.btW>svg.btO{position:absolute;left:0;top:0;width:100%;height:100%}',
+    '.rzF>svg.btO{position:absolute;left:0;top:0;width:100px;height:192px;pointer-events:none}.rzF>img+img{filter:none!important}',
+    '.btMouth{transform-box:fill-box;transform-origin:50% 30%;transform:scaleY(.12);opacity:0;transition:opacity .15s}.talk .btMouth{opacity:1;animation:btMo .16s ease-in-out infinite alternate}@keyframes btMo{from{transform:scaleY(.3)}to{transform:scaleY(1.05)}}',
+    '#btShop{position:fixed;inset:0;z-index:9995;display:flex;flex-direction:column;color:#f2f0ff;direction:rtl;background:radial-gradient(90% 50% at 50% 0%,rgba(124,92,255,.45),transparent 60%),linear-gradient(180deg,#0d0828,#05041a);padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px));animation:btIn .25s}',
+    '@keyframes btIn{from{opacity:0;transform:translateY(12px)}}#btShop *{box-sizing:border-box}#btShop button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '#btShop .hd{display:flex;align-items:center;gap:10px}#btShop .x{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:20px}#btShop h2{flex:1;margin:0;font-size:17px;font-weight:900;text-align:center;color:#ffd970}',
+    '#btShop .wal{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(245,197,66,.2),rgba(245,197,66,.05));box-shadow:inset 0 0 0 1px rgba(245,197,66,.4)}#btShop .wal span{font-size:12px;color:#d9d3ff;font-weight:800;line-height:1.4}#btShop .wal b{font-size:20px;color:#ffd970;font-weight:900}',
+    '#btShop .stg{position:relative;height:210px;display:flex;justify-content:center;align-items:flex-start;margin-top:8px;overflow:hidden;padding-top:16px}#btShop .stg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(180deg,transparent,#07051c)}#btShop .stg .btW{width:140px;align-self:flex-start;flex:none}',
+    '#btShop .cats{display:flex;gap:6px;overflow-x:auto;padding:8px 1px;scrollbar-width:none}#btShop .cats::-webkit-scrollbar{display:none}#btShop .cats button{flex:none;padding:8px 14px;border-radius:99px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}#btShop .cats button.on{color:#241600;background:linear-gradient(180deg,#ffe48a,#f5c542)}',
+    '#btShop .grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:auto;gap:8px;align-content:start;padding:2px 1px 8px}',
+    '#btShop .it{position:relative;height:auto!important;min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:0 4px 8px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}#btShop .it.sel{box-shadow:inset 0 0 0 2px #f5c542,0 0 18px rgba(245,197,66,.25)}',
+    '#btShop .mini{flex:none;width:100%;height:84px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(circle at 50% 70%,rgba(124,92,255,.35),transparent 70%)}#btShop .mini .btW{width:70px;margin-top:8px;flex:none;align-self:flex-start}#btShop .mini.head .btW{width:96px;margin-top:10px}#btShop .mini.body .btW{width:100px;margin-top:-118px}#btShop .mini.suit .btW{width:72px;margin-top:-34px}',
+    '#btShop .it b{font-size:11.5px;line-height:1.35;font-weight:800;min-height:31px;display:flex;align-items:center;text-align:center}#btShop .it small{font-size:11px;font-weight:900;color:#ffd970}#btShop .it small.own{color:#7dffb0}#btShop .it small.wr{color:#9fd3ff}#btShop .it em{position:absolute;top:5px;left:6px;font-style:normal;font-size:12px}',
+    '#btShop .act{display:flex;gap:8px;padding-top:10px}#btShop .act button{flex:1;min-height:50px;border-radius:16px;font-weight:900;font-size:15px}#btShop .pri{color:#241600!important;background:linear-gradient(180deg,#ffe48a,#f5c542 50%,#d89f18)!important;box-shadow:0 10px 24px rgba(245,197,66,.28)}#btShop .gh{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}#btShop .pri:disabled{opacity:.5;filter:saturate(.3)}',
+    '#btShop .tip{margin:4px 0 0;font-size:11.5px;color:#a79fe0;text-align:center;line-height:1.6}'
+  ].join("\n");
+  function css(){ if (document.getElementById("btCss") || !document.head) return; var s = document.createElement("style"); s.id = "btCss"; s.textContent = CSS; document.head.appendChild(s); }
+  css();
+  var CUR = "suit", SEL = null, onClose = null;
+  function shop(cb){ css(); onClose = typeof cb === "function" ? cb : null; var o = document.getElementById("btShop"); if (!o) { o = document.createElement("div"); o.id = "btShop"; document.body.appendChild(o); } render(); }
+  function closeShop(){ var o = document.getElementById("btShop"); if (o) o.remove(); SEL = null; if (onClose) { var c = onClose; onClose = null; c(); } }
+  function render(){
+    var o = document.getElementById("btShop"); if (!o) return; var fit = BT.outfit(), own = BT.owned(), sel = SEL ? BY[SEL] : null, prev = Object.assign({}, fit); if (sel) prev[sel.c] = sel.id;
+    var list = ITEMS.filter(function(x){ return x.c === CUR; }), zone = { gl: "head", hat: "head", shirt: "body", tie: "body", suit: "suit", acc: "suit" }[CUR] || "";
+    o.innerHTML = '<div class="hd"><button class="x" data-x aria-label="رجوع">→</button><h2>أزياء أستاذ بصمة</h2><span style="width:40px"></span></div>'
+      + '<div class="wal"><span>رصيدك<br>من «من سيربح السادس»</span><b>' + fmt(BT.wallet()) + ' <small style="font-size:12px">دينار</small></b></div>'
+      + '<div class="stg">' + BT.html({ fit: prev }) + '</div>'
+      + '<div class="cats">' + CATS.map(function(c){ return '<button data-c="' + c[0] + '" class="' + (CUR === c[0] ? "on" : "") + '">' + c[1] + '</button>'; }).join("") + '</div>'
+      + '<div class="grid">' + list.map(function(x){ var f = Object.assign({}, fit); f[x.c] = x.id; var have = own.indexOf(x.id) >= 0, worn = fit[x.c] === x.id;
+          return '<button class="it' + (SEL === x.id ? " sel" : "") + '" data-i="' + x.id + '"><div class="mini ' + zone + '">' + BT.html({ fit: f }) + '</div><b>' + esc(x.n) + '</b>' + (worn ? '<small class="wr">لابسه ✓</small>' : have ? '<small class="own">عندك</small>' : '<small>' + fmt(x.p) + '</small>') + (have ? '' : '<em>🔒</em>') + '</button>'; }).join("") + '</div>'
+      + '<div class="act" id="btAct"></div><p class="tip">ملابس الأستاذ تطلع بكل مكان: الإسلامية، الأدب، تنبيهات الأستاذ، ومن سيربح السادس</p>';
+    o.querySelector("[data-x]").onclick = closeShop;
+    o.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ CUR = b.dataset.c; SEL = null; render(); }; });
+    o.querySelectorAll("[data-i]").forEach(function(b){ b.onclick = function(){ var st = o.querySelector(".grid").scrollTop; SEL = b.dataset.i; render(); o.querySelector(".grid").scrollTop = st; }; });
+    var A = o.querySelector("#btAct"), x = sel;
+    if (!x) A.innerHTML = '<button class="gh" data-b>رجوع</button>';
+    else if (fit[x.c] === x.id) A.innerHTML = '<button class="gh" disabled>الأستاذ لابسه ✓</button><button class="gh" data-b style="flex:.6">رجوع</button>';
+    else if (own.indexOf(x.id) >= 0) A.innerHTML = '<button class="pri" data-w>لبّسه للأستاذ</button><button class="gh" data-b style="flex:.6">رجوع</button>';
+    else { var poor = BT.wallet() < x.p; A.innerHTML = '<button class="pri" data-y' + (poor ? " disabled" : "") + '>' + (poor ? "رصيدك ما يكفي (يحتاج " + fmt(x.p - BT.wallet()) + ")" : "اشتريه بـ " + fmt(x.p) + " دينار") + '</button><button class="gh" data-b style="flex:.5">رجوع</button>'; }
+    var bb = A.querySelector("[data-b]"); if (bb) bb.onclick = closeShop;
+    var bw = A.querySelector("[data-w]"); if (bw) bw.onclick = function(){ BT.wear(x.id); SEL = null; render(); try { window.toast && window.toast("✅ الأستاذ لبس " + x.n); } catch(e){} };
+    var by = A.querySelector("[data-y]"); if (by) by.onclick = function(){ if (BT.buy(x.id) === "ok") { SEL = null; render(); try { window.toast && window.toast("🎉 اشتريت " + x.n + " والأستاذ لبسه"); } catch(e){} } };
+  }
+  BT.shop = shop; BT.close = closeShop; window.BT = BT; window.btShop = shop;
+  var pb = window.bsmBack;
+  try { Object.defineProperty(window, "bsmBack", { configurable: true, get: function(){ return function(){ if (document.getElementById("btShop")) { closeShop(); return 1; } return pb ? pb() : 0; }; }, set: function(v){ pb = v; } }); } catch(e){}
+  function hook(){ var b = document.getElementById("btRow"); if (b && !b._bt) { b._bt = 1; b.onclick = function(){ shop(); }; } }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook); else hook();
 })();

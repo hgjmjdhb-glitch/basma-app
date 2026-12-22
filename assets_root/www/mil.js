@@ -183,9 +183,9 @@
   '#milRoot .bub small{display:block;font-size:11px;color:#b9b2e8;font-weight:800;margin-bottom:2px}',
   '#milRoot .wv{position:absolute;left:10px;bottom:8px;display:flex;gap:2px;align-items:flex-end;height:14px;opacity:0;transition:opacity .2s}#milRoot .mHost.talk .wv{opacity:1}#milRoot .wv i{width:3px;border-radius:2px;background:#f5c542;animation:mWv .8s ease-in-out infinite}#milRoot .wv i:nth-child(2){animation-delay:-.2s}#milRoot .wv i:nth-child(3){animation-delay:-.4s}#milRoot .wv i:nth-child(4){animation-delay:-.6s}',
   '@keyframes mWv{0%,100%{height:3px}50%{height:14px}}',
-  '#milRoot .chr{position:relative;flex:none;width:74px;height:160px;margin:-6px 0 -10px}#milRoot .chr::before{content:"";position:absolute;left:-14px;right:-14px;bottom:0;height:36px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,197,66,.35),transparent)}',
-  '#milRoot .chr svg{position:relative;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:mIdle 4s ease-in-out infinite}@keyframes mIdle{50%{transform:rotate(1.2deg) translateY(-1px)}}',
-  '#milRoot .mHost.lg .chr{width:104px;height:226px}#milRoot .mHost.lg{margin:4px 0}',
+  '#milRoot .chr{position:relative;flex:none;width:80px;height:154px;margin:-6px 0 -10px;overflow:hidden}#milRoot .chr .btW{width:100%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}#milRoot .mHost.talk .chr .btW{animation:mTalk .9s ease-in-out infinite;transform-origin:50% 100%}@keyframes mTalk{30%{transform:rotate(-2deg)}70%{transform:rotate(1.5deg)}}#milRoot .chr::before{content:"";position:absolute;left:-14px;right:-14px;bottom:0;height:36px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,197,66,.35),transparent)}',
+  '',
+  '#milRoot .mHost.lg .chr{width:110px;height:212px}#milRoot .mHost.lg{margin:4px 0}',
   '#milRoot .btMo{transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(.12);opacity:0;transition:opacity .15s}#milRoot .talk .btMo{opacity:1;animation:mMouth .16s ease-in-out infinite alternate}#milRoot .talk .btSm{opacity:0}',
   '@keyframes mMouth{from{transform:scaleY(.25)}to{transform:scaleY(1.05)}}',
   '#milRoot .btEye{transform-box:fill-box;transform-origin:50% 50%;animation:mBlink 4.5s infinite}@keyframes mBlink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}',
@@ -257,7 +257,7 @@
   '#milRoot .note{max-width:380px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:13.5px;line-height:1.75;color:#d9d3ff;text-align:right}#milRoot .note b{color:#7dffb0}',
   '#milRoot .fx{position:absolute;inset:0;pointer-events:none;z-index:8}#milRoot .fx i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:mFall linear forwards}@keyframes mFall{to{transform:translateY(112vh) rotate(720deg)}}',
   '#milRoot .flash{position:absolute;inset:0;pointer-events:none;z-index:4;animation:mFl .7s ease-out forwards}@keyframes mFl{from{opacity:.55}to{opacity:0}}',
-  '@media (max-height:780px){#milRoot .chr{width:58px;height:126px;margin:-4px 0 -6px}#milRoot .mHost.lg .chr{width:84px;height:182px}#milRoot .wdStage{height:200px}#milRoot .wdStage .chr{width:92px;height:200px}#milRoot .amt{margin-top:4px}#milRoot .amt b{font-size:25px}}'
+  '@media (max-height:780px){#milRoot .chr{width:64px;height:123px;margin:-4px 0 -6px}#milRoot .mHost.lg .chr{width:90px;height:173px}#milRoot .amt{margin-top:4px}#milRoot .amt b{font-size:25px}}'
   ,'@media (max-height:720px){#milRoot .av{width:60px;height:60px}#milRoot .mHost{margin:8px 0 6px}#milRoot .bub{min-height:48px;font-size:13.5px;padding:9px 12px}#milRoot .lf{height:42px}#milRoot .qc{font-size:15.5px;padding:18px 14px 24px;margin-bottom:20px}#milRoot .an{min-height:46px;font-size:14px}#milRoot .amt b{font-size:25px}#milRoot .emb{width:160px;height:160px}#milRoot .emb strong{font-size:25px}}'
   ].join("\n");
 
@@ -283,7 +283,7 @@
     var m = R.querySelector("[data-m]"); if (m) m.onclick = function(){ lsSet("mute", !muted()); m.innerHTML = muted() ? IC.off : IC.on; if (muted()) { vStop(); bedStop(); } else if (G && !G.over) { bedStart(); bedLevel(G.i); } };
   }
   function hd(mid){ return '<div class="hd"><button class="ib" data-x aria-label="سد">' + IC.x + '</button>' + mid + '<button class="ib" data-m aria-label="الصوت">' + (muted() ? IC.off : IC.on) + '</button></div>'; }
-  function chr(cls){ return window.BT ? '<div class="chr ' + (cls || "") + '">' + BT.svg(BT.outfit()) + '</div>' : '<div class="av"><div><img src="hm_teacher.webp" alt="أستاذ بصمة"></div></div>'; }
+  function chr(cls){ return '<div class="chr ' + (cls || "") + '">' + (window.BT ? BT.html({ mouth: 1 }) : '<span class="btW"><img src="hm_teacher.webp" alt="أستاذ بصمة"></span>') + '</div>'; }
   function host(text, big){ return '<div class="mHost' + (big ? " lg" : "") + '">' + chr() + '<div class="bub in"><small>أستاذ بصمة</small><span id="mSay">' + esc(text || "") + '</span><div class="wv"><i></i><i></i><i></i><i></i></div></div></div>'; }
 
   function startScreen(){
@@ -294,7 +294,7 @@
       + host(hi, true)
       + '<div class="pick"><h4>اختار المادة</h4><div class="chips">' + subs.map(function(s){ return '<button data-s="' + esc(s[0]) + '" class="' + (SUB === s[0] ? "on" : "") + '">' + esc(s[1]) + '</button>'; }).join("") + '</div></div>'
       + '<div class="rec"><div><b>' + fmt(lsGet("best", 0)) + '</b><span>أعلى ربح (دينار)</span></div><div><b>' + lsGet("plays", 0) + '</b><span>مرات اللعب</span></div><div><b>' + lsGet("wins", 0) + '</b><span>ربحت المليون</span></div></div></div>'
-      + '<div class="ft"><button class="btn gh" id="mWd" style="flex:.8">👔 خزانة الأستاذ</button><button class="btn" id="mGo">ابدأ اللعبة</button></div>');
+      + '<div class="ft"><button class="btn gh" id="mWd" style="flex:.8">👔 أزياء الأستاذ</button><button class="btn" id="mGo">ابدأ اللعبة</button></div>');
     $("mWd").onclick = function(){ SFX.play("tap"); vStop(); wardrobe(); };
     R.querySelectorAll("[data-s]").forEach(function(b){ b.onclick = function(){ SUB = b.dataset.s; R.querySelectorAll("[data-s]").forEach(function(x){ x.classList.toggle("on", x === b); }); SFX.play("tap"); }; });
     $("mGo").onclick = function(){
@@ -403,40 +403,16 @@
       + '<div class="st">' + host(line) + '<div style="font-size:13px;color:#b9b2e8;font-weight:800">ربحت</div><div class="big" id="mBig">0<small> دينار</small></div>'
       + '<div style="font-size:14px;color:#d9d3ff;font-weight:700">' + nq(G.i) + '</div>'
       + (!good && !all ? '<div class="note">الجواب الصحيح: <b>' + L[x.a] + ' · ' + esc(x.o[x.a]) + '</b>' + (x.e ? '<br>💡 ' + esc(x.e) : '') + '</div>' : '')
-      + (window.BT ? '<div class="wal" style="width:100%"><span>' + (amt ? "+" + fmt(amt) + " انضافت لرصيدك 👔" : "رصيدك بخزانة الأستاذ") + '</span><b>' + fmt(wal) + '</b></div>' : '')
+      + (window.BT ? '<div class="wal" style="width:100%"><span>' + (amt ? "+" + fmt(amt) + " انضافت لرصيد الأزياء 👔" : "رصيد أزياء الأستاذ") + '</span><b>' + fmt(wal) + '</b></div>' : '')
       + '<div class="rec"><div><b>' + fmt(lsGet("best", 0)) + '</b><span>أعلى ربح</span></div><div><b>' + lsGet("plays", 0) + '</b><span>مرات اللعب</span></div></div></div>'
-      + '<div class="ft"><button class="btn" id="mAgain">العب مرة ثانية</button>' + (window.BT ? '<button class="btn gh" id="mWd2">👔 الخزانة</button>' : '') + '<button class="btn gh" id="mEnd" style="flex:.6">خروج</button></div>');
+      + '<div class="ft"><button class="btn" id="mAgain">العب مرة ثانية</button>' + (window.BT ? '<button class="btn gh" id="mWd2">👔 الأزياء</button>' : '') + '<button class="btn gh" id="mEnd" style="flex:.6">خروج</button></div>');
     if ($("mWd2")) $("mWd2").onclick = function(){ SFX.play("tap"); vStop(); G = null; wardrobe(); };
     if (all) { SFX.play("win"); confetti(90); } else if (amt) SFX.play("ok");
     countUp($("mBig"), amt); say(line, voice);
     $("mAgain").onclick = function(){ SFX.play("tap"); vStop(); G = null; startScreen(); };
     $("mEnd").onclick = close;
   }
-  /* ---------- خزانة أستاذ بصمة: يشتري ملابس بفلوس اللعبة ---------- */
-  var WC = "jk", WSEL = null;
-  function wardrobe(){
-    if (!window.BT) return; var it0 = WSEL ? BT.BY[WSEL] : null; if (it0 && it0.c !== WC) WSEL = null;
-    var fit = BT.outfit(), prev = Object.assign({}, fit), own = BT.owned(), sel = WSEL ? BT.BY[WSEL] : null; if (sel) prev[sel.c] = sel.id;
-    var zc = { gl: "z", hat: "z", tie: "zf", jk: "zf", pt: "zb", sh: "zb", acc: "" };
-    var list = BT.ITEMS.filter(function(x){ return x.c === WC; });
-    frame(hd('<div class="mBrand">من سيربح السادس<b>خزانة أستاذ بصمة</b></div>')
-      + '<div class="wal"><span>رصيدك من الجوائز</span><b>' + fmt(BT.wallet()) + ' <small style="font-size:12px">دينار</small></b></div>'
-      + '<div class="wdStage">' + '<div class="chr talk0">' + BT.svg(prev) + '</div></div>'
-      + '<div class="wdCats">' + BT.CATS.map(function(c){ return '<button data-wc="' + c[0] + '" class="' + (WC === c[0] ? "on" : "") + '">' + c[1] + '</button>'; }).join("") + '</div>'
-      + '<div class="wdGrid">' + list.map(function(x){ var o = {}; o = Object.assign({}, fit); o[x.c] = x.id; var have = own.indexOf(x.id) >= 0, worn = fit[x.c] === x.id;
-          return '<button class="wdIt' + (WSEL === x.id ? " sel" : "") + '" data-wi="' + x.id + '"><div class="mini ' + (zc[x.c] || "") + '">' + BT.svg(o) + '</div><b>' + esc(x.n) + '</b>' + (worn ? '<small class="wr">لابسه ✓</small>' : have ? '<small class="own">عندك</small>' : '<small>' + (x.p ? fmt(x.p) : "مجاني") + '</small>') + (have ? '' : '<em>🔒</em>') + '</button>'; }).join("") + '</div>'
-      + '<div class="ft" id="wdAct"></div>');
-    R.querySelectorAll("[data-wc]").forEach(function(b){ b.onclick = function(){ WC = b.dataset.wc; WSEL = null; SFX.play("tap"); wardrobe(); var g = R.querySelector(".wdGrid"); if (g) g.scrollTop = 0; }; });
-    R.querySelectorAll("[data-wi]").forEach(function(b){ b.onclick = function(){ var st = R.querySelector(".wdGrid").scrollTop; WSEL = b.dataset.wi; SFX.play("tap"); wardrobe(); R.querySelector(".wdGrid").scrollTop = st; }; });
-    var A = $("wdAct"), x = sel;
-    if (!x) A.innerHTML = '<button class="btn gh" id="wdBack">رجوع للعبة</button>';
-    else if (fit[x.c] === x.id) A.innerHTML = '<button class="btn gh" disabled style="opacity:.8">الأستاذ لابسه ✓</button><button class="btn gh" id="wdBack" style="flex:.6">رجوع</button>';
-    else if (own.indexOf(x.id) >= 0) A.innerHTML = '<button class="btn" id="wdWear">لبّسه للأستاذ</button><button class="btn gh" id="wdBack" style="flex:.6">رجوع</button>';
-    else { var poor = BT.wallet() < x.p; A.innerHTML = '<button class="btn" id="wdBuy"' + (poor ? ' disabled style="opacity:.45;filter:saturate(.3)"' : '') + '>' + (poor ? "يحتاج " + fmt(x.p - BT.wallet()) + " بعد" : "اشتريه بـ " + fmt(x.p)) + '</button><button class="btn gh" id="wdBack" style="flex:.6">رجوع</button>'; }
-    $("wdBack").onclick = function(){ SFX.play("tap"); WSEL = null; startScreen(); };
-    if ($("wdWear")) $("wdWear").onclick = function(){ BT.wear(x.id); SFX.play("ok"); WSEL = null; wardrobe(); };
-    if ($("wdBuy")) $("wdBuy").onclick = function(){ var r = BT.buy(x.id); if (r === "ok") { SFX.play("win"); confetti(36); WSEL = null; wardrobe(); var b2 = R.querySelector(".wdStage .chr"); if (b2) b2.animate && b2.animate([{ transform: "scale(.92)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 500 }); } };
-  }
+  function wardrobe(){ if (!window.btShop) return; vStop(); window.btShop(function(){ if (R) startScreen(); }); }
   function countUp(el, n){ if (!el) return; var t0 = performance.now(), d = 1400; (function st(t){ var p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); el.firstChild.nodeValue = fmt(Math.round(n * e)); if (p < 1 && R) requestAnimationFrame(st); })(t0); }
   function flash(c){ if (!R) return; var f = document.createElement("div"); f.className = "flash"; f.style.background = "radial-gradient(circle at 50% 60%," + c + ",transparent 70%)"; R.appendChild(f); setTimeout(function(){ f.remove(); }, 800); }
   function confetti(n){ if (!R) return; var box = document.createElement("div"), C = ["#f5c542", "#ffe48a", "#9b87ff", "#7fe0ff", "#ff7ab6", "#7dffb0"]; box.className = "fx";
@@ -445,6 +421,6 @@
 
   window.milOpen = function(){ var go = function(){ open(); }; if (window.QREADY || !window.QLOAD) go(); else { try { window.toast && window.toast("جارٍ تجهيز الأسئلة…"); } catch(e){} window.QLOAD.then(go); } };
   var prevBack = window.bsmBack;
-  Object.defineProperty(window, "bsmBack", { configurable: true, get: function(){ return function(){ if (R) { var p = R.querySelector(".pop,.lad"); if (p) { p.remove(); return 1; } if (G && G.i > 0 && !G.over) { confirmQuit(); return 1; } close(); return 1; } return prevBack ? prevBack() : 0; }; }, set: function(v){ prevBack = v; } });
+  Object.defineProperty(window, "bsmBack", { configurable: true, get: function(){ return function(){ if (document.getElementById("btShop") && window.BT && BT.close) { BT.close(); return 1; } if (R) { var p = R.querySelector(".pop,.lad"); if (p) { p.remove(); return 1; } if (G && G.i > 0 && !G.over) { confirmQuit(); return 1; } close(); return 1; } return prevBack ? prevBack() : 0; }; }, set: function(v){ prevBack = v; } });
   document.addEventListener("visibilitychange", function(){ if (document.hidden && R) { vStop(); bedStop(); } else if (!document.hidden && R && G && !G.over) { bedStart(); bedLevel(G.i); } });
 })();
