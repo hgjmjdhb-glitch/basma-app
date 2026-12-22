@@ -129,7 +129,7 @@ function bind(){
   const A={
     isl:()=>px("islOpen"), adab:()=>px("adOpen"), yt:()=>px("vdOpen"), lab:()=>window.labOpen&&window.labOpen(), dw:()=>window.dwOpen&&window.dwOpen(), qz:()=>px("qzOpen"),
     qa:()=>px("qaOpen"), el:()=>window.elOpen&&window.elOpen(), ach:()=>go("ach"), stats:()=>go("stats"),
-    wr:()=>go("wr"), plan:()=>bk("planCard","خطة اليوم"), nb:()=>window.nbOpen&&window.nbOpen(), city:()=>bk("cityT","معالم العراق والعالم"),
+    wr:()=>go("wr"), plan:()=>bk("planCard","خطة اليوم"), nb:()=>window.nbOpen&&window.nbOpen(), city:()=>bk("cityT","معالم العراق والعالم"), mil:()=>window.milOpen&&window.milOpen(),
     rm:()=>window.rmOpen&&window.rmOpen(), qd:()=>window.qdOpen&&window.qdOpen(), rz:()=>window.rzOpen&&window.rzOpen(), fr:()=>go("fr"), live:()=>{ if(window.clsOpen) window.clsOpen(); else bk("liveCard","يدرسون الآن"); }, pal:()=>{ try{ window.palOpen&&window.palOpen(); }catch(e){} },
     game:()=>{ const g=$("gameOpen"); if(g&&g.disabled){ try{ window.toast&&window.toast("الألعاب تنفتح بوقت الاستراحة 🎮 خلّص جلستك وارتاح"); }catch(e){} return; } px("gameOpen"); }, set:()=>{ if($("setQ")) px("setQ"); else if($("setGear")) px("setGear"); else go("prof"); }, lead:()=>go("lead"), prof:()=>go("prof")
   };
