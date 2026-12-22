@@ -186,12 +186,32 @@ body.chatOn #rzCard{display:none!important}
   async function pushTo(uids, title, body, tag){
     try { uids = [...new Set((uids || []).filter(Boolean))]; if (!uids.length) return null; const f = F(); if (!f || !f.idToken) return null;
       const tk = await f.idToken(); const r = await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids, title: String(title).slice(0, 80), body: String(body || "").slice(0, 180), tag: tag || "crs" }) });
-      return r.ok ? await r.json() : null; } catch(e){ return null; } }
+      let j = null; try { j = await r.json(); } catch(e){} return r.ok ? j : Object.assign({ http: r.status }, j || {}); } catch(e){ return { net: String(e && e.message || e) }; } }
   /* مين يوصله: h = كل المشتركين، f = طلاب المتابعة (وإذا انطت مادة، بس اللي عندهم المادة) */
   async function targets(c, subj){
     try { const f = F(), q = await f.getDocs(f.collection(f.db, "crs_enr")), U = [];
       q.forEach(d => { const e = d.data(); if (c === "f") { if (e.fu && (!subj || fsOf(e).includes(subj))) U.push(d.id); } else U.push(d.id); }); return U; } catch(e){ return []; } }
-  async function pushCrs(c, subj, title, body, tag){ const U = await targets(c, subj), r = await pushTo(U, title, body, tag); if (r && r.sent) toast("🔔 وصل إشعار لـ " + r.sent + " جهاز"); }
+  async function pushCrs(c, subj, title, body, tag){ const U = await targets(c, subj), r = await pushTo(U, title, body, tag); if (r && r.sent) toast("🔔 وصل إشعار لـ " + r.sent + " جهاز"); else if (r && (r.net || r.http || r.error)) toast("⚠️ الإشعار ما انرسل، جرّب «فحص الإشعارات» بتبويب الرسائل"); }
+  /* فحص الإشعارات: يدز إشعار تجريبي لجوالك ويشرح النتيجة */
+  async function pushTest(){
+    const u = me(), o = ov("فحص الإشعارات", '<p style="color:#aaa;font-size:14px">جارٍ إرسال إشعار تجريبي لجوالك…</p>');
+    const r = await pushTo([u.id], "🔔 تجربة إشعارات بصمة", "إذا وصلك هذا، الإشعارات شغالة 👌", "crs-test"), B = o.querySelector(".b");
+    let t, ok = false;
+    if (!r) t = "ما انرسل شي.";
+    else if (r.net) t = "التطبيق ما كدر يوصل للسيرفر (super-base-7591). تأكد السيرفر شغال، وإن النت مو محجوب.";
+    else if (r.http === 401) t = "السيرفر ما تعرّف عليك. سجّل خروج ودخول وجرّب مرة ثانية.";
+    else if (r.error === "SA secret missing") t = "السيرفر ما بيه المفتاح SA. ضيفه من إعدادات الـ Worker.";
+    else if (r.error) t = "السيرفر رجّع خطأ:";
+    else if (r.noToken) t = "جوالك ما مفعّل عليه الإشعارات بالتطبيق. روح لـ «ملفي» وفعّل الإشعارات، وارجع جرّب.";
+    else if (r.dead) t = "تسجيل الإشعارات بجوالك قديم. روح لـ «ملفي» وطفّي الإشعارات وشغّلها مرة ثانية، وارجع جرّب.";
+    else if (r.fail) t = "السيرفر ما كدر يدز للجوال. غالباً خدمة «Firebase Cloud Messaging API» مطفية بمشروعك. فعّلها من الرابط هذا، وانتظر دقيقتين، وجرّب:";
+    else if (r.sent) { ok = true; t = "✅ السيرفر دز الإشعار لجوالك. إذا ما وصلك خلال دقيقة، تأكد إن إشعارات تطبيق بصمة مسموحة من إعدادات الجوال."; }
+    else t = "النتيجة غير متوقعة:";
+    B.innerHTML = '<p style="font-size:15px;line-height:1.8;margin:6px 0">' + esc(t) + '</p>'
+      + (r && r.fail ? '<p><a href="https://console.cloud.google.com/apis/library/fcm.googleapis.com?project=basma-pomodoro" target="_blank" rel="noopener" style="color:#F5C542;font-weight:800;word-break:break-all">فتح Firebase Cloud Messaging API</a></p>' : '')
+      + '<pre style="direction:ltr;text-align:left;font-size:11px;color:#888;white-space:pre-wrap;word-break:break-all;background:#111;padding:8px;border-radius:10px">' + esc(JSON.stringify(r)) + '</pre>';
+    return ok;
+  }
   /* اسم حساب الطالب (من ملفه بالتطبيق) + جنسه، مع ذاكرة مؤقتة */
   const PRF = {};
   async function profs(ids){ const f = F(); await Promise.all([...new Set(ids)].filter(id => !PRF[id]).map(async id => { try { const d = await f.getDoc(f.doc(f.db, "board", id)); const v = d.exists() ? d.data() : {}; PRF[id] = { n: v.name || "", gd: v.gd || "" }; } catch(e){ PRF[id] = { n: "", gd: "" }; } })); return PRF; }
@@ -521,11 +541,13 @@ body.chatOn #rzCard{display:none!important}
   }
   function admCh(){
     const B = $("crsAB"); if (!B) return;
+    const tb = '<button class="cBtn gh" id="crsPT" style="width:100%;margin-bottom:10px;min-height:42px;font-size:14px">🔔 فحص الإشعارات على جوالي</button>';
     const miss = S.thL.filter(t => !PRF[t.id]).map(t => t.id); if (miss.length) { profs(miss).then(() => { if (S.sTab === "ch" && $("crsAB")) admCh(); }); }
     S.thL.forEach(t => t.n = accN(t.id, t.n));
-    B.innerHTML = (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
+    B.innerHTML = tb + (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
       : '<div class="cMut">ما كو رسائل بعد. من يراسلك طالب تطلع هنا، وتكدر تبدي انت مراسلة أي مشترك من تبويب المشتركين.</div>');
     B.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { const t = S.thL.find(x => x.id === b.dataset.th); chatOpen(t.id, t.n || "طالب"); });
+    const pt = $("crsPT"); if (pt) pt.onclick = pushTest;
     chatBadge();
   }
   function admAn(){
