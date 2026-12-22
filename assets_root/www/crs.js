@@ -9,7 +9,7 @@
   const ADM = ["G8AwoVf6MfeIZ3SQu5FDqX4NWeB2", "G8AwoVf6MfelZ3SQu5FDqX4NWeB2"];
   const TG = "https://t.me/Q4_81", WA = "https://wa.me/9647803512092?text=" + encodeURIComponent("هلا، أريد أسجل بدورة مراجعة نصف السنة");
   const PRICE = "25,000", SUBJ = ["الأحياء", "الكيمياء", "الفيزياء", "الرياضيات", "العربي", "الإنكليزي", "الإسلامية"];
-  const MAXP = 4, LS = k => "basma_crs_" + k;
+  const MAXP = 30, LS = k => "basma_crs_" + k;
   const lsGet = (k, d) => { try { const v = localStorage.getItem(LS(k)); return v == null ? d : JSON.parse(v); } catch(e){ return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(LS(k), JSON.stringify(v)); } catch(e){} };
   const rid = n => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; const r = new Uint32Array(n); crypto.getRandomValues(r); for (let i = 0; i < n; i++) s += A[r[i] % A.length]; return s; };
@@ -485,7 +485,7 @@ body.chatOn #rzCard{display:none!important}
     const P = [];
     const o = ov("تسليم: " + x.title, '');
     const draw = () => { const b = o.querySelector(".b");
-      b.innerHTML = '<p style="margin:6px 0 4px">صوّر كل صفحة من ورقتك بوضوح وبضوء زين. لحد ' + MAXP + ' صفحات.</p><div class="cPg" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + P.map((p, i) => '<div style="position:relative"><img src="' + p + '" alt="صفحة ' + (i + 1) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><button data-rm="' + i + '" style="position:absolute;top:6px;left:6px;border:0;border-radius:99px;background:#000a;color:#fff;padding:4px 10px">حذف</button></div>').join("") + '</div>'
+      b.innerHTML = '<p style="margin:6px 0 4px">صوّر كل صفحة من ورقتك بوضوح وبضوء زين، وضيف كل الصفحات اللي تحتاجها.</p><div class="cPg" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + P.map((p, i) => '<div style="position:relative"><img src="' + p + '" alt="صفحة ' + (i + 1) + '" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><button data-rm="' + i + '" style="position:absolute;top:6px;left:6px;border:0;border-radius:99px;background:#000a;color:#fff;padding:4px 10px">حذف</button></div>').join("") + '</div>'
         + (P.length < MAXP ? '<button id="crsAdd" style="width:100%;margin-top:6px;border:1px dashed #666;border-radius:14px;background:transparent;color:#fff;padding:14px;font:inherit;font-weight:700">＋ أضف صفحة ' + (P.length + 1) + '</button>' : '')
         + '<button id="crsSend" ' + (P.length ? "" : "disabled") + ' style="width:100%;margin-top:12px;border:0;border-radius:14px;background:' + (P.length ? "#F5C542" : "#444") + ';color:#111;padding:14px;font:inherit;font-size:16px;font-weight:800">سلّم ' + (P.length ? "(" + P.length + " صفحة)" : "") + '</button>';
       b.querySelectorAll("[data-rm]").forEach(r => r.onclick = () => { P.splice(+r.dataset.rm, 1); draw(); });
@@ -500,7 +500,7 @@ body.chatOn #rzCard{display:none!important}
     btn.disabled = true;
     try {
       for (let i = 0; i < P.length; i++) { btn.textContent = "جارٍ رفع الصفحة " + (i + 1) + " من " + P.length + "…"; await f.setDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i), { img: P[i], t: Date.now() }); }
-      for (let i = P.length; i < MAXP; i++) { try { await f.deleteDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i)); } catch(e){} }
+      const prevN = (S.subs[x.id] && S.subs[x.id].pages) || 0; for (let i = P.length; i < Math.min(MAXP, Math.max(prevN, 4)); i++) { try { await f.deleteDoc(f.doc(f.db, "crs_pages", x.id + "_" + u.id + "_" + i)); } catch(e){} }
       const sub = { eid: x.id, uid: u.id, n: String(u.name || "طالب").slice(0, 40), pages: P.length, t: Date.now(), st: "p" };
       await f.setDoc(f.doc(f.db, "crs_subs", x.id + "_" + u.id), sub);
       S.subs[x.id] = sub; o.remove(); toast("✅ وصلت ورقتك، يوصلك إشعار أول ما تنصحح"); render();
@@ -606,7 +606,7 @@ body.chatOn #rzCard{display:none!important}
         L.innerHTML = '<div class="cMut">' + R.length + ' تسليم · ' + pend + ' بانتظار التصحيح</div>' + R.map(r => '<div class="cEx"><div class="t"><div><b>' + esc(r.n) + '</b><small>' + r.pages + ' صفحة · ' + esc(fmtT(r.t)) + '</small></div>' + (r.st === "g" ? '<span class="cTag g">' + r.g + ' / ' + (r.mx || x.max) + '</span>' : '<span class="cTag on">جديد</span>') + '</div><div class="bt"><button class="cBtn ' + (r.st === "g" ? "gh" : "ac") + '" data-g="' + r.uid + '">' + (r.st === "g" ? "تعديل التصحيح" : "صحّح") + '</button></div></div>').join("");
         L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
         absent(x, R, L);
-        R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < MAXP; i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
+        R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < Math.min(MAXP, r.pages || MAXP); i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
       } catch(e){ L.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
     }
   }
