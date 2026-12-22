@@ -89,6 +89,9 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cStat b{display:block;font-size:20px;color:var(--ac)}#crsRoot .cStat span{font-size:11.5px;color:var(--mut)}
 #crsRoot .cBody{margin-top:10px;font-size:14.5px;line-height:1.8;white-space:pre-wrap}
 #crsRoot .cSw{margin-top:-4px}
+#crsRoot .cPn{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px;border-radius:16px;background:color-mix(in srgb,#3b82f6 14%,var(--card));border:1px solid color-mix(in srgb,#3b82f6 40%,transparent)}
+#crsRoot .cPn>svg{flex:none;width:24px;height:24px;color:#60a5fa}#crsRoot .cPn div{flex:1;min-width:0}#crsRoot .cPn b{display:block;font-size:14.5px}#crsRoot .cPn span{font-size:12px;color:var(--mut);line-height:1.5}
+#crsRoot .cPn button{flex:none;border:0;border-radius:12px;padding:9px 14px;background:#3b82f6;color:#fff;font:inherit;font-weight:800;font-size:13.5px}
 #crsRoot .cChB{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;padding:12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);background:var(--card);color:var(--tx);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 #crsRoot .cChB svg{width:20px;height:20px;color:var(--ac)}
 #crsRoot .cChB em,#crsRoot .cTh em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
@@ -178,6 +181,17 @@ body.chatOn #rzCard{display:none!important}
   const waTo = (p, t) => "https://wa.me/" + p + "?text=" + encodeURIComponent(t);
   const kid = g => g === "g" ? "ابنتكم" : g === "b" ? "ابنكم" : "ابنكم/ابنتكم";
   const ttl = g => g === "g" ? "الطالبة" : g === "b" ? "الطالب" : "الطالب/ة";
+  /* ---------- إشعارات للجوال حتى لو التطبيق مسكّر (عن طريق سيرفر basma-notify) ---------- */
+  const NOTIFY = (() => { try { return localStorage.getItem("basma_notify_url") || "https://basma-notify.hgjmjdhb.workers.dev/send"; } catch(e){ return "https://basma-notify.hgjmjdhb.workers.dev/send"; } })();
+  async function pushTo(uids, title, body, tag){
+    try { uids = [...new Set((uids || []).filter(Boolean))]; if (!uids.length) return null; const f = F(); if (!f || !f.idToken) return null;
+      const tk = await f.idToken(); const r = await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids, title: String(title).slice(0, 80), body: String(body || "").slice(0, 180), tag: tag || "crs" }) });
+      return r.ok ? await r.json() : null; } catch(e){ return null; } }
+  /* مين يوصله: h = كل المشتركين، f = طلاب المتابعة (وإذا انطت مادة، بس اللي عندهم المادة) */
+  async function targets(c, subj){
+    try { const f = F(), q = await f.getDocs(f.collection(f.db, "crs_enr")), U = [];
+      q.forEach(d => { const e = d.data(); if (c === "f") { if (e.fu && (!subj || fsOf(e).includes(subj))) U.push(d.id); } else U.push(d.id); }); return U; } catch(e){ return []; } }
+  async function pushCrs(c, subj, title, body, tag){ const U = await targets(c, subj), r = await pushTo(U, title, body, tag); if (r && r.sent) toast("🔔 وصل إشعار لـ " + r.sent + " جهاز"); }
   /* اسم حساب الطالب (من ملفه بالتطبيق) + جنسه، مع ذاكرة مؤقتة */
   const PRF = {};
   async function profs(ids){ const f = F(); await Promise.all([...new Set(ids)].filter(id => !PRF[id]).map(async id => { try { const d = await f.getDoc(f.doc(f.db, "board", id)); const v = d.exists() ? d.data() : {}; PRF[id] = { n: v.name || "", gd: v.gd || "" }; } catch(e){ PRF[id] = { n: "", gd: "" }; } })); return PRF; }
@@ -246,7 +260,8 @@ body.chatOn #rzCard{display:none!important}
     const send = async () => { const x = I.value.trim(); if (!x) return; B.disabled = true; const t = Date.now();
       try { await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: x.slice(0, 1000), t });
         const up = { last: x.slice(0, 80), lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = String(myName() || "طالب").slice(0, 40); }
-        await f.setDoc(tRef, up, { merge: true }); I.value = ""; I.style.height = "auto"; }
+        await f.setDoc(tRef, up, { merge: true }); I.value = ""; I.style.height = "auto";
+        if (S.staff) pushTo([uid], "💬 رسالة من الأستاذ", x.slice(0, 160), "crs-msg"); else pushTo(ADM, "💬 رسالة من " + String(myName() || "طالب").slice(0, 30), x.slice(0, 160), "crs-msg"); }
       catch(e){ toast("تعذّر إرسال الرسالة"); } B.disabled = false; I.focus(); };
     B.onclick = send;
     const FI = o.querySelector("#crsChF"), AB = o.querySelector("#crsChA");
@@ -255,7 +270,8 @@ body.chatOn #rzCard{display:none!important}
       let ok = 0; for (const fl of fs) { try { toast("جارٍ رفع الصورة…"); const img = await shrink(fl, 1280, 420000), t = Date.now();
           await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: "", img, t });
           const up = { last: "📷 صورة", lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = String(myName() || "طالب").slice(0, 40); }
-          await f.setDoc(tRef, up, { merge: true }); ok++; } catch(e){ toast(e && e.message === "big" ? "الصورة كبيرة هواية، جرّب صورة ثانية" : "تعذّر رفع الصورة"); } }
+          await f.setDoc(tRef, up, { merge: true }); ok++;
+          if (S.staff) pushTo([uid], "💬 رسالة من الأستاذ", "📷 صورة", "crs-msg"); else pushTo(ADM, "💬 رسالة من " + String(myName() || "طالب").slice(0, 30), "📷 صورة", "crs-msg"); } catch(e){ toast(e && e.message === "big" ? "الصورة كبيرة هواية، جرّب صورة ثانية" : "تعذّر رفع الصورة"); } }
       if (ok) toast(ok > 1 ? "✅ انرسلت " + ok + " صور" : "✅ انرسلت الصورة"); AB.disabled = false; B.disabled = false; }; I.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); send(); } });
   }
   /* رقم ولي الأمر إجباري: أي مشترك ما عنده رقم تطلعله نافذة ما تنسد إلا ما يحفظ الرقم */
@@ -300,6 +316,7 @@ body.chatOn #rzCard{display:none!important}
     if (!S.enr.pp && !S.staff) { R.innerHTML = head("أهلاً بيك بالدورة") + h + ppCard(); bindTabs(R); bindPp(); return; }
     if (hasFu()) h += '<div class="cTabs cSw">' + [["h", "نصف السنة"], ["f", "دورة المتابعة"]].map(([k, t]) => '<button data-cv="' + k + '" class="' + (S.view === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
     else S.view = "h";
+    if (!S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="cPn">' + ICO.bell + '<div><b>فعّل الإشعارات</b><span>حتى توصلك مواعيد الامتحانات والتحاضير ورسائل الأستاذ حتى لو التطبيق مسكّر</span></div><button id="crsPn">فعّل</button></div>';
     if (!S.fSub) h += annBox() + '<button class="cChB" id="crsChB">' + ICO.chat + '<span>راسل الأستاذ</span><em class="cChN hide"></em></button>';
     if (S.view === "f") { R.innerHTML = head(S.fSub ? S.fSub : "تحاضير وامتحانات كل مادة", "دورة المتابعة") + h + follow(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen(); return; }
     R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen();
@@ -406,7 +423,8 @@ body.chatOn #rzCard{display:none!important}
     const A = visAnn(); if (!A.length) return ""; const seen = lsGet("seenA", []);
     return A.slice(0, 4).map(a => '<div class="cAnn">' + (seen.includes(a.id) ? '' : '<em>جديد</em>') + '<div class="ai">' + ICO.bell + '</div><div class="at"><b>' + esc(a.title) + '</b><div>' + esc(a.x) + '</div><small>' + esc(fmtT(a.t)) + (a.c === "h" ? " · نصف السنة" : a.c === "f" ? " · دورة المتابعة" : "") + '</small></div></div>').join("");
   }
-  function bindChat(R){ const b = R.querySelector("#crsChB"); if (b) b.onclick = () => chatOpen(me().id, ""); chatBadge(); }
+  function bindChat(R){ const b = R.querySelector("#crsChB"); if (b) b.onclick = () => chatOpen(me().id, ""); chatBadge();
+    const pn = R.querySelector("#crsPn"); if (pn) pn.onclick = async () => { pn.disabled = true; pn.textContent = "…"; try { await window.bsmPushEnable(); } catch(e){} setTimeout(render, 1500); }; }
   function bindFollow(R){
     R.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => { S.view = b.dataset.cv; S.fSub = null; render(); });
     R.querySelectorAll("[data-sj]").forEach(b => b.onclick = () => { S.fSub = b.dataset.sj || null; render(); try { R.scrollIntoView({ block: "start" }); } catch(e){} });
@@ -497,7 +515,7 @@ body.chatOn #rzCard{display:none!important}
       const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10);
       try { if (img) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
         await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), c: $("aK").value === "f" ? "f" : "h", subj: $("aS").value, q: q.slice(0, 8000), hasImg: !!img, open: o, close: c, max: mx, t: Date.now() });
-        toast("✅ نزل الامتحان، ويوصل للمشتركين"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
+        toast("✅ نزل الامتحان، ويوصل للمشتركين"); { const kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value; pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
     B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
@@ -523,7 +541,7 @@ body.chatOn #rzCard{display:none!important}
       if (!t) { toast("اكتب عنوان الإعلان"); return; } if (!x) { toast("اكتب نص الإعلان"); return; } if (end && end <= Date.now()) { toast("وقت الاختفاء لازم يكون بعدين، مو هسة"); return; }
       const b = $("nSave"); b.disabled = true; b.textContent = "جارٍ النشر…";
       try { await f.setDoc(f.doc(f.db, "crs_ann", rid(10)), { c: $("nC").value, title: t.slice(0, 80), x: x.slice(0, 2000), end: end || 0, t: Date.now() });
-        toast("✅ انتشر الإعلان ويوصل للطلاب"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "انشر الإعلان"; toast("تعذّر النشر، تأكد من نشر قواعد Firebase الجديدة"); } };
+        toast("✅ انتشر الإعلان ويوصل للطلاب"); { const nc = $("nC").value; pushCrs(nc === "f" ? "f" : "h", "", "📢 " + t.slice(0, 70), x.slice(0, 160), "crs-ann"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "انشر الإعلان"; toast("تعذّر النشر، تأكد من نشر قواعد Firebase الجديدة"); } };
     B.querySelectorAll("[data-ndel]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الإعلان؟", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_ann", b.dataset.ndel)); S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
   function admPr(){
@@ -539,7 +557,7 @@ body.chatOn #rzCard{display:none!important}
       if (!t) { toast("اكتب عنوان التحضير"); return; } if (!bd) { toast("اكتب شنو يقرون"); return; }
       const b = $("pSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…";
       try { await f.setDoc(f.doc(f.db, "crs_prep", rid(10)), { subj: $("pS").value, title: t.slice(0, 80), body: bd.slice(0, 4000), due: due || 0, t: Date.now() });
-        toast("✅ نزل التحضير ويوصل لطلاب المتابعة"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل التحضير"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } };
+        toast("✅ نزل التحضير ويوصل لطلاب المتابعة"); { const sj = $("pS").value; pushCrs("f", sj, "📚 تحضير جديد · " + sj, t.slice(0, 80) + " · " + bd.slice(0, 100), "crs-prep"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل التحضير"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } };
     B.querySelectorAll("[data-pdel]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا التحضير؟", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_prep", b.dataset.pdel)); S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
   async function admGr(){
@@ -587,7 +605,7 @@ body.chatOn #rzCard{display:none!important}
       try { await f.updateDoc(f.doc(f.db, "crs_subs", x.id + "_" + r.uid), { st: "g", g, note, gt: Date.now(), mx: x.max });
         const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", r.uid))); let sum = 0, cnt = 0; q.forEach(d => { const s = d.data(), ex0 = S.ex.find(e => e.id === s.eid); if (s.st === "g" && !(ex0 && exC(ex0) === "f")) { sum += s.g / (s.mx || 100) * 100; cnt++; } });
         await f.setDoc(f.doc(f.db, "crs_scores", r.uid), { n: r.n, sum: Math.round(sum * 10) / 10, cnt, avg: cnt ? Math.round(sum / cnt * 10) / 10 : 0, t: Date.now() });
-        toast("✅ انحفظ التصحيح ويوصل للطالب"); o.remove(); back(); } catch(e){ b.disabled = false; b.textContent = "احفظ التصحيح"; toast("تعذّر الحفظ، حاول مجدداً"); }
+        toast("✅ انحفظ التصحيح ويوصل للطالب"); pushTo([r.uid], "✅ انصححت ورقتك", x.title + " · درجتك " + g + " من " + x.max, "crs-gr"); o.remove(); back(); } catch(e){ b.disabled = false; b.textContent = "احفظ التصحيح"; toast("تعذّر الحفظ، حاول مجدداً"); }
     };
   }
   async function admCodes(){
