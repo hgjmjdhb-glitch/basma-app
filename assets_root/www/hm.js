@@ -102,7 +102,7 @@ function carBuild(){
   function restartDot(){ dots.forEach(d=>{ const i=d.firstChild; i.style.animation="none"; void i.offsetWidth; i.style.animation=""; }); }
   // دوران لا نهائي: إذا وصل للنسخة المكررة نقفز بصمت للأصلية
   const fix=()=>{ if(!loop) return; const i=near(); if(i===0) to(N,false); else if(i===N+1) to(1,false); mark(); };
-  vp.addEventListener("scroll",()=>{ mark(); clearTimeout(endT); endT=setTimeout(fix,140); },{passive:true});
+  let rq=0; vp.addEventListener("scroll",()=>{ if(!rq) rq=requestAnimationFrame(()=>{ rq=0; mark(); }); clearTimeout(endT); endT=setTimeout(fix,160); },{passive:true});
   if("onscrollend" in window) vp.addEventListener("scrollend",fix);
   ["touchstart","pointerdown","wheel"].forEach(e=>vp.addEventListener(e,()=>{ hold=Date.now(); },{passive:true}));
   vp.addEventListener("touchend",()=>{ hold=Date.now(); },{passive:true});
