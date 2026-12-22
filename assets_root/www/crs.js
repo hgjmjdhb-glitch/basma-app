@@ -217,7 +217,15 @@ body.chatOn #rzCard{display:none!important}
 #crsSc .sc button{height:44px;padding:0 14px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;font-weight:800}#crsSc .sc button.on{background:#fff;color:#111}
 #crsSc .ft{flex:none;display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
 #crsSc .oB,#crsSc .oG{border:0;border-radius:16px;min-height:52px;padding:0 16px;font:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
-#crsSc .oB{flex:1.5;background:var(--ac,#F5C542);color:#111}#crsSc .oB:disabled{opacity:.5}#crsSc .oG{flex:1;background:rgba(255,255,255,.12);color:#fff}`;
+#crsSc .oB{flex:1.5;background:var(--ac,#F5C542);color:#111}#crsSc .oB:disabled{opacity:.5}#crsSc .oG{flex:1;background:rgba(255,255,255,.12);color:#fff}
+#crsMk .gb .ai{width:100%;height:46px;margin-bottom:8px;border:0;border-radius:14px;background:linear-gradient(135deg,#6d5cff,#2f8bff);color:#fff;font:inherit;font-size:15px;font-weight:900}#crsMk .gb .ai:disabled{opacity:.75}
+#crsMk .aiR{position:absolute;left:10px;right:10px;bottom:10px;max-height:72%;display:flex;flex-direction:column;background:#1e1e26;border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.6);z-index:4;direction:rtl;overflow:hidden}
+#crsMk .aiR.mini{max-height:64px}#crsMk .aiR.mini .ls,#crsMk .aiR.mini .bt,#crsMk .aiR.mini .wr,#crsMk .aiR.mini .ok{display:none}
+#crsMk .aiR .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}#crsMk .aiR .hd b{font-size:18px}#crsMk .aiR .hd .x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px}
+#crsMk .aiR .wr,#crsMk .aiR .ok{margin:0 12px 8px;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.6}#crsMk .aiR .wr{background:rgba(229,72,77,.18);color:#ffb3b3}#crsMk .aiR .ok{background:rgba(255,255,255,.06);color:#bbb}
+#crsMk .aiR .ls{overflow:auto;padding:0 12px;flex:1}#crsMk .aiR .q{padding:10px 12px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.05);cursor:pointer}#crsMk .aiR .q.lw{background:rgba(229,72,77,.14);border:1px solid rgba(229,72,77,.4)}
+#crsMk .aiR .q .t{display:flex;justify-content:space-between;font-weight:800;font-size:15px}#crsMk .aiR .q p{margin:4px 0 2px;font-size:13.5px;line-height:1.7;color:#d6d6dc}#crsMk .aiR .q small{color:#8a8a95;font-size:11.5px}
+#crsMk .aiR .bt{display:flex;gap:8px;padding:10px 12px}#crsMk .aiR .bt button{flex:1;height:44px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:14px}#crsMk .aiR .bt .rm{background:rgba(255,255,255,.1);color:#fff}#crsMk .aiR .bt .ok2{background:var(--ac,#F5C542);color:#111}`;
   document.head.appendChild(st);
 
   /* ---------- الحالة ---------- */
@@ -732,11 +740,12 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">العنوان</label><input id="aT" class="cIn" placeholder="مثال: امتحان الفصل الأول">'
       + '<label class="cL">المادة</label><select id="aS" class="cIn">' + SUBJ.map(s => '<option>' + s + '</option>').join("") + '</select>'
       + '<label class="cL">الأسئلة (نص)</label><textarea id="aQ" class="cIn" rows="6" placeholder="اكتب الأسئلة هنا، أو ارفع صورة ورقة الأسئلة تحت"></textarea>'
+      + '<label class="cL">نموذج الإجابة للتصحيح الذكي (اختياري، الطالب ما يشوفه)</label><textarea id="aA" class="cIn" rows="4" placeholder="جواب كل سؤال ودرجته، مثلاً: س1 (10): ..."></textarea>'
       + '<label class="cL">صورة ورقة الأسئلة (اختياري)</label><button id="aI" class="cBtn gh" style="width:100%">اختيار صورة</button><div id="aIp" class="cIp"></div>'
       + '<label class="cL">يفتح</label><input id="aO" type="datetime-local" class="cIn" value="' + dtl(now) + '"><label class="cL">يُغلق</label><input id="aC" type="datetime-local" class="cIn" value="' + dtl(now + 86400000) + '">'
       + '<label class="cL">الدرجة الكاملة</label><input id="aM" type="number" class="cIn" value="100" min="1" max="1000">'
       + '<button id="aSave" class="cBtn ac" style="width:100%;margin-top:14px">نزّل الامتحان</button></div>'
-      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
+      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
     const imgUI = () => { const b = $("aI"), pv = $("aIp"); if (b) b.textContent = img ? "✓ انختارت الصورة (تغيير)" : "اختيار صورة"; if (pv) { pv.innerHTML = img ? '<img src="' + img + '" alt=""><button type="button" class="cBtn gh" id="aIx">شيل الصورة</button>' : ""; const x = $("aIx"); if (x) x.onclick = () => { img = S.exImg = null; imgUI(); }; } };
     imgUI();
     $("aI").onclick = async () => { const fl = await pick(); if (!fl) return; try { img = S.exImg = await shrink(fl, 1800, 900000); imgUI(); } catch(e){ toast("تعذّر قراءة الصورة"); } };
@@ -745,9 +754,11 @@ body.chatOn #rzCard{display:none!important}
       if (!t) { toast("اكتب عنوان الامتحان"); return; } if (!q && !img) { toast("اكتب الأسئلة أو ارفع صورتها"); return; } if (!(c > o)) { toast("وقت الإغلاق لازم يكون بعد وقت الفتح"); return; }
       const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10);
       try { if (img) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
+        { const ak = ($("aA").value || "").trim(); if (ak) { try { await f.setDoc(f.doc(f.db, "crs_key", id), { key: ak.slice(0, 20000), t: Date.now() }); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
         await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), c: $("aK").value === "f" ? "f" : "h", subj: $("aS").value, q: q.slice(0, 8000), hasImg: !!img, open: o, close: c, max: mx, t: Date.now() });
         toast("✅ نزل الامتحان، ويوصل للمشتركين"); drClear("ex"); S.exImg = null; { const kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value; pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
+    B.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.key); if (x) keyEdit(x); });
     B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
   function admCh(){
@@ -822,6 +833,51 @@ body.chatOn #rzCard{display:none!important}
         return '<div class="cLb cAbs"><span>' + esc(a.n) + (a.pp ? '<small style="display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right">' + showPh(a.pp) + '</small>' : '') + '</span>' + waBtn(a.pp, t) + '</div>'; }).join("");
     } catch(e){ box.innerHTML = '<div class="cSec">ما امتحنوا</div><div class="cMut">تعذّر التحميل</div>'; }
   }
+  /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
+  const AI_MODELS = ["gemini-4-argon", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
+  const AI_URL = () => NOTIFY.replace(/\/send$/, "/grade");
+  async function aiKey(eid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_key", eid)); return d.exists() ? String(d.data().key || "") : ""; } catch(e){ return ""; } }
+  function keyEdit(x){
+    const o = ov("نموذج الإجابة", '<p style="margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.8">اكتب جواب كل سؤال ودرجته. الطالب ما يشوفه، بس الذكاء الاصطناعي يصحح عليه. كل ما يكون مفصّل أكثر، يصحح أدق.</p><textarea id="kT" rows="14" style="width:100%;box-sizing:border-box;border-radius:16px;border:1px solid var(--hair);background:var(--card);color:var(--tx);font:inherit;font-size:15px;line-height:1.8;padding:12px" placeholder="مثال:&#10;س1 (10 درجات): الهرمون مادة كيميائية تفرزها الغدد الصم... (5 للتعريف + 5 للأمثلة)&#10;س2 (20 درجة): ..."></textarea>', x.title + " · " + x.subj);
+    const ft = document.createElement("div"); ft.className = "ft"; ft.innerHTML = '<button class="oB" id="kS">احفظ النموذج</button>'; o.appendChild(ft);
+    aiKey(x.id).then(k => { const t = o.querySelector("#kT"); if (t && !t.value) t.value = k; });
+    o.querySelector("#kS").onclick = async () => { const f = F(), b = o.querySelector("#kS"); b.disabled = true; try { await f.setDoc(f.doc(f.db, "crs_key", x.id), { key: o.querySelector("#kT").value.trim().slice(0, 20000), t: Date.now() }); toast("✅ انحفظ النموذج"); o.remove(); } catch(e){ b.disabled = false; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة (crs_key)"); } };
+  }
+  async function aiGrade(x, imgs){
+    const f = F(), key = await aiKey(x.id); let qimg = "";
+    if (x.hasImg) { try { const d = await f.getDoc(f.doc(f.db, "crs_eimg", x.id)); if (d.exists()) qimg = d.data().img; } catch(e){} }
+    const b64 = s => String(s).replace(/^data:image\/\w+;base64,/, "");
+    const prompt = "أنت مصحح خبير ودقيق جداً لامتحانات السادس الإعدادي في العراق (منهج وزارة التربية العراقية).\n"
+      + "المادة: " + x.subj + " · عنوان الامتحان: " + x.title + " · الدرجة الكاملة: " + x.max + "\n\n"
+      + "الأسئلة:\n" + (x.q || "(الأسئلة بالصورة المرفقة أولاً)") + "\n\n"
+      + (key ? "نموذج الإجابة وتوزيع الدرجات من الأستاذ (اعتمد عليه بالكامل):\n" + key + "\n\n" : "ما كو نموذج إجابة من الأستاذ: صحّح حسب المنهج العراقي وبصرامة، ووزّع الدرجات بالتساوي إذا ما مذكورة.\n\n")
+      + "بعدها صور ورقة الطالب بالترتيب: صفحة 1 ثم 2 ... (" + imgs.length + " صفحة).\n\n"
+      + "تعليمات التصحيح:\n- اقرأ خط الطالب بتمعّن، ولا تخمّن. إذا جزء ما ينقرا علّمه unreadable وخلي درجته 0 واذكر السبب.\n- قيّم المعنى مو حرفية الكلام. الحل الصحيح بطريقة مختلفة ياخذ درجته كاملة.\n- بالمسائل وزّع درجات الخطوات حسب النموذج، وانتبه للوحدات والإشارات.\n- لا تعطي درجة لجواب ما موجود. السؤال المتروك = blank.\n- راجع تصحيح كل سؤال مرتين، وتأكد إن total يساوي مجموع score بالضبط وما يتجاوز " + x.max + ".\n\n"
+      + "أخرج JSON فقط بدون أي كلام ثاني، بهذا الشكل:\n"
+      + '{"questions":[{"n":"س1","max":10,"score":7,"status":"full|part|wrong|blank|unreadable","why":"سبب مختصر بالعربي: شنو الصح وشنو الغلط","page":1,"x":0.5,"y":0.3,"conf":0.9}],"total":7,"note":"ملاحظة قصيرة ومشجعة للطالب بالعربي، تذكر أهم شي يحتاج يراجعه"}\n'
+      + "page = رقم صفحة الطالب اللي بيها جوابه. x و y = مكان نهاية جواب الطالب على تلك الصفحة كنسبة من 0 لـ 1 (x من يسار الصورة، y من أعلاها) حتى نحط العلامة جنبه. conf = ثقتك بتصحيح هذا السؤال من 0 لـ 1.";
+    const parts = [{ text: prompt }];
+    if (qimg) parts.push({ text: "صورة ورقة الأسئلة:" }, { inline_data: { mime_type: "image/jpeg", data: b64(qimg) } });
+    imgs.forEach((im, i) => parts.push({ text: "ورقة الطالب · صفحة " + (i + 1) + ":" }, { inline_data: { mime_type: "image/jpeg", data: b64(im) } }));
+    const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, responseMimeType: "application/json" } });
+    const tk = await f.idToken(); let last = "";
+    const pref = lsGet("aiM", ""), list = pref ? [pref].concat(AI_MODELS.filter(m => m !== pref)) : AI_MODELS;
+    for (const m of list) {
+      let r; try { r = await fetch(AI_URL() + "?m=" + encodeURIComponent(m), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body }); } catch(e){ throw new Error("net"); }
+      const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+      if (r.ok && j && j.candidates) {
+        const txt = (j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
+        const mm = txt.match(/\{[\s\S]*\}/); let res = null; try { res = JSON.parse(mm ? mm[0] : txt); } catch(e){}
+        if (!res || !Array.isArray(res.questions)) { last = "ردّ غير مفهوم من الذكاء الاصطناعي"; continue; }
+        lsSet("aiM", m); res.model = m; return res;
+      }
+      const msg = (j && (j.error && (j.error.message || j.error)) ) || ("HTTP " + r.status);
+      last = String(typeof msg === "string" ? msg : JSON.stringify(msg));
+      if (r.status === 401 || r.status === 403 || /secret missing/.test(last)) break;
+      if (!(r.status === 404 || r.status === 400 && /model|not found|not supported/i.test(last))) { if (r.status !== 429 && r.status < 500) break; }
+    }
+    throw new Error(last || "fail");
+  }
   /* ---------- المصحح: تأشير بالقلم وعلامات ✓ ✗ وكتابة على ورقة الطالب ---------- */
   async function grade(x, r, back){
     const f = F(); if (!r) return;
@@ -837,7 +893,7 @@ body.chatOn #rzCard{display:none!important}
       + '<button data-a="zo" aria-label="تصغير">－</button><button data-a="zi" aria-label="تكبير">＋</button></div>'
       + '<div class="st draw"><div class="ld">جارٍ تحميل الورقة…</div><canvas class="cv"></canvas></div>'
       + '<div class="pn"></div>'
-      + '<div class="gb"><div class="r"><input id="gG" type="number" inputmode="numeric" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="—"><span class="of">من ' + x.max + '</span><input class="nt" id="gN" maxlength="600" placeholder="ملاحظة للطالب (اختياري)" value="' + esc(r.note || "") + '"></div><button class="sv" id="gS">احفظ التصحيح وأرسله للطالب</button></div>';
+      + '<div class="gb"><button class="ai" id="gAI">🤖 صحّح بالذكاء الاصطناعي</button><div class="r"><input id="gG" type="number" inputmode="numeric" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="—"><span class="of">من ' + x.max + '</span><input class="nt" id="gN" maxlength="600" placeholder="ملاحظة للطالب (اختياري)" value="' + esc(r.note || "") + '"></div><button class="sv" id="gS">احفظ التصحيح وأرسله للطالب</button></div>';
     document.body.appendChild(o);
     const st = o.querySelector(".st"), cv = o.querySelector(".cv"), g = cv.getContext("2d"), pn = o.querySelector(".pn");
     const PG = []; // {img, W, H, ops:[], dirty}
@@ -861,7 +917,7 @@ body.chatOn #rzCard{display:none!important}
       if (op.k === "pen") { g.lineWidth = op.w * u; g.beginPath(); op.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); if (op.p.length === 1) g.lineTo(op.p[0][0] + .1, op.p[0][1]); g.stroke(); }
       else if (op.k === "ok") { const s = 34 * u; g.lineWidth = 7 * u; g.beginPath(); g.moveTo(op.x - s * .55, op.y); g.lineTo(op.x - s * .12, op.y + s * .45); g.lineTo(op.x + s * .65, op.y - s * .55); g.stroke(); }
       else if (op.k === "no") { const s = 26 * u; g.lineWidth = 7 * u; g.beginPath(); g.moveTo(op.x - s, op.y - s); g.lineTo(op.x + s, op.y + s); g.moveTo(op.x + s, op.y - s); g.lineTo(op.x - s, op.y + s); g.stroke(); }
-      else if (op.k === "txt") { g.font = "800 " + Math.round(40 * u) + "px Tahoma, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl"; g.lineWidth = 6 * u; g.strokeStyle = "rgba(255,255,255,.85)"; g.strokeText(op.t, op.x, op.y); g.fillText(op.t, op.x, op.y); }
+      else if (op.k === "txt") { g.font = "800 " + Math.round(40 * u) + "px Tahoma, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = /[\u0600-\u06FF]/.test(op.t) ? "rtl" : "ltr"; g.lineWidth = 6 * u; g.strokeStyle = "rgba(255,255,255,.85)"; g.strokeText(op.t, op.x, op.y); g.fillText(op.t, op.x, op.y); }
       g.restore(); }
     function fit(){ const p = cur(); if (!p) return; const W = st.clientWidth - 16, H = st.clientHeight - 16; const k = Math.min(W / p.W, H / p.H) * T.zoom;
       cv.style.width = Math.round(p.W * k) + "px"; cv.style.height = Math.round(p.H * k) + "px"; cv.style.margin = T.zoom > 1 ? "8px" : "8px auto"; }
@@ -896,6 +952,31 @@ body.chatOn #rzCard{display:none!important}
       bx.querySelector("button").onclick = ok; ip.onkeydown = e => { if (e.key === "Enter") ok(); }; }
     addEventListener("resize", () => { if (document.body.contains(o)) fit(); });
     tools(); pages(); paint(); requestAnimationFrame(fit);
+    const aiB = o.querySelector("#gAI");
+    aiB.onclick = async () => { if (!PG.length) return; aiB.disabled = true; let n = 0; const tm = setInterval(() => { n++; aiB.textContent = "🤖 جارٍ التصحيح… " + n + " ث"; }, 1000); aiB.textContent = "🤖 جارٍ التصحيح…";
+      try { const res = await aiGrade(x, PG.map(p => p.img.src));
+        PG.forEach(p => p.ops = p.ops.filter(op => !op.ai));
+        let sum = 0; res.questions.forEach(q => { const sc = Math.max(0, Number(q.score) || 0); sum += sc; const pi = Math.max(0, Math.min(PG.length - 1, (parseInt(q.page, 10) || 1) - 1)), p = PG[pi], u = p.W / 1000;
+          const X = Math.max(60 * u, Math.min(p.W - 40 * u, (Number(q.x) || .5) * p.W)), Y = Math.max(40 * u, Math.min(p.H - 30 * u, (Number(q.y) || .5) * p.H)), st0 = String(q.status || "");
+          const c = st0 === "full" ? COL[1] : st0 === "part" ? "#E08A00" : COL[0];
+          if (st0 === "full") p.ops.push({ k: "ok", c, u, x: X, y: Y, ai: 1 }); else if (st0 !== "part") p.ops.push({ k: "no", c, u, x: X, y: Y, ai: 1 });
+          const lt = sc + "/" + (q.max != null ? q.max : "?"), hw = lt.length * 12 * u + 10 * u; p.ops.push({ k: "txt", c, u, x: Math.max(hw, Math.min(p.W - hw, X - 50 * u - hw)), y: Y, t: lt, ai: 1 }); });
+        const tot = Math.round(Math.min(x.max, Math.max(0, Number.isFinite(+res.total) && Math.abs(+res.total - sum) < .01 ? +res.total : sum)) * 2) / 2;
+        o.querySelector("#gG").value = tot; if (res.note && !o.querySelector("#gN").value.trim()) o.querySelector("#gN").value = String(res.note).slice(0, 600);
+        paint(); pages(); aiPanel(res, tot, sum);
+      } catch(e){ const m = String(e && e.message || e); toast(m === "net" ? "ما كدر يوصل للسيرفر، تأكد من النت" : /GEMINI secret/.test(m) ? "ضيف مفتاح Gemini بالسيرفر (GEMINI)" : /forbidden|unauthorized/.test(m) ? "حسابك ما مسموح يستخدم التصحيح الذكي" : "التصحيح الذكي ما اشتغل: " + m.slice(0, 120)); }
+      clearInterval(tm); aiB.disabled = false; aiB.textContent = "🤖 صحّح بالذكاء الاصطناعي"; };
+    function aiPanel(res, tot, sum){ let pn2 = o.querySelector(".aiR"); if (pn2) pn2.remove(); pn2 = document.createElement("div"); pn2.className = "aiR";
+      const ic = s2 => ({ full: "✅", part: "🟠", wrong: "❌", blank: "⬜", unreadable: "❓" })[s2] || "•";
+      const low = res.questions.filter(q => q.status === "unreadable" || (q.conf != null && +q.conf < .7)).length;
+      pn2.innerHTML = '<div class="hd"><b>🤖 ' + tot + ' من ' + x.max + '</b><button class="x" aria-label="سد">✕</button></div>'
+        + (low ? '<div class="wr">⚠️ ' + low + ' سؤال لازم تراجعه بنفسك (خط مو واضح لو ثقة قليلة)</div>' : '<div class="ok">راجع الدرجات بسرعة، وعدّل إذا تحتاج، وبعدها احفظ</div>')
+        + '<div class="ls">' + res.questions.map(q => '<div class="q' + ((q.status === "unreadable" || (q.conf != null && +q.conf < .7)) ? ' lw' : '') + '"><div class="t"><span>' + ic(q.status) + ' ' + esc(q.n || "") + '</span><b>' + esc(String(q.score)) + ' / ' + esc(String(q.max != null ? q.max : "?")) + '</b></div><p>' + esc(q.why || "") + '</p><small>صفحة ' + esc(String(q.page || 1)) + '</small></div>').join("") + '</div>'
+        + '<div class="bt"><button class="rm">شيل علامات الذكاء</button><button class="ok2">تمام</button></div>';
+      st.appendChild(pn2); pn2.querySelector(".x").onclick = pn2.querySelector(".ok2").onclick = () => pn2.remove();
+      pn2.querySelector(".rm").onclick = () => { PG.forEach(p => p.ops = p.ops.filter(op => !op.ai)); paint(); pages(); pn2.remove(); };
+      pn2.querySelectorAll(".q").forEach((d, i) => d.onclick = () => { const q = res.questions[i], pi = Math.max(0, Math.min(PG.length - 1, (parseInt(q.page, 10) || 1) - 1)); T.pg = pi; T.zoom = 1; paint(); fit(); pages(); pn2.classList.add("mini"); }); 
+      pn2.addEventListener("click", e => { if (pn2.classList.contains("mini") && !e.target.closest(".q")) pn2.classList.remove("mini"); }); }
     /* الحفظ: الصفحات اللي انأشّر عليها تنحفظ صورة جديدة، والطالب يشوفها */
     const exp = p => { const c = document.createElement("canvas"), k = Math.min(1, 2000 / Math.max(p.W, p.H)); c.width = Math.round(p.W * k); c.height = Math.round(p.H * k); const cx = c.getContext("2d");
       cx.drawImage(cv.width === p.W && cur() === p ? cv : (paintTo(p), cv), 0, 0, c.width, c.height);
