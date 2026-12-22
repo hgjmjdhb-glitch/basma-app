@@ -23,6 +23,7 @@
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
     cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+    img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>',
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
@@ -140,6 +141,9 @@ body.kbdOpen .nav{display:none!important}
 #crsChat .b.ot{align-self:flex-end;background:color-mix(in srgb,var(--tx,#fff) 10%,transparent);border-bottom-left-radius:6px}
 #crsChat .ft{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid color-mix(in srgb,var(--tx,#fff) 10%,transparent)}
 #crsChat textarea{flex:1;resize:none;max-height:120px;padding:11px 14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--tx,#fff) 15%,transparent);background:color-mix(in srgb,var(--tx,#fff) 6%,transparent);color:inherit;font:inherit;font-size:15px}
+#crsChat .b.ph{padding:5px 5px 4px}#crsChat .b.ph small{padding:0 6px}#crsChat .b.ph>div{padding:4px 7px 0}
+#crsChat .b img{display:block;max-width:100%;width:240px;max-height:320px;object-fit:cover;border-radius:14px;background:rgba(0,0,0,.2);cursor:zoom-in}
+#crsChat .ft .at{background:color-mix(in srgb,var(--tx,#fff) 10%,transparent)!important;color:var(--ac,#F5C542)!important}#crsChat .ft .at svg{transform:none!important}
 #crsChat .ft button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--ac,#F5C542);color:#1a1300;display:flex;align-items:center;justify-content:center;cursor:pointer}#crsChat .ft button svg{width:20px;height:20px;transform:scaleX(-1)}#crsChat .ft button:disabled{opacity:.5}
 body.chatOn #rzCard{display:none!important}
 #crsPpOv{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -220,7 +224,7 @@ body.chatOn #rzCard{display:none!important}
     o = document.createElement("div"); o.id = "crsChat";
     o.innerHTML = '<div class="hd"><button class="x" aria-label="رجوع">→</button><div class="av">' + ICO.chat + '</div><div><b>' + esc(S.staff ? name : "الأستاذ") + '</b><small>' + (S.staff ? "طالب بالدورة" : "دورات بصمة") + '</small></div></div>'
       + '<div class="ls" id="crsChL"><div class="em">جارٍ التحميل…</div></div>'
-      + '<div class="ft"><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
+      + '<div class="ft"><button class="at" id="crsChA" aria-label="إرسال صورة">' + ICO.img + '</button><input type="file" id="crsChF" accept="image/*" multiple hidden><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
     document.body.appendChild(o); document.body.classList.add("chatOn");
     const close = () => { if (cUn) { try { cUn(); } catch(e){} cUn = null; } o.remove(); document.body.classList.remove("chatOn"); };
     o.querySelector(".x").onclick = close;
@@ -230,7 +234,8 @@ body.chatOn #rzCard{display:none!important}
     const clear = () => f.updateDoc(tRef, S.staff ? { ua: 0 } : { us: 0 }).catch(() => {});
     cUn = f.onSnapshot(f.query(f.collection(f.db, "crs_chat", uid, "m"), f.orderBy("t", "asc"), f.limit(200)), q => {
       const M = []; q.forEach(d => M.push(d.data()));
-      L.innerHTML = M.length ? M.map(m => '<div class="b ' + (m.f === mine ? "me" : "ot") + '"><div>' + esc(m.x) + '</div><small>' + esc(fmtT(m.t)) + '</small></div>').join("") : '<div class="em">' + (S.staff ? "ما كو رسائل بعد. اكتب أول رسالة للطالب." : "تكدر تراسل الأستاذ هنا بأي سؤال عن الدورة، والرد يوصلك إشعار.") + '</div>';
+      L.innerHTML = M.length ? M.map((m, k) => '<div class="b ' + (m.f === mine ? "me" : "ot") + (m.img ? " ph" : "") + '">' + (m.img ? '<img src="' + m.img + '" data-k="' + k + '" alt="صورة" loading="lazy">' : '') + (m.x ? '<div>' + esc(m.x) + '</div>' : '') + '<small>' + esc(fmtT(m.t)) + '</small></div>').join("") : '<div class="em">' + (S.staff ? "ما كو رسائل بعد. اكتب أول رسالة للطالب." : "تكدر تراسل الأستاذ هنا بأي سؤال عن الدورة، والرد يوصلك إشعار.") + '</div>';
+      L.querySelectorAll("img[data-k]").forEach(im => { im.onload = () => { if (L.scrollHeight - L.scrollTop - L.clientHeight < 400) L.scrollTop = L.scrollHeight; }; im.onclick = () => { const v = ov("صورة", '<img src="' + M[+im.dataset.k].img + '" alt="صورة">'); v.style.zIndex = 10001; }; });
       L.scrollTop = L.scrollHeight; clear();
     }, () => { L.innerHTML = '<div class="em">تعذّر تحميل الرسائل، تأكد من نشر قواعد Firebase الجديدة</div>'; });
     const send = async () => { const x = I.value.trim(); if (!x) return; B.disabled = true; const t = Date.now();
@@ -238,7 +243,15 @@ body.chatOn #rzCard{display:none!important}
         const up = { last: x.slice(0, 80), lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = (S.enr && S.enr.n) || u.name || "طالب"; }
         await f.setDoc(tRef, up, { merge: true }); I.value = ""; I.style.height = "auto"; }
       catch(e){ toast("تعذّر إرسال الرسالة"); } B.disabled = false; I.focus(); };
-    B.onclick = send; I.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); send(); } });
+    B.onclick = send;
+    const FI = o.querySelector("#crsChF"), AB = o.querySelector("#crsChA");
+    AB.onclick = () => FI.click();
+    FI.onchange = async () => { const fs = [...FI.files].slice(0, 4); FI.value = ""; if (!fs.length) return; AB.disabled = true; B.disabled = true;
+      let ok = 0; for (const fl of fs) { try { toast("جارٍ رفع الصورة…"); const img = await shrink(fl, 1280, 420000), t = Date.now();
+          await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: "", img, t });
+          const up = { last: "📷 صورة", lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = (S.enr && S.enr.n) || u.name || "طالب"; }
+          await f.setDoc(tRef, up, { merge: true }); ok++; } catch(e){ toast(e && e.message === "big" ? "الصورة كبيرة هواية، جرّب صورة ثانية" : "تعذّر رفع الصورة"); } }
+      if (ok) toast(ok > 1 ? "✅ انرسلت " + ok + " صور" : "✅ انرسلت الصورة"); AB.disabled = false; B.disabled = false; }; I.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); send(); } });
   }
   /* رقم ولي الأمر إجباري: أي مشترك ما عنده رقم تطلعله نافذة ما تنسد إلا ما يحفظ الرقم */
   function ppGate(){
