@@ -742,6 +742,7 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">الأسئلة (نص)</label><textarea id="aQ" class="cIn" rows="6" placeholder="اكتب الأسئلة هنا، أو ارفع صورة ورقة الأسئلة تحت"></textarea>'
       + '<label class="cL">📏 قواعد التصحيح (شنو ينقص وشكد) · الطالب ما يشوفها</label><textarea id="aR" class="cIn" rows="4" placeholder="' + KEY_RULES_PH + '"></textarea>'
       + '<label class="cL">✍️ نموذج الإجابة ودرجة كل سؤال (نص)</label><textarea id="aA" class="cIn" rows="4" placeholder="' + KEY_TXT_PH + '"></textarea>'
+      + '<label class="cL">🤖 سرعة التصحيح التلقائي</label>' + '<select id="aEco" class="cIn"><option value="">⚡ فوري · السعر الكامل</option><option value="1">💰 موفّر · نص السعر</option></select><div style="font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7">الموفّر: الورقة تنصحح بنص السعر، بس تتأخر من دقايق لحد 24 ساعة</div>'
       + '<label class="cL">📷 صور نموذج الإجابة (اختياري)</label><button id="aKI" class="cBtn gh" style="width:100%">إضافة صورة للنموذج</button><div id="aKIp" class="cIp"></div>'
       + '<label class="cL">صورة ورقة الأسئلة (اختياري)</label><button id="aI" class="cBtn gh" style="width:100%">اختيار صورة</button><div id="aIp" class="cIp"></div>'
       + '<label class="cL">يفتح</label><input id="aO" type="datetime-local" class="cIn" value="' + dtl(now) + '"><label class="cL">يُغلق</label><input id="aC" type="datetime-local" class="cIn" value="' + dtl(now + 86400000) + '">'
@@ -760,7 +761,7 @@ body.chatOn #rzCard{display:none!important}
       if (!t) { toast("اكتب عنوان الامتحان"); return; } if (!q && !img) { toast("اكتب الأسئلة أو ارفع صورتها"); return; } if (!(c > o)) { toast("وقت الإغلاق لازم يكون بعد وقت الفتح"); return; }
       const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10);
       try { if (img) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
-        { const ak = ($("aA").value || "").trim(), ar = ($("aR").value || "").trim(), ki = S.keyImgs || []; if (ak || ar || ki.length) { try { await keySave(id, ar, ak, ki, 0); setTimeout(() => { guideMake(id).then(() => toast("🧠 تجهّز دليل التصحيح للامتحان، راجعه من زر 🔑")).catch(() => {}); }, 1500); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
+        { const ak = ($("aA").value || "").trim(), ar = ($("aR").value || "").trim(), ki = S.keyImgs || [], eco = !!($("aEco") && $("aEco").value); if (ak || ar || ki.length || eco) { try { await keySave(id, ar, ak, ki, 0, null, eco); setTimeout(() => { guideMake(id).then(() => toast("🧠 تجهّز دليل التصحيح للامتحان، راجعه من زر 🔑")).catch(() => {}); }, 1500); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
         await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), c: $("aK").value === "f" ? "f" : "h", subj: $("aS").value, q: q.slice(0, 8000), hasImg: !!img, open: o, close: c, max: mx, t: Date.now() });
         toast("✅ نزل الامتحان، ويوصل للمشتركين"); drClear("ex"); S.exImg = null; S.keyImgs = []; { const kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value; pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
@@ -823,14 +824,15 @@ body.chatOn #rzCard{display:none!important}
         L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
         absent(x, R, L);
         /* حالة التصحيح التلقائي لكل ورقة جديدة، وإذا ورقة ما انصححت بعد نطلب تصحيحها */
-        let kicks = 0, sumC = 0, sumN = 0, sumIn = 0, sumOut = 0;
+        let kicks = 0, ticked = 0, sumC = 0, sumN = 0, sumIn = 0, sumOut = 0;
         const sumBox = document.createElement("div"); sumBox.className = "cMut"; sumBox.style.cssText = "margin:6px 0 10px;font-size:13px"; L.insertBefore(sumBox, L.children[1] || null);
         for (const r of R) { const a = await aiDraft(eid, r.uid), btn = L.querySelector('[data-g="' + r.uid + '"]'), card = btn && btn.closest(".cEx"), tag = card && card.querySelector(".cTag"); if (!tag) continue;
-          const u = aiUse(a); if (u) { sumC += aiCost(a.model, a.tin, a.tout); sumN++; sumIn += +a.tin || 0; sumOut += +a.tout || 0; const sm = card.querySelector(".t small"); if (sm) sm.insertAdjacentHTML("afterend", '<small style="display:block;color:var(--mut);font-size:11.5px;direction:rtl">' + esc(u) + '</small>');
+          const u = aiUse(a); if (u) { sumC += aiCost(a.model, a.tin, a.tout, a.bat); sumN++; sumIn += +a.tin || 0; sumOut += +a.tout || 0; const sm = card.querySelector(".t small"); if (sm) sm.insertAdjacentHTML("afterend", '<small style="display:block;color:var(--mut);font-size:11.5px;direction:rtl">' + esc(u) + '</small>');
             sumBox.innerHTML = '🤖 التصحيح الذكي لهذا الامتحان: <b>' + sumN + '</b> ورقة · <b>' + sumIn.toLocaleString("en") + '</b> توكن إدخال · <b>' + sumOut.toLocaleString("en") + '</b> إخراج · الكلفة تقريباً <b>' + (sumC < 1 ? (sumC * 100).toFixed(1) + ' سنت' : sumC.toFixed(2) + ' دولار') + '</b> (معدل الورقة ' + (sumC / sumN * 100).toFixed(1) + ' سنت)'; }
           if (r.st !== "p") continue;
           if (a && a.st === "ok" && +a.subT === +r.t) { let tot = ""; try { const res = JSON.parse(a.res); tot = res.questions.reduce((s2, q) => s2 + (Number(q.score) || 0), 0); } catch(e){} tag.textContent = "🤖 " + tot + " / " + x.max + " · راجع"; tag.className = "cTag g"; btn.textContent = "راجع وأرسل"; }
           else if (a && a.st === "err" && +a.subT === +r.t) { tag.textContent = "⚠️ التصحيح التلقائي فشل"; tag.className = "cTag"; tag.title = a.err || ""; }
+          else if (a && (a.st === "queue" || a.st === "batch") && +a.subT === +r.t) { tag.textContent = "💰 بالدور · موفّر"; tag.title = "ينصحح بنص السعر، ياخذ من دقايق لحد 24 ساعة"; if (!ticked && Date.now() - (+a.bt || +a.t || 0) > 300000) { ticked = 1; tickKick(); } }
           else { tag.textContent = "🤖 جارٍ التصحيح…"; if (Date.now() - r.t > 180000 && kicks < 3) { kicks++; autoKick(eid, r.uid); } } }
         R.filter(r => r.st === "g" && r.pages > 0 && r.gt && Date.now() - r.gt > 30 * 86400000).forEach(async r => { try { for (let i = 0; i < Math.min(MAXP, r.pages || MAXP); i++) await f.deleteDoc(f.doc(f.db, "crs_pages", eid + "_" + r.uid + "_" + i)); try { await f.deleteDoc(f.doc(f.db, "crs_mk", eid + "_" + r.uid + "_" + i)); } catch(e){} await f.updateDoc(f.doc(f.db, "crs_subs", eid + "_" + r.uid), { pages: 0 }); } catch(e){} });
       } catch(e){ L.innerHTML = '<div class="cMut">تعذّر التحميل، تأكد من نشر قواعد Firebase الجديدة</div>'; }
@@ -852,24 +854,25 @@ body.chatOn #rzCard{display:none!important}
   /* ---------- التصحيح التلقائي: السيرفر يصحح أول ما الطالب يسلّم، والنتيجة مسودة بس للأستاذ ---------- */
   const AUTO_URL = () => NOTIFY.replace(/\/send$/, "/autograde");
   async function autoKick(eid, uid){ try { const f = F(), tk = await f.idToken(); fetch(AUTO_URL(), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify(uid ? { eid, uid, wait: 1 } : { eid, wait: 1 }) }).catch(() => {}); } catch(e){} }
+  async function tickKick(){ try { const f = F(), tk = await f.idToken(); fetch(NOTIFY.replace(/\/send$/, "/batchtick"), { method: "POST", headers: { Authorization: "Bearer " + tk } }).catch(() => {}); } catch(e){} }
   /* كلفة تقريبية حسب أسعار جوجل الرسمية (دولار لكل مليون توكن: إدخال، إخراج ويا التفكير) */
   const AI_PRICE = { "gemini-4-argon": [4, 20], "gemini-3.1-pro-preview": [2, 12], "gemini-2.5-pro": [1.25, 10], "gemini-3.8-flash": [0.75, 3.75], "gemini-3.5-flash-lite": [0.3, 2.5], "gemini-2.5-flash": [0.3, 2.5] };
-  const aiCost = (m, tin, tout) => { const p = AI_PRICE[m] || [4, 20]; return ((+tin || 0) * p[0] + (+tout || 0) * p[1]) / 1e6; };
-  const aiUse = a => a && (a.tin || a.tout) ? '🔢 ' + (+a.tin || 0).toLocaleString("en") + ' إدخال · ' + (+a.tout || 0).toLocaleString("en") + ' إخراج · ≈ ' + (aiCost(a.model, a.tin, a.tout) * 100).toFixed(1) + ' سنت' + (a.model ? ' · ' + a.model : '') + (a.mode === "guide-low" ? ' · بالدليل' : a.mode === "guide-full" ? ' · بالدليل + تدقيق' : '') : '';
+  const aiCost = (m, tin, tout, bat) => { const p = AI_PRICE[m] || [4, 20]; return ((+tin || 0) * p[0] + (+tout || 0) * p[1]) / 1e6 * (bat ? 0.5 : 1); };
+  const aiUse = a => a && (a.tin || a.tout) ? '🔢 ' + (+a.tin || 0).toLocaleString("en") + ' إدخال · ' + (+a.tout || 0).toLocaleString("en") + ' إخراج · ≈ ' + (aiCost(a.model, a.tin, a.tout, a.bat) * 100).toFixed(1) + ' سنت' + (a.bat ? ' · 💰 موفّر' : '') + (a.model ? ' · ' + a.model : '') + (a.mode === "guide-low" ? ' · بالدليل' : a.mode === "guide-full" ? ' · بالدليل + تدقيق' : '') : '';
   async function aiDraft(eid, uid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_ai", eid + "_" + uid)); return d.exists() ? d.data() : null; } catch(e){ return null; } }
   /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
   const AI_MODELS = ["gemini-3.1-pro-preview", "gemini-4-argon", "gemini-2.5-pro"];
   const AI_URL = () => NOTIFY.replace(/\/send$/, "/grade");
   /* نموذج الإجابة: قواعد التصحيح (نص) + الأجوبة (نص) + صور النموذج. كله بـ crs_key والطالب ما يوصله */
   async function aiKeyAll(eid){ const f = F(), R = { rules: "", key: "", imgs: [] };
-    try { const d = await f.getDoc(f.doc(f.db, "crs_key", eid)); if (d.exists()) { const v = d.data(); R.rules = String(v.rules || ""); R.key = String(v.key || ""); R.guide = String(v.guide || ""); R.gst = v.gst || ""; R.gerr = v.gerr || ""; R.gmodel = v.gmodel || ""; R.gin = v.gin || 0; R.gout = v.gout || 0; R.gt = v.gt || 0;
+    try { const d = await f.getDoc(f.doc(f.db, "crs_key", eid)); if (d.exists()) { const v = d.data(); R.rules = String(v.rules || ""); R.key = String(v.key || ""); R.guide = String(v.guide || ""); R.eco = !!v.eco; R.gst = v.gst || ""; R.gerr = v.gerr || ""; R.gmodel = v.gmodel || ""; R.gin = v.gin || 0; R.gout = v.gout || 0; R.gt = v.gt || 0;
       for (let i = 0; i < (v.n || 0); i++) { try { const g = await f.getDoc(f.doc(f.db, "crs_key", eid + "_i" + i)); if (g.exists() && g.data().img) R.imgs.push(g.data().img); } catch(e){} } } } catch(e){}
     return R; }
   async function aiKey(eid){ const k = await aiKeyAll(eid); return k.key; }
-  async function keySave(eid, rules, key, imgs, prevN, guide){ const f = F();
+  async function keySave(eid, rules, key, imgs, prevN, guide, eco){ const f = F();
     for (let i = 0; i < imgs.length; i++) await f.setDoc(f.doc(f.db, "crs_key", eid + "_i" + i), { img: imgs[i], t: Date.now() });
     for (let i = imgs.length; i < (prevN || 0); i++) { try { await f.deleteDoc(f.doc(f.db, "crs_key", eid + "_i" + i)); } catch(e){} }
-    const o = { rules: String(rules || "").slice(0, 8000), key: String(key || "").slice(0, 20000), n: imgs.length, t: Date.now() }; if (guide != null) o.guide = String(guide).slice(0, 60000);
+    const o = { rules: String(rules || "").slice(0, 8000), key: String(key || "").slice(0, 20000), n: imgs.length, t: Date.now() }; if (guide != null) o.guide = String(guide).slice(0, 60000); if (eco != null) o.eco = !!eco;
     await f.setDoc(f.doc(f.db, "crs_key", eid), o, { merge: true }); }
   const GUIDE_URL = () => NOTIFY.replace(/\/send$/, "/guide");
   async function guideMake(eid){ const f = F(), tk = await f.idToken(); const r = await fetch(GUIDE_URL(), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ eid, wait: 1 }) }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || ("HTTP " + r.status)); return j; }
@@ -882,7 +885,7 @@ body.chatOn #rzCard{display:none!important}
       + '<b style="display:block;margin-bottom:6px">📏 قواعد التصحيح (شنو ينقص وشكد)</b><textarea id="kR" rows="6" style="' + ta + '" placeholder="' + KEY_RULES_PH + '"></textarea>'
       + '<b style="display:block;margin:14px 0 6px">✍️ الأجوبة ودرجة كل سؤال (نص)</b><textarea id="kT" rows="8" style="' + ta + '" placeholder="' + KEY_TXT_PH + '"></textarea>'
       + '<b style="display:block;margin:14px 0 6px">📷 صور النموذج</b><div id="kI"></div>'
-      + '<div style="margin-top:18px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ac) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 25%,transparent)"><b style="display:block;font-size:16px">🧠 دليل التصحيح</b><p style="margin:6px 0 10px;color:var(--mut);font-size:13.5px;line-height:1.8">الذكاء الاصطناعي يحل الأسئلة مرة وحدة على نموذجك، ويكتب توزيع الدرجات والأغلاط الشائعة. كل الأوراق تنصحح عليه، فيصير التصحيح متناسق وأرخص. راجعه وعدّله إذا تحتاج، وبعدها احفظ.</p><div id="kGs" style="font-size:13px;color:var(--mut);margin-bottom:8px"></div><button id="kGb" class="oG" style="width:100%;min-height:46px;border:0;border-radius:14px;font:inherit;font-weight:800">🧠 جهّز دليل التصحيح</button><textarea id="kG" rows="12" style="' + ta + ';margin-top:10px;display:none" placeholder="الدليل يطلع هنا"></textarea></div>', x.title + " · " + x.subj);
+      + '<div style="margin-top:18px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ac) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 25%,transparent)"><b style="display:block;font-size:16px;margin-bottom:8px">🤖 سرعة التصحيح التلقائي</b>' + '<select id="kE" class="cIn"><option value="">⚡ فوري · السعر الكامل</option><option value="1">💰 موفّر · نص السعر</option></select><div style="font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7">الموفّر: الورقة تنصحح بنص السعر، بس تتأخر من دقايق لحد 24 ساعة</div>' + '<b style="display:block;font-size:16px;margin-top:16px">🧠 دليل التصحيح</b><p style="margin:6px 0 10px;color:var(--mut);font-size:13.5px;line-height:1.8">الذكاء الاصطناعي يحل الأسئلة مرة وحدة على نموذجك، ويكتب توزيع الدرجات والأغلاط الشائعة. كل الأوراق تنصحح عليه، فيصير التصحيح متناسق وأرخص. راجعه وعدّله إذا تحتاج، وبعدها احفظ.</p><div id="kGs" style="font-size:13px;color:var(--mut);margin-bottom:8px"></div><button id="kGb" class="oG" style="width:100%;min-height:46px;border:0;border-radius:14px;font:inherit;font-weight:800">🧠 جهّز دليل التصحيح</button><textarea id="kG" rows="12" style="' + ta + ';margin-top:10px;display:none" placeholder="الدليل يطلع هنا"></textarea></div>', x.title + " · " + x.subj);
     const ft = document.createElement("div"); ft.className = "ft"; ft.innerHTML = '<button class="oB" id="kS">احفظ النموذج</button>'; o.appendChild(ft);
     let imgs = [], prevN = 0;
     const drawI = () => { const box = o.querySelector("#kI"); if (!box) return;
@@ -896,13 +899,13 @@ body.chatOn #rzCard{display:none!important}
     const gUI = (k) => { const s2 = o.querySelector("#kGs"), b = o.querySelector("#kGb"), g = o.querySelector("#kG"); if (!s2) return;
       if (k.guide) { g.style.display = ""; if (!gLoaded || !g.value) g.value = k.guide; gLoaded = true; b.textContent = "🔄 أعد تجهيز الدليل (بعد ما تعدّل النموذج)"; }
       s2.innerHTML = k.gst === "run" ? "⏳ جارٍ تجهيز الدليل…" : k.gst === "err" ? "⚠️ ما تجهّز: " + esc(String(k.gerr || "").slice(0, 120)) : k.guide ? "✅ جاهز" + (k.gmodel ? " · " + esc(k.gmodel) : "") + (k.gout ? " · كلّف تقريباً " + (aiCost(k.gmodel, k.gin, k.gout) * 100).toFixed(1) + " سنت" : "") : "بعد ما تجهّز. احفظ النموذج أول، وبعدها اضغط الزر."; };
-    aiKeyAll(x.id).then(k => { const r = o.querySelector("#kR"), t = o.querySelector("#kT"); if (r && !r.value) r.value = k.rules; if (t && !t.value) t.value = k.key; imgs = k.imgs; prevN = k.imgs.length; drawI(); gUI(k); });
+    aiKeyAll(x.id).then(k => { const r = o.querySelector("#kR"), t = o.querySelector("#kT"); if (r && !r.value) r.value = k.rules; if (t && !t.value) t.value = k.key; imgs = k.imgs; prevN = k.imgs.length; drawI(); gUI(k); const e = o.querySelector("#kE"); if (e) e.value = k.eco ? "1" : ""; });
     o.querySelector("#kGb").onclick = async () => { const b = o.querySelector("#kGb"); if (b.disabled) return; b.disabled = true; let n = 0; const tm = setInterval(() => { n++; b.textContent = "🧠 جارٍ التجهيز… " + n + " ث (ياخذ دقيقة لدقيقتين)"; }, 1000);
       try { await keySave(x.id, o.querySelector("#kR").value.trim(), o.querySelector("#kT").value.trim(), imgs, prevN); prevN = imgs.length; await guideMake(x.id); gLoaded = false; const k = await aiKeyAll(x.id); gUI(k); toast("✅ تجهّز الدليل، راجعه وعدّل إذا تحتاج"); }
       catch(e){ toast("الدليل ما تجهّز: " + String(e && e.message || e).slice(0, 100)); const k = await aiKeyAll(x.id); gUI(k); }
       clearInterval(tm); b.disabled = false; if (/جارٍ/.test(b.textContent)) b.textContent = "🔄 أعد تجهيز الدليل"; };
     o.querySelector("#kS").onclick = async () => { const b = o.querySelector("#kS"); b.disabled = true; b.textContent = "جارٍ الحفظ…";
-      try { const g = o.querySelector("#kG"); await keySave(x.id, o.querySelector("#kR").value.trim(), o.querySelector("#kT").value.trim(), imgs, prevN, g && g.style.display !== "none" ? g.value : null); toast("✅ انحفظ"); o.remove(); }
+      try { const g = o.querySelector("#kG"); await keySave(x.id, o.querySelector("#kR").value.trim(), o.querySelector("#kT").value.trim(), imgs, prevN, g && g.style.display !== "none" ? g.value : null, !!o.querySelector("#kE").value); toast("✅ انحفظ"); o.remove(); }
       catch(e){ b.disabled = false; b.textContent = "احفظ النموذج"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة (crs_key)"); } };
   }
   async function aiGrade(x, imgs){
