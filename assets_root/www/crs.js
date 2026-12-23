@@ -304,7 +304,7 @@ body.chatOn #rzCard{display:none!important}
     await loadGraders(); S.admin = isAdm(); S.staff = S.admin || S.gr.includes(u.id);
     try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; }
     if (S.enr || S.staff) {
-      try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_exams"), f.orderBy("open", "desc"), f.limit(60))); S.ex = []; q.forEach(d => S.ex.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ex = []; }
+      try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_exams"), f.orderBy("open", "desc"), f.limit(60))); S.ex = []; q.forEach(d => S.ex.push(Object.assign({ id: d.id }, d.data()))); if (!S._kq && S.ex.some(x => x.qh && x.open <= Date.now())) { S._kq = 1; f.idToken().then(tk => fetch(NOTIFY.replace(/\/send$/, "/schedtick"), { method: "POST", headers: { Authorization: "Bearer " + tk } })).then(() => setTimeout(() => { S.at = 0; load(true).then(() => { try { render(); } catch(e){} }); }, 2500)).catch(() => {}); }; } catch(e){ S.ex = []; }
       if (S.enr || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_ann"), f.orderBy("t", "desc"), f.limit(30))); S.ann = []; q.forEach(d => S.ann.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ann = []; } }
       if (hasFu() || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_prep"), f.orderBy("t", "desc"), f.limit(150))); S.prep = []; q.forEach(d => S.prep.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.prep = []; } }
       if (S.enr) {
