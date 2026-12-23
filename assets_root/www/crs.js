@@ -227,6 +227,95 @@ body.chatOn #rzCard{display:none!important}
 #crsMk .aiR .q .t{display:flex;justify-content:space-between;font-weight:800;font-size:15px}#crsMk .aiR .q p{margin:4px 0 2px;font-size:13.5px;line-height:1.7;color:#d6d6dc}#crsMk .aiR .q small{color:#8a8a95;font-size:11.5px}
 #crsMk .aiR .bt{display:flex;gap:8px;padding:10px 12px}#crsMk .aiR .bt button{flex:1;height:44px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:14px}#crsMk .aiR .bt .rm{background:rgba(255,255,255,.1);color:#fff}#crsMk .aiR .bt .ok2{background:var(--ac,#F5C542);color:#111}`;
   document.head.appendChild(st);
+  { const st2 = document.createElement("style"); st2.textContent = `/* ===== v2: الدورات ===== */
+#crsRoot .cH{gap:12px;margin:4px 2px 16px}
+#crsRoot .cH>div{flex:1;min-width:0}
+#crsRoot .cH h2{font-size:24px;letter-spacing:-.2px;line-height:1.25}
+#crsRoot .cH small{font-size:13px;color:var(--mut)}
+#crsRoot .cChI{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--tx);font:inherit;font-size:13.5px;font-weight:800}
+#crsRoot .cChI svg{width:21px;height:21px;color:var(--ac)}
+#crsRoot .cChI em{position:absolute;top:-5px;left:-4px;font-style:normal;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+#crsRoot .cChI em.hide{display:none}
+#crsRoot .cPn{padding:9px 10px 9px 9px;border-radius:14px;background:color-mix(in srgb,var(--ac) 8%,var(--card));border:1px dashed color-mix(in srgb,var(--ac) 45%,transparent);gap:10px}
+#crsRoot .cPn>svg{width:20px;height:20px;color:var(--ac)}
+#crsRoot .cPn b{font-size:14px}#crsRoot .cPn span{font-size:12px}
+#crsRoot .cPn button{background:var(--ac);color:#111;border-radius:10px;padding:8px 14px}
+#crsRoot .cSec{font-size:18px;font-weight:800;margin:24px 2px 10px}
+#crsRoot .eM{padding:18px 8px;text-align:center;color:var(--mut);font-size:14px;line-height:1.8}
+/* الي جاي */
+#crsRoot .nU{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:16px 16px 16px 14px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 10%,transparent);margin:2px 0 6px}
+#crsRoot .nU.live{background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--ac) 26%,var(--card)) 0%,var(--card) 62%);border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+#crsRoot .nT{min-width:0}#crsRoot .nK{display:block;font-size:12.5px;font-weight:700;color:var(--ac);margin-bottom:4px}
+#crsRoot .nT b{display:block;font-size:19px;font-weight:800;line-height:1.35}
+#crsRoot .nS{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+#crsRoot .nC{text-align:center;min-width:74px}
+#crsRoot .nC b{display:block;font-size:44px;line-height:1;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
+#crsRoot .nC span{display:block;font-size:12px;color:var(--mut);margin-top:4px;line-height:1.35}
+#crsRoot .nB{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:10px}
+#crsRoot .nB .cBtn{min-height:48px;font-size:15px}
+/* صفوف الامتحانات */
+#crsRoot .gH{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--mut);margin:14px 4px 7px}
+#crsRoot .gH i{font-style:normal;font-size:11.5px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tx) 9%,transparent)}
+#crsRoot .xR{position:relative;padding:13px 14px;border-radius:16px;background:var(--card);margin-bottom:7px;border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);overflow:hidden}
+#crsRoot .xR::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:0 3px 3px 0;background:color-mix(in srgb,var(--tx) 18%,transparent)}
+#crsRoot .xR.k-o::before{background:#34d17a}#crsRoot .xR.k-g::before{background:var(--ac)}#crsRoot .xR.k-p::before{background:#60a5fa}
+#crsRoot .xR.k-e{opacity:.72}
+#crsRoot .xT{display:flex;align-items:center;gap:10px}
+#crsRoot .xM{flex:1;min-width:0}#crsRoot .xM b{display:block;font-size:15.5px;font-weight:800;line-height:1.4}
+#crsRoot .xM span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+#crsRoot .xC{flex:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--mut);white-space:nowrap}
+#crsRoot .xC.o{background:color-mix(in srgb,#34d17a 16%,transparent);color:#34d17a}
+#crsRoot .xC.g{background:transparent;color:var(--ac);font-size:22px;font-weight:800;padding:0 2px;font-variant-numeric:tabular-nums}#crsRoot .xC.g small{font-size:13px;color:var(--mut);font-weight:700}
+#crsRoot .xN{margin-top:9px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--ac) 9%,transparent);font-size:13.5px;line-height:1.7}
+#crsRoot .xB{display:flex;gap:7px;margin-top:11px}
+#crsRoot .xA{flex:1;min-height:40px;border:0;border-radius:12px;font:inherit;font-size:13.5px;font-weight:800;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx)}
+#crsRoot .xA.ac{background:var(--ac);color:#111}
+/* المواعيد */
+#crsRoot .tW{border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);overflow:hidden}
+#crsRoot .tL{display:flex;align-items:center;gap:12px;padding:12px 14px}
+#crsRoot .tL+.tL{border-top:1px solid color-mix(in srgb,var(--tx) 7%,transparent)}
+#crsRoot .tD{flex:none;width:48px;text-align:center;border-radius:12px;padding:6px 0;background:color-mix(in srgb,var(--tx) 6%,transparent)}
+#crsRoot .tL.soon .tD{background:var(--ac);color:#111}
+#crsRoot .tD b{display:block;font-size:20px;line-height:1.1;font-weight:800}#crsRoot .tD span{display:block;font-size:10px;font-weight:700;opacity:.8}
+#crsRoot .tM{flex:1;min-width:0}#crsRoot .tM b{display:block;font-size:14.5px;font-weight:800;line-height:1.45}#crsRoot .tM span{font-size:12.5px;color:var(--mut)}
+#crsRoot .tX{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.6}
+#crsRoot .tR{flex:none;font-size:12px;font-weight:800;color:var(--mut)}#crsRoot .tL.soon .tR{color:var(--ac)}
+/* المواد */
+#crsRoot .sG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#crsRoot .sT{position:relative;display:flex;align-items:center;gap:8px;min-height:76px;padding:12px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx);font:inherit;text-align:right}
+#crsRoot .sT:active{transform:scale(.98)}
+#crsRoot .sN{flex:1;min-width:0}#crsRoot .sN b{display:block;font-size:16px;font-weight:800}
+#crsRoot .sL{display:block;font-size:12px;margin-top:4px;color:var(--tx);font-weight:700}
+#crsRoot .sL.m{color:var(--mut);font-weight:500}#crsRoot .sL.a{color:var(--ac)}#crsRoot .sL.o{color:#34d17a}
+#crsRoot .sT .rg{flex:none;color:var(--tx)}
+#crsRoot .sT em{position:absolute;top:-6px;left:-4px;font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+/* صفحة المادة */
+#crsRoot .sH{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+#crsRoot .sH h3{margin:0;font-size:24px;font-weight:800}
+#crsRoot .sH .cBack{width:40px;height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx)}
+#crsRoot .sS{display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);margin-bottom:10px}
+#crsRoot .sS>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;min-height:84px}
+#crsRoot .sS>div+div{border-inline-start:1px solid color-mix(in srgb,var(--tx) 7%,transparent)}
+#crsRoot .sS b{font-size:24px;font-weight:800;color:var(--tx)}#crsRoot .sS b small{font-size:14px;color:var(--mut)}#crsRoot .sS span{font-size:12px;color:var(--mut)}
+#crsRoot .pC{padding:14px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);margin-bottom:8px}
+#crsRoot .pH{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#crsRoot .pH b{font-size:16px;font-weight:800}#crsRoot .pH span{flex:none;font-size:12px;color:var(--mut)}
+#crsRoot .pB{margin-top:8px;font-size:14.5px;line-height:1.85;white-space:pre-wrap}
+#crsRoot .pF{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+#crsRoot .pK{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--tx) 7%,transparent)}
+#crsRoot .pK.a{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}#crsRoot .pK.x{opacity:.6}
+/* الإعلانات والمتصدرين */
+#crsRoot .cAnn{background:var(--card);border-color:color-mix(in srgb,var(--ac) 30%,transparent);border-radius:16px}
+#crsRoot .cAnn .ai{width:34px;height:34px;border-radius:10px}
+#crsRoot .lB{border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);overflow:hidden}
+#crsRoot .lB .cLb{margin:0;border:0;border-radius:0;background:transparent;padding:11px 14px}
+#crsRoot .lB .cLb+.cLb{border-top:1px solid color-mix(in srgb,var(--tx) 7%,transparent)}
+#crsRoot .lB .cLb.me{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+#crsRoot .lB .cLb b{font-size:15px}#crsRoot .lB .cLb b small{font-size:11px;color:var(--mut)}
+/* لوحة الإدارة: التبويبات بسطر واحد يتمرر */
+#crsAdm .cTabs{flex-wrap:nowrap;justify-content:flex-start;border-radius:99px;scrollbar-width:none}#crsAdm .cTabs::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){#crsRoot .sT:active{transform:none}}
+`; document.head.appendChild(st2); }
 
   /* ---------- الحالة ---------- */
   const S = { th: null, thL: [], unA: 0, enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], ann: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
@@ -414,10 +503,12 @@ body.chatOn #rzCard{display:none!important}
     if (!S.enr.pp && !S.staff) { R.innerHTML = head("أهلاً بيك بالدورة") + h + ppCard(); bindTabs(R); bindPp(); return; }
     if (hasFu()) h += '<div class="cTabs cSw">' + [["h", "نصف السنة"], ["f", "دورة المتابعة"]].map(([k, t]) => '<button data-cv="' + k + '" class="' + (S.view === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
     else S.view = "h";
-    if (!S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="cPn">' + ICO.bell + '<div><b>فعّل الإشعارات</b><span>حتى توصلك مواعيد الامتحانات والتحاضير ورسائل الأستاذ حتى لو التطبيق مسكّر</span></div><button id="crsPn">فعّل</button></div>';
-    if (!S.fSub) h += annBox() + '<button class="cChB" id="crsChB">' + ICO.chat + '<span>راسل الأستاذ</span><em class="cChN hide"></em></button>';
-    if (S.view === "f") { R.innerHTML = head(S.fSub ? S.fSub : "تحاضير وامتحانات كل مادة", "دورة المتابعة") + h + follow(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen(); return; }
-    R.innerHTML = head("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen();
+    if (!S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="cPn">' + ICO.bell + '<div><b>شغّل الإشعارات</b><span>حتى ما يفوتك امتحان أو تحضير</span></div><button id="crsPn">شغّل</button></div>';
+    if (!S.fSub) h += annBox();
+    const chB = '<button class="cChI" id="crsChB" aria-label="راسل الأستاذ" title="راسل الأستاذ">' + ICO.chat + '<em class="cChN hide"></em></button>';
+    const hd = (a, b) => head(a, b).replace(/<\/div>$/, chB + '</div>');
+    if (S.view === "f") { R.innerHTML = hd("تحاضير وامتحانات كل مادة", "دورة المتابعة") + h + follow(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen(); cdTick(); return; }
+    R.innerHTML = hd("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen(); cdTick();
   }
   function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
 
@@ -478,17 +569,63 @@ body.chatOn #rzCard{display:none!important}
       h += '</div>';
     return h;
   }
+  /* ================= تصميم الدورات v2 ================= */
+  const AR_M = ["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"], AR_D = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const hm = ms => { const d = new Date(ms); let h = d.getHours(); const ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; return h + ":" + String(d.getMinutes()).padStart(2, "0") + " " + ap; };
+  /* وقت مختصر: اليوم 9:00 م · باچر 10:00 ص · الجمعة 10:05 م · 3 كانون الثاني */
+  const fmtS = ms => { if (!ms) return ""; const n = dayN(ms) - dayN(Date.now()), d = new Date(ms);
+    if (n === 0) return "اليوم " + hm(ms); if (n === 1) return "باچر " + hm(ms); if (n === -1) return "البارحة " + hm(ms);
+    if (n > 1 && n < 7) return AR_D[d.getDay()] + " " + hm(ms); return d.getDate() + " " + AR_M[d.getMonth()]; };
+  /* عدّاد: يرجّع رقم ووحدة */
+  const cd = ms => { const s = Math.max(0, Math.round((ms - Date.now()) / 1000)); if (s < 3570) { const m = Math.max(1, Math.ceil(s / 60)); return [m, m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m <= 10 ? "دقايق" : "دقيقة"]; }
+    if (s < 86400) { const h = Math.round(s / 3600); return [h, h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h <= 10 ? "ساعات" : "ساعة"]; } const d = Math.round(s / 86400); return [d, d === 1 ? "يوم" : d === 2 ? "يومين" : d <= 10 ? "أيام" : "يوم"]; };
+  const ring = (p, sz) => { sz = sz || 40; const r = sz / 2 - 4, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p || 0));
+    return '<svg class="rg" width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '"><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="4"/><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" fill="none" stroke="var(--ac)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (c * v / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + sz / 2 + ' ' + sz / 2 + ')"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="' + (sz * .3) + '" font-weight="800" fill="currentColor">' + Math.round(v) + '</text></svg>'; };
+  /* الي جاي: أهم شي هسة (امتحان مفتوح ما سلّمته، أو أقرب امتحان) بعدّاد كبير */
+  function nextUp(E, D){
+    const now = Date.now();
+    const open = E.filter(x => x.open <= now && x.close > now && !S.subs[x.id]).sort((a, b) => a.close - b.close)[0]; S.heroX = open ? open.id : null;
+    if (open) { const [n, u] = cd(open.close);
+      return '<div class="nU live"><div class="nT"><span class="nK">امتحان مفتوح هسة</span><b>' + esc(open.title) + '</b><span class="nS">' + esc(open.subj) + ' · من ' + open.max + ' درجة</span></div><div class="nC" data-cd="' + open.close + '"><b>' + n + '</b><span>' + u + '<br>للإغلاق</span></div>'
+        + '<div class="nB"><button class="cBtn gh" data-q="' + open.id + '">عرض الأسئلة</button><button class="cBtn ac" data-up="' + open.id + '">صوّر وسلّم</button></div></div>'; }
+    const nx = E.filter(x => x.open > now).sort((a, b) => a.open - b.open)[0], dt = (D || [])[0];
+    const pick = nx && (!dt || nx.open <= dtOf(dt)) ? { t: nx.title, s: nx.subj + " · " + fmtS(nx.open), at: nx.open, k: "الامتحان الجاي يفتح بعد" } : dt ? { t: dtTitle(dt), s: dt.subj + " · " + fmtS(dtOf(dt)), at: dtOf(dt), k: "الامتحان الجاي بعد" } : null;
+    if (!pick) return "";
+    const [n, u] = cd(pick.at);
+    return '<div class="nU"><div class="nT"><span class="nK">' + pick.k + '</span><b>' + esc(pick.t) + '</b><span class="nS">' + esc(pick.s) + '</span></div><div class="nC" data-cd="' + pick.at + '"><b>' + n + '</b><span>' + u + '</span></div></div>';
+  }
+  /* صف امتحان */
+  function exRow(x){
+    const now = Date.now(), s = S.subs[x.id], opn = x.open <= now, cls = x.close <= now; let k, chip, act = "";
+    if (s && s.st === "g") { k = "g"; chip = '<span class="xC g" dir="ltr">' + s.g + '<small>/' + (s.mx || x.max) + '</small></span>'; act = '<button class="xA" data-mk="' + x.id + '">ورقتك المصححة</button><button class="xA" data-q="' + x.id + '">الأسئلة</button>'; }
+    else if (!opn) { k = "w"; chip = '<span class="xC">يفتح ' + fmtS(x.open) + '</span>'; }
+    else if (s) { k = "p"; chip = '<span class="xC">قيد التصحيح</span>'; act = '<button class="xA" data-q="' + x.id + '">الأسئلة</button>' + (!cls ? '<button class="xA" data-up="' + x.id + '">عدّل تسليمك</button>' : ''); }
+    else if (cls) { k = "e"; chip = '<span class="xC">فاتك</span>'; act = '<button class="xA" data-q="' + x.id + '">الأسئلة</button>'; }
+    else { k = "o"; chip = '<span class="xC o">مفتوح</span>'; act = '<button class="xA" data-q="' + x.id + '">الأسئلة</button><button class="xA ac" data-up="' + x.id + '">صوّر وسلّم</button>'; }
+    const meta = esc(x.subj) + ' · من ' + x.max + (k === "o" ? ' · يُغلق ' + fmtS(x.close) : k === "g" || k === "e" ? '' : '');
+    return '<div class="xR k-' + k + '"><div class="xT"><div class="xM"><b>' + esc(x.title) + '</b><span>' + meta + '</span></div>' + chip + '</div>'
+      + (s && s.st === "g" && s.note ? '<div class="xN">' + esc(s.note) + '</div>' : '') + (act ? '<div class="xB">' + act + '</div>' : '') + '</div>';
+  }
+  function exGroups(E, empty){
+    const now = Date.now(), A = E.filter(x => x.open <= now + 7 * 86400000 && x.id !== S.heroX);
+    if (!A.length) return S.heroX ? '' : '<div class="eM">' + empty + '</div>';
+    const g = { o: [], w: [], d: [] }; A.forEach(x => { const s = S.subs[x.id]; if (x.open > now) g.w.push(x); else if (x.close > now && !(s && s.st === "g")) g.o.push(x); else g.d.push(x); });
+    g.o.sort((a, b) => a.close - b.close); g.w.sort((a, b) => a.open - b.open); g.d.sort((a, b) => b.close - a.close);
+    let h = ""; const sec = (t, L) => { if (L.length) h += '<div class="gH">' + t + '<i>' + L.length + '</i></div>' + L.map(exRow).join(""); };
+    sec("مفتوحة", g.o); sec("جاية", g.w); sec("خلصت", g.d.slice(0, 8)); return h;
+  }
+  function dtLine(p, withSj){ const at = dtOf(p), d = new Date(at), n = dayN(at) - dayN(Date.now());
+    return '<div class="tL' + (n <= 1 ? ' soon' : '') + '"><div class="tD"><b>' + d.getDate() + '</b><span>' + AR_M[d.getMonth()] + '</span></div><div class="tM"><b>' + esc((withSj ? p.subj + " · " : "") + dtTitle(p)) + '</b><span>' + AR_D[d.getDay()] + ' ' + hm(at) + (isDt(p) ? '' : ' · على التحضير') + '</span>' + (isDt(p) && p.body ? '<div class="tX">' + esc(p.body) + '</div>' : '') + '</div><span class="tR">' + relD(at) + '</span></div>'; }
+  let cdIv = 0; function cdTick(){ clearInterval(cdIv); cdIv = setInterval(() => { const L = document.querySelectorAll("#crsRoot [data-cd]"); if (!L.length) { clearInterval(cdIv); return; } L.forEach(e => { const at = +e.dataset.cd; if (at <= Date.now()) { clearInterval(cdIv); setTimeout(render, 1200); return; } const [n, u] = cd(at); e.querySelector("b").textContent = n; const sp = e.querySelector("span"); sp.innerHTML = u + (e.closest(".live") ? "<br>للإغلاق" : ""); }); }, 30000); }
   function student(){
-    const now = Date.now(), u = me(); let h = '<div class="cSec">الامتحانات</div>';
-    const ex = S.ex.filter(x => exC(x) === "h" && x.open <= now + 7 * 86400000);
-    if (!ex.length) h += '<div class="cEx"><div class="cMut">ما كو امتحانات هسة. أول ما ينزل امتحان يوصلك إشعار.</div></div>';
-    ex.forEach(x => { h += exCard(x); });
+    const u = me(), E = S.ex.filter(x => exC(x) === "h"); let h = nextUp(E);
+    { const g = exGroups(E, "ما كو امتحانات هسة. أول ما ينزل امتحان يوصلك إشعار."); if (g) h += '<div class="cSec">الامتحانات</div>' + g; }
     h += '<div class="cSec">متصدرين الدورة</div>';
-    if (!S.lb.length) h += '<div class="cMut">الترتيب يطلع بعد أول تصحيح</div>';
-    const myI = S.lb.findIndex(r => r.id === u.id);
-    S.lb.slice(0, 10).forEach((r, i) => { h += '<div class="cLb' + (i < 3 ? " top" : "") + (r.id === u.id ? " me" : "") + '"><i>' + (i + 1) + '</i><span>' + (r.id === u.id ? "أنت" : esc(r.n)) + '</span><b>' + Math.round(r.avg) + ' معدل</b></div>'; });
-    if (myI >= 10) h += '<div class="cLb me"><i>' + (myI + 1) + '</i><span>أنت</span><b>' + Math.round(S.lb[myI].avg) + ' معدل</b></div>';
-    return h;
+    if (!S.lb.length) return h + '<div class="eM">الترتيب يطلع بعد أول تصحيح</div>';
+    const myI = S.lb.findIndex(r => r.id === u.id); h += '<div class="lB">';
+    S.lb.slice(0, 10).forEach((r, i) => { h += '<div class="cLb' + (i < 3 ? " top" : "") + (r.id === u.id ? " me" : "") + '"><i>' + (i + 1) + '</i><span>' + (r.id === u.id ? "أنت" : esc(r.n)) + '</span><b>' + Math.round(r.avg) + '<small>%</small></b></div>'; });
+    if (myI >= 10) h += '<div class="cLb me"><i>' + (myI + 1) + '</i><span>أنت</span><b>' + Math.round(S.lb[myI].avg) + '<small>%</small></b></div>';
+    return h + '</div>';
   }
   /* ---------- دورة المتابعة: كل مادة وتحاضيرها وامتحاناتها ووضع الطالب بيها ---------- */
   function subStat(sj){
@@ -499,25 +636,29 @@ body.chatOn #rzCard{display:none!important}
   }
   function follow(){
     if (!S.fSub) {
-      const soon = upDt(visPrep()).filter(p => dayN(dtOf(p)) - dayN(Date.now()) <= 3);
-      return (soon.length ? '<div class="cSec">📅 امتحانات قريبة</div>' + soon.map(p => dtCard(p, true)).join("") + '<div class="cSec">المواد</div>' : '') + '<div class="cSubs">' + mySubj().map(sj => { const t = subStat(sj);
-        return '<button class="cSb" data-sj="' + esc(sj) + '">' + (t.nw || t.open ? '<em>' + (t.nw + t.open) + '</em>' : '') + '<b>' + esc(sj) + '</b><span>' + t.P.length + ' تحضير · ' + t.E.length + ' امتحان</span>' + (t.D.length ? '<span class="dt">📅 ' + esc(dtTitle(t.D[0])) + ' · ' + relD(dtOf(t.D[0])) + '</span>' : '')
-          + '<div class="cBar"><i style="width:' + (t.avg == null ? 0 : t.avg) + '%"></i></div><small>' + (t.avg == null ? "ما كو درجات بعد" : "معدلك " + t.avg + "%") + '</small></button>'; }).join("") + '</div>';
+      const D = upDt(visPrep()), E = S.ex.filter(x => exC(x) === "f" && mySubj().includes(x.subj));
+      let h = nextUp(E, D);
+      const soon = D.filter(p => dayN(dtOf(p)) - dayN(Date.now()) <= 7);
+      if (soon.length) h += '<div class="cSec">مواعيد الامتحانات</div><div class="tW">' + soon.slice(0, 5).map(p => dtLine(p, true)).join("") + '</div>';
+      h += '<div class="cSec">موادك</div><div class="sG">' + mySubj().map(sj => { const t = subStat(sj), bad = t.nw + t.open;
+        const line = t.open ? '<span class="sL o">امتحان مفتوح هسة</span>' : t.D.length && dayN(dtOf(t.D[0])) - dayN(Date.now()) <= 7 ? '<span class="sL a">امتحان ' + relD(dtOf(t.D[0])).replace(" 🔥", "") + '</span>' : t.nw ? '<span class="sL">' + t.nw + ' جديد</span>' : '<span class="sL m">' + (t.P.length ? t.P.length + ' تحضير' : 'ما كو شي بعد') + '</span>';
+        return '<button class="sT" data-sj="' + esc(sj) + '">' + (bad ? '<em>' + bad + '</em>' : '') + '<div class="sN"><b>' + esc(sj) + '</b>' + line + '</div>' + (t.avg != null ? ring(t.avg, 42) : '<span class="sE"></span>') + '</button>'; }).join("") + '</div>';
+      return h;
     }
     if (!mySubj().includes(S.fSub)) { S.fSub = null; return follow(); }
     const sj = S.fSub, t = subStat(sj), now = Date.now();
     lsSet("seenP", Array.from(new Set(lsGet("seenP", []).concat(S.prep.filter(p => p.subj === sj).map(p => p.id)))));
     lsSet("seenX", Array.from(new Set(lsGet("seenX", []).concat(S.prep.filter(p => p.subj === sj && p.exAt).map(dtKey)))).slice(-300));
-    let h = '<button class="cBack" data-sj="">' + '→ كل المواد</button>';
-    h += '<div class="cStat"><div><b>' + (t.avg == null ? "—" : t.avg + "%") + '</b><span>معدلك</span></div><div><b>' + t.G.length + '/' + t.E.filter(x => x.close <= now || S.subs[x.id]).length + '</b><span>امتحانات انصححت</span></div><div><b>' + t.P.length + '</b><span>تحضير</span></div></div>';
-    if (t.D.length) { h += '<div class="cSec">📅 مواعيد الامتحانات</div>'; t.D.forEach(p => { h += dtCard(p); }); }
+    const done = t.E.filter(x => x.close <= now || S.subs[x.id]).length;
+    let h = '<div class="sH"><button class="cBack" data-sj="" aria-label="كل المواد">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h3>' + esc(sj) + '</h3></div>';
+    h += '<div class="sS"><div>' + (t.avg == null ? '<b>—</b>' : ring(t.avg, 46)) + '<span>معدلك</span></div><div><b>' + t.G.length + '<small>/' + done + '</small></b><span>انصححت</span></div><div><b>' + t.P.length + '</b><span>تحضير</span></div></div>';
+    h += nextUp(t.E, t.D);
+    if (t.D.length) h += '<div class="cSec">مواعيد الامتحانات</div><div class="tW">' + t.D.map(p => dtLine(p)).join("") + '</div>';
     h += '<div class="cSec">التحاضير</div>';
-    if (!t.P.length) h += '<div class="cMut">ما كو تحاضير لهاي المادة بعد</div>';
-    t.P.forEach(p => { h += '<div class="cEx cPr"><div class="t"><div><b>' + esc(p.title) + '</b><small>' + esc(fmtT(p.t)) + '</small></div>' + (p.due ? '<span class="cTag' + (p.due > now ? ' on' : '') + '">للـ ' + esc(fmtT(p.due)) + '</span>' : '') + '</div>' + (p.body ? '<div class="cBody">' + esc(p.body) + '</div>' : '') + (p.exAt ? '<div class="cBody" style="font-weight:800;color:var(--ac)">📝 عليه امتحان: ' + esc(fmtT(p.exAt)) + ' · ' + relD(p.exAt) + '</div>' : '') + '</div>'; });
-    h += '<div class="cSec">امتحانات المادة</div>';
-    const E = t.E.filter(x => x.open <= now + 7 * 86400000);
-    if (!E.length) h += '<div class="cMut">ما كو امتحانات لهاي المادة هسة</div>';
-    E.forEach(x => { h += exCard(x); });
+    if (!t.P.length) h += '<div class="eM">ما كو تحاضير لهاي المادة بعد</div>';
+    t.P.forEach(p => { h += '<article class="pC"><div class="pH"><b>' + esc(p.title) + '</b><span>' + fmtS(p.t) + '</span></div>' + (p.body ? '<div class="pB">' + esc(p.body) + '</div>' : '')
+      + ((p.due || p.exAt) ? '<div class="pF">' + (p.due ? '<span class="pK' + (p.due > now ? '' : ' x') + '">📖 للـ ' + fmtS(p.due) + '</span>' : '') + (p.exAt ? '<span class="pK a">📝 امتحان ' + fmtS(p.exAt) + '</span>' : '') + '</div>' : '') + '</article>'; });
+    { const g = exGroups(t.E, "ما كو امتحانات لهاي المادة هسة"); if (g) h += '<div class="cSec">امتحانات المادة</div>' + g; }
     return h;
   }
   function annBox(){
