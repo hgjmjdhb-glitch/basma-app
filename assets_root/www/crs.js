@@ -852,12 +852,13 @@ body.chatOn #rzCard{display:none!important}
   }
   /* 📷 يستخرج الأسئلة من صورة ورقة (Gemini عن طريق السيرفر) */
   const QX_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
-  async function qxExtract(imgs){
+  async function qxExtract(imgs, rawText){
     const f = F(), b64 = u => String(u).split(",")[1] || "";
-    const prompt = "هذه صور ورقة أسئلة امتحان (السادس الإعدادي، العراق). استخرج الأسئلة فقط، بنفس كلامها بالضبط وبدون أي تغيير أو تصحيح أو إجابة.\n"
+    const prompt = (rawText ? "هذا نص أسئلة امتحان (السادس الإعدادي، العراق) مكتوب بشكل غير مرتب. رتّبه فقط، بنفس الكلام بالضبط، بدون حذف أو إضافة أو تغيير صياغة أو إجابة (صحّح بس الأخطاء الإملائية الواضحة).\n"
+        : "هذه صور ورقة أسئلة امتحان (السادس الإعدادي، العراق). استخرج الأسئلة فقط، بنفس كلامها بالضبط وبدون أي تغيير أو تصحيح أو إجابة.\n")
       + "رتّبها بهذا الشكل حرفياً:\n- كل سؤال رئيسي بسطر يبدي بـ «س1: » «س2: » … حسب ترقيم الورقة.\n- كل فرع بسطر لحاله يبدي بـ «أ- » «ب- » … أو «1- » «2- » مثل الورقة.\n- إذا مكتوب درجة السؤال أو الفرع، حطها آخر السطر بين قوسين مثل (10 درجات).\n- خيارات الاختيار من متعدد كل خيار بسطر يبدي بحرفه.\n- إذا أكو رسم أو شكل أو جدول، اكتب مكانه سطر: [يوجد شكل: وصف قصير].\n- المعادلات والرموز اكتبها نص واضح (مثل x² ، √ ، →).\n- لا تكتب اسم المدرسة أو الوزارة أو التاريخ أو التعليمات العامة بالأسئلة.\n"
       + "وأخرج JSON فقط: {\"title\":\"عنوان الامتحان إذا مكتوب أو فارغ\",\"subj\":\"اسم المادة إذا واضح أو فارغ\",\"max\":الدرجة الكاملة رقم أو 0,\"note\":\"التعليمات للطالب إذا مكتوبة مثل أجب عن خمسة أسئلة، أو فارغ\",\"q\":\"نص الأسئلة كامل بالشكل المطلوب، الأسطر مفصولة بـ \\n\"}";
-    const parts = [{ text: prompt }]; imgs.forEach((im, i) => parts.push({ text: "صفحة " + (i + 1) + ":" }, { inline_data: { mime_type: "image/jpeg", data: b64(im) } }));
+    const parts = [{ text: prompt }]; if (rawText) parts.push({ text: "النص:\n" + String(rawText).slice(0, 12000) }); (imgs || []).forEach((im, i) => parts.push({ text: "صفحة " + (i + 1) + ":" }, { inline_data: { mime_type: "image/jpeg", data: b64(im) } }));
     const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, responseMimeType: "application/json" } });
     const tk = await f.idToken(); let last = ""; const pref = lsGet("qxM", ""), list = pref ? [pref].concat(QX_MODELS.filter(m => m !== pref)) : QX_MODELS;
     for (const m of list) {
@@ -889,8 +890,8 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">العنوان</label><input id="aT" class="cIn" placeholder="مثال: امتحان الفصل الأول">'
       + '<label class="cL">المادة</label><select id="aS" class="cIn">' + SUBJ.map(s => '<option>' + s + '</option>').join("") + '</select>'
       + '<label class="cL">الأسئلة (نص)</label><textarea id="aQ" class="cIn" rows="6" placeholder="س1: عرّف ما يأتي (10 درجات)&#10;أ- الخلية&#10;ب- النسيج&#10;س2: علّل … (15 درجة)"></textarea>'
-      + '<div style="display:flex;gap:8px;margin-top:8px"><button id="aQX" class="cBtn gh" style="flex:1">📷 من صورة ورقة</button><button id="aQD" class="cBtn gh" style="flex:1">🎨 صمّم الورقة</button></div>'
-      + '<div style="font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7">📷 صوّر ورقة أسئلة، والذكاء الاصطناعي يكتبها هنا نص، وبعدها تنحط بتصميم بصمة.</div>'
+      + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="aQX" class="cBtn gh" style="flex:1">📷 من صورة</button><button id="aQF" class="cBtn gh" style="flex:1">✨ رتّب النص</button><button id="aQD" class="cBtn gh" style="flex:1">🎨 صمّم</button></div>'
+      + '<div style="font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7">📷 صوّر ورقة أسئلة ويكتبها نص · ✨ الصق الأسئلة بأي شكل ويرتبها · 🎨 يحطها بتصميم بصمة.</div>'
       + '<label class="cL">📏 قواعد التصحيح (شنو ينقص وشكد) · الطالب ما يشوفها</label><textarea id="aR" class="cIn" rows="4" placeholder="' + KEY_RULES_PH + '"></textarea>'
       + '<label class="cL">✍️ نموذج الإجابة ودرجة كل سؤال (نص)</label><textarea id="aA" class="cIn" rows="4" placeholder="' + KEY_TXT_PH + '"></textarea>'
       + '<label class="cL">🤖 سرعة التصحيح التلقائي</label>' + '<select id="aEco" class="cIn"><option value="">⚡ فوري · السعر الكامل</option><option value="1">💰 موفّر · نص السعر</option></select><div style="font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7">الموفّر: الورقة تنصحح بنص السعر، بس تتأخر من دقايق لحد 24 ساعة</div>'
@@ -908,6 +909,10 @@ body.chatOn #rzCard{display:none!important}
           toast("✅ انكتبت الأسئلة، راجعها وصحح إذا أكو غلط"); setTimeout(() => $("aQD").click(), 300); };
         if (Q.value.trim()) (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تبدّل الأسئلة المكتوبة بالي بالصورة؟", "إي، بدّل", put); else put(); }
       catch(e){ qxBusy(false); toast("ما كدر يقرا الصورة: " + String(e && e.message || e).slice(0, 90)); } };
+    $("aQF").onclick = async () => { const Q = $("aQ"), raw = Q.value.trim(); if (!raw) { toast("الصق الأسئلة بالخانة أول"); return; } qxBusy(true); const sx = document.getElementById("qxS"); if (sx) sx.previousSibling.previousSibling.textContent = "✨ جارٍ ترتيب الأسئلة…";
+      try { const r = await qxExtract([], raw); qxBusy(false); Q.value = String(r.q).trim(); if (!$("aT").value.trim() && r.title) $("aT").value = String(r.title).slice(0, 80); if (+r.max > 0 && +r.max <= 1000) $("aM").value = +r.max;
+        S.qxNote = r.note ? String(r.note).slice(0, 200) : ""; Q.dispatchEvent(new Event("input", { bubbles: true })); toast("✅ ترتبت الأسئلة، راجعها"); setTimeout(() => $("aQD").click(), 300); }
+      catch(e){ qxBusy(false); toast("ما كدر يرتبها: " + String(e && e.message || e).slice(0, 90)); } };
     $("aQD").onclick = () => { const o = new Date($("aO").value); qdOpen({ title: $("aT").value.trim(), subj: $("aS").value, c: $("aK").value, max: parseInt($("aM").value, 10) || 100, date: isNaN(o) ? "" : o.toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), q: $("aQ").value, ...(S.qxNote ? { note: S.qxNote } : {}) },
       async (u) => { img = S.exImg = u; S.exDz = 1; imgUI(); toast("✅ صارت ورقة الأسئلة، تنرفع ويا الامتحان"); }); };
     const kUI = () => { const K = S.keyImgs || [], pv = $("aKIp"), b = $("aKI"); if (b) b.textContent = K.length ? "＋ صورة ثانية للنموذج (" + K.length + ")" : "إضافة صورة للنموذج";
