@@ -199,10 +199,10 @@ body.chatOn #rzCard{display:none!important}
 #crsMk .pn{display:flex;gap:8px;align-items:center;padding:8px 10px;overflow-x:auto;flex:none;scrollbar-width:none}#crsMk .pn::-webkit-scrollbar{display:none}
 #crsMk .pn button{flex:none;height:38px;min-width:38px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:14px}#crsMk .pn button.on{background:var(--ac,#F5C542);color:#111}#crsMk .pn button em{font-style:normal;color:#ff6b6b;margin-inline-start:4px}
 #crsMk .gb{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#15151a;border-top:1px solid rgba(255,255,255,.08)}
-#crsMk .gb .r{display:flex;gap:8px;align-items:center}
+#crsMk .gb .r{display:grid;grid-template-columns:92px auto 1fr;gap:8px;align-items:start}
 #crsMk .gb input{width:92px;flex:none;height:50px;border-radius:14px;border:0;background:#fff;color:#111;font:inherit;font-size:22px;font-weight:900;text-align:center}
-#crsMk .gb .of{flex:none;color:#aaa;font-size:14px}
-#crsMk .gb .nt{flex:1;min-width:0;height:50px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px;padding:0 12px}
+#crsMk .gb .of{flex:none;color:#aaa;font-size:14px;line-height:50px}
+#crsMk .gb .nt{grid-column:1/-1;width:100%;box-sizing:border-box;min-height:50px;max-height:132px;resize:none;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14.5px;line-height:1.7;padding:12px;overflow-y:auto;text-align:right}
 #crsMk .gb .sv{width:100%;margin-top:8px;height:52px;border:0;border-radius:16px;background:var(--ac,#F5C542);color:#111;font:inherit;font-size:16px;font-weight:900}#crsMk .gb .sv:disabled{opacity:.6}
 #crsMk .tx{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;background:#222;border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:3}
 #crsMk .tx input{flex:1;min-width:0;height:46px;border-radius:12px;border:0;padding:0 12px;font:inherit;font-size:16px}#crsMk .tx button{flex:none;height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--ac,#F5C542);color:#111;font:inherit;font-weight:800}
@@ -1383,7 +1383,7 @@ body.chatOn #rzCard{display:none!important}
       + '<button data-a="zo" aria-label="تصغير">－</button><button data-a="zi" aria-label="تكبير">＋</button></div>'
       + '<div class="st draw"><div class="ld">جارٍ تحميل الورقة…</div><canvas class="cv"></canvas></div>'
       + '<div class="pn"></div>'
-      + '<div class="gb"><button class="ai" id="gAI">🤖 أعد التصحيح بالذكاء الاصطناعي</button><div class="r"><input id="gG" type="number" inputmode="numeric" min="0" max="' + x.max + '" value="' + (r.g != null ? r.g : "") + '" placeholder="—"><span class="of">من ' + x.max + '</span><input class="nt" id="gN" maxlength="600" placeholder="ملاحظة للطالب (اختياري)" value="' + esc(r.note || "") + '"></div><button class="sv" id="gS">احفظ التصحيح وأرسله للطالب</button></div>';
+      + '<div class="gb"><button class="ai" id="gAI">🤖 أعد التصحيح بالذكاء الاصطناعي</button><div class="r"><input id="gG" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="' + (r.g != null ? r.g : "") + '" placeholder="—"><span class="of">من ' + x.max + '</span><textarea class="nt" id="gN" maxlength="600" rows="1" placeholder="ملاحظة للطالب (اختياري)">' + esc(r.note || "") + '</textarea></div><button class="sv" id="gS">احفظ التصحيح وأرسله للطالب</button></div>';
     document.body.appendChild(o);
     const st = o.querySelector(".st"), cv = o.querySelector(".cv"), g = cv.getContext("2d"), pn = o.querySelector(".pn");
     const PG = []; // {img, W, H, ops:[], dirty}
@@ -1451,7 +1451,7 @@ body.chatOn #rzCard{display:none!important}
           if (st0 === "full") p.ops.push({ k: "ok", c, u, x: X, y: Y, ai: 1 }); else if (st0 !== "part") p.ops.push({ k: "no", c, u, x: X, y: Y, ai: 1 });
           const lt = sc + "/" + (q.max != null ? q.max : "?"), hw = lt.length * 12 * u + 10 * u; p.ops.push({ k: "txt", c, u, x: Math.max(hw, Math.min(p.W - hw, X - 50 * u - hw)), y: Y, t: lt, ai: 1 }); });
         const tot = Math.round(Math.min(x.max, Math.max(0, Number.isFinite(+res.total) && Math.abs(+res.total - sum) < .01 ? +res.total : sum)) * 2) / 2;
-        o.querySelector("#gG").value = tot; if (res.note && !o.querySelector("#gN").value.trim()) o.querySelector("#gN").value = String(res.note).slice(0, 600);
+        o.querySelector("#gG").value = tot; if (res.note && !o.querySelector("#gN").value.trim()) o.querySelector("#gN").value = String(res.note).slice(0, 600); try { o.querySelector("#gN").dispatchEvent(new Event("input")); } catch(e){}
         paint(); pages(); aiPanel(res, tot, sum); }
     if (r.st !== "g" && !r.mk) aiDraft(x.id, r.uid).then(a => { if (!document.body.contains(o) || !a) return;
       if (a.st === "ok" && +a.subT === +r.t) { try { const res = JSON.parse(a.res); res.model = a.model; res.tin = a.tin; res.tout = a.tout; res.mode = a.mode; applyAI(res); toast("🤖 هذا التصحيح التلقائي، راجعه وعدّل إذا تحتاج، وبعدها أرسل"); } catch(e){} }
@@ -1477,7 +1477,9 @@ body.chatOn #rzCard{display:none!important}
       cx.drawImage(cv.width === p.W && cur() === p ? cv : (paintTo(p), cv), 0, 0, c.width, c.height);
       let q = .85, out = c.toDataURL("image/jpeg", q); while (out.length > 880000 && q > .4) { q -= .08; out = c.toDataURL("image/jpeg", q); } return out.length > 880000 ? null : out; };
     function paintTo(p){ const keep = T.pg; T.pg = PG.indexOf(p); paint(); T.pg = keep; }
+    { const nt = o.querySelector("#gN"), grow = () => { nt.style.height = "auto"; nt.style.height = Math.min(132, nt.scrollHeight + 2) + "px"; }; nt.addEventListener("input", grow); setTimeout(grow, 50); }
     o.querySelector("#gS").onclick = async () => {
+      { const gi = o.querySelector("#gG"); gi.value = gi.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,،]/g, ".").replace(/[^\d.]/g, ""); }
       const gv = Number(o.querySelector("#gG").value), note = o.querySelector("#gN").value.trim().slice(0, 600), b = o.querySelector("#gS");
       if (o.querySelector("#gG").value === "" || !(gv >= 0 && gv <= x.max)) { toast("اكتب درجة من 0 لـ " + x.max); o.querySelector("#gG").focus(); return; }
       b.disabled = true; let mk = !!r.mk;
