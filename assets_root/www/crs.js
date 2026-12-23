@@ -853,7 +853,7 @@ body.chatOn #rzCard{display:none!important}
     go();
   }
   /* 📷 يستخرج الأسئلة من صورة ورقة (Gemini عن طريق السيرفر) */
-  const QX_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
+  const QX_MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.1-pro-preview", "gemini-pro-latest"];
   async function qxExtract(imgs, rawText){
     const f = F(), b64 = u => String(u).split(",")[1] || "";
     const prompt = (rawText ? "هذا نص أسئلة امتحان (السادس الإعدادي، العراق) مكتوب بشكل غير مرتب. رتّبه فقط، بنفس الكلام بالضبط، بدون حذف أو إضافة أو تغيير صياغة أو إجابة (صحّح بس الأخطاء الإملائية الواضحة).\n"
@@ -871,7 +871,7 @@ body.chatOn #rzCard{display:none!important}
         if (!res || !String(res.q || "").trim()) { last = "ما كدر يقرا الأسئلة من الصورة"; continue; } lsSet("qxM", m); return res; }
       const msg = (j && j.error && (j.error.message || j.error)) || ("HTTP " + r.status); last = String(typeof msg === "string" ? msg : JSON.stringify(msg));
       if (r.status === 401 || r.status === 403 || /secret missing/.test(last)) break;
-      if (!(r.status === 404 || r.status === 429 || r.status >= 500 || (r.status === 400 && /model|not found|not supported/i.test(last)))) break;
+      if (!(r.status === 404 || r.status === 429 || r.status >= 500 || (r.status === 400 && /model|not found|not supported|no longer available/i.test(last)))) break;
     }
     throw new Error(last || "تعذّر الاستخراج");
   }
@@ -1113,7 +1113,7 @@ body.chatOn #rzCard{display:none!important}
   const aiUse = a => a && (a.tin || a.tout) ? '🔢 ' + (+a.tin || 0).toLocaleString("en") + ' إدخال · ' + (+a.tout || 0).toLocaleString("en") + ' إخراج · ≈ ' + (aiCost(a.model, a.tin, a.tout, a.bat) * 100).toFixed(1) + ' سنت' + (a.bat ? ' · 💰 موفّر' : '') + (a.model ? ' · ' + a.model : '') + (a.mode === "guide-low" ? ' · بالدليل' : a.mode === "guide-full" ? ' · بالدليل + تدقيق' : '') : '';
   async function aiDraft(eid, uid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_ai", eid + "_" + uid)); return d.exists() ? d.data() : null; } catch(e){ return null; } }
   /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
-  const AI_MODELS = ["gemini-3.1-pro-preview", "gemini-4-argon", "gemini-2.5-pro"];
+  const AI_MODELS = ["gemini-3.1-pro-preview", "gemini-pro-latest", "gemini-flash-latest"];
   const AI_URL = () => NOTIFY.replace(/\/send$/, "/grade");
   /* نموذج الإجابة: قواعد التصحيح (نص) + الأجوبة (نص) + صور النموذج. كله بـ crs_key والطالب ما يوصله */
   async function aiKeyAll(eid){ const f = F(), R = { rules: "", key: "", imgs: [] };
@@ -1183,7 +1183,7 @@ body.chatOn #rzCard{display:none!important}
     imgs.forEach((im, i) => parts.push({ text: "ورقة الطالب · صفحة " + (i + 1) + ":" }, { inline_data: { mime_type: "image/jpeg", data: b64(im) } }));
     const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, responseMimeType: "application/json" } });
     const tk = await f.idToken(); let last = "";
-    const pref = lsGet("aiM", ""), list = pref ? [pref].concat(AI_MODELS.filter(m => m !== pref)) : AI_MODELS;
+    const pref = /2\.5-pro|argon/.test(lsGet("aiM", "")) ? "" : lsGet("aiM", ""), list = pref ? [pref].concat(AI_MODELS.filter(m => m !== pref)) : AI_MODELS;
     for (const m of list) {
       let r; try { r = await fetch(AI_URL() + "?m=" + encodeURIComponent(m), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body }); } catch(e){ throw new Error("net"); }
       const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
@@ -1196,7 +1196,7 @@ body.chatOn #rzCard{display:none!important}
       const msg = (j && (j.error && (j.error.message || j.error)) ) || ("HTTP " + r.status);
       last = String(typeof msg === "string" ? msg : JSON.stringify(msg));
       if (r.status === 401 || r.status === 403 || /secret missing/.test(last)) break;
-      if (!(r.status === 404 || r.status === 400 && /model|not found|not supported/i.test(last))) { if (r.status !== 429 && r.status < 500) break; }
+      if (!(r.status === 404 || r.status === 400 && /model|not found|not supported|no longer available/i.test(last))) { if (r.status !== 429 && r.status < 500) break; }
     }
     throw new Error(last || "fail");
   }
