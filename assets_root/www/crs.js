@@ -747,7 +747,7 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">يفتح</label><input id="aO" type="datetime-local" class="cIn" value="' + dtl(now) + '"><label class="cL">يُغلق</label><input id="aC" type="datetime-local" class="cIn" value="' + dtl(now + 86400000) + '">'
       + '<label class="cL">الدرجة الكاملة</label><input id="aM" type="number" class="cIn" value="100" min="1" max="1000">'
       + '<button id="aSave" class="cBtn ac" style="width:100%;margin-top:14px">نزّل الامتحان</button></div>'
-      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
+      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج والدليل</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
     const imgUI = () => { const b = $("aI"), pv = $("aIp"); if (b) b.textContent = img ? "✓ انختارت الصورة (تغيير)" : "اختيار صورة"; if (pv) { pv.innerHTML = img ? '<img src="' + img + '" alt=""><button type="button" class="cBtn gh" id="aIx">شيل الصورة</button>' : ""; const x = $("aIx"); if (x) x.onclick = () => { img = S.exImg = null; imgUI(); }; } };
     imgUI();
     const kUI = () => { const K = S.keyImgs || [], pv = $("aKIp"), b = $("aKI"); if (b) b.textContent = K.length ? "＋ صورة ثانية للنموذج (" + K.length + ")" : "إضافة صورة للنموذج";
@@ -760,7 +760,7 @@ body.chatOn #rzCard{display:none!important}
       if (!t) { toast("اكتب عنوان الامتحان"); return; } if (!q && !img) { toast("اكتب الأسئلة أو ارفع صورتها"); return; } if (!(c > o)) { toast("وقت الإغلاق لازم يكون بعد وقت الفتح"); return; }
       const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10);
       try { if (img) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
-        { const ak = ($("aA").value || "").trim(), ar = ($("aR").value || "").trim(), ki = S.keyImgs || []; if (ak || ar || ki.length) { try { await keySave(id, ar, ak, ki, 0); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
+        { const ak = ($("aA").value || "").trim(), ar = ($("aR").value || "").trim(), ki = S.keyImgs || []; if (ak || ar || ki.length) { try { await keySave(id, ar, ak, ki, 0); setTimeout(() => { guideMake(id).then(() => toast("🧠 تجهّز دليل التصحيح للامتحان، راجعه من زر 🔑")).catch(() => {}); }, 1500); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
         await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), c: $("aK").value === "f" ? "f" : "h", subj: $("aS").value, q: q.slice(0, 8000), hasImg: !!img, open: o, close: c, max: mx, t: Date.now() });
         toast("✅ نزل الامتحان، ويوصل للمشتركين"); drClear("ex"); S.exImg = null; S.keyImgs = []; { const kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value; pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
@@ -855,21 +855,24 @@ body.chatOn #rzCard{display:none!important}
   /* كلفة تقريبية حسب أسعار جوجل الرسمية (دولار لكل مليون توكن: إدخال، إخراج ويا التفكير) */
   const AI_PRICE = { "gemini-4-argon": [4, 20], "gemini-3.1-pro-preview": [2, 12], "gemini-2.5-pro": [1.25, 10], "gemini-3.8-flash": [0.75, 3.75], "gemini-3.5-flash-lite": [0.3, 2.5], "gemini-2.5-flash": [0.3, 2.5] };
   const aiCost = (m, tin, tout) => { const p = AI_PRICE[m] || [4, 20]; return ((+tin || 0) * p[0] + (+tout || 0) * p[1]) / 1e6; };
-  const aiUse = a => a && (a.tin || a.tout) ? '🔢 ' + (+a.tin || 0).toLocaleString("en") + ' إدخال · ' + (+a.tout || 0).toLocaleString("en") + ' إخراج · ≈ ' + (aiCost(a.model, a.tin, a.tout) * 100).toFixed(1) + ' سنت' + (a.model ? ' · ' + a.model : '') : '';
+  const aiUse = a => a && (a.tin || a.tout) ? '🔢 ' + (+a.tin || 0).toLocaleString("en") + ' إدخال · ' + (+a.tout || 0).toLocaleString("en") + ' إخراج · ≈ ' + (aiCost(a.model, a.tin, a.tout) * 100).toFixed(1) + ' سنت' + (a.model ? ' · ' + a.model : '') + (a.mode === "guide-low" ? ' · بالدليل' : a.mode === "guide-full" ? ' · بالدليل + تدقيق' : '') : '';
   async function aiDraft(eid, uid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_ai", eid + "_" + uid)); return d.exists() ? d.data() : null; } catch(e){ return null; } }
   /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
   const AI_MODELS = ["gemini-3.1-pro-preview", "gemini-4-argon", "gemini-2.5-pro"];
   const AI_URL = () => NOTIFY.replace(/\/send$/, "/grade");
   /* نموذج الإجابة: قواعد التصحيح (نص) + الأجوبة (نص) + صور النموذج. كله بـ crs_key والطالب ما يوصله */
   async function aiKeyAll(eid){ const f = F(), R = { rules: "", key: "", imgs: [] };
-    try { const d = await f.getDoc(f.doc(f.db, "crs_key", eid)); if (d.exists()) { const v = d.data(); R.rules = String(v.rules || ""); R.key = String(v.key || "");
+    try { const d = await f.getDoc(f.doc(f.db, "crs_key", eid)); if (d.exists()) { const v = d.data(); R.rules = String(v.rules || ""); R.key = String(v.key || ""); R.guide = String(v.guide || ""); R.gst = v.gst || ""; R.gerr = v.gerr || ""; R.gmodel = v.gmodel || ""; R.gin = v.gin || 0; R.gout = v.gout || 0; R.gt = v.gt || 0;
       for (let i = 0; i < (v.n || 0); i++) { try { const g = await f.getDoc(f.doc(f.db, "crs_key", eid + "_i" + i)); if (g.exists() && g.data().img) R.imgs.push(g.data().img); } catch(e){} } } } catch(e){}
     return R; }
   async function aiKey(eid){ const k = await aiKeyAll(eid); return k.key; }
-  async function keySave(eid, rules, key, imgs, prevN){ const f = F();
+  async function keySave(eid, rules, key, imgs, prevN, guide){ const f = F();
     for (let i = 0; i < imgs.length; i++) await f.setDoc(f.doc(f.db, "crs_key", eid + "_i" + i), { img: imgs[i], t: Date.now() });
     for (let i = imgs.length; i < (prevN || 0); i++) { try { await f.deleteDoc(f.doc(f.db, "crs_key", eid + "_i" + i)); } catch(e){} }
-    await f.setDoc(f.doc(f.db, "crs_key", eid), { rules: String(rules || "").slice(0, 8000), key: String(key || "").slice(0, 20000), n: imgs.length, t: Date.now() }); }
+    const o = { rules: String(rules || "").slice(0, 8000), key: String(key || "").slice(0, 20000), n: imgs.length, t: Date.now() }; if (guide != null) o.guide = String(guide).slice(0, 60000);
+    await f.setDoc(f.doc(f.db, "crs_key", eid), o, { merge: true }); }
+  const GUIDE_URL = () => NOTIFY.replace(/\/send$/, "/guide");
+  async function guideMake(eid){ const f = F(), tk = await f.idToken(); const r = await fetch(GUIDE_URL(), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ eid, wait: 1 }) }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || ("HTTP " + r.status)); return j; }
   async function keyImgAdd(){ const fl = await pick(); if (!fl) return null; try { return await scanDoc(fl); } catch(e){ try { return await shrink(fl, 2000, 880000); } catch(_){ toast("تعذّر قراءة الصورة"); return null; } } }
   const KEY_RULES_PH = "مثلاً:&#10;- كل خطأ إملائي بمصطلح علمي: نقص نص درجة&#10;- إذا نسى الوحدة: نقص درجة&#10;- القانون صح والتعويض غلط: ينطى نص درجة السؤال&#10;- الجواب بدون خطوات: ربع الدرجة";
   const KEY_TXT_PH = "مثلاً:&#10;س1 (10): الهرمون مادة كيميائية تفرزها الغدد الصم... (4 للتعريف + 3 لكل مثال)&#10;س2 (20): الجواب 15 م/ث (5 قانون، 5 تعويض، 5 حساب، 5 جواب ويا الوحدة)";
@@ -878,7 +881,8 @@ body.chatOn #rzCard{display:none!important}
     const o = ov("نموذج الإجابة", '<p style="margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.8">الطالب ما يشوف هذا. الذكاء الاصطناعي يصحح عليه ويطبّق قواعدك بالحرف.</p>'
       + '<b style="display:block;margin-bottom:6px">📏 قواعد التصحيح (شنو ينقص وشكد)</b><textarea id="kR" rows="6" style="' + ta + '" placeholder="' + KEY_RULES_PH + '"></textarea>'
       + '<b style="display:block;margin:14px 0 6px">✍️ الأجوبة ودرجة كل سؤال (نص)</b><textarea id="kT" rows="8" style="' + ta + '" placeholder="' + KEY_TXT_PH + '"></textarea>'
-      + '<b style="display:block;margin:14px 0 6px">📷 صور النموذج</b><div id="kI"></div>', x.title + " · " + x.subj);
+      + '<b style="display:block;margin:14px 0 6px">📷 صور النموذج</b><div id="kI"></div>'
+      + '<div style="margin-top:18px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ac) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 25%,transparent)"><b style="display:block;font-size:16px">🧠 دليل التصحيح</b><p style="margin:6px 0 10px;color:var(--mut);font-size:13.5px;line-height:1.8">الذكاء الاصطناعي يحل الأسئلة مرة وحدة على نموذجك، ويكتب توزيع الدرجات والأغلاط الشائعة. كل الأوراق تنصحح عليه، فيصير التصحيح متناسق وأرخص. راجعه وعدّله إذا تحتاج، وبعدها احفظ.</p><div id="kGs" style="font-size:13px;color:var(--mut);margin-bottom:8px"></div><button id="kGb" class="oG" style="width:100%;min-height:46px;border:0;border-radius:14px;font:inherit;font-weight:800">🧠 جهّز دليل التصحيح</button><textarea id="kG" rows="12" style="' + ta + ';margin-top:10px;display:none" placeholder="الدليل يطلع هنا"></textarea></div>', x.title + " · " + x.subj);
     const ft = document.createElement("div"); ft.className = "ft"; ft.innerHTML = '<button class="oB" id="kS">احفظ النموذج</button>'; o.appendChild(ft);
     let imgs = [], prevN = 0;
     const drawI = () => { const box = o.querySelector("#kI"); if (!box) return;
@@ -888,18 +892,27 @@ body.chatOn #rzCard{display:none!important}
       box.querySelectorAll("[data-kv]").forEach(b => b.onclick = () => viewImgs(imgs, +b.dataset.kv));
       box.querySelector("#kAdd").onclick = async () => { if (imgs.length >= 8) { toast("لحد 8 صور"); return; } const im = await keyImgAdd(); if (im) { imgs.push(im); drawI(); } }; };
     drawI();
-    aiKeyAll(x.id).then(k => { const r = o.querySelector("#kR"), t = o.querySelector("#kT"); if (r && !r.value) r.value = k.rules; if (t && !t.value) t.value = k.key; imgs = k.imgs; prevN = k.imgs.length; drawI(); });
+    let gLoaded = false;
+    const gUI = (k) => { const s2 = o.querySelector("#kGs"), b = o.querySelector("#kGb"), g = o.querySelector("#kG"); if (!s2) return;
+      if (k.guide) { g.style.display = ""; if (!gLoaded || !g.value) g.value = k.guide; gLoaded = true; b.textContent = "🔄 أعد تجهيز الدليل (بعد ما تعدّل النموذج)"; }
+      s2.innerHTML = k.gst === "run" ? "⏳ جارٍ تجهيز الدليل…" : k.gst === "err" ? "⚠️ ما تجهّز: " + esc(String(k.gerr || "").slice(0, 120)) : k.guide ? "✅ جاهز" + (k.gmodel ? " · " + esc(k.gmodel) : "") + (k.gout ? " · كلّف تقريباً " + (aiCost(k.gmodel, k.gin, k.gout) * 100).toFixed(1) + " سنت" : "") : "بعد ما تجهّز. احفظ النموذج أول، وبعدها اضغط الزر."; };
+    aiKeyAll(x.id).then(k => { const r = o.querySelector("#kR"), t = o.querySelector("#kT"); if (r && !r.value) r.value = k.rules; if (t && !t.value) t.value = k.key; imgs = k.imgs; prevN = k.imgs.length; drawI(); gUI(k); });
+    o.querySelector("#kGb").onclick = async () => { const b = o.querySelector("#kGb"); if (b.disabled) return; b.disabled = true; let n = 0; const tm = setInterval(() => { n++; b.textContent = "🧠 جارٍ التجهيز… " + n + " ث (ياخذ دقيقة لدقيقتين)"; }, 1000);
+      try { await keySave(x.id, o.querySelector("#kR").value.trim(), o.querySelector("#kT").value.trim(), imgs, prevN); prevN = imgs.length; await guideMake(x.id); gLoaded = false; const k = await aiKeyAll(x.id); gUI(k); toast("✅ تجهّز الدليل، راجعه وعدّل إذا تحتاج"); }
+      catch(e){ toast("الدليل ما تجهّز: " + String(e && e.message || e).slice(0, 100)); const k = await aiKeyAll(x.id); gUI(k); }
+      clearInterval(tm); b.disabled = false; if (/جارٍ/.test(b.textContent)) b.textContent = "🔄 أعد تجهيز الدليل"; };
     o.querySelector("#kS").onclick = async () => { const b = o.querySelector("#kS"); b.disabled = true; b.textContent = "جارٍ الحفظ…";
-      try { await keySave(x.id, o.querySelector("#kR").value.trim(), o.querySelector("#kT").value.trim(), imgs, prevN); toast("✅ انحفظ النموذج"); o.remove(); }
+      try { const g = o.querySelector("#kG"); await keySave(x.id, o.querySelector("#kR").value.trim(), o.querySelector("#kT").value.trim(), imgs, prevN, g && g.style.display !== "none" ? g.value : null); toast("✅ انحفظ"); o.remove(); }
       catch(e){ b.disabled = false; b.textContent = "احفظ النموذج"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة (crs_key)"); } };
   }
   async function aiGrade(x, imgs){
-    const f = F(), K = await aiKeyAll(x.id), key = K.key, rules = K.rules; let qimg = "";
+    const f = F(), K = await aiKeyAll(x.id), key = K.key, rules = K.rules, G = K.guide; let qimg = "";
     if (x.hasImg) { try { const d = await f.getDoc(f.doc(f.db, "crs_eimg", x.id)); if (d.exists()) qimg = d.data().img; } catch(e){} }
     const b64 = s => String(s).replace(/^data:image\/\w+;base64,/, "");
     const prompt = "أنت مصحح خبير ودقيق جداً لامتحانات السادس الإعدادي في العراق (منهج وزارة التربية العراقية).\n"
       + "المادة: " + x.subj + " · عنوان الامتحان: " + x.title + " · الدرجة الكاملة: " + x.max + "\n\n"
       + "الأسئلة:\n" + (x.q || "(الأسئلة بالصورة المرفقة أولاً)") + "\n\n"
+      + (G ? "دليل التصحيح المعتمد من الأستاذ (فيه الحل وتوزيع الدرجات والأغلاط الشائعة). صحّح عليه حرفياً:\n" + G + "\n\n" : "")
       + (rules ? "قواعد التصحيح من الأستاذ (إلزامية، طبّقها حرفياً على كل سؤال واذكر بالسبب أي قاعدة نقصت بيها):\n" + rules + "\n\n" : "")
       + (key ? "نموذج الإجابة وتوزيع الدرجات من الأستاذ (اعتمد عليه بالكامل):\n" + key + "\n\n" : "")
       + (K.imgs.length ? "نموذج الإجابة موجود أيضاً بالصور المرفقة باسم «صورة نموذج الإجابة» (اعتمد عليها بالكامل).\n\n" : "")
@@ -1018,7 +1031,7 @@ body.chatOn #rzCard{display:none!important}
         o.querySelector("#gG").value = tot; if (res.note && !o.querySelector("#gN").value.trim()) o.querySelector("#gN").value = String(res.note).slice(0, 600);
         paint(); pages(); aiPanel(res, tot, sum); }
     if (r.st !== "g" && !r.mk) aiDraft(x.id, r.uid).then(a => { if (!document.body.contains(o) || !a) return;
-      if (a.st === "ok" && +a.subT === +r.t) { try { const res = JSON.parse(a.res); res.model = a.model; res.tin = a.tin; res.tout = a.tout; applyAI(res); toast("🤖 هذا التصحيح التلقائي، راجعه وعدّل إذا تحتاج، وبعدها أرسل"); } catch(e){} }
+      if (a.st === "ok" && +a.subT === +r.t) { try { const res = JSON.parse(a.res); res.model = a.model; res.tin = a.tin; res.tout = a.tout; res.mode = a.mode; applyAI(res); toast("🤖 هذا التصحيح التلقائي، راجعه وعدّل إذا تحتاج، وبعدها أرسل"); } catch(e){} }
       else if (a.st === "err") toast("⚠️ التصحيح التلقائي ما اشتغل: " + String(a.err || "").slice(0, 80)); });
     aiB.onclick = async () => { if (!PG.length) return; aiB.disabled = true; let n = 0; const tm = setInterval(() => { n++; aiB.textContent = "🤖 جارٍ التصحيح… " + n + " ث"; }, 1000); aiB.textContent = "🤖 جارٍ التصحيح…";
       try { const res = await aiGrade(x, PG.map(p => p.img.src)); applyAI(res);
