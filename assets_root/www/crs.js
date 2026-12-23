@@ -240,9 +240,13 @@ body.chatOn #rzCard{display:none!important}
   const isDt = p => p.k === "ex";
   const dayN = ms => { const d = new Date(ms); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); };
   const relD = at => { const n = dayN(at) - dayN(Date.now()); return n < 0 ? "انتهى" : n === 0 ? "اليوم 🔥" : n === 1 ? "باچر" : n === 2 ? "بعد يومين" : n <= 10 ? "بعد " + n + " أيام" : "بعد " + n + " يوم"; };
-  const upDt = L => L.filter(p => isDt(p) && dayN(p.at) >= dayN(Date.now())).sort((a, b) => a.at - b.at);
-  const dtCard = (p, withSj) => { const n = dayN(p.at) - dayN(Date.now());
-    return '<div class="cEx cDt' + (n <= 1 ? ' soon' : '') + '"><div class="t"><div><b>📅 ' + esc((withSj ? p.subj + " · " : "") + p.title) + '</b><small>' + esc(fmtT(p.at)) + '</small></div><span class="cTag' + (n <= 1 ? ' on' : '') + '">' + relD(p.at) + '</span></div>' + (p.body ? '<div class="cBody">' + esc(p.body) + '</div>' : '') + '</div>'; };
+  /* الموعد: إما إعلان موعد لحاله (k:"ex")، أو تحضير عليه امتحان (exAt) */
+  const dtOf = p => isDt(p) ? +p.at || 0 : +p.exAt || 0;
+  const dtTitle = p => isDt(p) ? p.title : "امتحان: " + p.title;
+  const upDt = L => L.filter(p => dtOf(p) && dayN(dtOf(p)) >= dayN(Date.now())).sort((a, b) => dtOf(a) - dtOf(b));
+  const dtCard = (p, withSj) => { const at = dtOf(p), n = dayN(at) - dayN(Date.now());
+    return '<div class="cEx cDt' + (n <= 1 ? ' soon' : '') + '"><div class="t"><div><b>📅 ' + esc((withSj ? p.subj + " · " : "") + dtTitle(p)) + '</b><small>' + esc(fmtT(at)) + (isDt(p) ? '' : ' · على التحضير') + '</small></div><span class="cTag' + (n <= 1 ? ' on' : '') + '">' + relD(at) + '</span></div>' + (isDt(p) && p.body ? '<div class="cBody">' + esc(p.body) + '</div>' : '') + '</div>'; };
+  const dtKey = p => p.id + "_" + dtOf(p);
   /* الإعلانات: c = a (الكل) / h (نصف السنة) / f (المتابعة)، وتختفي بعد تاريخ end */
   const visAnn = () => S.ann.filter(a => (!a.end || a.end > Date.now()) && (a.c === "a" || a.c === "h" || (a.c === "f" && hasFu())));
   const me = () => { const f = F(); return f && f.user; };
@@ -387,7 +391,8 @@ body.chatOn #rzCard{display:none!important}
     if (!S.enr) { badge(0); return; }
     const seenE = lsGet("seenE", []), seenG = lsGet("seenG", []); let n = 0; const now = Date.now();
     { const seenA = lsGet("seenA", []); visAnn().forEach(x => { if (!seenA.includes(x.id)) { n++; if (!lsGet("ntA_" + x.id, 0)) { lsSet("ntA_" + x.id, 1); say("📢 " + x.title, x.x); } } }); }
-    if (hasFu()) { const seenP = lsGet("seenP", []); visPrep().forEach(x => { if (!seenP.includes(x.id) && (!isDt(x) || dayN(x.at) >= dayN(Date.now()))) { n++; if (!lsGet("ntP_" + x.id, 0)) { lsSet("ntP_" + x.id, 1); if (isDt(x)) say("📅 موعد امتحان: " + x.subj, x.title + " · " + fmtT(x.at)); else say("📚 تحضير جديد: " + x.subj, x.title); } } }); }
+    if (hasFu()) { const sX = lsGet("seenX", []), sP0 = lsGet("seenP", []); visPrep().forEach(x => { if (!isDt(x) && x.exAt && sP0.includes(x.id) && dayN(x.exAt) >= dayN(now) && !sX.includes(dtKey(x))) { n++; if (!lsGet("ntX_" + dtKey(x), 0)) { lsSet("ntX_" + dtKey(x), 1); say("📅 موعد امتحان: " + x.subj, x.title + " · " + fmtT(x.exAt)); } } }); }
+    if (hasFu()) { const seenP = lsGet("seenP", []); visPrep().forEach(x => { if (!seenP.includes(x.id) && (!isDt(x) || dayN(x.at) >= dayN(Date.now()))) { n++; if (!lsGet("ntP_" + x.id, 0)) { lsSet("ntP_" + x.id, 1); if (isDt(x)) say("📅 موعد امتحان: " + x.subj, x.title + " · " + fmtT(x.at)); else { say("📚 تحضير جديد: " + x.subj, x.title + (x.exAt ? " · عليه امتحان " + fmtT(x.exAt) : "")); if (x.exAt) lsSet("ntX_" + dtKey(x), 1); } } } }); }
     visEx().forEach(x => { if (x.close > now && !seenE.includes(x.id)) { n++; if (!lsGet("ntE_" + x.id, 0)) { lsSet("ntE_" + x.id, 1); say("📝 امتحان جديد: " + x.title, x.subj + " · يُغلق " + fmtT(x.close)); } } });
     Object.values(S.subs).forEach(s => { if (s.st === "g" && !seenG.includes(s.eid)) { n++; if (!lsGet("ntG_" + s.eid, 0)) { lsSet("ntG_" + s.eid, 1); const x = S.ex.find(e => e.id === s.eid); say("✅ انصححت ورقتك" + (x ? ": " + x.title : ""), "درجتك " + s.g + " من " + (s.mx || (x && x.max) || 100)); } } });
     badge(n);
@@ -490,24 +495,25 @@ body.chatOn #rzCard{display:none!important}
     const E = S.ex.filter(x => exC(x) === "f" && x.subj === sj), G = E.map(x => S.subs[x.id]).filter(s => s && s.st === "g");
     const avg = G.length ? Math.round(G.reduce((a, s) => a + s.g / (s.mx || 100) * 100, 0) / G.length) : null;
     const sp = lsGet("seenP", []), A = S.prep.filter(p => p.subj === sj), P = A.filter(p => !isDt(p)), D = upDt(A);
-    return { E, G, avg, P, D, nw: A.filter(p => !sp.includes(p.id) && (!isDt(p) || dayN(p.at) >= dayN(Date.now()))).length, open: E.filter(x => x.open <= Date.now() && x.close > Date.now() && !S.subs[x.id]).length };
+    return { E, G, avg, P, D, nw: A.filter(p => !sp.includes(p.id) && (!isDt(p) || dayN(p.at) >= dayN(Date.now()))).length + A.filter(p => !isDt(p) && sp.includes(p.id) && p.exAt && dayN(p.exAt) >= dayN(Date.now()) && !lsGet("seenX", []).includes(dtKey(p))).length, open: E.filter(x => x.open <= Date.now() && x.close > Date.now() && !S.subs[x.id]).length };
   }
   function follow(){
     if (!S.fSub) {
-      const soon = upDt(visPrep()).filter(p => dayN(p.at) - dayN(Date.now()) <= 3);
+      const soon = upDt(visPrep()).filter(p => dayN(dtOf(p)) - dayN(Date.now()) <= 3);
       return (soon.length ? '<div class="cSec">📅 امتحانات قريبة</div>' + soon.map(p => dtCard(p, true)).join("") + '<div class="cSec">المواد</div>' : '') + '<div class="cSubs">' + mySubj().map(sj => { const t = subStat(sj);
-        return '<button class="cSb" data-sj="' + esc(sj) + '">' + (t.nw || t.open ? '<em>' + (t.nw + t.open) + '</em>' : '') + '<b>' + esc(sj) + '</b><span>' + t.P.length + ' تحضير · ' + t.E.length + ' امتحان</span>' + (t.D.length ? '<span class="dt">📅 ' + esc(t.D[0].title) + ' · ' + relD(t.D[0].at) + '</span>' : '')
+        return '<button class="cSb" data-sj="' + esc(sj) + '">' + (t.nw || t.open ? '<em>' + (t.nw + t.open) + '</em>' : '') + '<b>' + esc(sj) + '</b><span>' + t.P.length + ' تحضير · ' + t.E.length + ' امتحان</span>' + (t.D.length ? '<span class="dt">📅 ' + esc(dtTitle(t.D[0])) + ' · ' + relD(dtOf(t.D[0])) + '</span>' : '')
           + '<div class="cBar"><i style="width:' + (t.avg == null ? 0 : t.avg) + '%"></i></div><small>' + (t.avg == null ? "ما كو درجات بعد" : "معدلك " + t.avg + "%") + '</small></button>'; }).join("") + '</div>';
     }
     if (!mySubj().includes(S.fSub)) { S.fSub = null; return follow(); }
     const sj = S.fSub, t = subStat(sj), now = Date.now();
     lsSet("seenP", Array.from(new Set(lsGet("seenP", []).concat(S.prep.filter(p => p.subj === sj).map(p => p.id)))));
+    lsSet("seenX", Array.from(new Set(lsGet("seenX", []).concat(S.prep.filter(p => p.subj === sj && p.exAt).map(dtKey)))).slice(-300));
     let h = '<button class="cBack" data-sj="">' + '→ كل المواد</button>';
     h += '<div class="cStat"><div><b>' + (t.avg == null ? "—" : t.avg + "%") + '</b><span>معدلك</span></div><div><b>' + t.G.length + '/' + t.E.filter(x => x.close <= now || S.subs[x.id]).length + '</b><span>امتحانات انصححت</span></div><div><b>' + t.P.length + '</b><span>تحضير</span></div></div>';
     if (t.D.length) { h += '<div class="cSec">📅 مواعيد الامتحانات</div>'; t.D.forEach(p => { h += dtCard(p); }); }
     h += '<div class="cSec">التحاضير</div>';
     if (!t.P.length) h += '<div class="cMut">ما كو تحاضير لهاي المادة بعد</div>';
-    t.P.forEach(p => { h += '<div class="cEx cPr"><div class="t"><div><b>' + esc(p.title) + '</b><small>' + esc(fmtT(p.t)) + '</small></div>' + (p.due ? '<span class="cTag' + (p.due > now ? ' on' : '') + '">للـ ' + esc(fmtT(p.due)) + '</span>' : '') + '</div>' + (p.body ? '<div class="cBody">' + esc(p.body) + '</div>' : '') + '</div>'; });
+    t.P.forEach(p => { h += '<div class="cEx cPr"><div class="t"><div><b>' + esc(p.title) + '</b><small>' + esc(fmtT(p.t)) + '</small></div>' + (p.due ? '<span class="cTag' + (p.due > now ? ' on' : '') + '">للـ ' + esc(fmtT(p.due)) + '</span>' : '') + '</div>' + (p.body ? '<div class="cBody">' + esc(p.body) + '</div>' : '') + (p.exAt ? '<div class="cBody" style="font-weight:800;color:var(--ac)">📝 عليه امتحان: ' + esc(fmtT(p.exAt)) + ' · ' + relD(p.exAt) + '</div>' : '') + '</div>'; });
     h += '<div class="cSec">امتحانات المادة</div>';
     const E = t.E.filter(x => x.open <= now + 7 * 86400000);
     if (!E.length) h += '<div class="cMut">ما كو امتحانات لهاي المادة هسة</div>';
@@ -806,29 +812,53 @@ body.chatOn #rzCard{display:none!important}
   }
   function admPr(){
     const B = $("crsAB");
-    B.innerHTML = '<div class="cCard"><h3>دورة المتابعة · تحضير أو موعد امتحان</h3>'
-      + '<label class="cL">شنو تنزّل؟</label><select id="pK" class="cIn"><option value="">📚 تحضير</option><option value="ex">📅 موعد امتحان</option></select>'
+    B.innerHTML = '<div class="cCard"><h3>تحضير جديد · دورة المتابعة</h3>'
       + '<label class="cL">المادة</label><select id="pS" class="cIn">' + SUBJ.map(s => '<option>' + s + '</option>').join("") + '</select>'
-      + '<label class="cL" id="pTl">العنوان</label><input id="pT" class="cIn" placeholder="مثال: تحضير يوم الأحد">'
-      + '<label class="cL" id="pDl">لموعد (اختياري)</label><input id="pD" type="datetime-local" class="cIn">'
-      + '<label class="cL" id="pBl">شنو يقرون</label><textarea id="pB" class="cIn" rows="6" placeholder="مثال: اقروا الفصل الثاني من صفحة 40 لـ 55، وحلّوا أسئلة الفصل"></textarea>'
+      + '<label class="cL">العنوان</label><input id="pT" class="cIn" placeholder="مثال: تحضير يوم الأحد">'
+      + '<label class="cL">شنو يقرون</label><textarea id="pB" class="cIn" rows="6" placeholder="مثال: اقروا الفصل الثاني من صفحة 40 لـ 55، وحلّوا أسئلة الفصل"></textarea>'
+      + '<label class="cL">لموعد (اختياري)</label><input id="pD" type="datetime-local" class="cIn">'
+      + '<label class="cL">📝 عليه امتحان؟</label><select id="pX" class="cIn"><option value="">بدون امتحان</option><option value="1">إي، أحدد موعد الامتحان</option></select>'
+      + '<div id="pXw" style="display:none"><label class="cL">موعد الامتحان (اليوم والساعة)</label><input id="pXd" type="datetime-local" class="cIn"></div>'
       + '<button id="pSave" class="cBtn ac" style="width:100%;margin-top:14px">نزّل التحضير</button></div>'
-      + '<div class="cSec">التحاضير ومواعيد الامتحانات</div>' + (S.prep.length ? S.prep.map(x => '<div class="cEx' + (isDt(x) ? ' cDt' : '') + '"><div class="t"><div><b>' + (isDt(x) ? '📅 ' : '📚 ') + esc(x.subj + " · " + x.title) + '</b><small>' + (isDt(x) ? 'موعد الامتحان: ' + esc(fmtT(x.at)) + ' · ' + relD(x.at) : esc(fmtT(x.t)) + (x.due ? ' · للـ ' + esc(fmtT(x.due)) : '')) + '</small></div><button class="cBtn gh" data-pdel="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div>' + (x.body ? '<div class="cBody" style="font-size:13px">' + esc(x.body) + '</div>' : '') + '</div>').join("") : '<div class="cMut">ما كو تحاضير بعد</div>');
-    const kUI = () => { const ex = $("pK").value === "ex";
-      $("pTl").textContent = ex ? "شنو الامتحان؟" : "العنوان"; $("pT").placeholder = ex ? "مثال: امتحان الفصل الثاني" : "مثال: تحضير يوم الأحد";
-      $("pDl").textContent = ex ? "موعد الامتحان (اليوم والساعة)" : "لموعد (اختياري)";
-      $("pBl").textContent = ex ? "ملاحظات للطلاب (اختياري)" : "شنو يقرون"; $("pB").placeholder = ex ? "مثال: يشمل الفصل الثاني كامل، والامتحان بالتطبيق، جيبوا حاسبة" : "مثال: اقروا الفصل الثاني من صفحة 40 لـ 55، وحلّوا أسئلة الفصل";
-      $("pSave").textContent = ex ? "نزّل موعد الامتحان" : "نزّل التحضير"; };
-    $("pK").onchange = kUI; setTimeout(kUI, 0);
-    $("pSave").onclick = async () => { const f = F(), ex = $("pK").value === "ex", t = $("pT").value.trim(), bd = $("pB").value.trim(), dv = $("pD").value, due = dv ? new Date(dv).getTime() : 0;
-      if (ex) { if (!t) { toast("اكتب شنو الامتحان"); return; } if (!due) { toast("اختار موعد الامتحان"); return; } if (dayN(due) < dayN(Date.now())) { toast("الموعد فات، اختار يوم جاي"); return; } }
-      else { if (!t) { toast("اكتب عنوان التحضير"); return; } if (!bd) { toast("اكتب شنو يقرون"); return; } }
+      + '<div class="cSec">التحاضير</div>' + (S.prep.length ? S.prep.map(x => { const at = dtOf(x);
+          return '<div class="cEx' + (isDt(x) ? ' cDt' : '') + '"><div class="t"><div><b>' + (isDt(x) ? '📅 ' : '📚 ') + esc(x.subj + " · " + x.title) + '</b><small>' + (isDt(x) ? 'موعد الامتحان: ' + esc(fmtT(x.at)) + ' · ' + relD(x.at) : esc(fmtT(x.t)) + (x.due ? ' · للـ ' + esc(fmtT(x.due)) : '')) + '</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
+            + (isDt(x) ? '' : '<button class="cBtn gh" data-pex="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">📅 ' + (at ? 'عدّل الموعد' : 'أضف امتحان') + '</button>')
+            + '<button class="cBtn gh" data-pdel="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div>'
+            + (x.body ? '<div class="cBody" style="font-size:13px">' + esc(x.body) + '</div>' : '')
+            + (!isDt(x) && at ? '<div class="cBody" style="font-size:13px;font-weight:800;color:var(--ac)">📝 عليه امتحان: ' + esc(fmtT(at)) + ' · ' + relD(at) + '</div>' : '') + '</div>'; }).join("") : '<div class="cMut">ما كو تحاضير بعد</div>');
+    const xUI = () => { $("pXw").style.display = $("pX").value ? "" : "none"; };
+    $("pX").onchange = xUI; setTimeout(xUI, 0);
+    $("pSave").onclick = async () => { const f = F(), t = $("pT").value.trim(), bd = $("pB").value.trim(), dv = $("pD").value, due = dv ? new Date(dv).getTime() : 0, wx = !!$("pX").value, xv = $("pXd").value, exAt = wx && xv ? new Date(xv).getTime() : 0;
+      if (!t) { toast("اكتب عنوان التحضير"); return; } if (!bd) { toast("اكتب شنو يقرون"); return; }
+      if (wx && !exAt) { toast("اختار موعد الامتحان، أو خليه «بدون امتحان»"); return; } if (exAt && dayN(exAt) < dayN(Date.now())) { toast("موعد الامتحان فات، اختار يوم جاي"); return; }
       const b = $("pSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const sj = $("pS").value;
-      try { await f.setDoc(f.doc(f.db, "crs_prep", rid(10)), ex ? { k: "ex", subj: sj, title: t.slice(0, 80), body: bd.slice(0, 2000), at: due, due: 0, t: Date.now() } : { subj: sj, title: t.slice(0, 80), body: bd.slice(0, 4000), due: due || 0, t: Date.now() });
-        if (ex) { toast("✅ نزل موعد الامتحان ويوصل لطلاب " + sj); pushCrs("f", sj, "📅 موعد امتحان · " + sj, t.slice(0, 80) + " · " + fmtT(due) + " (" + relD(due).replace(" 🔥", "") + ")", "crs-dt", "f:" + sj); }
-        else { toast("✅ نزل التحضير ويوصل لطلاب المتابعة"); pushCrs("f", sj, "📚 تحضير جديد · " + sj, t.slice(0, 80) + " · " + bd.slice(0, 100), "crs-prep", "f:" + sj); }
-        drClear("pr"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = ex ? "نزّل موعد الامتحان" : "نزّل التحضير"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } };
+      try { await f.setDoc(f.doc(f.db, "crs_prep", rid(10)), { subj: sj, title: t.slice(0, 80), body: bd.slice(0, 4000), due: due || 0, exAt: exAt || 0, t: Date.now() });
+        toast("✅ نزل التحضير ويوصل لطلاب المتابعة"); pushCrs("f", sj, "📚 تحضير جديد · " + sj, t.slice(0, 80) + (exAt ? " · 📝 عليه امتحان " + fmtT(exAt) : " · " + bd.slice(0, 100)), "crs-prep", "f:" + sj);
+        drClear("pr"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل التحضير"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } };
+    B.querySelectorAll("[data-pex]").forEach(b => b.onclick = () => { const x = S.prep.find(p => p.id === b.dataset.pex); if (x) prepExEdit(x); });
     B.querySelectorAll("[data-pdel]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا من الطلاب؟", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_prep", b.dataset.pdel)); S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
+  }
+  /* تحديد أو تعديل أو إلغاء موعد امتحان على تحضير، ويوصل إشعار للطلاب */
+  function prepExEdit(x){
+    const had = +x.exAt || 0, o = ov("موعد امتحان التحضير", '<div style="padding:4px 2px">'
+      + '<div style="color:var(--mut);margin-bottom:10px">' + esc(x.subj + " · " + x.title) + '</div>'
+      + (had ? '<div style="color:var(--mut);margin-bottom:10px">الموعد الحالي: <b>' + esc(fmtT(had)) + '</b> · ' + relD(had) + '</div>' : '')
+      + '<b style="display:block;margin-bottom:8px">موعد الامتحان (اليوم والساعة)</b><input id="peD" type="datetime-local" style="' + 'width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--hair);background:var(--card);color:var(--tx);font:inherit;font-size:16px;padding:12px;min-height:50px' + '" value="' + (had ? dtl(had) : '') + '">'
+      + '<button id="peS" class="oB" style="width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-weight:800;margin-top:16px">' + (had ? 'احفظ الموعد الجديد' : 'حدد الموعد') + '</button>'
+      + (had ? '<button id="peX" class="oG" style="width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-weight:800;margin-top:10px">❌ ألغِ الامتحان (يبقى التحضير بدون امتحان)</button>' : '')
+      + '<div style="color:var(--mut);margin-top:12px;font-size:12.5px">يوصل إشعار لطلاب ' + esc(x.subj) + ' بالموعد.</div></div>', x.subj);
+    const done = async () => { o.remove(); S.at = 0; await load(true); admRender(); };
+    o.querySelector("#peS").onclick = async () => { const v = o.querySelector("#peD").value, at = v ? new Date(v).getTime() : 0;
+      if (!at) { toast("اختار الموعد"); return; } if (dayN(at) < dayN(Date.now())) { toast("الموعد فات، اختار يوم جاي"); return; } if (at === had) { o.remove(); return; }
+      const b = o.querySelector("#peS"); b.disabled = true; b.textContent = "جارٍ الحفظ…";
+      try { const f = F(); await f.updateDoc(f.doc(f.db, "crs_prep", x.id), { exAt: at, exT: Date.now() });
+        pushCrs("f", x.subj, (had ? "📅 تغيّر موعد الامتحان · " : "📅 موعد امتحان · ") + x.subj, "تحضير «" + x.title.slice(0, 60) + "» · " + fmtT(at) + " (" + relD(at).replace(" 🔥", "") + ")", "crs-dt", "f:" + x.subj);
+        toast(had ? "✅ تعدّل الموعد ووصل إشعار للطلاب" : "✅ تحدد الموعد ووصل إشعار للطلاب"); await done(); }
+      catch(e){ b.disabled = false; b.textContent = "حاول مرة ثانية"; toast("تعذّر الحفظ"); } };
+    const X = o.querySelector("#peX"); if (X) X.onclick = async () => { X.disabled = true;
+      try { const f = F(); await f.updateDoc(f.doc(f.db, "crs_prep", x.id), { exAt: 0, exT: Date.now() });
+        pushCrs("f", x.subj, "❌ انلغى الامتحان · " + x.subj, "امتحان تحضير «" + x.title.slice(0, 60) + "» انلغى", "crs-dt", "f:" + x.subj);
+        toast("✅ انلغى الامتحان ووصل إشعار للطلاب"); await done(); } catch(e){ X.disabled = false; toast("تعذّر الحفظ"); } };
   }
   async function admGr(){
     const B = $("crsAB"), f = F();
