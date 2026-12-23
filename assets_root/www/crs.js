@@ -823,8 +823,12 @@ body.chatOn #rzCard{display:none!important}
         L.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(x, R.find(r => r.uid === b.dataset.g), list));
         absent(x, R, L);
         /* حالة التصحيح التلقائي لكل ورقة جديدة، وإذا ورقة ما انصححت بعد نطلب تصحيحها */
-        let kicks = 0;
-        for (const r of R.filter(r => r.st === "p")) { const a = await aiDraft(eid, r.uid), btn = L.querySelector('[data-g="' + r.uid + '"]'), card = btn && btn.closest(".cEx"), tag = card && card.querySelector(".cTag"); if (!tag) continue;
+        let kicks = 0, sumC = 0, sumN = 0, sumIn = 0, sumOut = 0;
+        const sumBox = document.createElement("div"); sumBox.className = "cMut"; sumBox.style.cssText = "margin:6px 0 10px;font-size:13px"; L.insertBefore(sumBox, L.children[1] || null);
+        for (const r of R) { const a = await aiDraft(eid, r.uid), btn = L.querySelector('[data-g="' + r.uid + '"]'), card = btn && btn.closest(".cEx"), tag = card && card.querySelector(".cTag"); if (!tag) continue;
+          const u = aiUse(a); if (u) { sumC += aiCost(a.model, a.tin, a.tout); sumN++; sumIn += +a.tin || 0; sumOut += +a.tout || 0; const sm = card.querySelector(".t small"); if (sm) sm.insertAdjacentHTML("afterend", '<small style="display:block;color:var(--mut);font-size:11.5px;direction:rtl">' + esc(u) + '</small>');
+            sumBox.innerHTML = '🤖 التصحيح الذكي لهذا الامتحان: <b>' + sumN + '</b> ورقة · <b>' + sumIn.toLocaleString("en") + '</b> توكن إدخال · <b>' + sumOut.toLocaleString("en") + '</b> إخراج · الكلفة تقريباً <b>' + (sumC < 1 ? (sumC * 100).toFixed(1) + ' سنت' : sumC.toFixed(2) + ' دولار') + '</b> (معدل الورقة ' + (sumC / sumN * 100).toFixed(1) + ' سنت)'; }
+          if (r.st !== "p") continue;
           if (a && a.st === "ok" && +a.subT === +r.t) { let tot = ""; try { const res = JSON.parse(a.res); tot = res.questions.reduce((s2, q) => s2 + (Number(q.score) || 0), 0); } catch(e){} tag.textContent = "🤖 " + tot + " / " + x.max + " · راجع"; tag.className = "cTag g"; btn.textContent = "راجع وأرسل"; }
           else if (a && a.st === "err" && +a.subT === +r.t) { tag.textContent = "⚠️ التصحيح التلقائي فشل"; tag.className = "cTag"; tag.title = a.err || ""; }
           else { tag.textContent = "🤖 جارٍ التصحيح…"; if (Date.now() - r.t > 180000 && kicks < 3) { kicks++; autoKick(eid, r.uid); } } }
@@ -848,6 +852,10 @@ body.chatOn #rzCard{display:none!important}
   /* ---------- التصحيح التلقائي: السيرفر يصحح أول ما الطالب يسلّم، والنتيجة مسودة بس للأستاذ ---------- */
   const AUTO_URL = () => NOTIFY.replace(/\/send$/, "/autograde");
   async function autoKick(eid, uid){ try { const f = F(), tk = await f.idToken(); fetch(AUTO_URL(), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify(uid ? { eid, uid, wait: 1 } : { eid, wait: 1 }) }).catch(() => {}); } catch(e){} }
+  /* كلفة تقريبية حسب أسعار جوجل الرسمية (دولار لكل مليون توكن: إدخال، إخراج ويا التفكير) */
+  const AI_PRICE = { "gemini-4-argon": [4, 20], "gemini-3.1-pro-preview": [2, 12], "gemini-2.5-pro": [1.25, 10], "gemini-3.8-flash": [0.75, 3.75], "gemini-3.5-flash-lite": [0.3, 2.5], "gemini-2.5-flash": [0.3, 2.5] };
+  const aiCost = (m, tin, tout) => { const p = AI_PRICE[m] || [4, 20]; return ((+tin || 0) * p[0] + (+tout || 0) * p[1]) / 1e6; };
+  const aiUse = a => a && (a.tin || a.tout) ? '🔢 ' + (+a.tin || 0).toLocaleString("en") + ' إدخال · ' + (+a.tout || 0).toLocaleString("en") + ' إخراج · ≈ ' + (aiCost(a.model, a.tin, a.tout) * 100).toFixed(1) + ' سنت' + (a.model ? ' · ' + a.model : '') : '';
   async function aiDraft(eid, uid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_ai", eid + "_" + uid)); return d.exists() ? d.data() : null; } catch(e){ return null; } }
   /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
   const AI_MODELS = ["gemini-4-argon", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
@@ -915,7 +923,7 @@ body.chatOn #rzCard{display:none!important}
         const txt = (j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
         const mm = txt.match(/\{[\s\S]*\}/); let res = null; try { res = JSON.parse(mm ? mm[0] : txt); } catch(e){}
         if (!res || !Array.isArray(res.questions)) { last = "ردّ غير مفهوم من الذكاء الاصطناعي"; continue; }
-        lsSet("aiM", m); res.model = m; return res;
+        lsSet("aiM", m); res.model = m; const um = j.usageMetadata || {}; res.tin = +um.promptTokenCount || 0; res.tout = (+um.candidatesTokenCount || 0) + (+um.thoughtsTokenCount || 0); return res;
       }
       const msg = (j && (j.error && (j.error.message || j.error)) ) || ("HTTP " + r.status);
       last = String(typeof msg === "string" ? msg : JSON.stringify(msg));
@@ -1010,7 +1018,7 @@ body.chatOn #rzCard{display:none!important}
         o.querySelector("#gG").value = tot; if (res.note && !o.querySelector("#gN").value.trim()) o.querySelector("#gN").value = String(res.note).slice(0, 600);
         paint(); pages(); aiPanel(res, tot, sum); }
     if (r.st !== "g" && !r.mk) aiDraft(x.id, r.uid).then(a => { if (!document.body.contains(o) || !a) return;
-      if (a.st === "ok" && +a.subT === +r.t) { try { const res = JSON.parse(a.res); res.model = a.model; applyAI(res); toast("🤖 هذا التصحيح التلقائي، راجعه وعدّل إذا تحتاج، وبعدها أرسل"); } catch(e){} }
+      if (a.st === "ok" && +a.subT === +r.t) { try { const res = JSON.parse(a.res); res.model = a.model; res.tin = a.tin; res.tout = a.tout; applyAI(res); toast("🤖 هذا التصحيح التلقائي، راجعه وعدّل إذا تحتاج، وبعدها أرسل"); } catch(e){} }
       else if (a.st === "err") toast("⚠️ التصحيح التلقائي ما اشتغل: " + String(a.err || "").slice(0, 80)); });
     aiB.onclick = async () => { if (!PG.length) return; aiB.disabled = true; let n = 0; const tm = setInterval(() => { n++; aiB.textContent = "🤖 جارٍ التصحيح… " + n + " ث"; }, 1000); aiB.textContent = "🤖 جارٍ التصحيح…";
       try { const res = await aiGrade(x, PG.map(p => p.img.src)); applyAI(res);
@@ -1020,6 +1028,7 @@ body.chatOn #rzCard{display:none!important}
       const ic = s2 => ({ full: "✅", part: "🟠", wrong: "❌", blank: "⬜", unreadable: "❓" })[s2] || "•";
       const low = res.questions.filter(q => q.status === "unreadable" || (q.conf != null && +q.conf < .7)).length;
       pn2.innerHTML = '<div class="hd"><b>🤖 ' + tot + ' من ' + x.max + '</b><button class="x" aria-label="سد">✕</button></div>'
+        + (aiUse(res) ? '<div class="ok" style="direction:rtl">' + esc(aiUse(res)) + '</div>' : '')
         + (low ? '<div class="wr">⚠️ ' + low + ' سؤال لازم تراجعه بنفسك (خط مو واضح لو ثقة قليلة)</div>' : '<div class="ok">راجع الدرجات بسرعة، وعدّل إذا تحتاج، وبعدها احفظ</div>')
         + '<div class="ls">' + res.questions.map(q => '<div class="q' + ((q.status === "unreadable" || (q.conf != null && +q.conf < .7)) ? ' lw' : '') + '"><div class="t"><span>' + ic(q.status) + ' ' + esc(q.n || "") + '</span><b>' + esc(String(q.score)) + ' / ' + esc(String(q.max != null ? q.max : "?")) + '</b></div><p>' + esc(q.why || "") + '</p><small>صفحة ' + esc(String(q.page || 1)) + '</small></div>').join("") + '</div>'
         + '<div class="bt"><button class="rm">شيل علامات الذكاء</button><button class="ok2">تمام</button></div>';
