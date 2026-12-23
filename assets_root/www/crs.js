@@ -809,7 +809,7 @@ body.chatOn #rzCard{display:none!important}
     const Ht = Math.max(1754, lay(mc, false)), cv = document.createElement("canvas"); cv.width = W; cv.height = Ht; const ctx = cv.getContext("2d"); ctx.direction = "rtl";
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, Ht);
     /* علامة مائية */
-    if (qdLogo) { const s = 620, cx = W / 2, cy = Math.max(730, Ht / 2); ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, 7); ctx.clip(); ctx.globalAlpha = 0.05; ctx.drawImage(qdLogo, cx - s / 2, cy - s / 2, s, s); ctx.restore(); ctx.globalAlpha = 1; }
+    if (qdLogo) { const s = 620, cx = W / 2, cy = Math.max(730, Ht / 2); ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, 7); ctx.clip(); ctx.globalAlpha = 0.035; ctx.drawImage(qdLogo, cx - s / 2, cy - s / 2, s, s); ctx.restore(); ctx.globalAlpha = 1; }
     /* الرأس */
     const g = ctx.createLinearGradient(W, 0, 0, 250); g.addColorStop(0, th[0]); g.addColorStop(1, th[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 250);
     ctx.globalAlpha = 0.12; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(120, 40, 190, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(330, 260, 110, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
@@ -850,6 +850,38 @@ body.chatOn #rzCard{display:none!important}
     o.querySelector("#qdS").onclick = () => { if (url) qdShare(url, (st.subj || "") + " - " + (st.title || "امتحان")); };
     go();
   }
+  /* 📷 يستخرج الأسئلة من صورة ورقة (Gemini عن طريق السيرفر) */
+  const QX_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
+  async function qxExtract(imgs){
+    const f = F(), b64 = u => String(u).split(",")[1] || "";
+    const prompt = "هذه صور ورقة أسئلة امتحان (السادس الإعدادي، العراق). استخرج الأسئلة فقط، بنفس كلامها بالضبط وبدون أي تغيير أو تصحيح أو إجابة.\n"
+      + "رتّبها بهذا الشكل حرفياً:\n- كل سؤال رئيسي بسطر يبدي بـ «س1: » «س2: » … حسب ترقيم الورقة.\n- كل فرع بسطر لحاله يبدي بـ «أ- » «ب- » … أو «1- » «2- » مثل الورقة.\n- إذا مكتوب درجة السؤال أو الفرع، حطها آخر السطر بين قوسين مثل (10 درجات).\n- خيارات الاختيار من متعدد كل خيار بسطر يبدي بحرفه.\n- إذا أكو رسم أو شكل أو جدول، اكتب مكانه سطر: [يوجد شكل: وصف قصير].\n- المعادلات والرموز اكتبها نص واضح (مثل x² ، √ ، →).\n- لا تكتب اسم المدرسة أو الوزارة أو التاريخ أو التعليمات العامة بالأسئلة.\n"
+      + "وأخرج JSON فقط: {\"title\":\"عنوان الامتحان إذا مكتوب أو فارغ\",\"subj\":\"اسم المادة إذا واضح أو فارغ\",\"max\":الدرجة الكاملة رقم أو 0,\"note\":\"التعليمات للطالب إذا مكتوبة مثل أجب عن خمسة أسئلة، أو فارغ\",\"q\":\"نص الأسئلة كامل بالشكل المطلوب، الأسطر مفصولة بـ \\n\"}";
+    const parts = [{ text: prompt }]; imgs.forEach((im, i) => parts.push({ text: "صفحة " + (i + 1) + ":" }, { inline_data: { mime_type: "image/jpeg", data: b64(im) } }));
+    const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, responseMimeType: "application/json" } });
+    const tk = await f.idToken(); let last = ""; const pref = lsGet("qxM", ""), list = pref ? [pref].concat(QX_MODELS.filter(m => m !== pref)) : QX_MODELS;
+    for (const m of list) {
+      let r; try { r = await fetch(AI_URL() + "?m=" + encodeURIComponent(m), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body }); } catch(e){ throw new Error("تأكد من الإنترنت"); }
+      const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+      if (r.ok && j && j.candidates) { const txt = (j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
+        const mm = txt.match(/\{[\s\S]*\}/); let res = null; try { res = JSON.parse(mm ? mm[0] : txt); } catch(e){}
+        if (!res || !String(res.q || "").trim()) { last = "ما كدر يقرا الأسئلة من الصورة"; continue; } lsSet("qxM", m); return res; }
+      const msg = (j && j.error && (j.error.message || j.error)) || ("HTTP " + r.status); last = String(typeof msg === "string" ? msg : JSON.stringify(msg));
+      if (r.status === 401 || r.status === 403 || /secret missing/.test(last)) break;
+      if (!(r.status === 404 || r.status === 429 || r.status >= 500 || (r.status === 400 && /model|not found|not supported/i.test(last)))) break;
+    }
+    throw new Error(last || "تعذّر الاستخراج");
+  }
+  /* يختار صور (لحد 4 صفحات) ويرجّع dataURLs */
+  async function qxPick(){ const L = []; for (;;) { const fl = await pick(); if (!fl) break; try { L.push(await shrink(fl, 2000, 900000)); } catch(e){ toast("تعذّر قراءة الصورة"); }
+      if (L.length >= 4) break; if (!(await qxAsk("انضافت صفحة " + L.length + ". عندك صفحة ثانية للأسئلة؟", "إي، أضيف صفحة", "لا، اقرا الأسئلة"))) break; }
+    return L; }
+  function qxAsk(msg, yes, no){ return new Promise(res => { const o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px";
+    o.innerHTML = '<div style="width:100%;max-width:480px;background:var(--card,#1b1b1b);color:var(--tx,#fff);border-radius:22px;padding:20px;font:inherit;text-align:center"><p style="margin:0 0 16px;font-weight:800;font-size:16px;line-height:1.8"></p><button data-a="1" style="width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-weight:800;background:var(--ac,#f5b800);color:#111">' + esc(yes) + '</button><button data-a="0" style="width:100%;min-height:50px;border:0;border-radius:14px;font:inherit;font-weight:800;margin-top:10px;background:color-mix(in srgb,var(--tx,#fff) 10%,transparent);color:inherit">' + esc(no) + '</button></div>';
+    o.querySelector("p").textContent = msg; o.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { o.remove(); res(b.dataset.a === "1"); }); document.body.appendChild(o); }); }
+  function qxBusy(on){ let o = document.getElementById("qxB"); if (!on) { if (o) o.remove(); return; } if (o) return;
+    o = document.createElement("div"); o.id = "qxB"; o.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;color:#fff;font:inherit;font-weight:800;font-size:17px;text-align:center;padding:30px;line-height:1.9";
+    o.innerHTML = '<div>📷 جارٍ قراءة الأسئلة من الصورة…<br><span id="qxS" style="font-weight:500;font-size:14px;opacity:.8">تاخذ من 10 ثواني لدقيقة</span></div>'; document.body.appendChild(o); }
   function admEx(){
     const B = $("crsAB"), now = Date.now(); let img = S.exImg || null;
     B.innerHTML = '<div class="cCard"><h3>امتحان جديد</h3>'
@@ -857,7 +889,8 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">العنوان</label><input id="aT" class="cIn" placeholder="مثال: امتحان الفصل الأول">'
       + '<label class="cL">المادة</label><select id="aS" class="cIn">' + SUBJ.map(s => '<option>' + s + '</option>').join("") + '</select>'
       + '<label class="cL">الأسئلة (نص)</label><textarea id="aQ" class="cIn" rows="6" placeholder="س1: عرّف ما يأتي (10 درجات)&#10;أ- الخلية&#10;ب- النسيج&#10;س2: علّل … (15 درجة)"></textarea>'
-      + '<button id="aQD" class="cBtn gh" style="width:100%;margin-top:8px">🎨 صمّم ورقة الأسئلة بتصميم بصمة</button>'
+      + '<div style="display:flex;gap:8px;margin-top:8px"><button id="aQX" class="cBtn gh" style="flex:1">📷 من صورة ورقة</button><button id="aQD" class="cBtn gh" style="flex:1">🎨 صمّم الورقة</button></div>'
+      + '<div style="font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7">📷 صوّر ورقة أسئلة، والذكاء الاصطناعي يكتبها هنا نص، وبعدها تنحط بتصميم بصمة.</div>'
       + '<label class="cL">📏 قواعد التصحيح (شنو ينقص وشكد) · الطالب ما يشوفها</label><textarea id="aR" class="cIn" rows="4" placeholder="' + KEY_RULES_PH + '"></textarea>'
       + '<label class="cL">✍️ نموذج الإجابة ودرجة كل سؤال (نص)</label><textarea id="aA" class="cIn" rows="4" placeholder="' + KEY_TXT_PH + '"></textarea>'
       + '<label class="cL">🤖 سرعة التصحيح التلقائي</label>' + '<select id="aEco" class="cIn"><option value="">⚡ فوري · السعر الكامل</option><option value="1">💰 موفّر · نص السعر</option></select><div style="font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7">الموفّر: الورقة تنصحح بنص السعر، بس تتأخر من دقايق لحد 24 ساعة</div>'
@@ -869,7 +902,13 @@ body.chatOn #rzCard{display:none!important}
       + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-qd="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🎨</button><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج والدليل</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
     const imgUI = () => { const b = $("aI"), pv = $("aIp"); if (b) b.textContent = img ? "✓ انختارت الصورة (تغيير)" : "اختيار صورة"; if (pv) { pv.innerHTML = img ? '<img src="' + img + '" alt=""><button type="button" class="cBtn gh" id="aIx">شيل الصورة</button>' : ""; const x = $("aIx"); if (x) x.onclick = () => { img = S.exImg = null; S.exDz = 0; imgUI(); }; } };
     imgUI();
-    $("aQD").onclick = () => { const o = new Date($("aO").value); qdOpen({ title: $("aT").value.trim(), subj: $("aS").value, c: $("aK").value, max: parseInt($("aM").value, 10) || 100, date: isNaN(o) ? "" : o.toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), q: $("aQ").value },
+    $("aQX").onclick = async () => { const L = await qxPick(); if (!L.length) return; qxBusy(true);
+      try { const r = await qxExtract(L); qxBusy(false); const Q = $("aQ"), put = () => { Q.value = String(r.q).trim(); if (!$("aT").value.trim() && r.title) $("aT").value = String(r.title).slice(0, 80); if (+r.max > 0 && +r.max <= 1000) $("aM").value = +r.max;
+          if (r.subj) { const sj = SUBJ.find(x => String(r.subj).includes(x) || x.includes(String(r.subj).trim())); if (sj) $("aS").value = sj; } S.qxNote = r.note ? String(r.note).slice(0, 200) : ""; Q.dispatchEvent(new Event("input", { bubbles: true }));
+          toast("✅ انكتبت الأسئلة، راجعها وصحح إذا أكو غلط"); setTimeout(() => $("aQD").click(), 300); };
+        if (Q.value.trim()) (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تبدّل الأسئلة المكتوبة بالي بالصورة؟", "إي، بدّل", put); else put(); }
+      catch(e){ qxBusy(false); toast("ما كدر يقرا الصورة: " + String(e && e.message || e).slice(0, 90)); } };
+    $("aQD").onclick = () => { const o = new Date($("aO").value); qdOpen({ title: $("aT").value.trim(), subj: $("aS").value, c: $("aK").value, max: parseInt($("aM").value, 10) || 100, date: isNaN(o) ? "" : o.toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), q: $("aQ").value, ...(S.qxNote ? { note: S.qxNote } : {}) },
       async (u) => { img = S.exImg = u; S.exDz = 1; imgUI(); toast("✅ صارت ورقة الأسئلة، تنرفع ويا الامتحان"); }); };
     const kUI = () => { const K = S.keyImgs || [], pv = $("aKIp"), b = $("aKI"); if (b) b.textContent = K.length ? "＋ صورة ثانية للنموذج (" + K.length + ")" : "إضافة صورة للنموذج";
       if (pv) { pv.innerHTML = K.map((p, i) => '<img src="' + p + '" alt=""><button type="button" class="cBtn gh" data-kx="' + i + '">شيل صورة ' + (i + 1) + '</button>').join(""); pv.querySelectorAll("[data-kx]").forEach(x2 => x2.onclick = () => { S.keyImgs.splice(+x2.dataset.kx, 1); kUI(); }); } };
@@ -887,9 +926,13 @@ body.chatOn #rzCard{display:none!important}
     };
     B.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.key); if (x) keyEdit(x); });
     B.querySelectorAll("[data-qd]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.qd); if (!x) return;
-      if (!String(x.q || "").trim()) { toast("هذا الامتحان ما بيه أسئلة نص، بس صورة"); return; }
-      qdOpen({ title: x.title, subj: x.subj, c: exC(x), max: x.max, date: new Date(x.open).toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), q: x.q },
-        async (u) => { const f = F(); await f.setDoc(f.doc(f.db, "crs_eimg", x.id), { img: u }); await f.updateDoc(f.doc(f.db, "crs_exams", x.id), { hasImg: true, dz: 1 }); toast("✅ تحدّثت ورقة الامتحان عند الطلاب"); S.at = 0; await load(true); admRender(); }, "✅ حطها ورقة لهذا الامتحان"); });
+      const openD = (q, note) => { qdOpen({ title: x.title, subj: x.subj, c: exC(x), max: x.max, date: new Date(x.open).toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), q, ...(note ? { note: String(note).slice(0, 200) } : {}) },
+        async (u) => { const f = F(); await f.setDoc(f.doc(f.db, "crs_eimg", x.id), { img: u }); await f.updateDoc(f.doc(f.db, "crs_exams", x.id), { hasImg: true, dz: 1, q: String(q).slice(0, 8000) }); toast("✅ تحدّثت ورقة الامتحان عند الطلاب"); S.at = 0; await load(true); admRender(); }, "✅ حطها ورقة لهذا الامتحان"); };
+      if (String(x.q || "").trim()) { openD(x.q); return; }
+      if (!x.hasImg) { toast("هذا الامتحان ما بيه أسئلة"); return; }
+      (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("هذا الامتحان بس صورة. أخلي الذكاء الاصطناعي يقرا أسئلتها ويصممها؟", "إي، اقراها", async () => { qxBusy(true);
+        try { const f = F(), d = await f.getDoc(f.doc(f.db, "crs_eimg", x.id)); if (!d.exists()) throw new Error("ما لكيت الصورة"); const r = await qxExtract([d.data().img]); qxBusy(false); openD(String(r.q).trim(), r.note); }
+        catch(e){ qxBusy(false); toast("ما كدر يقرا الصورة: " + String(e && e.message || e).slice(0, 90)); } }); });
     B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
   function admCh(){
