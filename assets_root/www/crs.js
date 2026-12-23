@@ -81,7 +81,7 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cAbs{display:flex;align-items:center;gap:8px;justify-content:space-between}
 #crsRoot .cSubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #crsRoot .cSb{position:relative;text-align:right;font:inherit;color:var(--tx);border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 14%,var(--card)) 0%,var(--card) 65%);border:1px solid color-mix(in srgb,var(--ac) 26%,transparent);cursor:pointer}
-#crsRoot .cSb b{font-size:16px;font-weight:800}#crsRoot .cSb span,#crsRoot .cSb small{font-size:12px;color:var(--mut)}
+#crsRoot .cDt{border-inline-start:4px solid color-mix(in srgb,var(--ac) 55%,transparent)}#crsRoot .cDt.soon{background:color-mix(in srgb,var(--ac) 10%,var(--card))}#crsRoot .cSb .dt{display:block;margin-top:4px;font-size:12px;font-weight:800;color:var(--ac)}#crsRoot .cSb b{font-size:16px;font-weight:800}#crsRoot .cSb span,#crsRoot .cSb small{font-size:12px;color:var(--mut)}
 #crsRoot .cSb em{position:absolute;top:10px;left:10px;font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
 #crsRoot .cBar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden;margin-top:6px}#crsRoot .cBar i{display:block;height:100%;background:var(--ac);border-radius:99px}
 #crsRoot .cBack{border:0;background:transparent;color:var(--ac);font:inherit;font-weight:800;font-size:15px;padding:4px 2px 10px;cursor:pointer}
@@ -236,6 +236,13 @@ body.chatOn #rzCard{display:none!important}
   const mySubj = () => fsOf(S.enr);
   const visEx = () => S.ex.filter(x => exC(x) === "h" || (hasFu() && mySubj().includes(x.subj)));
   const visPrep = () => S.prep.filter(p => mySubj().includes(p.subj));
+  /* مواعيد الامتحانات (تنحفظ ويا التحاضير بنوع k:"ex") */
+  const isDt = p => p.k === "ex";
+  const dayN = ms => { const d = new Date(ms); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); };
+  const relD = at => { const n = dayN(at) - dayN(Date.now()); return n < 0 ? "انتهى" : n === 0 ? "اليوم 🔥" : n === 1 ? "باچر" : n === 2 ? "بعد يومين" : n <= 10 ? "بعد " + n + " أيام" : "بعد " + n + " يوم"; };
+  const upDt = L => L.filter(p => isDt(p) && dayN(p.at) >= dayN(Date.now())).sort((a, b) => a.at - b.at);
+  const dtCard = (p, withSj) => { const n = dayN(p.at) - dayN(Date.now());
+    return '<div class="cEx cDt' + (n <= 1 ? ' soon' : '') + '"><div class="t"><div><b>📅 ' + esc((withSj ? p.subj + " · " : "") + p.title) + '</b><small>' + esc(fmtT(p.at)) + '</small></div><span class="cTag' + (n <= 1 ? ' on' : '') + '">' + relD(p.at) + '</span></div>' + (p.body ? '<div class="cBody">' + esc(p.body) + '</div>' : '') + '</div>'; };
   /* الإعلانات: c = a (الكل) / h (نصف السنة) / f (المتابعة)، وتختفي بعد تاريخ end */
   const visAnn = () => S.ann.filter(a => (!a.end || a.end > Date.now()) && (a.c === "a" || a.c === "h" || (a.c === "f" && hasFu())));
   const me = () => { const f = F(); return f && f.user; };
@@ -380,7 +387,7 @@ body.chatOn #rzCard{display:none!important}
     if (!S.enr) { badge(0); return; }
     const seenE = lsGet("seenE", []), seenG = lsGet("seenG", []); let n = 0; const now = Date.now();
     { const seenA = lsGet("seenA", []); visAnn().forEach(x => { if (!seenA.includes(x.id)) { n++; if (!lsGet("ntA_" + x.id, 0)) { lsSet("ntA_" + x.id, 1); say("📢 " + x.title, x.x); } } }); }
-    if (hasFu()) { const seenP = lsGet("seenP", []); visPrep().forEach(x => { if (!seenP.includes(x.id)) { n++; if (!lsGet("ntP_" + x.id, 0)) { lsSet("ntP_" + x.id, 1); say("📚 تحضير جديد: " + x.subj, x.title); } } }); }
+    if (hasFu()) { const seenP = lsGet("seenP", []); visPrep().forEach(x => { if (!seenP.includes(x.id) && (!isDt(x) || dayN(x.at) >= dayN(Date.now()))) { n++; if (!lsGet("ntP_" + x.id, 0)) { lsSet("ntP_" + x.id, 1); if (isDt(x)) say("📅 موعد امتحان: " + x.subj, x.title + " · " + fmtT(x.at)); else say("📚 تحضير جديد: " + x.subj, x.title); } } }); }
     visEx().forEach(x => { if (x.close > now && !seenE.includes(x.id)) { n++; if (!lsGet("ntE_" + x.id, 0)) { lsSet("ntE_" + x.id, 1); say("📝 امتحان جديد: " + x.title, x.subj + " · يُغلق " + fmtT(x.close)); } } });
     Object.values(S.subs).forEach(s => { if (s.st === "g" && !seenG.includes(s.eid)) { n++; if (!lsGet("ntG_" + s.eid, 0)) { lsSet("ntG_" + s.eid, 1); const x = S.ex.find(e => e.id === s.eid); say("✅ انصححت ورقتك" + (x ? ": " + x.title : ""), "درجتك " + s.g + " من " + (s.mx || (x && x.max) || 100)); } } });
     badge(n);
@@ -482,20 +489,22 @@ body.chatOn #rzCard{display:none!important}
   function subStat(sj){
     const E = S.ex.filter(x => exC(x) === "f" && x.subj === sj), G = E.map(x => S.subs[x.id]).filter(s => s && s.st === "g");
     const avg = G.length ? Math.round(G.reduce((a, s) => a + s.g / (s.mx || 100) * 100, 0) / G.length) : null;
-    const sp = lsGet("seenP", []), P = S.prep.filter(p => p.subj === sj);
-    return { E, G, avg, P, nw: P.filter(p => !sp.includes(p.id)).length, open: E.filter(x => x.open <= Date.now() && x.close > Date.now() && !S.subs[x.id]).length };
+    const sp = lsGet("seenP", []), A = S.prep.filter(p => p.subj === sj), P = A.filter(p => !isDt(p)), D = upDt(A);
+    return { E, G, avg, P, D, nw: A.filter(p => !sp.includes(p.id) && (!isDt(p) || dayN(p.at) >= dayN(Date.now()))).length, open: E.filter(x => x.open <= Date.now() && x.close > Date.now() && !S.subs[x.id]).length };
   }
   function follow(){
     if (!S.fSub) {
-      return '<div class="cSubs">' + mySubj().map(sj => { const t = subStat(sj);
-        return '<button class="cSb" data-sj="' + esc(sj) + '">' + (t.nw || t.open ? '<em>' + (t.nw + t.open) + '</em>' : '') + '<b>' + esc(sj) + '</b><span>' + t.P.length + ' تحضير · ' + t.E.length + ' امتحان</span>'
+      const soon = upDt(visPrep()).filter(p => dayN(p.at) - dayN(Date.now()) <= 3);
+      return (soon.length ? '<div class="cSec">📅 امتحانات قريبة</div>' + soon.map(p => dtCard(p, true)).join("") + '<div class="cSec">المواد</div>' : '') + '<div class="cSubs">' + mySubj().map(sj => { const t = subStat(sj);
+        return '<button class="cSb" data-sj="' + esc(sj) + '">' + (t.nw || t.open ? '<em>' + (t.nw + t.open) + '</em>' : '') + '<b>' + esc(sj) + '</b><span>' + t.P.length + ' تحضير · ' + t.E.length + ' امتحان</span>' + (t.D.length ? '<span class="dt">📅 ' + esc(t.D[0].title) + ' · ' + relD(t.D[0].at) + '</span>' : '')
           + '<div class="cBar"><i style="width:' + (t.avg == null ? 0 : t.avg) + '%"></i></div><small>' + (t.avg == null ? "ما كو درجات بعد" : "معدلك " + t.avg + "%") + '</small></button>'; }).join("") + '</div>';
     }
     if (!mySubj().includes(S.fSub)) { S.fSub = null; return follow(); }
     const sj = S.fSub, t = subStat(sj), now = Date.now();
-    lsSet("seenP", Array.from(new Set(lsGet("seenP", []).concat(t.P.map(p => p.id)))));
+    lsSet("seenP", Array.from(new Set(lsGet("seenP", []).concat(S.prep.filter(p => p.subj === sj).map(p => p.id)))));
     let h = '<button class="cBack" data-sj="">' + '→ كل المواد</button>';
     h += '<div class="cStat"><div><b>' + (t.avg == null ? "—" : t.avg + "%") + '</b><span>معدلك</span></div><div><b>' + t.G.length + '/' + t.E.filter(x => x.close <= now || S.subs[x.id]).length + '</b><span>امتحانات انصححت</span></div><div><b>' + t.P.length + '</b><span>تحضير</span></div></div>';
+    if (t.D.length) { h += '<div class="cSec">📅 مواعيد الامتحانات</div>'; t.D.forEach(p => { h += dtCard(p); }); }
     h += '<div class="cSec">التحاضير</div>';
     if (!t.P.length) h += '<div class="cMut">ما كو تحاضير لهاي المادة بعد</div>';
     t.P.forEach(p => { h += '<div class="cEx cPr"><div class="t"><div><b>' + esc(p.title) + '</b><small>' + esc(fmtT(p.t)) + '</small></div>' + (p.due ? '<span class="cTag' + (p.due > now ? ' on' : '') + '">للـ ' + esc(fmtT(p.due)) + '</span>' : '') + '</div>' + (p.body ? '<div class="cBody">' + esc(p.body) + '</div>' : '') + '</div>'; });
@@ -797,19 +806,29 @@ body.chatOn #rzCard{display:none!important}
   }
   function admPr(){
     const B = $("crsAB");
-    B.innerHTML = '<div class="cCard"><h3>تحضير جديد · دورة المتابعة</h3>'
+    B.innerHTML = '<div class="cCard"><h3>دورة المتابعة · تحضير أو موعد امتحان</h3>'
+      + '<label class="cL">شنو تنزّل؟</label><select id="pK" class="cIn"><option value="">📚 تحضير</option><option value="ex">📅 موعد امتحان</option></select>'
       + '<label class="cL">المادة</label><select id="pS" class="cIn">' + SUBJ.map(s => '<option>' + s + '</option>').join("") + '</select>'
-      + '<label class="cL">العنوان</label><input id="pT" class="cIn" placeholder="مثال: تحضير يوم الأحد">'
-      + '<label class="cL">شنو يقرون</label><textarea id="pB" class="cIn" rows="6" placeholder="مثال: اقروا الفصل الثاني من صفحة 40 لـ 55، وحلّوا أسئلة الفصل"></textarea>'
-      + '<label class="cL">لموعد (اختياري)</label><input id="pD" type="datetime-local" class="cIn">'
+      + '<label class="cL" id="pTl">العنوان</label><input id="pT" class="cIn" placeholder="مثال: تحضير يوم الأحد">'
+      + '<label class="cL" id="pDl">لموعد (اختياري)</label><input id="pD" type="datetime-local" class="cIn">'
+      + '<label class="cL" id="pBl">شنو يقرون</label><textarea id="pB" class="cIn" rows="6" placeholder="مثال: اقروا الفصل الثاني من صفحة 40 لـ 55، وحلّوا أسئلة الفصل"></textarea>'
       + '<button id="pSave" class="cBtn ac" style="width:100%;margin-top:14px">نزّل التحضير</button></div>'
-      + '<div class="cSec">التحاضير</div>' + (S.prep.length ? S.prep.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.subj + " · " + x.title) + '</b><small>' + esc(fmtT(x.t)) + (x.due ? ' · للـ ' + esc(fmtT(x.due)) : '') + '</small></div><button class="cBtn gh" data-pdel="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div>' + (x.body ? '<div class="cBody" style="font-size:13px">' + esc(x.body) + '</div>' : '') + '</div>').join("") : '<div class="cMut">ما كو تحاضير بعد</div>');
-    $("pSave").onclick = async () => { const f = F(), t = $("pT").value.trim(), bd = $("pB").value.trim(), dv = $("pD").value, due = dv ? new Date(dv).getTime() : 0;
-      if (!t) { toast("اكتب عنوان التحضير"); return; } if (!bd) { toast("اكتب شنو يقرون"); return; }
-      const b = $("pSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…";
-      try { await f.setDoc(f.doc(f.db, "crs_prep", rid(10)), { subj: $("pS").value, title: t.slice(0, 80), body: bd.slice(0, 4000), due: due || 0, t: Date.now() });
-        toast("✅ نزل التحضير ويوصل لطلاب المتابعة"); drClear("pr"); { const sj = $("pS").value; pushCrs("f", sj, "📚 تحضير جديد · " + sj, t.slice(0, 80) + " · " + bd.slice(0, 100), "crs-prep", "f:" + sj); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل التحضير"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } };
-    B.querySelectorAll("[data-pdel]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا التحضير؟", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_prep", b.dataset.pdel)); S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
+      + '<div class="cSec">التحاضير ومواعيد الامتحانات</div>' + (S.prep.length ? S.prep.map(x => '<div class="cEx' + (isDt(x) ? ' cDt' : '') + '"><div class="t"><div><b>' + (isDt(x) ? '📅 ' : '📚 ') + esc(x.subj + " · " + x.title) + '</b><small>' + (isDt(x) ? 'موعد الامتحان: ' + esc(fmtT(x.at)) + ' · ' + relD(x.at) : esc(fmtT(x.t)) + (x.due ? ' · للـ ' + esc(fmtT(x.due)) : '')) + '</small></div><button class="cBtn gh" data-pdel="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div>' + (x.body ? '<div class="cBody" style="font-size:13px">' + esc(x.body) + '</div>' : '') + '</div>').join("") : '<div class="cMut">ما كو تحاضير بعد</div>');
+    const kUI = () => { const ex = $("pK").value === "ex";
+      $("pTl").textContent = ex ? "شنو الامتحان؟" : "العنوان"; $("pT").placeholder = ex ? "مثال: امتحان الفصل الثاني" : "مثال: تحضير يوم الأحد";
+      $("pDl").textContent = ex ? "موعد الامتحان (اليوم والساعة)" : "لموعد (اختياري)";
+      $("pBl").textContent = ex ? "ملاحظات للطلاب (اختياري)" : "شنو يقرون"; $("pB").placeholder = ex ? "مثال: يشمل الفصل الثاني كامل، والامتحان بالتطبيق، جيبوا حاسبة" : "مثال: اقروا الفصل الثاني من صفحة 40 لـ 55، وحلّوا أسئلة الفصل";
+      $("pSave").textContent = ex ? "نزّل موعد الامتحان" : "نزّل التحضير"; };
+    $("pK").onchange = kUI; setTimeout(kUI, 0);
+    $("pSave").onclick = async () => { const f = F(), ex = $("pK").value === "ex", t = $("pT").value.trim(), bd = $("pB").value.trim(), dv = $("pD").value, due = dv ? new Date(dv).getTime() : 0;
+      if (ex) { if (!t) { toast("اكتب شنو الامتحان"); return; } if (!due) { toast("اختار موعد الامتحان"); return; } if (dayN(due) < dayN(Date.now())) { toast("الموعد فات، اختار يوم جاي"); return; } }
+      else { if (!t) { toast("اكتب عنوان التحضير"); return; } if (!bd) { toast("اكتب شنو يقرون"); return; } }
+      const b = $("pSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const sj = $("pS").value;
+      try { await f.setDoc(f.doc(f.db, "crs_prep", rid(10)), ex ? { k: "ex", subj: sj, title: t.slice(0, 80), body: bd.slice(0, 2000), at: due, due: 0, t: Date.now() } : { subj: sj, title: t.slice(0, 80), body: bd.slice(0, 4000), due: due || 0, t: Date.now() });
+        if (ex) { toast("✅ نزل موعد الامتحان ويوصل لطلاب " + sj); pushCrs("f", sj, "📅 موعد امتحان · " + sj, t.slice(0, 80) + " · " + fmtT(due) + " (" + relD(due).replace(" 🔥", "") + ")", "crs-dt", "f:" + sj); }
+        else { toast("✅ نزل التحضير ويوصل لطلاب المتابعة"); pushCrs("f", sj, "📚 تحضير جديد · " + sj, t.slice(0, 80) + " · " + bd.slice(0, 100), "crs-prep", "f:" + sj); }
+        drClear("pr"); S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = ex ? "نزّل موعد الامتحان" : "نزّل التحضير"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); } };
+    B.querySelectorAll("[data-pdel]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا من الطلاب؟", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_prep", b.dataset.pdel)); S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
   async function admGr(){
     const B = $("crsAB"), f = F();
