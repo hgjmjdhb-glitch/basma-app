@@ -858,7 +858,7 @@ body.chatOn #rzCard{display:none!important}
   const aiUse = a => a && (a.tin || a.tout) ? '🔢 ' + (+a.tin || 0).toLocaleString("en") + ' إدخال · ' + (+a.tout || 0).toLocaleString("en") + ' إخراج · ≈ ' + (aiCost(a.model, a.tin, a.tout) * 100).toFixed(1) + ' سنت' + (a.model ? ' · ' + a.model : '') : '';
   async function aiDraft(eid, uid){ const f = F(); try { const d = await f.getDoc(f.doc(f.db, "crs_ai", eid + "_" + uid)); return d.exists() ? d.data() : null; } catch(e){ return null; } }
   /* ---------- التصحيح الذكي (Gemini عن طريق السيرفر) ---------- */
-  const AI_MODELS = ["gemini-4-argon", "gemini-3.1-pro-preview", "gemini-2.5-pro"];
+  const AI_MODELS = ["gemini-3.1-pro-preview", "gemini-4-argon", "gemini-2.5-pro"];
   const AI_URL = () => NOTIFY.replace(/\/send$/, "/grade");
   /* نموذج الإجابة: قواعد التصحيح (نص) + الأجوبة (نص) + صور النموذج. كله بـ crs_key والطالب ما يوصله */
   async function aiKeyAll(eid){ const f = F(), R = { rules: "", key: "", imgs: [] };
