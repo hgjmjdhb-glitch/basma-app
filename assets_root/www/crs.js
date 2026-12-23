@@ -313,7 +313,8 @@ body.chatOn #rzCard{display:none!important}
 #crsRoot .lB .cLb.me{background:color-mix(in srgb,var(--ac) 10%,transparent)}
 #crsRoot .lB .cLb b{font-size:15px}#crsRoot .lB .cLb b small{font-size:11px;color:var(--mut)}
 /* لوحة الإدارة: التبويبات بسطر واحد يتمرر */
-#crsAdm .cTabs{flex-wrap:nowrap;justify-content:flex-start;border-radius:99px;scrollbar-width:none}#crsAdm .cTabs::-webkit-scrollbar{display:none}
+#crsAdm .cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-radius:18px;padding:5px;overflow:visible}
+#crsAdm .cTabs button{padding:10px 2px;font-size:13px;border-radius:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){#crsRoot .sT:active{transform:none}}
 `; document.head.appendChild(st2); }
 
