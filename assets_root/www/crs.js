@@ -885,6 +885,40 @@ body.chatOn #rzCard{display:none!important}
   function qxBusy(on){ let o = document.getElementById("qxB"); if (!on) { if (o) o.remove(); return; } if (o) return;
     o = document.createElement("div"); o.id = "qxB"; o.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;color:#fff;font:inherit;font-weight:800;font-size:17px;text-align:center;padding:30px;line-height:1.9";
     o.innerHTML = '<div>📷 جارٍ قراءة الأسئلة من الصورة…<br><span id="qxS" style="font-weight:500;font-size:14px;opacity:.8">تاخذ من 10 ثواني لدقيقة</span></div>'; document.body.appendChild(o); }
+  /* ✏️ تعديل امتحان منشور: العنوان والأسئلة والأوقات والدرجة */
+  async function exEdit(x){
+    const f = F(), IN = "width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--hair);background:var(--card);color:var(--tx);font:inherit;font-size:16px;padding:12px;min-height:50px", L = t => '<b style="display:block;margin:14px 0 8px">' + t + '</b>';
+    let q0 = x.q || "", sid = "ex_" + x.id;
+    if (x.qh) { try { const tk = await f.idToken(); const r = await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids: [], op: "get", sid }) }); const j = await r.json(); if (j.st === "wait") q0 = j.rq || ""; else if (j.st) { toast("هذا الامتحان انفتح، حدّث الصفحة"); } } catch(e){ toast("ما كدرت أجيب الأسئلة من السيرفر"); return; } }
+    const o = ov("✏️ تعديل الامتحان", '<div>'
+      + (x.qh ? '<div style="color:var(--ac);font-weight:800;margin-bottom:6px">⏰ ينفتح وحده ' + esc(fmtT(x.open)) + '، والأسئلة مخفية لحد وقتها</div>' : '')
+      + L("العنوان") + '<input id="eT" style="' + IN + '" maxlength="80">'
+      + L("الأسئلة (نص)") + '<textarea id="eQ" rows="8" style="' + IN + ';min-height:160px;line-height:1.8"></textarea>'
+      + (x.hasImg && !x.qh ? '<div style="font-size:12.5px;color:var(--mut);margin-top:6px">صورة الأسئلة تبقى نفسها. إذا تريد تبدلها، استخدم زر 🎨.</div>' : '')
+      + L("يفتح") + '<input id="eO" type="datetime-local" style="' + IN + '">'
+      + L("يُغلق") + '<input id="eC" type="datetime-local" style="' + IN + '">'
+      + L("الدرجة الكاملة") + '<input id="eM" type="number" min="1" max="1000" style="' + IN + '">'
+      + '<label style="display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-weight:700"><input id="eN" type="checkbox" checked style="width:22px;height:22px"> 🔔 بلّغ الطلاب بالتعديل</label>'
+      + '<button id="eS" class="oB" style="width:100%;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:800;margin-top:14px">احفظ التعديل</button></div>', x.subj);
+    const $o = id => o.querySelector("#" + id);
+    $o("eT").value = x.title || ""; $o("eQ").value = q0; $o("eO").value = dtl(x.open); $o("eC").value = dtl(x.close); $o("eM").value = x.max || 100;
+    $o("eS").onclick = async () => {
+      const t = $o("eT").value.trim(), q = $o("eQ").value.trim(), op = new Date($o("eO").value).getTime(), cl = new Date($o("eC").value).getTime(), mx = Math.max(1, Math.min(1000, parseInt($o("eM").value, 10) || 100)), nt = $o("eN").checked;
+      if (!t) { toast("اكتب العنوان"); return; } if (!q && !x.hasImg) { toast("اكتب الأسئلة"); return; } if (!(cl > op)) { toast("وقت الإغلاق لازم يكون بعد وقت الفتح"); return; }
+      const tChg = op !== x.open || cl !== x.close, qChg = q !== q0, b = $o("eS"); b.disabled = true; b.textContent = "جارٍ الحفظ…";
+      try {
+        if (x.qh) { const tk = await f.idToken();
+          const r = await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids: [], op: "upd", sid, at: op, rq: q.slice(0, 8000), title: "📝 انفتح امتحان: " + t.slice(0, 60), body: x.subj + " · يُغلق " + fmtT(cl) }) });
+          const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || ("HTTP " + r.status));
+          await f.updateDoc(f.doc(f.db, "crs_exams", x.id), { title: t.slice(0, 80), open: op, close: cl, max: mx });
+          if (nt && tChg && op > Date.now() + 60000) pushCrs(exC(x), exC(x) === "f" ? x.subj : "", "⏰ تغيّر موعد امتحان: " + t.slice(0, 50), x.subj + " · يفتح " + fmtT(op) + " · يُغلق " + fmtT(cl), "crs-ex", exC(x) === "f" ? "f:" + x.subj : "h"); }
+        else { await f.updateDoc(f.doc(f.db, "crs_exams", x.id), { title: t.slice(0, 80), q: q.slice(0, 8000), open: op, close: cl, max: mx });
+          if (nt && (tChg || qChg || t !== x.title)) pushCrs(exC(x), exC(x) === "f" ? x.subj : "", "✏️ تعدّل امتحان: " + t.slice(0, 50), (qChg ? "تعدّلت الأسئلة · " : "") + (tChg ? "يفتح " + fmtT(op) + " · يُغلق " + fmtT(cl) : x.subj), "crs-ex", exC(x) === "f" ? "f:" + x.subj : "h"); }
+        if (qChg) aiKeyAll(x.id).then(k => { if (k.guide || k.key || k.rules) guideMake(x.id).then(() => toast("🧠 تجدد دليل التصحيح على الأسئلة الجديدة")).catch(() => {}); }).catch(() => {});
+        toast("✅ انحفظ التعديل"); o.remove(); S.at = 0; await load(true); admRender();
+      } catch(e){ b.disabled = false; b.textContent = "احفظ التعديل"; toast("تعذّر الحفظ: " + String(e && e.message || e).slice(0, 80)); }
+    };
+  }
   function admEx(){
     const B = $("crsAB"), now = Date.now(); let img = S.exImg || null;
     B.innerHTML = '<div class="cCard"><h3>امتحان جديد</h3>'
@@ -902,7 +936,7 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">يفتح</label><input id="aO" type="datetime-local" class="cIn" value="' + dtl(now) + '"><label class="cL">يُغلق</label><input id="aC" type="datetime-local" class="cIn" value="' + dtl(now + 86400000) + '">'
       + '<label class="cL">الدرجة الكاملة</label><input id="aM" type="number" class="cIn" value="100" min="1" max="1000">'
       + '<button id="aSave" class="cBtn ac" style="width:100%;margin-top:14px">نزّل الامتحان</button></div>'
-      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (x.qh ? '<span style="color:var(--ac);font-weight:800">⏰ ينفتح وحده ' + esc(fmtT(x.open)) + '</span><br>' : '') + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-qd="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🎨</button><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج والدليل</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
+      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (x.qh ? '<span style="color:var(--ac);font-weight:800">⏰ ينفتح وحده ' + esc(fmtT(x.open)) + '</span><br>' : '') + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="cBtn gh" data-ed="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">✏️ تعديل</button><button class="cBtn gh" data-qd="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🎨</button><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج والدليل</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
     const imgUI = () => { const b = $("aI"), pv = $("aIp"); if (b) b.textContent = img ? "✓ انختارت الصورة (تغيير)" : "اختيار صورة"; if (pv) { pv.innerHTML = img ? '<img src="' + img + '" alt=""><button type="button" class="cBtn gh" id="aIx">شيل الصورة</button>' : ""; const x = $("aIx"); if (x) x.onclick = () => { img = S.exImg = null; S.exDz = 0; imgUI(); }; } };
     imgUI();
     $("aQX").onclick = async () => { const L = await qxPick(); if (!L.length) return; qxBusy(true);
@@ -940,6 +974,7 @@ body.chatOn #rzCard{display:none!important}
         else { toast("✅ نزل الامتحان، ويوصل للمشتركين"); pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
     B.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.key); if (x) keyEdit(x); });
+    B.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.ed); if (x) exEdit(x); });
     B.querySelectorAll("[data-qd]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.qd); if (!x) return;
       if (x.qh) { toast("⏰ أسئلة هذا الامتحان محفوظة بالسيرفر، وتنكشف وقت الفتح " + fmtT(x.open)); return; }
       const openD = (q, note) => { qdOpen({ title: x.title, subj: x.subj, c: exC(x), max: x.max, date: new Date(x.open).toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), q, ...(note ? { note: String(note).slice(0, 200) } : {}) },
