@@ -312,6 +312,10 @@ body.chatOn #rzCard{display:none!important}
 #crsRoot .lB .cLb+.cLb{border-top:1px solid color-mix(in srgb,var(--tx) 7%,transparent)}
 #crsRoot .lB .cLb.me{background:color-mix(in srgb,var(--ac) 10%,transparent)}
 #crsRoot .lB .cLb b{font-size:15px}#crsRoot .lB .cLb b small{font-size:11px;color:var(--mut)}
+#crsRoot .mR{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:8px;border-radius:18px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--ac) 22%,var(--card)) 0%,var(--card) 65%);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
+#crsRoot .mR>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px}#crsRoot .mR>div+div{border-inline-start:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+#crsRoot .mR span{font-size:12px;color:var(--mut)}#crsRoot .mR b{font-size:24px;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
+#crsRoot .lB .cLb span small{display:block;font-size:11.5px;color:var(--mut);font-weight:500}
 /* لوحة الإدارة: التبويبات بسطر واحد يتمرر */
 #crsAdm .cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-radius:18px;padding:5px;overflow:visible}
 #crsAdm .cTabs button{padding:10px 2px;font-size:13px;border-radius:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -399,7 +403,8 @@ body.chatOn #rzCard{display:none!important}
       if (hasFu() || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_prep"), f.orderBy("t", "desc"), f.limit(150))); S.prep = []; q.forEach(d => S.prep.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.prep = []; } }
       if (S.enr) {
         try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", u.id))); S.subs = {}; q.forEach(d => { const x = d.data(); S.subs[x.eid] = x; }); } catch(e){}
-        try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_scores"), f.orderBy("avg", "desc"), f.limit(50))); S.lb = []; q.forEach(d => S.lb.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.lb = []; }
+        try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_scores"), f.orderBy("pts", "desc"), f.limit(50))); S.lb = []; q.forEach(d => S.lb.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.lb = []; }
+        if (S.staff && !lsGet("ptsV1", 0)) { lsSet("ptsV1", 1); scoreAll().then(n => { if (n) { toast("🏆 انحسبت مجاميع درجات " + n + " طالب للمتصدرين"); S.at = 0; } }).catch(() => lsSet("ptsV1", 0)); }
       }
     }
     alerts(); ppGate(); chatWatch();
@@ -570,6 +575,21 @@ body.chatOn #rzCard{display:none!important}
       h += '</div>';
     return h;
   }
+  /* 🏆 نقاط الطالب: كل درجاته من كل الامتحانات (الدورتين) تنجمع بمكان واحد */
+  async function scoreUp(uid, n){ const f = F(); const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", uid))); let pts = 0, mx = 0, cnt = 0, pc = 0;
+    q.forEach(d => { const s = d.data(); if (s.st === "g") { pts += +s.g || 0; mx += +s.mx || 100; pc += (+s.g || 0) / (+s.mx || 100) * 100; cnt++; } });
+    await f.setDoc(f.doc(f.db, "crs_scores", uid), { n: String(n || "طالب").slice(0, 40), pts: Math.round(pts * 10) / 10, mx, cnt, sum: Math.round(pc * 10) / 10, avg: cnt ? Math.round(pc / cnt * 10) / 10 : 0, t: Date.now() }); }
+  /* مرة وحدة: نحسب نقاط كل الطلاب من الدرجات القديمة */
+  async function scoreAll(){ const f = F(); const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("st", "==", "g"))); const M = {};
+    q.forEach(d => { const s = d.data(); const m = M[s.uid] = M[s.uid] || { n: s.n, pts: 0, mx: 0, cnt: 0, pc: 0 }; m.pts += +s.g || 0; m.mx += +s.mx || 100; m.pc += (+s.g || 0) / (+s.mx || 100) * 100; m.cnt++; if (s.n) m.n = s.n; });
+    for (const [uid, m] of Object.entries(M)) await f.setDoc(f.doc(f.db, "crs_scores", uid), { n: String(accN(uid, m.n) || "طالب").slice(0, 40), pts: Math.round(m.pts * 10) / 10, mx: m.mx, cnt: m.cnt, sum: Math.round(m.pc * 10) / 10, avg: m.cnt ? Math.round(m.pc / m.cnt * 10) / 10 : 0, t: Date.now() });
+    return Object.keys(M).length; }
+  function lbHtml(){ const u = me(); if (!S.lb.length) return '<div class="cSec">المتصدرين</div><div class="eM">الترتيب يطلع بعد أول تصحيح. كل درجة تاخذها تنجمع هنا.</div>';
+    const myI = S.lb.findIndex(r => r.id === u.id), mine = S.lb[myI]; let h = '<div class="cSec">المتصدرين</div>';
+    if (mine) h += '<div class="mR"><div><span>ترتيبك</span><b>#' + (myI + 1) + '</b></div><div><span>مجموع درجاتك</span><b>' + (+mine.pts || 0) + '</b></div><div><span>امتحانات</span><b>' + (mine.cnt || 0) + '</b></div></div>';
+    h += '<div class="lB">'; S.lb.slice(0, 10).forEach((r, i) => { h += '<div class="cLb' + (i < 3 ? " top" : "") + (r.id === u.id ? " me" : "") + '"><i>' + (i + 1) + '</i><span>' + (r.id === u.id ? "أنت" : esc(r.n)) + '<small>' + (r.cnt || 0) + ' امتحان</small></span><b>' + (+r.pts || 0) + '<small> درجة</small></b></div>'; });
+    if (myI >= 10) h += '<div class="cLb me"><i>' + (myI + 1) + '</i><span>أنت<small>' + (mine.cnt || 0) + ' امتحان</small></span><b>' + (+mine.pts || 0) + '<small> درجة</small></b></div>';
+    return h + '</div>'; }
   /* ================= تصميم الدورات v2 ================= */
   const AR_M = ["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"], AR_D = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   const hm = ms => { const d = new Date(ms); let h = d.getHours(); const ap = h < 12 ? "ص" : "م"; h = h % 12 || 12; return h + ":" + String(d.getMinutes()).padStart(2, "0") + " " + ap; };
@@ -621,12 +641,7 @@ body.chatOn #rzCard{display:none!important}
   function student(){
     const u = me(), E = S.ex.filter(x => exC(x) === "h"); let h = nextUp(E);
     { const g = exGroups(E, "ما كو امتحانات هسة. أول ما ينزل امتحان يوصلك إشعار."); if (g) h += '<div class="cSec">الامتحانات</div>' + g; }
-    h += '<div class="cSec">متصدرين الدورة</div>';
-    if (!S.lb.length) return h + '<div class="eM">الترتيب يطلع بعد أول تصحيح</div>';
-    const myI = S.lb.findIndex(r => r.id === u.id); h += '<div class="lB">';
-    S.lb.slice(0, 10).forEach((r, i) => { h += '<div class="cLb' + (i < 3 ? " top" : "") + (r.id === u.id ? " me" : "") + '"><i>' + (i + 1) + '</i><span>' + (r.id === u.id ? "أنت" : esc(r.n)) + '</span><b>' + Math.round(r.avg) + '<small>%</small></b></div>'; });
-    if (myI >= 10) h += '<div class="cLb me"><i>' + (myI + 1) + '</i><span>أنت</span><b>' + Math.round(S.lb[myI].avg) + '<small>%</small></b></div>';
-    return h + '</div>';
+    return h + lbHtml();
   }
   /* ---------- دورة المتابعة: كل مادة وتحاضيرها وامتحاناتها ووضع الطالب بيها ---------- */
   function subStat(sj){
@@ -644,7 +659,7 @@ body.chatOn #rzCard{display:none!important}
       h += '<div class="cSec">موادك</div><div class="sG">' + mySubj().map(sj => { const t = subStat(sj), bad = t.nw + t.open;
         const line = t.open ? '<span class="sL o">امتحان مفتوح هسة</span>' : t.D.length && dayN(dtOf(t.D[0])) - dayN(Date.now()) <= 7 ? '<span class="sL a">امتحان ' + relD(dtOf(t.D[0])).replace(" 🔥", "") + '</span>' : t.nw ? '<span class="sL">' + t.nw + ' جديد</span>' : '<span class="sL m">' + (t.P.length ? t.P.length + ' تحضير' : 'ما كو شي بعد') + '</span>';
         return '<button class="sT" data-sj="' + esc(sj) + '">' + (bad ? '<em>' + bad + '</em>' : '') + '<div class="sN"><b>' + esc(sj) + '</b>' + line + '</div>' + (t.avg != null ? ring(t.avg, 42) : '<span class="sE"></span>') + '</button>'; }).join("") + '</div>';
-      return h;
+      return h + lbHtml();
     }
     if (!mySubj().includes(S.fSub)) { S.fSub = null; return follow(); }
     const sj = S.fSub, t = subStat(sj), now = Date.now();
@@ -1471,8 +1486,7 @@ body.chatOn #rzCard{display:none!important}
         for (let k = 0; k < D.length; k++) { const [p, i] = D[k]; b.textContent = "جارٍ حفظ الصفحة " + (i + 1) + "…"; const img = exp(p); if (!img) throw new Error("big"); await f.setDoc(f.doc(f.db, "crs_mk", x.id + "_" + r.uid + "_" + i), { img, t: Date.now() }); mk = true; }
         paint(); b.textContent = "جارٍ الحفظ…";
         await f.updateDoc(f.doc(f.db, "crs_subs", x.id + "_" + r.uid), Object.assign({ st: "g", g: gv, note, gt: Date.now(), mx: x.max }, mk ? { mk: true } : {}));
-        const q = await f.getDocs(f.query(f.collection(f.db, "crs_subs"), f.where("uid", "==", r.uid))); let sum = 0, cnt = 0; q.forEach(d => { const s = d.data(), ex0 = S.ex.find(e => e.id === s.eid); if (s.st === "g" && !(ex0 && exC(ex0) === "f")) { sum += s.g / (s.mx || 100) * 100; cnt++; } });
-        await f.setDoc(f.doc(f.db, "crs_scores", r.uid), { n: r.n, sum: Math.round(sum * 10) / 10, cnt, avg: cnt ? Math.round(sum / cnt * 10) / 10 : 0, t: Date.now() });
+        await scoreUp(r.uid, r.n);
         o.dataset.saved = 1; toast("✅ انحفظ التصحيح ووصل للطالب"); pushTo([r.uid], "✅ انصححت ورقتك", x.title + " · درجتك " + gv + " من " + x.max, "crs-gr", exC(x) === "f" ? "f:" + (x.subj || "") : "h"); o.remove(); back();
       } catch(e){ b.disabled = false; b.textContent = "احفظ التصحيح وأرسله للطالب"; const c = e && (e.code || e.message) || ""; toast(/permission/i.test(c) ? "لازم تنشر قواعد Firebase الجديدة (crs_mk)" : "تعذّر الحفظ، حاول مجدداً"); }
     };
