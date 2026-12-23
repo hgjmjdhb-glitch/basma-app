@@ -555,6 +555,8 @@ body.chatOn #rzCard{display:none!important}
   }
   async function showQ(eid){
     const f = F(), x = S.ex.find(e => e.id === eid); if (!x) return;
+    if (x.qh && x.open <= Date.now()) { toast("جارٍ فتح الأسئلة…"); try { const tk = await f.idToken(); await fetch(NOTIFY.replace(/\/send$/, "/schedtick"), { method: "POST", headers: { Authorization: "Bearer " + tk } }); const d = await f.getDoc(f.doc(f.db, "crs_exams", eid)); if (d.exists()) Object.assign(x, d.data()); } catch(e){}
+      if (x.qh) { toast("الأسئلة بعد ما وصلت، جرّب بعد دقيقة"); return; } }
     const o = ov(x.title, (x.dz && x.hasImg ? '' : '<div style="white-space:pre-wrap">' + esc(x.q || "") + '</div>') + '<div id="crsQi" class="cMut" style="color:#aaa">' + (x.hasImg ? "جارٍ تحميل صورة الأسئلة…" : "") + '</div>');
     if (x.hasImg) { try { const d = await f.getDoc(f.doc(f.db, "crs_eimg", eid)); const qi = o.querySelector("#crsQi"); if (qi) qi.outerHTML = d.exists() ? '<img alt="ورقة الأسئلة" src="' + d.data().img + '">' : ""; } catch(e){ const qi = o.querySelector("#crsQi"); if (qi) qi.textContent = "تعذّر تحميل الصورة"; } }
   }
@@ -900,7 +902,7 @@ body.chatOn #rzCard{display:none!important}
       + '<label class="cL">يفتح</label><input id="aO" type="datetime-local" class="cIn" value="' + dtl(now) + '"><label class="cL">يُغلق</label><input id="aC" type="datetime-local" class="cIn" value="' + dtl(now + 86400000) + '">'
       + '<label class="cL">الدرجة الكاملة</label><input id="aM" type="number" class="cIn" value="100" min="1" max="1000">'
       + '<button id="aSave" class="cBtn ac" style="width:100%;margin-top:14px">نزّل الامتحان</button></div>'
-      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-qd="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🎨</button><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج والدليل</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
+      + '<div class="cSec">الامتحانات</div>' + (S.ex.length ? S.ex.map(x => '<div class="cEx"><div class="t"><div><b>' + esc(x.title) + '</b><small>' + (x.qh ? '<span style="color:var(--ac);font-weight:800">⏰ ينفتح وحده ' + esc(fmtT(x.open)) + '</span><br>' : '') + (exC(x) === "f" ? "المتابعة" : "نصف السنة") + ' · ' + esc(x.subj) + ' · ' + esc(fmtT(x.open)) + ' ← ' + esc(fmtT(x.close)) + '</small></div><div style="display:flex;gap:6px;flex:none"><button class="cBtn gh" data-qd="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🎨</button><button class="cBtn gh" data-key="' + x.id + '" style="min-height:36px;padding:6px 10px;font-size:13px">🔑 النموذج والدليل</button><button class="cBtn gh" data-del="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div></div>').join("") : '<div class="cMut">ما كو امتحانات بعد</div>');
     const imgUI = () => { const b = $("aI"), pv = $("aIp"); if (b) b.textContent = img ? "✓ انختارت الصورة (تغيير)" : "اختيار صورة"; if (pv) { pv.innerHTML = img ? '<img src="' + img + '" alt=""><button type="button" class="cBtn gh" id="aIx">شيل الصورة</button>' : ""; const x = $("aIx"); if (x) x.onclick = () => { img = S.exImg = null; S.exDz = 0; imgUI(); }; } };
     imgUI();
     $("aQX").onclick = async () => { const L = await qxPick(); if (!L.length) return; qxBusy(true);
@@ -923,14 +925,23 @@ body.chatOn #rzCard{display:none!important}
     $("aSave").onclick = async () => {
       const f = F(), t = $("aT").value.trim(), q = $("aQ").value.trim(), o = new Date($("aO").value).getTime(), c = new Date($("aC").value).getTime(), mx = Math.max(1, Math.min(1000, parseInt($("aM").value, 10) || 100));
       if (!t) { toast("اكتب عنوان الامتحان"); return; } if (!q && !img) { toast("اكتب الأسئلة أو ارفع صورتها"); return; } if (!(c > o)) { toast("وقت الإغلاق لازم يكون بعد وقت الفتح"); return; }
-      const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10);
-      try { if (img) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
+      const b = $("aSave"); b.disabled = true; b.textContent = "جارٍ الحفظ…"; const id = rid(10), kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value, later = o > Date.now() + 90000;
+      try { let sch = false;
+        /* نشر مؤجل: الأسئلة تنحفظ بالسيرفر، وتنكشف ويوصل الإشعار بوقت الفتح بالضبط */
+        if (later) { try { const U = await targets(kc, kc === "f" ? sj : ""), tk = await f.idToken();
+            const r = await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids: U, title: "📝 انفتح امتحان: " + t.slice(0, 60), body: sj + " · يُغلق " + fmtT(c), tag: "crs-ex", go: kc === "f" ? "f:" + sj : "h", at: o, sid: "ex_" + id, reveal: { eid: id, q: q.slice(0, 8000), img: img || "" } }) });
+            const j = await r.json().catch(() => ({})); sch = !!(r.ok && j.scheduled); } catch(e){}
+          if (!sch) toast("⚠️ النشر المؤجل ما اشتغل (حدّث السيرفر). الامتحان ينزل عادي ويفتح بوقته"); }
+        if (img && !sch) await f.setDoc(f.doc(f.db, "crs_eimg", id), { img });
         { const ak = ($("aA").value || "").trim(), ar = ($("aR").value || "").trim(), ki = S.keyImgs || [], eco = !!($("aEco") && $("aEco").value); if (ak || ar || ki.length || eco) { try { await keySave(id, ar, ak, ki, 0, null, eco); setTimeout(() => { guideMake(id).then(() => toast("🧠 تجهّز دليل التصحيح للامتحان، راجعه من زر 🔑")).catch(() => {}); }, 1500); } catch(e){ toast("النموذج ما انحفظ: انشر قواعد Firebase الجديدة (crs_key)"); } } }
-        await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), c: $("aK").value === "f" ? "f" : "h", subj: $("aS").value, q: q.slice(0, 8000), hasImg: !!img, dz: img && S.exDz ? 1 : 0, open: o, close: c, max: mx, t: Date.now() });
-        toast("✅ نزل الامتحان، ويوصل للمشتركين"); drClear("ex"); S.exImg = null; S.exDz = 0; S.keyImgs = []; { const kc = $("aK").value === "f" ? "f" : "h", sj = $("aS").value; pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
+        await f.setDoc(f.doc(f.db, "crs_exams", id), { title: t.slice(0, 80), c: $("aK").value === "f" ? "f" : "h", subj: $("aS").value, q: sch ? "" : q.slice(0, 8000), qh: sch ? 1 : 0, hasImg: !!img, dz: img && S.exDz ? 1 : 0, open: o, close: c, max: mx, t: Date.now() });
+        drClear("ex"); S.exImg = null; S.exDz = 0; S.keyImgs = [];
+        if (sch) toast("⏰ تمام، الامتحان ينفتح وحده " + fmtT(o) + "، ووقتها توصل الأسئلة والإشعار للطلاب");
+        else { toast("✅ نزل الامتحان، ويوصل للمشتركين"); pushCrs(kc, kc === "f" ? sj : "", "📝 امتحان جديد: " + t.slice(0, 60), sj + " · يفتح " + fmtT(o), "crs-ex", kc === "f" ? "f:" + sj : "h"); } S.at = 0; await load(true); admRender(); } catch(e){ b.disabled = false; b.textContent = "نزّل الامتحان"; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة"); }
     };
     B.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.key); if (x) keyEdit(x); });
     B.querySelectorAll("[data-qd]").forEach(b => b.onclick = () => { const x = S.ex.find(e => e.id === b.dataset.qd); if (!x) return;
+      if (x.qh) { toast("⏰ أسئلة هذا الامتحان محفوظة بالسيرفر، وتنكشف وقت الفتح " + fmtT(x.open)); return; }
       const openD = (q, note) => { qdOpen({ title: x.title, subj: x.subj, c: exC(x), max: x.max, date: new Date(x.open).toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }), q, ...(note ? { note: String(note).slice(0, 200) } : {}) },
         async (u) => { const f = F(); await f.setDoc(f.doc(f.db, "crs_eimg", x.id), { img: u }); await f.updateDoc(f.doc(f.db, "crs_exams", x.id), { hasImg: true, dz: 1, q: String(q).slice(0, 8000) }); toast("✅ تحدّثت ورقة الامتحان عند الطلاب"); S.at = 0; await load(true); admRender(); }, "✅ حطها ورقة لهذا الامتحان"); };
       if (String(x.q || "").trim()) { openD(x.q); return; }
@@ -938,7 +949,7 @@ body.chatOn #rzCard{display:none!important}
       (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("هذا الامتحان بس صورة. أخلي الذكاء الاصطناعي يقرا أسئلتها ويصممها؟", "إي، اقراها", async () => { qxBusy(true);
         try { const f = F(), d = await f.getDoc(f.doc(f.db, "crs_eimg", x.id)); if (!d.exists()) throw new Error("ما لكيت الصورة"); const r = await qxExtract([d.data().img]); qxBusy(false); openD(String(r.q).trim(), r.note); }
         catch(e){ qxBusy(false); toast("ما كدر يقرا الصورة: " + String(e && e.message || e).slice(0, 90)); } }); });
-    B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
+    B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { { const x = S.ex.find(e => e.id === b.dataset.del); if (x && x.qh) { const tk = await f.idToken(); await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids: [], cancel: 1, sid: "ex_" + x.id }) }).catch(() => {}); } } await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
   function admCh(){
     const B = $("crsAB"); if (!B) return;
