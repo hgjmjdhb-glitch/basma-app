@@ -91,52 +91,73 @@
 #essOv .essKey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut,#999);margin-top:10px}
 #essOv .essHint{direction:ltr;text-align:left;font-size:17px;letter-spacing:.5px;color:var(--mut,#999);margin-top:12px}
 #essOv .essTag{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--ac,#F2B43C) 16%,transparent);color:var(--ac,#F2B43C);margin-bottom:10px}
+#essOv .essSt{flex:none;font:800 14px var(--fd,system-ui);color:var(--mut,#999);direction:ltr}
+#essOv .essC{padding:16px;margin-bottom:10px}#essOv .essC small{margin-top:4px}
+#essOv .essC .pb{display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--tx,#fff) 9%,transparent);margin-top:10px;overflow:hidden}#essOv .essC .pb i{display:block;height:100%;background:var(--ac,#F2B43C)}
+#essOv .essHero{display:flex;align-items:center;gap:16px;padding:6px 2px 16px}#essOv .essHero b{display:block;font:800 18px var(--fd,system-ui)}#essOv .essHero span{display:block;font-size:13.5px;color:var(--mut,#999);margin-top:4px}
+#essOv .essLk{display:flex;justify-content:center;gap:6px;margin-top:6px}#essOv .essLk button{border:0;background:none;color:var(--mut,#aaa);font:700 14px var(--fd,system-ui);padding:12px 10px;min-height:44px}
+#essOv .essTxt{border-radius:18px;background:var(--card,#1b1d24);padding:4px 16px}
+#essOv .essTxt p{margin:0;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--tx,#fff) 7%,transparent)}#essOv .essTxt p:last-child{border-bottom:0}
+#essOv .essTxt .en{display:block;direction:ltr;text-align:left;font-size:15.5px;line-height:1.6}#essOv .essTxt .ar{display:block;font-size:13px;color:var(--mut,#999);margin-top:4px;line-height:1.7}
+#essOv .essTxt p.ok .en::before{content:"✓ ";color:#34d17a;font-weight:800}
+#essOv .essK{font:700 14px var(--fd,system-ui);color:var(--mut,#999);margin:2px 2px 8px}
+#essOv .essCard{position:relative}#essOv .essSpk{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--tx,#fff) 8%,transparent);font-size:17px}
+#essOv .essCard .essEn{padding-right:40px}
+#essOv .essTm{justify-content:center;margin:20px 0 6px}
+#essOv .essSh{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:2}
+#essOv .essShB{width:100%;background:var(--card,#1b1d24);border-radius:24px 24px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}#essOv .essShB>b{font:800 18px var(--fd,system-ui)}
+#essOv .essShL{font-size:13px;color:var(--mut,#999);margin:16px 2px 8px}
+#essOv .essSeg{display:flex;gap:6px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--tx,#fff) 6%,transparent)}#essOv .essSeg button{flex:1;min-height:42px;border:0;border-radius:11px;background:none;color:inherit;font:700 13.5px var(--fd,system-ui)}#essOv .essSeg button.on{background:var(--ac,#F2B43C);color:#141007}
 @media (prefers-reduced-motion:reduce){#essOv .essBar i{transition:none}}`;
   function open(){
     if (ov) return; if (!document.getElementById("essCss")) { const st = document.createElement("style"); st.id = "essCss"; st.textContent = CSS; document.head.appendChild(st); }
-    ov = document.createElement("div"); ov.id = "essOv"; ov.setAttribute("role", "dialog"); ov.innerHTML = '<div class="essTop"><button class="essX" id="essBk" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h2 id="essH">إنشاءات الإنكليزي</h2></div><div class="essB" id="essB"></div>';
+    ov = document.createElement("div"); ov.id = "essOv"; ov.setAttribute("role", "dialog"); ov.innerHTML = '<div class="essTop"><button class="essX" id="essBk" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h2 id="essH">إنشاءات الإنكليزي</h2><span id="essSt" class="essSt"></span><button class="essX" id="essCf" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="essB" id="essB"></div>';
     document.body.appendChild(ov); document.documentElement.classList.add("essOpen");
-    ov.querySelector("#essBk").onclick = back;
+    ov.querySelector("#essBk").onclick = back; ov.querySelector("#essCf").onclick = cfgSheet;
     try{ history.pushState({ ess: 1 }, ""); }catch(e){}
     listV(); loadCustom();
   }
   function close(){ stopSay(); clearInterval(timer); if (ov) ov.remove(); ov = null; S = {}; document.documentElement.classList.remove("essOpen"); }
   function back(){ stopSay(); clearInterval(timer); if (S.v === "list" || !S.v) { close(); try{ if (history.state && history.state.ess) history.back(); }catch(e){} return; } if (S.v === "essay") return listV(); essayV(S.e); }
   window.addEventListener("popstate", () => { if (ov) { if (S.v === "list") close(); else { back(); try{ history.pushState({ ess: 1 }, ""); }catch(e){} } } });
-  const B = () => ov.querySelector("#essB"), H = t => { ov.querySelector("#essH").textContent = t; };
+  const B = () => ov.querySelector("#essB"), H = (t, st) => { ov.querySelector("#essH").textContent = t; ov.querySelector("#essSt").textContent = st || ""; };
+  /* الإعدادات بنافذة صغيرة بدل ما تزحم الصفحة */
+  function cfgSheet(){ const c = cfg(), o = document.createElement("div"); o.className = "essSh";
+    o.innerHTML = '<div class="essShB"><b>الإعدادات</b><div class="essShL">أستاذ بصمة</div><div class="essSeg"><button data-tch="1" class="' + (c.tch ? "on" : "") + '">🔊 يقرا ويّاي</button><button data-tch="0" class="' + (!c.tch ? "on" : "") + '">🤫 أحفظ لحالي</button></div>'
+      + '<div class="essShL">وقت حفظ الجملة</div><div class="essSeg">' + [[0, "تلقائي"], [20, "20 ث"], [40, "40 ث"], [60, "دقيقة"]].map(([v, l]) => '<button data-tm="' + v + '" class="' + (c.tm === v ? "on" : "") + '">' + l + '</button>').join("") + '</div><button class="essBtn ac" data-x="1">تم</button></div>';
+    ov.appendChild(o); const up = () => { const x = cfg(); o.querySelectorAll("[data-tch]").forEach(b => b.classList.toggle("on", +b.dataset.tch === (x.tch ? 1 : 0))); o.querySelectorAll("[data-tm]").forEach(b => b.classList.toggle("on", +b.dataset.tm === x.tm)); };
+    o.querySelectorAll("[data-tch]").forEach(b => b.onclick = () => { const x = cfg(); x.tch = +b.dataset.tch; ls.set("ess_cfg", x); up(); });
+    o.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { const x = cfg(); x.tm = +b.dataset.tm; ls.set("ess_cfg", x); up(); });
+    o.onclick = ev => { if (ev.target === o || ev.target.dataset.x) o.remove(); }; }
 
   function listV(){
-    S = { v: "list" }; H("إنشاءات الإنكليزي"); const c = cfg();
-    let h = '<div class="essIn">تحفظ الإنشاء جملة جملة: تشوف الجملة ومعناها، تاخذ وقت تحفظها، وبعدها تكتبها من المعنى العربي. وبالأخير تنختبر بالإنشاء كامل.</div>';
-    h += '<div class="essSet"><button data-tch="1" class="' + (c.tch ? "on" : "") + '">🔊 أستاذ بصمة يقرا ويّاك</button><button data-tch="0" class="' + (!c.tch ? "on" : "") + '">🤫 أحفظ لحالي</button></div>';
-    h += '<div class="essSet">' + [[0, "تلقائي"], [20, "20 ث"], [40, "40 ث"], [60, "دقيقة"]].map(([v, l]) => '<button data-tm="' + v + '" class="' + (c.tm === v ? "on" : "") + '">⏱ ' + l + '</button>').join("") + '</div>';
-    h += all().map(e => { const p = prog(e.id), n = e.lines.length, k = Math.min(p.ok.length, n);
-      return '<button class="essC" data-e="' + esc(e.id) + '"><div class="m"><b>' + esc(e.t) + '</b><small>' + esc(e.ar || "") + ' · ' + (k ? 'حافظ ' + k + ' من ' + n + ' جمل' : n + ' جمل') + '</small></div>' + (p.best ? '<span class="p">' + p.best + '%</span>' : '') + '</button>'; }).join("");
+    S = { v: "list" }; H("إنشاءات الإنكليزي");
+    let h = '<div class="essIn">اختار إنشاء، واحفظه جملة جملة ويا معناها.</div>';
+    h += all().map(e => { const p = prog(e.id), n = e.lines.length, k = Math.min(p.ok.length, n), f = Math.round(k / n * 100);
+      return '<button class="essC" data-e="' + esc(e.id) + '"><div class="m"><b>' + esc(e.t) + '</b><small>' + esc(e.ar || "") + '</small>' + (k ? '<span class="pb"><i style="width:' + f + '%"></i></span>' : '') + '</div><span class="p">' + (p.best ? p.best + '%' : k ? k + '/' + n : '') + '</span></button>'; }).join("");
     B().innerHTML = h; B().scrollTop = 0;
-    B().querySelectorAll("[data-tch]").forEach(b => b.onclick = () => { const x = cfg(); x.tch = +b.dataset.tch; ls.set("ess_cfg", x); listV(); });
-    B().querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { const x = cfg(); x.tm = +b.dataset.tm; ls.set("ess_cfg", x); listV(); });
     B().querySelectorAll("[data-e]").forEach(b => b.onclick = () => { const e = all().find(x => x.id === b.dataset.e); if (e) essayV(e); });
   }
   function essayV(e){
     stopSay(); clearInterval(timer); S = { v: "essay", e }; H(e.t); const p = prog(e.id), n = e.lines.length, k = Math.min(p.ok.length, n);
-    let h = '<div class="essBar"><i style="width:' + Math.round(k / n * 100) + '%"></i></div>';
-    h += '<button class="essBtn ac" id="esGo">' + (k === 0 ? '▶️ ابدأ الحفظ' : k >= n ? '🔁 عيد الحفظ من الأول' : '▶️ كمّل من الجملة ' + (Math.min(p.k, n - 1) + 1)) + '</button>';
-    h += '<div class="essRow"><button class="essBtn" id="esAll">📝 اختبار الإنشاء كامل</button><button class="essBtn" id="esRd">🔊 اسمعه كامل</button></div>';
-    if (p.best) h += '<div class="essIn" style="margin-top:10px;text-align:center">أحسن نتيجة بالاختبار الكامل: <b style="color:var(--ac,#F2B43C)">' + p.best + '%</b></div>';
-    h += '<div class="essSec">جمل الإنشاء</div>' + e.lines.map((l, i) => '<div class="essL' + (p.ok.includes(i) ? " ok" : "") + '"><i>' + (p.ok.includes(i) ? "✓" : i + 1) + '</i><div class="t"><div class="en">' + esc(l[0]) + '</div><div class="ar">' + esc(l[1]) + '</div></div></div>').join("");
+    let h = '<div class="essHero">' + bigRing(k / n) + '<div><b>' + (k >= n ? "حافظ كل الجمل" : k ? "حافظ " + k + " من " + n + " جمل" : n + " جمل") + '</b><span>' + (p.best ? "أحسن نتيجة بالاختبار الكامل " + p.best + "%" : esc(e.ar || "")) + '</span></div></div>';
+    h += '<button class="essBtn ac" id="esGo">' + (k === 0 ? 'ابدأ الحفظ' : k >= n ? 'عيد الحفظ من الأول' : 'كمّل من الجملة ' + (Math.min(p.k, n - 1) + 1)) + '</button>';
+    h += '<div class="essLk"><button id="esAll">📝 اختبار الإنشاء كامل</button><button id="esRd">🔊 اسمعه كامل</button></div>';
+    h += '<div class="essSec">النص</div><div class="essTxt">' + e.lines.map((l, i) => '<p class="' + (p.ok.includes(i) ? "ok" : "") + '"><span class="en">' + esc(l[0]) + '</span><span class="ar">' + esc(l[1]) + '</span></p>').join("") + '</div>';
     B().innerHTML = h; B().scrollTop = 0;
     B().querySelector("#esGo").onclick = () => { if (k >= n) { setProg(e.id, { k: 0, best: p.best, ok: [] }); studyV(e, 0); } else studyV(e, Math.min(p.k, n - 1)); };
     B().querySelector("#esAll").onclick = () => finalV(e);
     B().querySelector("#esRd").onclick = async () => { const my = ++rd; for (const l of e.lines) { if (rd !== my || S.v !== "essay") break; await sayEn(l[0]); } };
   }
+  function bigRing(f){ const r = 30, c = 2 * Math.PI * r; return '<svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="7"/><circle cx="38" cy="38" r="' + r + '" fill="none" stroke="var(--ac,#F2B43C)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">' + Math.round(f * 100) + '%</text></svg>'; }
   /* الحفظ: الجملة ومعناها ويا عدّاد */
   function studyV(e, i){
     stopSay(); clearInterval(timer); S = { v: "study", e, i }; const l = e.lines[i], n = e.lines.length, sec = secsFor(l[0]); let left = sec;
-    H(e.t);
-    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><span class="essTag">احفظ الجملة ' + (i + 1) + ' من ' + n + '</span>'
-      + '<div class="essCard"><div class="essEn">' + esc(l[0]) + '</div><div class="essAr">' + esc(l[1]) + '</div></div>'
-      + '<div class="essTm">' + ringSvg(1) + '<span id="esTl">ركّز على الجملة… بعد ما يخلص الوقت أختبرك بيها</span></div>'
-      + '<div class="essRow"><button class="essBtn" id="esSay">🔊 اسمعها</button><button class="essBtn ac" id="esRdy">حفظتها، اختبرني</button></div>';
+    H(e.t, (i + 1) + " / " + n);
+    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><div class="essK">احفظ الجملة</div>'
+      + '<div class="essCard"><div class="essEn">' + esc(l[0]) + '</div><div class="essAr">' + esc(l[1]) + '</div><button class="essSpk" id="esSay" aria-label="اسمعها">🔊</button></div>'
+      + '<div class="essTm">' + ringSvg(1) + '</div>'
+      + '<button class="essBtn ac" id="esRdy">حفظتها، اختبرني</button>';
     B().scrollTop = 0;
     const R = B().querySelector(".essTm svg");
     timer = setInterval(() => { left--; upd(R, left / sec, left); if (left <= 0) { clearInterval(timer); testV(e, i); } }, 1000); upd(R, 1, left);
@@ -150,10 +171,11 @@
   function testV(e, i, group){
     stopSay(); clearInterval(timer); const idx = group || [i], n = e.lines.length, target = idx.map(j => e.lines[j][0]).join(" ");
     S = { v: "test", e, i, group };
-    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><span class="essTag">' + (group ? 'مراجعة: الجمل ' + (idx[0] + 1) + ' – ' + (idx[idx.length - 1] + 1) + ' سوا' : 'اختبار الجملة ' + (i + 1)) + '</span>'
+    H(e.t, group ? "مراجعة" : (i + 1) + " / " + n);
+    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><div class="essK">' + (group ? 'اكتب الجمل ' + (idx[0] + 1) + ' – ' + (idx[idx.length - 1] + 1) + ' سوا' : 'اكتبها بالإنكليزي') + '</div>'
       + '<div class="essCard"><div class="essArBig">' + idx.map(j => esc(e.lines[j][1])).join("<br>") + '</div></div>'
       + '<textarea id="esIn" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + (group ? 'Write the sentences in English…' : 'Write the sentence in English…') + '"></textarea>'
-      + '<div id="esHn"></div><div class="essRow"><button class="essBtn" id="esHint">💡 تلميح</button><button class="essBtn ac" id="esChk">تحقق</button></div><div id="esR"></div>';
+      + '<div id="esHn"></div><button class="essBtn ac" id="esChk">تحقق</button><div class="essLk"><button id="esHint">💡 تلميح</button></div><div id="esR"></div>';
     B().scrollTop = 0; const T = B().querySelector("#esIn"); setTimeout(() => { try{ T.focus(); }catch(e){} }, 150);
     let hints = 0;
     B().querySelector("#esHint").onclick = () => { hints++; B().querySelector("#esHn").innerHTML = '<div class="essHint">' + esc(target.split(/\s+/).map((w, k) => k < hints * 3 ? w : w.replace(/[A-Za-z]/g, (ch, q) => q === 0 ? ch : "_")).join(" ")) + '</div>'; };
@@ -181,8 +203,8 @@
   }
   /* الاختبار الكامل */
   function finalV(e){
-    stopSay(); clearInterval(timer); S = { v: "final", e }; H(e.t);
-    B().innerHTML = '<span class="essTag">اختبار الإنشاء كامل</span><div class="essIn">اكتب الإنشاء كامل بالإنكليزي من المعنى العربي.</div>'
+    stopSay(); clearInterval(timer); S = { v: "final", e }; H(e.t, "اختبار كامل");
+    B().innerHTML = '<div class="essK">اكتب الإنشاء كامل بالإنكليزي</div>'
       + '<div class="essCard"><div class="essArBig" style="font-size:16px">' + e.lines.map((l, k) => (k + 1) + '. ' + esc(l[1])).join("<br>") + '</div></div>'
       + '<textarea id="esIn" style="min-height:220px" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + esc(e.t) + '…"></textarea>'
       + '<button class="essBtn ac" id="esChk">صحّح الإنشاء</button><div id="esR"></div>';
