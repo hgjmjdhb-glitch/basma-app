@@ -357,9 +357,13 @@ public class MainActivity extends AppCompatActivity {
     @Override protected void onResume() {
         super.onResume(); web.onResume();
         // نفحص التحديثات كل ما يرجع للتطبيق (مو أكثر من مرة كل 10 دقايق)
-        if (android.os.SystemClock.elapsedRealtime() - lastCheck > 10 * 60 * 1000L) checkUpdate();
+        if (android.os.SystemClock.elapsedRealtime() - lastCheck > 60 * 1000L) checkUpdate();
+        updH.removeCallbacks(updTick); updH.postDelayed(updTick, 3 * 60 * 1000L);
     }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
+    @Override protected void onPause() { updH.removeCallbacks(updTick); web.onPause(); super.onPause(); }
+    /* وهو فاتح التطبيق: نفحص التحديثات كل 3 دقايق */
+    final android.os.Handler updH = new android.os.Handler(android.os.Looper.getMainLooper());
+    final Runnable updTick = new Runnable() { @Override public void run() { checkUpdate(); updH.postDelayed(this, 3 * 60 * 1000L); } };
 
     @Override
     protected void onDestroy() {
@@ -378,6 +382,7 @@ public class MainActivity extends AppCompatActivity {
         /** التحديث الفوري: الصفحة تسأل إذا أكو تحديث جاهز، وتطلب تطبيقه (يعيد تحميل الصفحة) */
         @JavascriptInterface public boolean hasUpdate() { return Updater.hasPending(MainActivity.this); }
         @JavascriptInterface public void applyUpdate() { runOnUiThread(MainActivity.this::applyUpdateNow); }
+        @JavascriptInterface public void checkUpdate() { runOnUiThread(() -> { if (android.os.SystemClock.elapsedRealtime() - lastCheck > 45 * 1000L) MainActivity.this.checkUpdate(); }); }
         @JavascriptInterface public String version() { return "10.0 · " + Updater.currentVersion(MainActivity.this); }
         @JavascriptInterface public void vibrate(int ms) {
             Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
