@@ -1,4 +1,4 @@
-/* من سيربح السادس — v2: تصميم احترافي، أستاذ بصمة يقدّم ويحجي بصوته، وأصوات سينمائية أصلية (مولّدة، مو مأخوذة من أي برنامج)
+/* من سيربح المليون — v2: تصميم احترافي، أستاذ بصمة يقدّم ويحجي بصوته، وأصوات سينمائية أصلية (مولّدة، مو مأخوذة من أي برنامج)
    الأسئلة من بنك أسئلة التطبيق (window.QBANK)، 15 سؤال تصعب تدريجياً، وقت لكل سؤال، 3 وسائل مساعدة */
 (function(){
   var LAD = [5000, 10000, 20000, 30000, 50000, 75000, 100000, 150000, 250000, 350000, 500000, 650000, 800000, 900000, 1000000];
@@ -140,7 +140,7 @@
 
   /* ---------- كلام الأستاذ ---------- */
   var SAY = {
-    hi: ["هلا بيكم ببرنامج من سيربح السادس. خمسطعش سؤال، وكل سؤال أصعب من اللي قبله، والمعلومة هي سلاحك.", "أهلاً وسهلاً. الليلة نشوف منو بطل السادس. جاوب صح، واصعد درجة درجة، لحد المليون."],
+    hi: ["هلا بيكم ببرنامج من سيربح المليون. خمسطعش سؤال، وكل سؤال أصعب من اللي قبله، والمعلومة هي سلاحك.", "أهلاً وسهلاً. الليلة نشوف منو بطل السادس. جاوب صح، واصعد درجة درجة، لحد المليون."],
     start: ["خلينا نبدي. بالتوفيق!", "يلا، على بركة الله."],
     sure: ["متأكد؟ جواب نهائي؟", "هذا جوابك الأخير؟", "تثبّت عليه؟"],
     wait: ["خلينا نشوف…", "لحظات الحسم…", "الجواب الصحيح هو…"],
@@ -297,7 +297,7 @@
   function startScreen(){
     var subs = [["", "كل المواد"]].concat((window.QBANK || []).filter(function(b){ return pool(b.subject).length >= 40; }).map(function(b){ return [b.subject, b.subject]; }));
     var hi = pickOne(SAY.hi);
-    frame(hd('<div class="mBrand">مسابقة بصمة<b>من سيربح السادس</b></div>')
+    frame(hd('<div class="mBrand">مسابقة بصمة<b>من سيربح المليون</b></div>')
       + '<div class="st"><div class="emb"><div class="r r1"></div><div class="r"></div><div class="r r2"></div><div class="r r3"></div><div class="tx"><small>من سيربح</small><strong>السادس</strong><em>تقديم أستاذ بصمة</em></div></div>'
       + host(hi, true)
       + '<div class="pick"><h4>اختار المادة</h4><div class="chips">' + subs.map(function(s){ return '<button data-s="' + esc(s[0]) + '" class="' + (SUB === s[0] ? "on" : "") + '">' + esc(s[1]) + '</button>'; }).join("") + '</div></div>'
@@ -321,7 +321,7 @@
 
   function qScreen(){
     var x = G.set[G.i], ql = qLine(G.i, x); G.busy = true;
-    frame(hd('<div class="mBrand">من سيربح السادس<b>السؤال ' + (G.i + 1) + ' من 15</b></div><button class="ib" data-l aria-label="سلّم الجوائز">' + IC.lad + '</button>')
+    frame(hd('<div class="mBrand">من سيربح المليون<b>السؤال ' + (G.i + 1) + ' من 15</b></div><button class="ib" data-l aria-label="سلّم الجوائز">' + IC.lad + '</button>')
       + prog() + '<div class="amt"><b>' + fmt(LAD[G.i]) + '</b><span>دينار</span></div><div class="sub">' + esc(x.s) + (SAFE[G.i] ? " · ★ مبلغ مضمون" : "") + '</div>'
       + host(ql.text)
       + '<div class="lifes"><button class="lf" data-lf="h"' + (G.life.h ? "" : " disabled") + '><b>50:50</b></button><button class="lf" data-lf="t"' + (G.life.t ? "" : " disabled") + '>' + IC.t + 'الأستاذ</button><button class="lf" data-lf="a"' + (G.life.a ? "" : " disabled") + '>' + IC.a + 'الطلاب</button><button class="lf" data-lf="s"' + (G.life.s && G.i >= 5 ? "" : " disabled") + ' title="تنفتح بعد 50 ألف">' + IC.sw + (G.i >= 5 ? 'بدّل' : '🔒 بدّل') + '</button></div>'
@@ -378,7 +378,7 @@
   /* كل جواب ينحفظ للمراجعة، والغلط يروح لدفتر الأخطاء */
   function rec(x, k, ok){
     try { G.log.push({ q: x.q, o: x.o, a: x.a, e: x.e, s: x.s, my: k, ok: ok, lv: G.i });
-      if (window.elAns) window.elAns({ q: x.q, o: x.o, a: x.a, e: x.e }, ok, { sub: x.s, src: "من سيربح السادس", my: k >= 0 ? x.o[k] : "خلص الوقت" });
+      if (window.elAns) window.elAns({ q: x.q, o: x.o, a: x.a, e: x.e }, ok, { sub: x.s, src: "من سيربح المليون", my: k >= 0 ? x.o[k] : "خلص الوقت" });
       lsSet("right", lsGet("right", 0) + (ok ? 1 : 0)); } catch(e){}
   }
   function life(t, btn){
@@ -419,7 +419,7 @@
     var nq = function(n){ return n === 0 ? "ما جاوبت ولا سؤال صح" : n === 1 ? "جاوبت سؤال واحد صح" : n === 2 ? "جاوبت سؤالين صح" : "جاوبت " + n + (n <= 10 ? " أسئلة" : " سؤال") + " صح"; };
     var line = all ? "مبروك! ربحت المليون! إنت بطل السادس." : quit ? "قرار حكيم. طلعت بـ " + fmt(amt) + " دينار." : amt ? "طلعت بالمبلغ المضمون، " + fmt(amt) + " دينار. حظ أوفر المرة الجاية." : "ما ربحت هالمرة، بس كل غلطة تعلّمك معلومة. جرّب مرة ثانية.";
     var voice = all ? "مبروك! ربحت المليون! إنت بطل السادس." : quit ? "قرار حكيم. طلعت بـ " + (G.i ? LADW[G.i - 1] : "صفر") + " دينار." : amt ? "طلعت بالمبلغ المضمون. حظ أوفر المرة الجاية." : line;
-    frame(hd('<div class="mBrand">من سيربح السادس<b>' + (all ? "بطل السادس 🏆" : "انتهت اللعبة") + '</b></div>')
+    frame(hd('<div class="mBrand">من سيربح المليون<b>' + (all ? "بطل السادس 🏆" : "انتهت اللعبة") + '</b></div>')
       + '<div class="st">' + host(line) + '<div style="font-size:13px;color:#b9b2e8;font-weight:800">ربحت</div><div class="big" id="mBig">0<small> دينار</small></div>'
       + '<div style="font-size:14px;color:#d9d3ff;font-weight:700">' + nq(G.i) + '</div>'
       + (!good && !all ? '<div class="note">الجواب الصحيح: <b>' + L[x.a] + ' · ' + esc(x.o[x.a]) + '</b>' + (x.e ? '<br>💡 ' + esc(x.e) : '') + '</div>' : '')
