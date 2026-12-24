@@ -889,12 +889,49 @@ body.chatOn #rzCard{display:none!important}
     box.outerHTML = L.length ? L.map((p, i) => '<div class="uPg"><div class="ph"><b>صفحة ' + (i + 1) + '</b></div><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button></div>').join("") : '<div class="cMut" style="color:var(--mut);text-align:center">' + (s.pages ? "تعذّر تحميل الصفحات" : "الصفحات انحذفت بعد شهر من التصحيح") + '</div>';
     o.querySelectorAll("[data-v]").forEach(b => b.onclick = () => viewImgs(L, +b.dataset.v));
   }
+  /* ✍️ إنشاءات الإنكليزي: الأستاذ يضيف إنشاء، والذكاء يقسمه جمل ويترجمها، ويطلع لكل طلاب التطبيق */
+  async function admEs(){
+    const B = $("crsAB"), f = F(); let L = [];
+    try { const q = await f.getDocs(f.collection(f.db, "ess")); q.forEach(d => L.push(Object.assign({ id: d.id }, d.data()))); } catch(e){}
+    L.sort((a, b) => (a.ord || 0) - (b.ord || 0));
+    B.innerHTML = '<div class="cCard"><h3>إنشاء جديد</h3>'
+      + '<label class="cL">عنوان الإنشاء بالإنكليزي</label><input id="esT" class="cIn" dir="ltr" placeholder="My Hobby">'
+      + '<label class="cL">العنوان بالعربي</label><input id="esA" class="cIn" placeholder="هوايتي">'
+      + '<label class="cL">نص الإنشاء بالإنكليزي</label><textarea id="esX" class="cIn" rows="8" dir="ltr" placeholder="Paste the essay here…"></textarea>'
+      + '<button id="esSp" class="cBtn gh" style="width:100%;margin-top:10px">✨ قسّمه جمل وترجم كل جملة</button>'
+      + '<div id="esLn"></div><button id="esSv" class="cBtn ac hide" style="width:100%;margin-top:12px">انشر الإنشاء للطلاب</button></div>'
+      + '<div class="cSec">الإنشاءات الي أضفتها</div>' + (L.length ? L.map(x => '<div class="cEx"><div class="t"><div><b dir="ltr">' + esc(x.t) + '</b><small>' + esc(x.ar || "") + ' · ' + (x.lines || []).length + ' جمل</small></div><button class="cBtn gh" data-esd="' + x.id + '" style="min-height:36px;padding:6px 12px;font-size:13px">حذف</button></div></div>').join("") : '<div class="cMut">بعد ما أضفت. الطلاب يشوفون 8 إنشاءات جاهزة، والي تضيفها تنضاف وياها.</div>');
+    let lines = [];
+    const draw = () => { $("esLn").innerHTML = lines.length ? '<div class="cMut" style="margin:12px 0 6px">راجع الجمل والترجمة وعدّل إذا تحتاج:</div>' + lines.map((l, i) => '<div style="padding:10px;border-radius:14px;background:color-mix(in srgb,var(--tx) 5%,transparent);margin-bottom:6px"><input class="cIn" dir="ltr" data-en="' + i + '" value="' + esc(l[0]) + '" style="margin:0 0 6px"><input class="cIn" data-ar="' + i + '" value="' + esc(l[1]) + '" style="margin:0"></div>').join("") : '';
+      $("esSv").classList.toggle("hide", !lines.length);
+      $("esLn").querySelectorAll("[data-en]").forEach(el => el.oninput = () => { lines[+el.dataset.en][0] = el.value; });
+      $("esLn").querySelectorAll("[data-ar]").forEach(el => el.oninput = () => { lines[+el.dataset.ar][1] = el.value; }); };
+    $("esSp").onclick = async () => { const x = $("esX").value.trim(); if (x.split(/\s+/).length < 8) { toast("الصق نص الإنشاء أول"); return; }
+      const b = $("esSp"); b.disabled = true; b.textContent = "⏳ جارٍ التقسيم والترجمة…";
+      const prompt = "This is an English essay for Iraqi 6th preparatory students. Split it into sentences exactly as written (do not change, correct or add words; keep punctuation). Translate each sentence into simple, natural Arabic (Iraqi-friendly MSA). Also give a short Arabic title.\nReturn JSON only: {\"ar_title\":\"...\",\"lines\":[{\"en\":\"...\",\"ar\":\"...\"}]}\n\nEssay:\n" + x.slice(0, 6000);
+      try { const tk = await f.idToken(); let res = null, last = "";
+        for (const m of ["gemini-flash-latest", "gemini-3.1-pro-preview", "gemini-pro-latest"]) {
+          const r = await fetch(AI_URL() + "?m=" + encodeURIComponent(m), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: "application/json" } }) });
+          const j = await r.json().catch(() => null); if (r.ok && j && j.candidates) { const t = (j.candidates[0].content.parts || []).map(p => p.text || "").join(""); try { res = JSON.parse((t.match(/\{[\s\S]*\}/) || [t])[0]); } catch(e){} if (res && Array.isArray(res.lines)) break; }
+          last = (j && j.error && j.error.message) || ("HTTP " + r.status); if (r.status === 401 || r.status === 403) break; }
+        if (!res || !res.lines || !res.lines.length) throw new Error(last || "ما كدر يقسمه");
+        lines = res.lines.map(l => [String(l.en || "").trim(), String(l.ar || "").trim()]).filter(l => l[0]); if (!$("esA").value.trim() && res.ar_title) $("esA").value = String(res.ar_title).slice(0, 60); draw(); }
+      catch(e){ toast("ما كدر يقسمه: " + String(e && e.message || e).slice(0, 90)); }
+      b.disabled = false; b.textContent = "✨ قسّمه جمل وترجم كل جملة"; };
+    $("esSv").onclick = async () => { const t = $("esT").value.trim(); if (!t) { toast("اكتب عنوان الإنشاء بالإنكليزي"); return; }
+      const ok = lines.map(l => ({ en: String(l[0]).trim().slice(0, 400), ar: String(l[1]).trim().slice(0, 400) })).filter(l => l.en); if (ok.length < 2) { toast("لازم جملتين على الأقل"); return; }
+      const b = $("esSv"); b.disabled = true;
+      try { await f.setDoc(f.doc(f.db, "ess", rid(10)), { t: t.slice(0, 80), ar: $("esA").value.trim().slice(0, 60), lines: ok.slice(0, 40), ord: Date.now(), at: Date.now() });
+        toast("✅ انضاف الإنشاء، ويطلع لكل الطلاب"); try { localStorage.removeItem("ess_custom"); } catch(e){} drClear("es"); admRender(); }
+      catch(e){ b.disabled = false; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة (ess)"); } };
+    B.querySelectorAll("[data-esd]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الإنشاء من الطلاب؟", "حذف", async () => { try { await f.deleteDoc(f.doc(f.db, "ess", b.dataset.esd)); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
+  }
   function admRender(){
     const A = $("crsAdm"); if (!A) return;
-    const T = [["ch", "الرسائل" + (S.unA ? " (" + S.unA + ")" : "")], ["an", "الإعلانات"], ["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
+    const T = [["ch", "الرسائل" + (S.unA ? " (" + S.unA + ")" : "")], ["an", "الإعلانات"], ["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"], ["es", "الإنشاءات"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
     A.innerHTML = '<div class="cTabs">' + T.map(([k, t]) => '<button data-at="' + k + '" class="' + (S.sTab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div><div id="crsAB"></div>';
     A.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { S.sTab = b.dataset.at; admRender(); });
-    ({ ch: admCh, an: admAn, ex: admEx, pr: admPr, gr: admGr, codes: admCodes, st: admSt })[S.sTab]();
+    ({ ch: admCh, an: admAn, ex: admEx, pr: admPr, gr: admGr, es: admEs, codes: admCodes, st: admSt })[S.sTab]();
     drRestore(S.sTab);
   }
   /* مسودة النماذج: اللي تكتبه أو تختاره ما يضيع إذا الصفحة انعادت (مثلاً بعد اختيار صورة) */

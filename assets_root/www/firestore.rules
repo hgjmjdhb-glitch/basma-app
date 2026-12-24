@@ -1,0 +1,575 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid in ['G8AwoVf6MfeIZ3SQu5FDqX4NWeB2', 'G8AwoVf6MfelZ3SQu5FDqX4NWeB2'];
+    }
+    function isStaff() {
+      return isAdmin() || (request.auth != null
+        && exists(/databases/$(database)/documents/config/verified)
+        && request.auth.uid in get(/databases/$(database)/documents/config/verified).data.get('ids', []));
+    }
+    match /board/{id} {
+      allow read: if true;
+      allow update: if request.auth != null && request.auth.uid != id
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['live','lrm'])
+        && request.resource.data.lrm is string && request.resource.data.live is number
+        && request.resource.data.live <= request.time.toMillis() + 3660000
+        && request.auth.uid in get(/databases/$(database)/documents/rooms/$(request.resource.data.lrm)).data.m
+        && id in get(/databases/$(database)/documents/rooms/$(request.resource.data.lrm)).data.m
+        && (request.resource.data.live == 0 || get(/databases/$(database)/documents/rooms/$(request.resource.data.lrm)).data.t0 != null);
+      allow create, update: if request.auth != null && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['name','day','n','total','week','wn','streak','best','subs','live','days','tk','tt','gd','av','fid','liar','ll','ss','lrm','lq'])
+        && (request.resource.data.get('lq', null) == null || (request.resource.data.lq is string && request.resource.data.lq.size() <= 12))
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
+        && request.resource.data.n is number && request.resource.data.n <= 60
+        && request.resource.data.total is number && request.resource.data.total >= 0
+        && ((resource == null && request.resource.data.total == 0 && !exists(/databases/$(database)/documents/blk/$(id))) || (resource != null && (request.resource.data.total <= resource.data.total + 8 || exists(/databases/$(database)/documents/grant/$(id)))))
+        && (resource == null || request.resource.data.total <= resource.data.total
+            || (resource.data.get('ss', null) == null && request.resource.data.total <= resource.data.total + 4)
+            || (resource.data.get('ss', null) is timestamp
+                && (request.resource.data.total - resource.data.total) * 1500000 <= request.time.toMillis() - resource.data.ss.toMillis() + 120000)
+            || (exists(/databases/$(database)/documents/grant/$(id))
+                && !existsAfter(/databases/$(database)/documents/grant/$(id))
+                && (request.resource.data.total - resource.data.total) * 25 <= get(/databases/$(database)/documents/grant/$(id)).data.m + 1))
+        && (request.resource.data.get('ss', null) == null || request.resource.data.ss == request.time
+            || (resource != null && request.resource.data.ss == resource.data.get('ss', null)))
+        && request.resource.data.wn is number && request.resource.data.wn <= 400
+        // v449: دقايق اليوم والأسبوع ما تزيد أكثر من الدقايق الكلية اللي انضافت بنفس الحفظ (ضد التلاعب)
+        && (resource == null
+            || request.resource.data.n - (request.resource.data.day == resource.data.get('day', '') ? resource.data.get('n', 0) : 0)
+               <= request.resource.data.total - resource.data.total + 0.001)
+        && (resource == null
+            || request.resource.data.wn - (request.resource.data.week == resource.data.get('week', '') ? resource.data.get('wn', 0) : 0)
+               <= request.resource.data.total - resource.data.total + 0.001)
+        && request.resource.data.streak is int && request.resource.data.streak <= 1000
+        && request.resource.data.week is string
+        && request.resource.data.subs is map
+        && request.resource.data.get('best', 0) is int
+        && request.resource.data.get('live', 0) is number
+        && request.resource.data.get('days', {}) is map
+        && request.resource.data.get('days', {}).size() <= 20
+        && request.resource.data.get('tk', {}) is map
+        && request.resource.data.get('tt', 0) is int
+        && request.resource.data.get('gd', 'b') in ['b','g']
+        && request.resource.data.get('av', 'tomato') is string && request.resource.data.get('av', 'tomato').size() <= 12
+        && request.resource.data.get('liar', 0) is int && request.resource.data.get('liar', 0) <= 10000
+        && (resource == null || request.resource.data.get('liar', 0) >= resource.data.get('liar', 0))
+        && request.resource.data.get('ll', '') is string && request.resource.data.get('ll', '').size() <= 10
+        && request.resource.data.get('fid', '') is string && request.resource.data.get('fid', '').size() <= 20
+        && (resource == null || !('gd' in resource.data) || request.resource.data.get('gd', '') == resource.data.gd);
+      allow delete: if isStaff() || (request.auth != null && request.auth.uid == id);
+    }
+    match /blk/{uid} {
+      allow get: if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if isStaff() && !(uid in ['G8AwoVf6MfeIZ3SQu5FDqX4NWeB2', 'G8AwoVf6MfelZ3SQu5FDqX4NWeB2'])
+        && request.resource.data.keys().hasOnly(['t','by','n']) && request.resource.data.by == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+    match /grant/{uid} {
+      allow read: if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasOnly(['m','t','note','subj','by'])
+        && request.resource.data.m is number && request.resource.data.m > 0 && request.resource.data.m <= 1440
+        && request.resource.data.t is number;
+      allow delete: if isStaff() || (request.auth != null && request.auth.uid == uid);
+    }
+    match /iq/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['b','cur','t'])
+        && request.resource.data.b is map && request.resource.data.b.size() <= 20
+        && request.resource.data.cur is string && request.resource.data.cur.size() <= 20
+        && request.resource.data.t is number;
+    }
+    match /qa_wait/{g} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && g in ['b','g']
+        && request.resource.data.keys().hasOnly(['uid','name','t','subj'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && get(/databases/$(database)/documents/board/$(request.auth.uid)).data.get('gd', '') == g;
+      allow delete: if request.auth != null;
+    }
+    match /qa_inbox/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['room','t'])
+        && getAfter(/databases/$(database)/documents/qa_rooms/$(request.resource.data.room)).data.a == uid
+        && getAfter(/databases/$(database)/documents/qa_rooms/$(request.resource.data.room)).data.b == request.auth.uid;
+    }
+    match /qa_rooms/{id} {
+      allow read: if request.auth != null && (request.auth.uid in [resource.data.a, resource.data.b] || isAdmin());
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['a','b','an','bn','g','subj','st','t0'])
+        && request.resource.data.b == request.auth.uid && request.resource.data.a != request.auth.uid
+        && request.resource.data.g in ['b','g']
+        && request.resource.data.st == 'chat' && request.resource.data.t0 == request.time
+        && get(/databases/$(database)/documents/board/$(request.auth.uid)).data.get('gd', '') == request.resource.data.g
+        && get(/databases/$(database)/documents/board/$(request.resource.data.a)).data.get('gd', '') == request.resource.data.g;
+      allow update: if request.auth != null && request.auth.uid in [resource.data.a, resource.data.b]
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st == 'done';
+      match /m/{mid} {
+        allow read: if request.auth != null && (
+          request.auth.uid in [get(/databases/$(database)/documents/qa_rooms/$(id)).data.a, get(/databases/$(database)/documents/qa_rooms/$(id)).data.b] || isAdmin());
+        allow create: if request.auth != null
+          && request.auth.uid in [get(/databases/$(database)/documents/qa_rooms/$(id)).data.a, get(/databases/$(database)/documents/qa_rooms/$(id)).data.b]
+          && get(/databases/$(database)/documents/qa_rooms/$(id)).data.st == 'chat'
+          && request.time < get(/databases/$(database)/documents/qa_rooms/$(id)).data.t0 + duration.value(200, 's')
+          && request.resource.data.keys().hasOnly(['u','x','t'])
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.t == request.time
+          && request.resource.data.x is string && request.resource.data.x.size() >= 1 && request.resource.data.x.size() <= 300
+          && !request.resource.data.x.matches('(?s).*([A-Za-z]|http|www|@|[0-9٠-٩]{6,}).*');
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+    match /ann/{id} {
+      allow read: if true;
+      allow write: if isStaff()
+        && request.resource.data.keys().hasOnly(['x','t','by','n'])
+        && request.resource.data.x is string && request.resource.data.x.size() >= 2 && request.resource.data.x.size() <= 300
+        && request.resource.data.by == request.auth.uid;
+      allow delete: if isStaff();
+    }
+    match /rlog/{code} {
+      allow read: if isStaff();
+      allow create, update: if request.auth != null && (
+          (get(/databases/$(database)/documents/rooms/$(code)).data.host == request.auth.uid
+            && (resource == null || resource.data.get('t', 0) < get(/databases/$(database)/documents/rooms/$(code)).data.get('t', 0))
+            && request.resource.data.keys().hasOnly(['code','name','own','on','t','mem'])
+            && request.resource.data.code == code && request.resource.data.own == request.auth.uid
+            && request.resource.data.name is string && request.resource.data.name.size() <= 30
+            && request.resource.data.mem is map && request.resource.data.mem.size() <= 2)
+          || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem'])
+            && request.resource.data.mem.diff(resource.data.mem).affectedKeys().hasOnly([request.auth.uid])
+            && request.resource.data.mem[request.auth.uid] is string && request.resource.data.mem[request.auth.uid].size() <= 30
+            && request.resource.data.mem.size() <= 1000
+            && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.m)
+          || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['end'])
+            && !exists(/databases/$(database)/documents/rooms/$(code))
+            && request.resource.data.end.by == request.auth.uid));
+      allow delete: if isAdmin();
+    }
+    function rmOk(d) {
+      return d.keys().hasOnly(['name','host','own','hn','f','b','t0','pub','live','m','inv','t','yt','ban','th'])
+        && d.get('ban', {}) is map && d.get('ban', {}).size() <= 300
+        && d.get('th', []) is list && d.get('th', []).size() <= 8
+        && d.get('own', '') is string
+        && (d.get('yt', null) == null || (d.yt is map && d.yt.keys().hasOnly(['id','t']) && d.yt.id is string && d.yt.id.size() <= 15 && d.yt.t is string && d.yt.t.size() <= 140))
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 30
+        && d.hn is string && d.hn.size() <= 30
+        && d.f in [25, 50, 60] && d.b in [5, 10, 15]
+        && (d.t0 == null || d.t0 is number)
+        && d.pub == false && d.live is number && d.live <= request.time.toMillis() + 900000
+        && d.m is map && d.m.size() <= 80
+        && d.get('inv', {}) is map && d.get('inv', {}).size() <= 300;
+    }
+    function rmMe(d) {
+      return !(request.auth.uid in d.m) || (d.m[request.auth.uid].keys().hasOnly(['n','av','s','h','sj','j','mn','md'])
+        && d.m[request.auth.uid].get('mn', 0) is number && d.m[request.auth.uid].get('mn', 0) <= 1440
+        && d.m[request.auth.uid].get('md', '') is string && d.m[request.auth.uid].get('md', '').size() <= 12
+        && d.m[request.auth.uid].n is string && d.m[request.auth.uid].n.size() <= 30
+        && d.m[request.auth.uid].av is string && d.m[request.auth.uid].av.size() <= 12
+        && d.m[request.auth.uid].sj is string && d.m[request.auth.uid].sj.size() <= 30);
+    }
+    function rmChatOpen(d) {
+      return d.t0 == null || request.time.toMillis() < d.t0
+        || request.time.toMillis() - d.t0 >= (d.f + d.b) * 60000
+      || (request.time.toMillis() - d.t0) % ((d.f + d.b) * 60000) >= d.f * 60000 - 30000;
+    }
+    match /rooms/{code} {
+      allow get: if request.auth != null;
+      allow list: if isStaff();
+      allow create: if request.auth != null && code.matches('[A-Z2-9]{5}')
+        && rmOk(request.resource.data) && rmMe(request.resource.data)
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.get('own', request.auth.uid) == request.auth.uid
+        && request.resource.data.m.keys().hasOnly([request.auth.uid]);
+      allow update: if request.auth != null && rmOk(request.resource.data) && rmMe(request.resource.data) && (
+          (resource.data.host == request.auth.uid && request.resource.data.host == request.auth.uid
+              && request.resource.data.get('own', '') == resource.data.get('own', ''))
+          || (resource.data.host == request.auth.uid && request.resource.data.host != request.auth.uid
+              && request.resource.data.host in resource.data.m
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['host','hn','m'])
+              && request.resource.data.m.diff(resource.data.m).affectedKeys().hasOnly([request.auth.uid]))
+          || (resource.data.get('own', '') == request.auth.uid && request.resource.data.host == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['host','hn']))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m','live'])
+              && request.resource.data.m.diff(resource.data.m).affectedKeys().hasOnly([request.auth.uid])
+              && (request.auth.uid in resource.data.m || resource.data.m.size() < 80)
+              && !(request.auth.uid in resource.data.get('ban', {})))
+          || (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m','ban','live','inv']))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['host','hn'])
+              && request.resource.data.host == request.auth.uid && request.auth.uid in resource.data.m
+              && resource.data.m.get(resource.data.host, {'s': 0}).get('s', 0) < request.time.toMillis() - 10800000)
+        );
+      allow delete: if isStaff() || (request.auth != null && (resource.data.host == request.auth.uid
+          || resource.data.m.get(resource.data.host, {'s': 0}).get('s', 0) < request.time.toMillis() - 3600000));
+      match /c/{mid} {
+        allow read: if request.auth != null && (request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.m || isStaff());
+        allow create: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.m
+          && rmChatOpen(get(/databases/$(database)/documents/rooms/$(code)).data)
+          && request.resource.data.keys().hasOnly(['u','n','x','t','r'])
+          && (!('r' in request.resource.data) || (request.resource.data.r is map && request.resource.data.r.keys().hasOnly(['id','u','n','x'])
+              && request.resource.data.r.id is string && request.resource.data.r.id.size() <= 40
+              && request.resource.data.r.n is string && request.resource.data.r.n.size() <= 30
+              && request.resource.data.r.x is string && request.resource.data.r.x.size() <= 80))
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.t == request.time
+          && request.resource.data.n is string && request.resource.data.n.size() <= 30
+          && request.resource.data.x is string && request.resource.data.x.size() >= 1 && request.resource.data.x.size() <= 200
+          && !request.resource.data.x.matches('(?s).*([A-Za-z]|http|www|@|[0-9٠-٩]{6,}).*')
+          && !(exists(/databases/$(database)/documents/config/chatban) && request.auth.uid in get(/databases/$(database)/documents/config/chatban).data.get('ids', []));
+        allow update: if false;
+        allow delete: if isStaff();
+      }
+    }
+    match /rinv/{id} {
+      allow read: if request.auth != null && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['to','from','fn','code','rn','t'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.code is string && request.resource.data.code.matches('[A-Z2-9]{5}')
+        && id == request.resource.data.to + '_' + request.resource.data.code
+        && request.resource.data.fn is string && request.resource.data.fn.size() <= 30
+        && request.resource.data.rn is string && request.resource.data.rn.size() <= 30
+        && request.resource.data.t is number
+        && get(/databases/$(database)/documents/rooms/$(request.resource.data.code)).data.host == request.auth.uid
+        && exists(/databases/$(database)/documents/friendships/$(request.auth.uid < request.resource.data.to
+              ? request.auth.uid + '_' + request.resource.data.to : request.resource.data.to + '_' + request.auth.uid));
+      allow delete: if request.auth != null && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+    }
+    match /qa_reports/{id} {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['room','by','t']) && request.resource.data.by == request.auth.uid;
+      allow read: if isAdmin();
+    }
+    function otherOf(m) { return m[0] == request.auth.uid ? m[1] : m[0]; }
+    match /friend_ids/{fid} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && fid.matches('[1-9][0-9]{9}')
+        && request.resource.data.keys().hasOnly(['uid','name'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+      allow update: if false;
+      allow delete: if isStaff() || (request.auth != null && resource.data.uid == request.auth.uid);
+    }
+    match /friend_req/{id} {
+      allow read: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['from','to','fn','t'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.fn is string && request.resource.data.fn.size() <= 30
+        && request.resource.data.t is number;
+      allow delete: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+    match /fchal/{pair} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.m;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['m','by','n','st','dur','t0','s0','base'])
+        && request.resource.data.m is list && request.resource.data.m.size() == 2
+        && request.auth.uid in request.resource.data.m
+        && pair == request.resource.data.m[0] + '_' + request.resource.data.m[1]
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.st == 'pending'
+        && request.resource.data.dur in [1, 3, 7]
+        && request.resource.data.n is map && request.resource.data.base is map
+        && exists(/databases/$(database)/documents/friendships/$(pair));
+      allow update: if request.auth != null && request.auth.uid in resource.data.m
+        && request.resource.data.m == resource.data.m && request.resource.data.by == resource.data.by
+        && (
+          (resource.data.st == 'pending' && request.resource.data.st == 'on' && request.auth.uid != resource.data.by
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','s0','base']))
+          || (request.resource.data.st in ['no','done'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']))
+        );
+      allow delete: if request.auth != null && request.auth.uid in resource.data.m;
+    }
+    match /gchal/{id} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.m;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['by','m','acc','no','n','dur','s0','base'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.m is list && request.resource.data.m.size() >= 2 && request.resource.data.m.size() <= 8
+        && request.auth.uid in request.resource.data.m
+        && request.resource.data.acc == [request.auth.uid]
+        && request.resource.data.no == []
+        && request.resource.data.dur in [1, 3, 7]
+        && request.resource.data.n is map
+        && request.resource.data.base is map && request.resource.data.base.keys().hasOnly([request.auth.uid]);
+      allow update: if request.auth != null && request.auth.uid in resource.data.m
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acc','base'])
+            && !(request.auth.uid in resource.data.acc)
+            && request.resource.data.acc.hasAll(resource.data.acc)
+            && request.resource.data.acc.size() == resource.data.acc.size() + 1
+            && request.auth.uid in request.resource.data.acc
+            && request.resource.data.base.diff(resource.data.base).affectedKeys().hasOnly([request.auth.uid]))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['no'])
+            && request.resource.data.no.hasAll(resource.data.no)
+            && request.resource.data.no.size() == resource.data.no.size() + 1
+            && request.auth.uid in request.resource.data.no)
+        );
+      allow delete: if request.auth != null && request.auth.uid == resource.data.by;
+    }
+    match /friendships/{pair} {
+      allow read: if isStaff() || (request.auth != null && request.auth.uid in resource.data.m);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['m','n','t'])
+        && request.resource.data.m is list && request.resource.data.m.size() == 2
+        && request.auth.uid in request.resource.data.m
+        && request.resource.data.m[0] < request.resource.data.m[1]
+        && pair == request.resource.data.m[0] + '_' + request.resource.data.m[1]
+        && request.resource.data.n is map
+        && exists(/databases/$(database)/documents/friend_req/$(otherOf(request.resource.data.m) + '_' + request.auth.uid));
+      allow update: if false;
+      allow delete: if isStaff() || (request.auth != null && request.auth.uid in resource.data.m);
+    }
+    match /push/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tok','t','sent'])
+        && request.resource.data.tok is string && request.resource.data.tok.size() <= 400
+        && request.resource.data.t is number;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if false;
+    }
+    match /avreq/{uid} {
+    allow get: if isStaff() || (request.auth != null && request.auth.uid == uid);
+    allow list: if isStaff();
+    allow create, update: if (request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['img','t','n','st'])
+    && request.resource.data.img is string && request.resource.data.img.size() <= 95000
+    && request.resource.data.n is string && request.resource.data.n.size() <= 30
+    && request.resource.data.st == 'p' && request.resource.data.t is number)
+    || (isStaff() && resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st == 'no');
+    allow delete: if isStaff() || (request.auth != null && request.auth.uid == uid);
+    }
+    match /avok/{uid} {
+    allow read: if true;
+    allow create, update: if isStaff()
+    && request.resource.data.keys().hasOnly(['img','v','t','by'])
+    && request.resource.data.img is string && request.resource.data.img.size() <= 95000
+    && request.resource.data.v is string && request.resource.data.v.size() >= 4 && request.resource.data.v.size() <= 9;
+    allow delete: if isStaff() || (request.auth != null && request.auth.uid == uid);
+    }
+    match /lg/{id} {
+    allow read: if true;
+    allow create, delete: if isStaff();
+    allow update: if isStaff() || (request.auth != null
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ps'])
+    && request.resource.data.ps.diff(resource.data.ps).affectedKeys().hasOnly([request.auth.uid])
+    && request.resource.data.ps.size() <= resource.data.max
+    && (!(request.auth.uid in request.resource.data.ps) || (request.resource.data.ps[request.auth.uid] is string && request.resource.data.ps[request.auth.uid].size() <= 30))
+    && request.time.toMillis() < resource.data.endT
+    && !('res' in resource.data));
+    }
+    match /reports/{id} {
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['by','bn','u','n','room','mid','x','why','t','st'])
+        && request.resource.data.st == 'new' && request.resource.data.t == request.time
+        && request.resource.data.u is string && request.resource.data.u.size() <= 64
+        && request.resource.data.x is string && request.resource.data.x.size() <= 200
+        && request.resource.data.n is string && request.resource.data.n.size() <= 30
+        && request.resource.data.bn is string && request.resource.data.bn.size() <= 30;
+      allow read, update, delete: if isStaff();
+    }
+    match /qduel/{id} {
+      allow read: if isStaff() || (request.auth != null && request.auth.uid in resource.data.m);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['m','by','n','sub','ch','qi','st','dur','tc','r','acc','no'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.m is list && request.resource.data.m.size() >= 2 && request.resource.data.m.size() <= 8
+        && request.resource.data.m[0] == request.auth.uid
+        && request.resource.data.acc == [request.auth.uid] && request.resource.data.no == []
+        && request.resource.data.st == 'pending' && request.resource.data.tc == request.time
+        && request.resource.data.r == {} && request.resource.data.n is map && request.resource.data.n.size() <= 8
+        && request.resource.data.dur is int && request.resource.data.dur <= 600
+        && request.resource.data.qi is list && request.resource.data.qi.size() <= 20
+        && request.resource.data.sub is string && request.resource.data.sub.size() <= 40
+        && request.resource.data.ch is string && request.resource.data.ch.size() <= 80;
+      allow update: if request.auth != null && request.auth.uid in resource.data.m && (
+          (resource.data.st == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acc'])
+            && !(request.auth.uid in resource.data.acc)
+            && request.resource.data.acc.hasAll(resource.data.acc)
+            && request.resource.data.acc.size() == resource.data.acc.size() + 1
+            && request.auth.uid in request.resource.data.acc)
+          || (request.auth.uid != resource.data.by
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['no'])
+            && request.resource.data.no.hasAll(resource.data.no)
+            && request.resource.data.no.size() == resource.data.no.size() + 1
+            && request.auth.uid in request.resource.data.no)
+          || (resource.data.st == 'pending' && request.auth.uid == resource.data.by
+            && resource.data.acc.size() >= 2
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','t0'])
+            && request.resource.data.st == 'on' && request.resource.data.t0 == request.time)
+          || (resource.data.st == 'on' && request.auth.uid in resource.data.acc
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+            && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([request.auth.uid])
+            && !(request.auth.uid in resource.data.r)
+            && request.resource.data.r[request.auth.uid].keys().hasOnly(['s','t'])
+            && request.resource.data.r[request.auth.uid].s is int
+            && request.resource.data.r[request.auth.uid].s <= resource.data.qi.size()
+            && request.resource.data.r[request.auth.uid].t is int
+            && request.time < resource.data.t0 + duration.value(resource.data.dur + 90, 's'))
+        );
+      allow delete: if request.auth != null && (request.auth.uid == resource.data.by
+        || (request.auth.uid in resource.data.m && request.time > resource.data.tc + duration.value(1, 'd')));
+    }
+    /* v455: دورة مراجعة نصف السنة */
+    function crsStaff() {
+      return isAdmin() || (request.auth != null
+        && exists(/databases/$(database)/documents/config/crs)
+        && request.auth.uid in get(/databases/$(database)/documents/config/crs).data.get('graders', []));
+    }
+    function crsEnr() {
+      return request.auth != null && exists(/databases/$(database)/documents/crs_enr/$(request.auth.uid));
+    }
+    function crsMine(id) {
+      return request.auth != null && id.matches('[A-Za-z0-9]+_' + request.auth.uid + '(_[0-9]{1,2})?');
+    }
+    match /crs_codes/{code} {
+      allow get: if request.auth != null;
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || (request.auth != null && resource.data.used == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used','uid','at'])
+        && request.resource.data.used == true && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at is number);
+    }
+    match /crs_enr/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || crsStaff();
+      allow list: if crsStaff();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code','t','n','pp'])
+        && request.resource.data.code is string && request.resource.data.t is number
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && getAfter(/databases/$(database)/documents/crs_codes/$(request.resource.data.code)).data.uid == uid;
+      allow update: if (request.auth != null && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pp'])
+          && request.resource.data.pp is string && request.resource.data.pp.matches('9647[0-9]{9}'))
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pp','fu','fs'])
+          && request.resource.data.get('fs', []) is list && request.resource.data.get('fs', []).size() <= 12
+          && request.resource.data.get('pp', '') is string
+          && (request.resource.data.get('pp', '') == '' || request.resource.data.get('pp', '').matches('9647[0-9]{9}'))
+          && request.resource.data.get('fu', false) is bool);
+      allow delete: if isAdmin();
+    }
+    function crsFu() {
+      return request.auth != null && exists(/databases/$(database)/documents/crs_enr/$(request.auth.uid))
+        && get(/databases/$(database)/documents/crs_enr/$(request.auth.uid)).data.get('fu', false) == true;
+    }
+    match /crs_chat/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid && crsEnr()) || crsStaff();
+      allow list: if crsStaff();
+      allow create, update: if crsStaff() || (request.auth != null && request.auth.uid == uid && crsEnr()
+        && request.resource.data.keys().hasOnly(['n','last','lt','ua','us','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && request.resource.data.get('last', '') is string && request.resource.data.get('last', '').size() <= 80
+        && (resource == null || request.resource.data.get('us', 0) == 0 || request.resource.data.get('us', 0) == resource.data.get('us', 0)));
+      allow delete: if isAdmin();
+      match /m/{mid} {
+        allow read: if (request.auth != null && request.auth.uid == uid && crsEnr()) || crsStaff();
+        allow create: if request.resource.data.keys().hasOnly(['f','x','t','img'])
+          && request.resource.data.x is string && request.resource.data.x.size() <= 1000
+          && (request.resource.data.x.size() >= 1 || request.resource.data.get('img', '') != '')
+          && request.resource.data.get('img', '') is string && request.resource.data.get('img', '').size() <= 450000
+          && request.resource.data.t is number
+          && ((request.auth != null && request.auth.uid == uid && crsEnr() && request.resource.data.f == 's')
+            || (crsStaff() && request.resource.data.f == 'a'));
+        allow update: if false;
+        allow delete: if crsStaff();
+      }
+    }
+    match /crs_ann/{aid} {
+      allow read: if crsEnr() || crsStaff();
+      allow write: if crsStaff();
+    }
+    match /crs_prep/{pid} {
+      allow read: if crsStaff() || crsFu();
+      allow write: if crsStaff();
+    }
+    match /crs_exams/{eid} {
+      allow read: if crsEnr() || crsStaff();
+      allow write: if crsStaff();
+    }
+    match /crs_eimg/{eid} {
+      allow read: if crsEnr() || crsStaff();
+      allow write: if crsStaff();
+    }
+    match /crs_subs/{sid} {
+      allow get: if crsMine(sid) || crsStaff();
+      allow list: if crsStaff() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create, update: if (crsEnr() && crsMine(sid)
+          && sid == request.resource.data.eid + '_' + request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['eid','uid','n','pages','t','st'])
+          && request.resource.data.st == 'p'
+          && request.resource.data.pages is int && request.resource.data.pages >= 1 && request.resource.data.pages <= 30
+          && request.resource.data.n is string && request.resource.data.n.size() <= 40
+          && request.resource.data.t is number
+          && request.time.toMillis() < get(/databases/$(database)/documents/crs_exams/$(request.resource.data.eid)).data.close
+          && (resource == null || resource.data.st == 'p'))
+        || (crsStaff() && resource != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','g','note','gt','mx','pages','mk']));
+      allow delete: if crsStaff();
+    }
+    match /crs_pages/{pid} {
+      allow get: if crsMine(pid) || crsStaff();
+      allow list: if false;
+      allow create, update: if crsEnr() && crsMine(pid)
+        && request.resource.data.keys().hasOnly(['img','t'])
+        && request.resource.data.img is string && request.resource.data.img.size() <= 900000
+        && request.resource.data.t is number;
+      allow delete: if crsMine(pid) || crsStaff();
+    }
+    match /crs_mk/{pid} {
+      allow get: if crsMine(pid) || crsStaff();
+      allow list: if false;
+      allow create, update: if crsStaff()
+        && request.resource.data.keys().hasOnly(['img','t'])
+        && request.resource.data.img is string && request.resource.data.img.size() <= 900000
+        && request.resource.data.t is number;
+      allow delete: if crsStaff();
+    }
+    match /crs_ai/{sid} {
+      allow read, write: if crsStaff();
+    }
+    match /crs_key/{eid} {
+      allow read, write: if crsStaff();
+    }
+    match /ess/{id} {
+      allow read: if request.auth != null;
+      allow write: if crsStaff();
+    }
+    match /crs_scores/{uid} {
+      allow read: if crsEnr() || crsStaff();
+      allow write: if crsStaff();
+    }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /{path=**}/c/{mid} {
+      allow read: if isStaff();
+    }
+    match /events/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','name','type','t','mode','secs','subj'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.type in ['register','login','open','logout','start','pause','complete','partial']
+        && request.resource.data.t is number
+        && (!('subj' in request.resource.data) || request.resource.data.subj is string);
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+  }
+}

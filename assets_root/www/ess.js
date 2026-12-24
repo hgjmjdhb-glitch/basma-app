@@ -1,0 +1,204 @@
+/* v518: احفظ إنشاءات الإنكليزي — جملة جملة: تقرا الجملة ومعناها، تاخذ وقت تحفظها، وبعدها تنختبر من المعنى */
+(function(){
+  "use strict";
+  const SAY_URL = "https://super-base-7591.hgjmjdhb.workers.dev/say";
+  const ls = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const toast = t => { try{ (window.toast || alert)(t); }catch(e){} };
+  const F = () => window.bsmFS && window.bsmFS();
+  let custom = ls.get("ess_custom", []), ov = null, timer = 0, S = {};
+
+  /* ---------- الصوت ---------- */
+  let au = null, seq = 0, rd = 0;
+  function enVoice(){ try{ const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)); return v.find(x => /google/i.test(x.name) && /US|GB/.test(x.lang)) || v.find(x => /US|GB/.test(x.lang)) || v[0] || null; }catch(e){ return null; } }
+  function stopSay(){ seq++; rd++; try{ speechSynthesis.cancel(); }catch(e){} try{ if (au) au.pause(); }catch(e){} try{ window.BasmaNative && BasmaNative.stopSpeak && BasmaNative.stopSpeak(); }catch(e){} }
+  function sayEn(t){ const id = ++seq; return new Promise(res => {
+    const N = window.BasmaNative;
+    if (N && N.speakLang) { window.__ttsEv = (i, ev) => { if (+i === id && (ev === "done" || ev === "err")) res(); }; try{ N.speakLang(String(id), t, "en", "0.9"); return; }catch(e){} }
+    const v = enVoice();
+    if (v) { try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .9; u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 2500 + t.length * 110); return; }catch(e){} }
+    try{ au = au || new Audio(); au.src = SAY_URL + "?l=en&t=" + encodeURIComponent(t.slice(0, 300)); au.playbackRate = 1; au.onended = au.onerror = () => res(); const p = au.play(); if (p && p.catch) p.catch(() => res()); setTimeout(res, 3000 + t.length * 120); }catch(e){ res(); }
+  }); }
+  function sayAr(t){ const id = ++seq; return new Promise(res => {
+    const N = window.BasmaNative;
+    if (N && N.speak) { window.__ttsEv = (i, ev) => { if (+i === id && (ev === "done" || ev === "err")) res(); }; try{ N.speak(String(id), t, "1"); setTimeout(res, 2500 + t.length * 90); return; }catch(e){} }
+    try{ const v = speechSynthesis.getVoices().filter(x => /^ar/i.test(x.lang))[0]; if (!v) return res(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 2500 + t.length * 90); }catch(e){ res(); }
+  }); }
+  try{ speechSynthesis.getVoices(); }catch(e){}
+
+  /* ---------- المقارنة كلمة كلمة ---------- */
+  const words = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s-]/g, " ").replace(/-/g, " ").split(/\s+/).filter(Boolean);
+  function lev(a, b){ if (a === b) return 0; const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 3; let p = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++){ const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+  const sim = (a, b) => a === b ? 1 : (a.length >= 4 && lev(a, b) <= 1) ? .75 : 0;
+  /* يطابق الكلمات بالترتيب (LCS) ويرجع لكل كلمة بالأصل: 1 صح، .75 غلط إملائي بسيط، 0 ناقصة */
+  function compare(target, typed){
+    const T = words(target), Y = words(typed), m = T.length, n = Y.length, D = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) { const s = sim(T[i], Y[j]); D[i][j] = Math.max(D[i + 1][j], D[i][j + 1], s ? D[i + 1][j + 1] + s : 0); }
+    const mark = new Array(m).fill(0), used = new Array(n).fill(false); let i = 0, j = 0;
+    while (i < m && j < n) { const s = sim(T[i], Y[j]); if (s && D[i][j] === D[i + 1][j + 1] + s) { mark[i] = s; used[j] = true; i++; j++; } else if (D[i + 1][j] >= D[i][j + 1]) i++; else j++; }
+    const extra = Y.filter((_, k) => !used[k]), got = mark.reduce((a, b) => a + b, 0);
+    const pct = m ? Math.max(0, Math.round((got - extra.length * .25) / m * 100)) : 0;
+    /* نعرض كلمات الجملة الأصلية بعلاماتها (نحافظ على الحروف الكبيرة والفواصل) */
+    const raw = String(target).split(/\s+/).filter(Boolean); let k = 0;
+    const html = raw.map(w => { const parts = words(w); if (!parts.length) return esc(w); let cls = "ok"; for (const _ of parts) { const s = mark[k++]; if (s === 0) cls = "no"; else if (s < 1 && cls === "ok") cls = "al"; } return '<span class="w-' + cls + '">' + esc(w) + '</span>'; }).join(" ");
+    return { pct: Math.min(100, pct), html, extra };
+  }
+
+  /* ---------- البيانات ---------- */
+  const all = () => (window.ESS_BUILTIN || []).concat(custom);
+  const prog = id => ls.get("ess_p_" + id, { k: 0, best: 0, ok: [] });
+  const setProg = (id, p) => ls.set("ess_p_" + id, p);
+  const cfg = () => ls.get("ess_cfg", { tch: 1, tm: 0 });
+  async function loadCustom(){ try{ const f = F(); if (!f || !f.db) return; const q = await f.getDocs(f.collection(f.db, "ess")); const L = [];
+      q.forEach(d => { const v = d.data(); if (v && Array.isArray(v.lines) && v.lines.length) L.push({ id: "c_" + d.id, t: v.t || "Essay", ar: v.ar || "", lines: v.lines.map(x => [String(x.en || ""), String(x.ar || "")]), ord: +v.ord || 0, c: 1 }); });
+      L.sort((a, b) => a.ord - b.ord); custom = L; ls.set("ess_custom", L); if (S.v === "list") listV(); }catch(e){} }
+  const secsFor = en => { const c = cfg(); if (c.tm) return c.tm; return Math.max(15, Math.min(60, Math.round(words(en).length * 3.2))); };
+
+  /* ---------- الواجهة ---------- */
+  const CSS = `
+#essOv{position:fixed;inset:0;z-index:2147480000;background:var(--bg,#0d0e12);color:var(--tx,#fff);display:flex;flex-direction:column;font-family:var(--fb,system-ui);direction:rtl}
+#essOv .essTop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}
+#essOv .essTop h2{flex:1;margin:0;font:800 19px var(--fd,system-ui);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#essOv .essX{width:42px;height:42px;border-radius:50%;border:0;background:color-mix(in srgb,var(--tx,#fff) 9%,transparent);color:inherit;display:flex;align-items:center;justify-content:center;flex:none}
+#essOv .essB{flex:1;overflow-y:auto;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 24px);-webkit-overflow-scrolling:touch}
+#essOv .essBar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--tx,#fff) 9%,transparent);overflow:hidden;margin:4px 0 14px}#essOv .essBar i{display:block;height:100%;background:var(--ac,#F2B43C);border-radius:9px;transition:width .3s}
+#essOv .essIn{font-size:14px;color:var(--mut,#999);line-height:1.8;margin:2px 2px 14px}
+#essOv .essSet{display:flex;gap:8px;margin-bottom:14px}#essOv .essSet button{flex:1;min-height:44px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx,#fff) 12%,transparent);background:var(--card,#1b1d24);color:inherit;font:700 13px var(--fd,system-ui)}
+#essOv .essSet button.on{border-color:var(--ac,#F2B43C);background:color-mix(in srgb,var(--ac,#F2B43C) 14%,var(--card,#1b1d24))}
+#essOv .essC{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--tx,#fff) 9%,transparent);background:var(--card,#1b1d24);color:inherit;font:inherit;margin-bottom:8px}
+#essOv .essC .m{flex:1;min-width:0}#essOv .essC b{display:block;font:800 16px var(--fd,system-ui);direction:ltr;text-align:right}#essOv .essC small{display:block;font-size:13px;color:var(--mut,#999);margin-top:3px}
+#essOv .essC .p{flex:none;font:800 15px var(--fd,system-ui);color:var(--ac,#F2B43C)}
+#essOv .essSec{font:800 17px var(--fd,system-ui);margin:20px 2px 10px}
+#essOv .essL{display:flex;gap:10px;padding:11px 12px;border-radius:14px;background:var(--card,#1b1d24);margin-bottom:6px;align-items:flex-start}
+#essOv .essL i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--tx,#fff) 9%,transparent)}#essOv .essL.ok i{background:#22a06b;color:#fff}
+#essOv .essL .t{flex:1;min-width:0}#essOv .essL .en{direction:ltr;text-align:left;font-size:15px;line-height:1.6}#essOv .essL .ar{font-size:13px;color:var(--mut,#999);margin-top:3px;line-height:1.7}
+#essOv .essBtn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;font:800 16px var(--fd,system-ui);margin-top:10px;background:color-mix(in srgb,var(--tx,#fff) 9%,transparent);color:inherit}
+#essOv .essBtn.ac{background:var(--ac,#F2B43C);color:#141007}#essOv .essBtn:disabled{opacity:.5}
+#essOv .essRow{display:flex;gap:8px}#essOv .essRow .essBtn{flex:1}
+#essOv .essCard{border-radius:22px;padding:22px 18px;background:var(--card,#1b1d24);border:1px solid color-mix(in srgb,var(--tx,#fff) 9%,transparent);margin-top:6px}
+#essOv .essEn{direction:ltr;text-align:left;font:700 23px/1.55 var(--fd,system-ui);letter-spacing:.1px}
+#essOv .essAr{font-size:16px;line-height:1.9;color:var(--mut,#aaa);margin-top:14px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--tx,#fff) 9%,transparent)}
+#essOv .essArBig{font:700 19px/1.9 var(--fd,system-ui)}
+#essOv .essTm{display:flex;align-items:center;gap:14px;margin:18px 2px 0}
+#essOv .essTm svg{flex:none}#essOv .essTm span{font-size:14px;color:var(--mut,#999);line-height:1.7}
+#essOv textarea{width:100%;box-sizing:border-box;min-height:120px;margin-top:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--tx,#fff) 14%,transparent);background:var(--card,#1b1d24);color:inherit;font:500 18px/1.6 system-ui;padding:14px;direction:ltr;text-align:left;resize:vertical}
+#essOv textarea:focus{outline:2px solid var(--ac,#F2B43C);outline-offset:1px}
+#essOv .essRes{margin-top:14px;padding:16px;border-radius:18px;background:var(--card,#1b1d24)}
+#essOv .essRes .sc{font:800 30px var(--fd,system-ui)}#essOv .essRes .sc small{font-size:15px;color:var(--mut,#999);font-weight:600;margin-inline-start:6px}
+#essOv .essRes .tx{direction:ltr;text-align:left;font-size:17px;line-height:1.9;margin-top:10px}
+#essOv .w-ok{color:#34d17a}#essOv .w-al{color:#f5b700;text-decoration:underline wavy}#essOv .w-no{color:#ff6b6b;text-decoration:underline;text-decoration-thickness:2px;font-weight:700}
+#essOv .essKey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut,#999);margin-top:10px}
+#essOv .essHint{direction:ltr;text-align:left;font-size:17px;letter-spacing:.5px;color:var(--mut,#999);margin-top:12px}
+#essOv .essTag{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--ac,#F2B43C) 16%,transparent);color:var(--ac,#F2B43C);margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){#essOv .essBar i{transition:none}}`;
+  function open(){
+    if (ov) return; if (!document.getElementById("essCss")) { const st = document.createElement("style"); st.id = "essCss"; st.textContent = CSS; document.head.appendChild(st); }
+    ov = document.createElement("div"); ov.id = "essOv"; ov.setAttribute("role", "dialog"); ov.innerHTML = '<div class="essTop"><button class="essX" id="essBk" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h2 id="essH">إنشاءات الإنكليزي</h2></div><div class="essB" id="essB"></div>';
+    document.body.appendChild(ov); document.documentElement.classList.add("essOpen");
+    ov.querySelector("#essBk").onclick = back;
+    try{ history.pushState({ ess: 1 }, ""); }catch(e){}
+    listV(); loadCustom();
+  }
+  function close(){ stopSay(); clearInterval(timer); if (ov) ov.remove(); ov = null; S = {}; document.documentElement.classList.remove("essOpen"); }
+  function back(){ stopSay(); clearInterval(timer); if (S.v === "list" || !S.v) { close(); try{ if (history.state && history.state.ess) history.back(); }catch(e){} return; } if (S.v === "essay") return listV(); essayV(S.e); }
+  window.addEventListener("popstate", () => { if (ov) { if (S.v === "list") close(); else { back(); try{ history.pushState({ ess: 1 }, ""); }catch(e){} } } });
+  const B = () => ov.querySelector("#essB"), H = t => { ov.querySelector("#essH").textContent = t; };
+
+  function listV(){
+    S = { v: "list" }; H("إنشاءات الإنكليزي"); const c = cfg();
+    let h = '<div class="essIn">تحفظ الإنشاء جملة جملة: تشوف الجملة ومعناها، تاخذ وقت تحفظها، وبعدها تكتبها من المعنى العربي. وبالأخير تنختبر بالإنشاء كامل.</div>';
+    h += '<div class="essSet"><button data-tch="1" class="' + (c.tch ? "on" : "") + '">🔊 أستاذ بصمة يقرا ويّاك</button><button data-tch="0" class="' + (!c.tch ? "on" : "") + '">🤫 أحفظ لحالي</button></div>';
+    h += '<div class="essSet">' + [[0, "تلقائي"], [20, "20 ث"], [40, "40 ث"], [60, "دقيقة"]].map(([v, l]) => '<button data-tm="' + v + '" class="' + (c.tm === v ? "on" : "") + '">⏱ ' + l + '</button>').join("") + '</div>';
+    h += all().map(e => { const p = prog(e.id), n = e.lines.length, k = Math.min(p.ok.length, n);
+      return '<button class="essC" data-e="' + esc(e.id) + '"><div class="m"><b>' + esc(e.t) + '</b><small>' + esc(e.ar || "") + ' · ' + (k ? 'حافظ ' + k + ' من ' + n + ' جمل' : n + ' جمل') + '</small></div>' + (p.best ? '<span class="p">' + p.best + '%</span>' : '') + '</button>'; }).join("");
+    B().innerHTML = h; B().scrollTop = 0;
+    B().querySelectorAll("[data-tch]").forEach(b => b.onclick = () => { const x = cfg(); x.tch = +b.dataset.tch; ls.set("ess_cfg", x); listV(); });
+    B().querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { const x = cfg(); x.tm = +b.dataset.tm; ls.set("ess_cfg", x); listV(); });
+    B().querySelectorAll("[data-e]").forEach(b => b.onclick = () => { const e = all().find(x => x.id === b.dataset.e); if (e) essayV(e); });
+  }
+  function essayV(e){
+    stopSay(); clearInterval(timer); S = { v: "essay", e }; H(e.t); const p = prog(e.id), n = e.lines.length, k = Math.min(p.ok.length, n);
+    let h = '<div class="essBar"><i style="width:' + Math.round(k / n * 100) + '%"></i></div>';
+    h += '<button class="essBtn ac" id="esGo">' + (k === 0 ? '▶️ ابدأ الحفظ' : k >= n ? '🔁 عيد الحفظ من الأول' : '▶️ كمّل من الجملة ' + (Math.min(p.k, n - 1) + 1)) + '</button>';
+    h += '<div class="essRow"><button class="essBtn" id="esAll">📝 اختبار الإنشاء كامل</button><button class="essBtn" id="esRd">🔊 اسمعه كامل</button></div>';
+    if (p.best) h += '<div class="essIn" style="margin-top:10px;text-align:center">أحسن نتيجة بالاختبار الكامل: <b style="color:var(--ac,#F2B43C)">' + p.best + '%</b></div>';
+    h += '<div class="essSec">جمل الإنشاء</div>' + e.lines.map((l, i) => '<div class="essL' + (p.ok.includes(i) ? " ok" : "") + '"><i>' + (p.ok.includes(i) ? "✓" : i + 1) + '</i><div class="t"><div class="en">' + esc(l[0]) + '</div><div class="ar">' + esc(l[1]) + '</div></div></div>').join("");
+    B().innerHTML = h; B().scrollTop = 0;
+    B().querySelector("#esGo").onclick = () => { if (k >= n) { setProg(e.id, { k: 0, best: p.best, ok: [] }); studyV(e, 0); } else studyV(e, Math.min(p.k, n - 1)); };
+    B().querySelector("#esAll").onclick = () => finalV(e);
+    B().querySelector("#esRd").onclick = async () => { const my = ++rd; for (const l of e.lines) { if (rd !== my || S.v !== "essay") break; await sayEn(l[0]); } };
+  }
+  /* الحفظ: الجملة ومعناها ويا عدّاد */
+  function studyV(e, i){
+    stopSay(); clearInterval(timer); S = { v: "study", e, i }; const l = e.lines[i], n = e.lines.length, sec = secsFor(l[0]); let left = sec;
+    H(e.t);
+    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><span class="essTag">احفظ الجملة ' + (i + 1) + ' من ' + n + '</span>'
+      + '<div class="essCard"><div class="essEn">' + esc(l[0]) + '</div><div class="essAr">' + esc(l[1]) + '</div></div>'
+      + '<div class="essTm">' + ringSvg(1) + '<span id="esTl">ركّز على الجملة… بعد ما يخلص الوقت أختبرك بيها</span></div>'
+      + '<div class="essRow"><button class="essBtn" id="esSay">🔊 اسمعها</button><button class="essBtn ac" id="esRdy">حفظتها، اختبرني</button></div>';
+    B().scrollTop = 0;
+    const R = B().querySelector(".essTm svg");
+    timer = setInterval(() => { left--; upd(R, left / sec, left); if (left <= 0) { clearInterval(timer); testV(e, i); } }, 1000); upd(R, 1, left);
+    B().querySelector("#esSay").onclick = () => sayEn(l[0]);
+    B().querySelector("#esRdy").onclick = () => { clearInterval(timer); testV(e, i); };
+    if (cfg().tch) (async () => { const my = ++seq; await sayEn(l[0]); if (S.v !== "study" || S.i !== i) return; await sayAr(l[1]); if (S.v !== "study" || S.i !== i) return; await sayEn(l[0]); })();
+  }
+  function ringSvg(f){ const r = 26, c = 2 * Math.PI * r; return '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="6"/><circle class="rg" cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--ac,#F2B43C)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor"></text></svg>'; }
+  function upd(R, f, n){ const c = 2 * Math.PI * 26; R.querySelector(".rg").setAttribute("stroke-dasharray", (c * Math.max(0, f)).toFixed(1) + " " + c.toFixed(1)); R.querySelector("text").textContent = Math.max(0, n); }
+  /* الاختبار: المعنى العربي فقط، والطالب يكتب الجملة */
+  function testV(e, i, group){
+    stopSay(); clearInterval(timer); const idx = group || [i], n = e.lines.length, target = idx.map(j => e.lines[j][0]).join(" ");
+    S = { v: "test", e, i, group };
+    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><span class="essTag">' + (group ? 'مراجعة: الجمل ' + (idx[0] + 1) + ' – ' + (idx[idx.length - 1] + 1) + ' سوا' : 'اختبار الجملة ' + (i + 1)) + '</span>'
+      + '<div class="essCard"><div class="essArBig">' + idx.map(j => esc(e.lines[j][1])).join("<br>") + '</div></div>'
+      + '<textarea id="esIn" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + (group ? 'Write the sentences in English…' : 'Write the sentence in English…') + '"></textarea>'
+      + '<div id="esHn"></div><div class="essRow"><button class="essBtn" id="esHint">💡 تلميح</button><button class="essBtn ac" id="esChk">تحقق</button></div><div id="esR"></div>';
+    B().scrollTop = 0; const T = B().querySelector("#esIn"); setTimeout(() => { try{ T.focus(); }catch(e){} }, 150);
+    let hints = 0;
+    B().querySelector("#esHint").onclick = () => { hints++; B().querySelector("#esHn").innerHTML = '<div class="essHint">' + esc(target.split(/\s+/).map((w, k) => k < hints * 3 ? w : w.replace(/[A-Za-z]/g, (ch, q) => q === 0 ? ch : "_")).join(" ")) + '</div>'; };
+    B().querySelector("#esChk").onclick = () => {
+      const v = T.value.trim(); if (!v) { toast("اكتب الجملة أول"); return; }
+      const r = compare(target, v), pass = r.pct >= 85, ok2 = r.pct >= 60;
+      let h = '<div class="essRes"><div class="sc">' + r.pct + '%<small>' + (pass ? (r.pct === 100 ? "حافظها تمام 🌟" : "ممتاز، حافظها ✅") : ok2 ? "قريب، بس بيها نقص" : "بعدك ما حافظها") + '</small></div><div class="tx">' + r.html + '</div>'
+        + (r.extra.length ? '<div class="essKey">كلمات زايدة كتبتها: <span style="direction:ltr">' + esc(r.extra.join(", ")) + '</span></div>' : '')
+        + '<div class="essKey"><span class="w-ok">صح</span><span class="w-al">غلط إملائي بسيط</span><span class="w-no">ناقصة أو غلط</span></div></div>';
+      h += pass || ok2 ? '<div class="essRow">' + (pass ? '' : '<button class="essBtn" id="esAgain">عيد حفظها</button>') + '<button class="essBtn ac" id="esNext">' + (group ? "كمّل" : i + 1 >= n ? "الاختبار الكامل" : "الجملة الجاية") + '</button></div>' : '<button class="essBtn ac" id="esAgain">عيد حفظها</button>';
+      B().querySelector("#esR").innerHTML = h; B().querySelector("#esChk").disabled = true; B().querySelector("#esHint").disabled = true;
+      if (cfg().tch) sayAr(pass ? (r.pct === 100 ? "عاشت إيدك، حافظها تمام" : "ممتاز، كمّل") : ok2 ? "قريب، ركّز على الكلمات الحمرة" : "ولا يهمك، نعيدها سوا");
+      const again = B().querySelector("#esAgain"); if (again) again.onclick = () => group ? studyV(e, idx[0]) : studyV(e, i);
+      const nx = B().querySelector("#esNext"); if (nx) nx.onclick = () => next(e, i, group, r.pct);
+      setTimeout(() => B().querySelector("#esR").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    };
+  }
+  function next(e, i, group, pct){
+    const n = e.lines.length, p = prog(e.id);
+    if (!group) { if (pct >= 60 && !p.ok.includes(i)) p.ok.push(i); p.k = Math.min(i + 1, n); setProg(e.id, p);
+      /* كل 3 جمل: مراجعة الثلاث سوا */
+      if ((i + 1) % 3 === 0 && i > 0) return testV(e, i, [i - 2, i - 1, i]);
+      if (i + 1 >= n) return finalV(e); return studyV(e, i + 1); }
+    const last = group[group.length - 1]; if (last + 1 >= n) return finalV(e); studyV(e, last + 1);
+  }
+  /* الاختبار الكامل */
+  function finalV(e){
+    stopSay(); clearInterval(timer); S = { v: "final", e }; H(e.t);
+    B().innerHTML = '<span class="essTag">اختبار الإنشاء كامل</span><div class="essIn">اكتب الإنشاء كامل بالإنكليزي من المعنى العربي.</div>'
+      + '<div class="essCard"><div class="essArBig" style="font-size:16px">' + e.lines.map((l, k) => (k + 1) + '. ' + esc(l[1])).join("<br>") + '</div></div>'
+      + '<textarea id="esIn" style="min-height:220px" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + esc(e.t) + '…"></textarea>'
+      + '<button class="essBtn ac" id="esChk">صحّح الإنشاء</button><div id="esR"></div>';
+    B().scrollTop = 0;
+    B().querySelector("#esChk").onclick = () => {
+      const v = B().querySelector("#esIn").value.trim(); if (!v) { toast("اكتب الإنشاء أول"); return; }
+      const r = compare(e.lines.map(l => l[0]).join(" "), v), p = prog(e.id), nb = r.pct > (p.best || 0); if (nb) { p.best = r.pct; setProg(e.id, p); }
+      B().querySelector("#esR").innerHTML = '<div class="essRes"><div class="sc">' + r.pct + '%<small>' + (r.pct >= 90 ? "حافظ الإنشاء 🏆" : r.pct >= 70 ? "زين، بس راجع الأحمر" : "تحتاج تراجعه بعد") + (nb && p.best ? " · أحسن نتيجة إلك" : "") + '</small></div><div class="tx">' + r.html + '</div><div class="essKey"><span class="w-ok">صح</span><span class="w-al">غلط إملائي بسيط</span><span class="w-no">ناقصة أو غلط</span></div></div>'
+        + '<div class="essRow"><button class="essBtn" id="esBack">رجوع للإنشاء</button><button class="essBtn ac" id="esRe">عيد الاختبار</button></div>';
+      B().querySelector("#esChk").disabled = true;
+      if (cfg().tch) sayAr(r.pct >= 90 ? "عاشت إيدك، حافظ الإنشاء كامل" : r.pct >= 70 ? "زين، بس راجع الكلمات الحمرة" : "ولا يهمك، نرجع نحفظه جملة جملة");
+      try{ if (r.pct >= 90 && window.confettiFx) window.confettiFx(); }catch(e){}
+      B().querySelector("#esBack").onclick = () => essayV(e); B().querySelector("#esRe").onclick = () => finalV(e);
+      setTimeout(() => B().querySelector("#esR").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    };
+  }
+  window.essOpen = open;
+  window.essCompare = compare;
+})();

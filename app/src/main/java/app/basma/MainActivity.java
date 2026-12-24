@@ -93,9 +93,12 @@ public class MainActivity extends AppCompatActivity {
         final String safe = id == null ? "0" : id.replaceAll("[^0-9]", "");
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__ttsEv&&window.__ttsEv('" + safe + "','" + ev + "')", null); });
     }
-    private void ttsSpeak(String id, String text, String rate) {
+    private void ttsSpeak(String id, String text, String rate) { ttsSpeakLang(id, text, rate, "ar"); }
+    /** يحچي بلغة معيّنة (ar أو en) — الإنكليزي بصوت إنكليزي حتى يطلع اللفظ صحيح */
+    private void ttsSpeakLang(String id, String text, String rate, String lang) {
         if (tts == null) { ttsPending = new String[]{id, text, rate}; ttsInit(); return; }
         if (!ttsReady) { ttsEv(id, "err"); return; }
+        try { int r = tts.setLanguage("en".equals(lang) ? Locale.US : new Locale("ar")); if ("en".equals(lang) && (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)) tts.setLanguage(Locale.UK); } catch (Exception ignored) {}
         try { tts.setSpeechRate(Math.max(0.5f, Math.min(2f, Float.parseFloat(rate) * 0.95f))); } catch (Exception ignored) {}
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id);
     }
@@ -404,6 +407,7 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface public void keepScreenOn(boolean on) { runOnUiThread(() -> web.setKeepScreenOn(on)); }
         /** يقرا النص بصوت عربي من محرك الموبايل، ويبلّغ الموقع عبر window.__ttsEv(id, "start"|"done"|"err") */
         @JavascriptInterface public void speak(String id, String text, String rate) { runOnUiThread(() -> ttsSpeak(id, text, rate)); }
+        @JavascriptInterface public void speakLang(String id, String text, String lang, String rate) { runOnUiThread(() -> ttsSpeakLang(id, text, rate, lang)); }
         @JavascriptInterface public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
         @JavascriptInterface public boolean ttsOk() { return ttsReady; }
         /** يطبع الصفحة الحالية (حسب ستايل الطباعة) — منها «حفظ بصيغة PDF» */

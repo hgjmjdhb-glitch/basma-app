@@ -88,7 +88,7 @@ window.bsmFP=fpPaths;
 function carBuild(){
   const host=$("hmCar"); if(!host||host.dataset.ok) return; host.dataset.ok=1;
   const ADS=(window.BSM_ADS||[]).filter(x=>x&&x.t); if(!ADS.length){ host.style.display="none"; return; }
-  const ACT={ room:()=>window.rmOpen&&window.rmOpen(), duel:()=>window.qdOpen&&window.qdOpen(), isl:()=>px("islOpen"), adab:()=>px("adOpen"), lab:()=>window.labOpen&&window.labOpen(), errors:()=>window.elOpen&&window.elOpen() };
+  const ACT={ room:()=>window.rmOpen&&window.rmOpen(), duel:()=>window.qdOpen&&window.qdOpen(), isl:()=>px("islOpen"), adab:()=>px("adOpen"), ess:()=>px("essOpenT"), lab:()=>window.labOpen&&window.labOpen(), errors:()=>window.elOpen&&window.elOpen() };
   const card=(x,i)=>'<div class="ad" data-i="'+i+'" style="--tone:'+(x.tone||"#F2C14E")+'" role="group" aria-roledescription="إعلان" aria-label="'+String(x.t).replace(/<br>/g," ")+'"><div class="ad-in"><span class="ad-bg"></span><span class="ad-sh"></span><img class="ad-art" src="'+x.img+'" alt="" draggable="false" decoding="async"><div class="ad-tx"><span class="ad-eb">'+x.eb+'</span><b class="ad-t">'+x.t+'</b><span class="ad-d">'+x.d+'</span><span class="ad-cta">'+x.cta+'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></div></div></div>';
   const N=ADS.length, loop=N>1;
   host.innerHTML='<div class="ad-vp" id="adVp">'+(loop?card(ADS[N-1],N-1):"")+ADS.map(card).join("")+(loop?card(ADS[0],0):"")+'</div><div class="ad-dots" id="adDots">'+ADS.map((x,i)=>'<button type="button" aria-label="إعلان '+(i+1)+'"><i></i></button>').join("")+'</div>';
@@ -127,7 +127,7 @@ function bind(){
   $("hmLiveTop").onclick=()=>{ if(window.clsOpen) window.clsOpen(); else bk("liveCard","يدرسون الآن"); };
   carBuild();
   const A={
-    isl:()=>px("islOpen"), adab:()=>px("adOpen"), yt:()=>px("vdOpen"), lab:()=>window.labOpen&&window.labOpen(), dw:()=>window.dwOpen&&window.dwOpen(), qz:()=>px("qzOpen"),
+    isl:()=>px("islOpen"), adab:()=>px("adOpen"), ess:()=>px("essOpenT"), yt:()=>px("vdOpen"), lab:()=>window.labOpen&&window.labOpen(), dw:()=>window.dwOpen&&window.dwOpen(), qz:()=>px("qzOpen"),
     qa:()=>px("qaOpen"), el:()=>window.elOpen&&window.elOpen(), ach:()=>go("ach"), stats:()=>go("stats"),
     wr:()=>go("wr"), plan:()=>bk("planCard","خطة اليوم"), nb:()=>window.nbOpen&&window.nbOpen(), city:()=>bk("cityT","معالم العراق والعالم"), mil:()=>window.milOpen&&window.milOpen(),
     rm:()=>window.rmOpen&&window.rmOpen(), qd:()=>window.qdOpen&&window.qdOpen(), rz:()=>window.rzOpen&&window.rzOpen(), fr:()=>go("fr"), live:()=>{ if(window.clsOpen) window.clsOpen(); else bk("liveCard","يدرسون الآن"); }, pal:()=>{ try{ window.palOpen&&window.palOpen(); }catch(e){} },
