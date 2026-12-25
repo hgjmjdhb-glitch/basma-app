@@ -29,28 +29,38 @@
   function stopAll(){ gen++; try{ if (au) { au.onended = au.onerror = null; au.pause(); } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} try{ const t = T(); if (t) t.stop(); }catch(e){} try{ window.BasmaNative && BasmaNative.stopSpeak && BasmaNative.stopSpeak(); }catch(e){} talk(false); }
   function unlock(){ try{ const t = T(); if (t) t.unlock(); }catch(e){} try{ if (!au) { au = new Audio(); au.preload = "auto"; au.setAttribute("playsinline", ""); } }catch(e){} }
   function enVoice(){ try{ const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)); return v.find(x => /google/i.test(x.name) && /US|GB/.test(x.lang)) || v.find(x => /US|GB/.test(x.lang)) || v[0] || null; }catch(e){ return null; } }
-  /* الإنكليزي: صوت إنكليزي حقيقي (مو صوت التلفون العربي): 1) سيرفرنا 2) Google مباشرة 3) صوت الجهاز إذا بي إنكليزي */
-  const GURL = p => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=" + encodeURIComponent(p);
-  const chunks = t => { const P = []; let c = ""; for (const w of t.split(" ")) { if ((c + " " + w).trim().length > 180) { if (c) P.push(c); c = w; } else c = (c + " " + w).trim(); } if (c) P.push(c); return P; };
-  let enSrc = ls.get("ess_en_src", 0) || 0;
-  function playUrl(u, g){ return new Promise((ok, no) => { if (g !== gen) return ok(); try{ unlock(); let done = false; const end = f => { if (done) return; done = true; f(); };
-      au.onended = () => end(ok); au.onerror = () => end(no); au.src = u; au.playbackRate = spd(); try{ au.preservesPitch = true; }catch(e){}
-      const p = au.play(); if (p && p.catch) p.catch(() => end(no)); setTimeout(() => end(ok), 15000); }catch(e){ no(e); } }); }
+  /* الإنكليزي: صوت إنكليزي حقيقي (مو صوت التلفون العربي). نجرب بالترتيب ونتذكر اللي يشتغل:
+     0) سيرفرنا /say  1) StreamElements (صوت Brian)  2) Google مباشرة  3) صوت الجهاز */
+  const SRC = [
+    t => [SAY_URL + "?l=en&t=" + encodeURIComponent(t.slice(0, 300))],
+    t => chunks(t, 280).map(p => "https://api.streamelements.com/kappa/v2/speech?voice=Brian&text=" + encodeURIComponent(p)),
+    t => chunks(t, 180).map(p => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=" + encodeURIComponent(p))
+  ];
+  const chunks = (t, mx) => { const P = []; let c = ""; for (const w of t.split(" ")) { if ((c + " " + w).trim().length > mx) { if (c) P.push(c); c = w; } else c = (c + " " + w).trim(); } if (c) P.push(c); return P; };
+  let enSrc = +ls.get("ess_en_src2", 0) || 0, enErr = "";
+  /* يشغّل رابط: لازم يبدي فعلًا (حدث playing) خلال 8 ثواني، وإلا نعتبره فشل */
+  function playUrl(u, g){ return new Promise((ok, no) => { if (g !== gen) return ok(); try{ unlock(); let done = false, started = false; const end = f => { if (done) return; done = true; clearTimeout(t1); clearTimeout(t2); au.onplaying = au.onended = au.onerror = null; f(); };
+      const t1 = setTimeout(() => { if (!started) end(() => no(new Error("timeout"))); }, 8000), t2 = setTimeout(() => end(ok), 30000);
+      au.onplaying = () => { started = true; }; au.onended = () => end(ok); au.onerror = () => end(() => no(new Error("err")));
+      au.src = u; au.playbackRate = spd(); try{ au.preservesPitch = true; }catch(e){}
+      const p = au.play(); if (p && p.catch) p.catch(x => end(() => no(x))); }catch(e){ no(e); } }); }
+  function nativeEn(t, g){ return new Promise(res => { const N = window.BasmaNative, id = String(Date.now() % 1e9); let d = false; const fin = ok => { if (!d) { d = true; res(ok); } };
+      if (g !== gen) return fin(true);
+      if (N && N.speakLang) { window.__ttsEv = (i, ev) => { if (i == id) { if (ev === "done") fin(true); else if (ev === "err") fin(false); } }; try{ N.speakLang(id, t, "en", String(spd())); setTimeout(() => fin(true), 4000 + t.length * 140 / spd()); return; }catch(e){} }
+      const v = enVoice(); if (v) { try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = spd(); u.onend = () => fin(true); u.onerror = () => fin(false); speechSynthesis.speak(u); setTimeout(() => fin(true), 3000 + t.length * 120 / spd()); return; }catch(e){} }
+      fin(false); }); }
   async function sayEn(t, g){ g = g == null ? gen : g; t = String(t || "").replace(/\s+/g, " ").trim(); if (!t || g !== gen) return;
     talk(true);
     try{
-      for (let s = enSrc; s < 2; s++) { try{
-          if (s === 0) await playUrl(SAY_URL + "?l=en&t=" + encodeURIComponent(t.slice(0, 300)), g);
-          else for (const p of chunks(t)) { if (g !== gen) break; await playUrl(GURL(p), g); }
-          if (enSrc !== s) { enSrc = s; ls.set("ess_en_src", s); } talk(false); return; }catch(e){} }
-      enSrc = 2; /* ما اشتغل من النت: صوت الجهاز */
-      await new Promise(res => { const N = window.BasmaNative, id = String(Date.now() % 1e9); let d = false; const fin = () => { if (!d) { d = true; res(); } };
-        if (g !== gen) return fin();
-        if (N && N.speakLang) { window.__ttsEv = (i, ev) => { if (i == id && (ev === "done" || ev === "err")) fin(); }; try{ N.speakLang(id, t, "en", String(spd())); setTimeout(fin, 4000 + t.length * 140 / spd()); return; }catch(e){} }
-        const v = enVoice(); if (v) { try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = spd(); u.onend = u.onerror = fin; speechSynthesis.speak(u); setTimeout(fin, 3000 + t.length * 120 / spd()); return; }catch(e){} }
-        setTimeout(fin, 500); });
-      setTimeout(() => { enSrc = 0; }, 60000);
+      const order = [enSrc, 0, 1, 2].filter((v, k, a) => a.indexOf(v) === k && v < 3);
+      for (const s of order) { if (g !== gen) return;
+        try{ for (const u of SRC[s](t)) { if (g !== gen) return; await playUrl(u, g); }
+          if (enSrc !== s) { enSrc = s; ls.set("ess_en_src2", s); } enErr = ""; return; }catch(e){ enErr = "src" + s + ":" + ((e && e.message) || e); } }
+      if (g !== gen) return;
+      const ok = await nativeEn(t, g);
+      if (!ok) { enErr = enErr || "native"; if (S && S.v && ov) { const m = ov.querySelector("#esMsg"); if (m) m.textContent = "⚠️ الصوت الإنكليزي ما اشتغل، تأكد من النت وجرب مرة ثانية"; } await wait(1200); }
     } finally { talk(false); } }
+  window.essVoiceDiag = () => ({ src: enSrc, err: enErr });
   /* العربي: بصوت أستاذ بصمة (نفس صوت الشرح)، وإذا ما متوفر بصوت الجهاز */
   function sayAr(t, g){ g = g == null ? gen : g; t = String(t || "").trim(); if (!t || g !== gen) return Promise.resolve();
     const tt = T(); if (tt) { try{ const W = face(); if (W) { tt.face = W; W.classList.add("talk"); } return Promise.resolve(tt.say(t)).catch(() => {}).then(() => talk(false)); }catch(e){} }
@@ -94,7 +104,7 @@
   async function loadCustom(){ try{ const f = F(); if (!f || !f.db) return; const q = await f.getDocs(f.collection(f.db, "ess")); const L = [];
       q.forEach(d => { const v = d.data(); if (v && Array.isArray(v.lines) && v.lines.length) L.push({ id: "c_" + d.id, t: v.t || "Essay", ar: v.ar || "", u: "إنشاء من الأستاذ", lines: v.lines.map(x => [String(x.en || ""), String(x.ar || "")]), ord: +v.ord || 0, c: 1 }); });
       L.sort((a, b) => a.ord - b.ord); custom = L; ls.set("ess_custom", L); if (S.v === "list") listV(); }catch(e){} }
-  const secsFor = en => { const c = cfg(); if (c.tm >= 60) return c.tm; return Math.max(1, Math.min(4, Math.ceil(words(en).length / 12))) * 60; };
+  const secsFor = en => { const c = cfg(); if (c.tm >= 60) return c.tm; return 180; };
   const mmss = n => { n = Math.max(0, n | 0); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
 
   /* ---------- التصميم: ستايل التطبيق (أسود وذهبي، Readex) ---------- */
@@ -234,7 +244,7 @@ html.essOpen,html.essOpen body{overflow:hidden}
     const draw = () => { const c = cfg(); o.innerHTML = '<div class="esqShB"><b>الإعدادات</b>'
       + '<div class="esqShL">أستاذ بصمة يقرا ويردد لوحده</div><div class="esqSg"><button data-tch="1" class="' + (c.tch ? "on" : "") + '">نعم</button><button data-tch="0" class="' + (!c.tch ? "on" : "") + '">لا، أشغّل بيدي</button></div>'
       + '<div class="esqShL">سرعة الصوت</div><div class="esqSg">' + SPEEDS.map(v => '<button data-sp="' + v + '" class="' + (Math.abs(v - spd()) < .01 ? "on" : "") + '">' + spLabel(v) + '</button>').join("") + '</div>'
-      + '<div class="esqShL">وقت كل قسم</div><div class="esqSg">' + [[0, "تلقائي"], [60, "دقيقة"], [120, "دقيقتين"], [180, "3 د"], [300, "5 د"]].map(([v, l]) => '<button data-tm="' + v + '" class="' + ((c.tm >= 60 ? c.tm : 0) === v ? "on" : "") + '">' + l + '</button>').join("") + '</div>'
+      + '<div class="esqShL">وقت كل قسم</div><div class="esqSg">' + [[0, "3 د"], [120, "2 د"], [300, "5 د"], [420, "7 د"], [600, "10 د"]].map(([v, l]) => '<button data-tm="' + v + '" class="' + ((c.tm >= 60 ? c.tm : 0) === v ? "on" : "") + '">' + l + '</button>').join("") + '</div>'
       + '<button class="esqGo" data-x="1">تم</button></div>';
       o.querySelectorAll("[data-tch]").forEach(b => b.onclick = () => { setCfg({ tch: +b.dataset.tch }); draw(); });
       o.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { setCfg({ sp: +b.dataset.sp }); draw(); });
