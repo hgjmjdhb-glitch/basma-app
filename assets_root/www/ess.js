@@ -30,19 +30,18 @@
   function unlock(){ try{ const t = T(); if (t) t.unlock(); }catch(e){} try{ if (!au) { au = new Audio(); au.preload = "auto"; au.setAttribute("playsinline", ""); } }catch(e){} }
   function enVoice(){ try{ const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)); return v.find(x => /google/i.test(x.name) && /US|GB/.test(x.lang)) || v.find(x => /US|GB/.test(x.lang)) || v[0] || null; }catch(e){ return null; } }
   /* الإنكليزي: صوت إنكليزي حقيقي (مو صوت التلفون العربي). نجرب بالترتيب ونتذكر اللي يشتغل:
-     0) سيرفرنا /say  1) StreamElements (صوت Brian)  2) Google مباشرة  3) صوت الجهاز */
+     0) سيرفرنا /say (صوت Cloudflare AI)  1) Google مباشرة  2) صوت الجهاز */
   const SRC = [
     t => [SAY_URL + "?l=en&t=" + encodeURIComponent(t.slice(0, 300))],
-    t => chunks(t, 280).map(p => "https://api.streamelements.com/kappa/v2/speech?voice=Brian&text=" + encodeURIComponent(p)),
     t => chunks(t, 180).map(p => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=" + encodeURIComponent(p))
   ];
   const chunks = (t, mx) => { const P = []; let c = ""; for (const w of t.split(" ")) { if ((c + " " + w).trim().length > mx) { if (c) P.push(c); c = w; } else c = (c + " " + w).trim(); } if (c) P.push(c); return P; };
-  let enSrc = +ls.get("ess_en_src2", 0) || 0, enErr = "";
+  let enSrc = +ls.get("ess_en_src3", 0) || 0, enErr = "";
   /* يشغّل رابط: نجيب الصوت بـ fetch ونشغله blob (نفس طريقة صوت الأستاذ اللي تشتغل بالتطبيق)، وإذا ما صار نشغل الرابط مباشرة.
      لازم يبدي فعلًا (حدث playing) خلال 8 ثواني، وإلا نعتبره فشل */
   const blobs = new Map();
   async function toBlob(u){ if (blobs.has(u)) return blobs.get(u);
-    const r = await fetch(u, { mode: "cors" }); if (!r.ok) throw new Error("http" + r.status);
+    const r = await fetch(u, { mode: "cors" }); if (!r.ok) { let x = ""; try{ x = (await r.text()).slice(0, 90); }catch(e){} throw new Error("http" + r.status + (x ? " " + x : "")); }
     const ct = r.headers.get("content-type") || ""; if (ct && !/audio|mpeg|octet|ogg|wav/.test(ct)) throw new Error("type");
     const b = await r.blob(); if (b.size < 300) throw new Error("small"); const o = URL.createObjectURL(b); blobs.set(u, o); return o; }
   function playSrc(src, g){ return new Promise((ok, no) => { if (g !== gen) return ok(); try{ unlock(); let done = false, started = false; const end = f => { if (done) return; done = true; clearTimeout(t1); clearTimeout(t2); au.onplaying = au.onended = au.onerror = null; f(); };
@@ -65,10 +64,10 @@
   async function sayEn(t, g){ g = g == null ? gen : g; t = String(t || "").replace(/\s+/g, " ").trim(); if (!t || g !== gen) return;
     talk(true);
     try{
-      enErr = ""; const order = [enSrc, 0, 1, 2].filter((v, k, a) => a.indexOf(v) === k && v < 3);
+      enErr = ""; const order = [enSrc, 0, 1].filter((v, k, a) => a.indexOf(v) === k && v < 2);
       for (const s of order) { if (g !== gen) return;
         try{ for (const u of SRC[s](t)) { if (g !== gen) return; await playUrl(u, g); }
-          if (enSrc !== s) { enSrc = s; ls.set("ess_en_src2", s); } return; }catch(e){ enErr += " " + s + ":" + ((e && e.message) || e); } }
+          if (enSrc !== s) { enSrc = s; ls.set("ess_en_src3", s); } return; }catch(e){ enErr += " " + s + ":" + ((e && e.message) || e); } }
       if (g !== gen) return;
       const ok = await nativeEn(t, g);
       if (!ok) { enErr = enErr || "native"; if (S && S.v && ov) { const m = ov.querySelector("#esMsg"); if (m) m.textContent = "⚠️ الصوت الإنكليزي ما اشتغل، تأكد من النت وجرب مرة ثانية (" + enErr.slice(0, 120) + ")"; } await wait(1200); }
