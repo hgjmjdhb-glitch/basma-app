@@ -38,12 +38,25 @@
   ];
   const chunks = (t, mx) => { const P = []; let c = ""; for (const w of t.split(" ")) { if ((c + " " + w).trim().length > mx) { if (c) P.push(c); c = w; } else c = (c + " " + w).trim(); } if (c) P.push(c); return P; };
   let enSrc = +ls.get("ess_en_src2", 0) || 0, enErr = "";
-  /* يشغّل رابط: لازم يبدي فعلًا (حدث playing) خلال 8 ثواني، وإلا نعتبره فشل */
-  function playUrl(u, g){ return new Promise((ok, no) => { if (g !== gen) return ok(); try{ unlock(); let done = false, started = false; const end = f => { if (done) return; done = true; clearTimeout(t1); clearTimeout(t2); au.onplaying = au.onended = au.onerror = null; f(); };
-      const t1 = setTimeout(() => { if (!started) end(() => no(new Error("timeout"))); }, 8000), t2 = setTimeout(() => end(ok), 30000);
-      au.onplaying = () => { started = true; }; au.onended = () => end(ok); au.onerror = () => end(() => no(new Error("err")));
-      au.src = u; au.playbackRate = spd(); try{ au.preservesPitch = true; }catch(e){}
-      const p = au.play(); if (p && p.catch) p.catch(x => end(() => no(x))); }catch(e){ no(e); } }); }
+  /* يشغّل رابط: نجيب الصوت بـ fetch ونشغله blob (نفس طريقة صوت الأستاذ اللي تشتغل بالتطبيق)، وإذا ما صار نشغل الرابط مباشرة.
+     لازم يبدي فعلًا (حدث playing) خلال 8 ثواني، وإلا نعتبره فشل */
+  const blobs = new Map();
+  async function toBlob(u){ if (blobs.has(u)) return blobs.get(u);
+    const r = await fetch(u, { mode: "cors" }); if (!r.ok) throw new Error("http" + r.status);
+    const ct = r.headers.get("content-type") || ""; if (ct && !/audio|mpeg|octet|ogg|wav/.test(ct)) throw new Error("type");
+    const b = await r.blob(); if (b.size < 300) throw new Error("small"); const o = URL.createObjectURL(b); blobs.set(u, o); return o; }
+  function playSrc(src, g){ return new Promise((ok, no) => { if (g !== gen) return ok(); try{ unlock(); let done = false, started = false; const end = f => { if (done) return; done = true; clearTimeout(t1); clearTimeout(t2); au.onplaying = au.onended = au.onerror = null; f(); };
+      const t1 = setTimeout(() => { if (!started) end(() => no(new Error("timeout"))); }, 8000), t2 = setTimeout(() => end(ok), 40000);
+      au.onplaying = () => { started = true; }; au.onended = () => end(ok); au.onerror = () => end(() => no(new Error("err" + (au.error && au.error.code || ""))));
+      try{ au.removeAttribute("crossorigin"); }catch(e){}
+      au.src = src; au.muted = false; au.playbackRate = spd(); try{ au.preservesPitch = true; }catch(e){}
+      const p = au.play(); if (p && p.catch) p.catch(x => end(() => no(new Error((x && x.name) || "play")))); }catch(e){ no(e); } }); }
+  async function playUrl(u, g){ let src = null, e1 = "";
+    try{ src = await toBlob(u); }catch(e){ e1 = (e && e.message) || "fetch"; }
+    if (g !== gen) return;
+    if (src) { try{ return await playSrc(src, g); }catch(e){ e1 = "blob:" + ((e && e.message) || e); blobs.delete(u); } }
+    if (g !== gen) return;
+    try{ return await playSrc(u, g); }catch(e){ throw new Error(e1 + "/direct:" + ((e && e.message) || e)); } }
   function nativeEn(t, g){ return new Promise(res => { const N = window.BasmaNative, id = String(Date.now() % 1e9); let d = false; const fin = ok => { if (!d) { d = true; res(ok); } };
       if (g !== gen) return fin(true);
       if (N && N.speakLang) { window.__ttsEv = (i, ev) => { if (i == id) { if (ev === "done") fin(true); else if (ev === "err") fin(false); } }; try{ N.speakLang(id, t, "en", String(spd())); setTimeout(() => fin(true), 4000 + t.length * 140 / spd()); return; }catch(e){} }
@@ -52,13 +65,13 @@
   async function sayEn(t, g){ g = g == null ? gen : g; t = String(t || "").replace(/\s+/g, " ").trim(); if (!t || g !== gen) return;
     talk(true);
     try{
-      const order = [enSrc, 0, 1, 2].filter((v, k, a) => a.indexOf(v) === k && v < 3);
+      enErr = ""; const order = [enSrc, 0, 1, 2].filter((v, k, a) => a.indexOf(v) === k && v < 3);
       for (const s of order) { if (g !== gen) return;
         try{ for (const u of SRC[s](t)) { if (g !== gen) return; await playUrl(u, g); }
-          if (enSrc !== s) { enSrc = s; ls.set("ess_en_src2", s); } enErr = ""; return; }catch(e){ enErr = "src" + s + ":" + ((e && e.message) || e); } }
+          if (enSrc !== s) { enSrc = s; ls.set("ess_en_src2", s); } return; }catch(e){ enErr += " " + s + ":" + ((e && e.message) || e); } }
       if (g !== gen) return;
       const ok = await nativeEn(t, g);
-      if (!ok) { enErr = enErr || "native"; if (S && S.v && ov) { const m = ov.querySelector("#esMsg"); if (m) m.textContent = "⚠️ الصوت الإنكليزي ما اشتغل، تأكد من النت وجرب مرة ثانية"; } await wait(1200); }
+      if (!ok) { enErr = enErr || "native"; if (S && S.v && ov) { const m = ov.querySelector("#esMsg"); if (m) m.textContent = "⚠️ الصوت الإنكليزي ما اشتغل، تأكد من النت وجرب مرة ثانية (" + enErr.slice(0, 120) + ")"; } await wait(1200); }
     } finally { talk(false); } }
   window.essVoiceDiag = () => ({ src: enSrc, err: enErr });
   /* العربي: بصوت أستاذ بصمة (نفس صوت الشرح)، وإذا ما متوفر بصوت الجهاز */
