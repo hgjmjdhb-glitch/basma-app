@@ -1,3 +1,4 @@
+/* v526: إنشاءات ملف السادس — أستاذ بصمة يردد الفقرة، وقت بالدقائق، بعدها إعادة وتضبيط واختبار */
 /* v518: احفظ إنشاءات الإنكليزي — جملة جملة: تقرا الجملة ومعناها، تاخذ وقت تحفظها، وبعدها تنختبر من المعنى */
 (function(){
   "use strict";
@@ -53,7 +54,9 @@
   async function loadCustom(){ try{ const f = F(); if (!f || !f.db) return; const q = await f.getDocs(f.collection(f.db, "ess")); const L = [];
       q.forEach(d => { const v = d.data(); if (v && Array.isArray(v.lines) && v.lines.length) L.push({ id: "c_" + d.id, t: v.t || "Essay", ar: v.ar || "", lines: v.lines.map(x => [String(x.en || ""), String(x.ar || "")]), ord: +v.ord || 0, c: 1 }); });
       L.sort((a, b) => a.ord - b.ord); custom = L; ls.set("ess_custom", L); if (S.v === "list") listV(); }catch(e){} }
-  const secsFor = en => { const c = cfg(); if (c.tm) return c.tm; return Math.max(15, Math.min(60, Math.round(words(en).length * 3.2))); };
+  const secsFor = en => { const c = cfg(); if (c.tm >= 60) return c.tm; return Math.max(1, Math.min(4, Math.ceil(words(en).length / 15))) * 60; };
+  const mmss = n => { n = Math.max(0, n | 0); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---------- الواجهة ---------- */
   const CSS = `
@@ -123,18 +126,18 @@
   const B = () => ov.querySelector("#essB"), H = (t, st) => { ov.querySelector("#essH").textContent = t; ov.querySelector("#essSt").textContent = st || ""; };
   /* الإعدادات بنافذة صغيرة بدل ما تزحم الصفحة */
   function cfgSheet(){ const c = cfg(), o = document.createElement("div"); o.className = "essSh";
-    o.innerHTML = '<div class="essShB"><b>الإعدادات</b><div class="essShL">أستاذ بصمة</div><div class="essSeg"><button data-tch="1" class="' + (c.tch ? "on" : "") + '">🔊 يقرا ويّاي</button><button data-tch="0" class="' + (!c.tch ? "on" : "") + '">🤫 أحفظ لحالي</button></div>'
-      + '<div class="essShL">وقت حفظ الجملة</div><div class="essSeg">' + [[0, "تلقائي"], [20, "20 ث"], [40, "40 ث"], [60, "دقيقة"]].map(([v, l]) => '<button data-tm="' + v + '" class="' + (c.tm === v ? "on" : "") + '">' + l + '</button>').join("") + '</div><button class="essBtn ac" data-x="1">تم</button></div>';
-    ov.appendChild(o); const up = () => { const x = cfg(); o.querySelectorAll("[data-tch]").forEach(b => b.classList.toggle("on", +b.dataset.tch === (x.tch ? 1 : 0))); o.querySelectorAll("[data-tm]").forEach(b => b.classList.toggle("on", +b.dataset.tm === x.tm)); };
+    o.innerHTML = '<div class="essShB"><b>الإعدادات</b><div class="essShL">أستاذ بصمة</div><div class="essSeg"><button data-tch="1" class="' + (c.tch ? "on" : "") + '">🔊 يردد ويّاي</button><button data-tch="0" class="' + (!c.tch ? "on" : "") + '">🤫 أحفظ لحالي</button></div>'
+      + '<div class="essShL">وقت حفظ الجملة</div><div class="essSeg">' + [[0, "تلقائي"], [60, "دقيقة"], [120, "دقيقتين"], [180, "3 دقائق"], [300, "5 دقائق"]].map(([v, l]) => '<button data-tm="' + v + '" class="' + ((c.tm >= 60 ? c.tm : 0) === v ? "on" : "") + '">' + l + '</button>').join("") + '</div><button class="essBtn ac" data-x="1">تم</button></div>';
+    ov.appendChild(o); const up = () => { const x = cfg(); o.querySelectorAll("[data-tch]").forEach(b => b.classList.toggle("on", +b.dataset.tch === (x.tch ? 1 : 0))); o.querySelectorAll("[data-tm]").forEach(b => b.classList.toggle("on", +b.dataset.tm === (x.tm >= 60 ? x.tm : 0))); };
     o.querySelectorAll("[data-tch]").forEach(b => b.onclick = () => { const x = cfg(); x.tch = +b.dataset.tch; ls.set("ess_cfg", x); up(); });
     o.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => { const x = cfg(); x.tm = +b.dataset.tm; ls.set("ess_cfg", x); up(); });
     o.onclick = ev => { if (ev.target === o || ev.target.dataset.x) o.remove(); }; }
 
   function listV(){
     S = { v: "list" }; H("إنشاءات الإنكليزي");
-    let h = '<div class="essIn">اختار إنشاء، واحفظه جملة جملة ويا معناها.</div>';
+    let h = '<div class="essIn">إنشاءات ملف السادس. اختار إنشاء، وأستاذ بصمة يردده وياك سطر سطر: وقت للحفظ، بعدها إعادة وتضبيط، وبعدها اختبار.</div>';
     h += all().map(e => { const p = prog(e.id), n = e.lines.length, k = Math.min(p.ok.length, n), f = Math.round(k / n * 100);
-      return '<button class="essC" data-e="' + esc(e.id) + '"><div class="m"><b>' + esc(e.t) + '</b><small>' + esc(e.ar || "") + '</small>' + (k ? '<span class="pb"><i style="width:' + f + '%"></i></span>' : '') + '</div><span class="p">' + (p.best ? p.best + '%' : k ? k + '/' + n : '') + '</span></button>'; }).join("");
+      return '<button class="essC" data-e="' + esc(e.id) + '"><div class="m"><b>' + esc(e.t) + '</b><small>' + esc((e.u ? e.u + " · " : "") + (e.ar || "")) + '</small>' + (k ? '<span class="pb"><i style="width:' + f + '%"></i></span>' : '') + '</div><span class="p">' + (p.best ? p.best + '%' : k ? k + '/' + n : '') + '</span></button>'; }).join("");
     B().innerHTML = h; B().scrollTop = 0;
     B().querySelectorAll("[data-e]").forEach(b => b.onclick = () => { const e = all().find(x => x.id === b.dataset.e); if (e) essayV(e); });
   }
@@ -160,13 +163,32 @@
       + '<button class="essBtn ac" id="esRdy">حفظتها، اختبرني</button>';
     B().scrollTop = 0;
     const R = B().querySelector(".essTm svg");
-    timer = setInterval(() => { left--; upd(R, left / sec, left); if (left <= 0) { clearInterval(timer); testV(e, i); } }, 1000); upd(R, 1, left);
+    timer = setInterval(() => { left--; upd(R, left / sec, left); if (left <= 0) { clearInterval(timer); revV(e, i); } }, 1000); upd(R, 1, left);
     B().querySelector("#esSay").onclick = () => sayEn(l[0]);
-    B().querySelector("#esRdy").onclick = () => { clearInterval(timer); testV(e, i); };
-    if (cfg().tch) (async () => { const my = ++seq; await sayEn(l[0]); if (S.v !== "study" || S.i !== i) return; await sayAr(l[1]); if (S.v !== "study" || S.i !== i) return; await sayEn(l[0]); })();
+    B().querySelector("#esRdy").onclick = () => { clearInterval(timer); revV(e, i); };
+    /* أستاذ بصمة يردد: إنكليزي، معنى، إنكليزي… ويعيد الإنكليزي لحد ما يخلص الوقت */
+    if (cfg().tch) { const tok = S.tok = Math.random(), on = () => S.v === "study" && S.i === i && S.tok === tok;
+      (async () => { await sayEn(l[0]); if (!on()) return; await sayAr(l[1]); let k = 0;
+        while (on()) { await wait(2500); if (!on()) return; await sayEn(l[0]); k++; if (k % 3 === 0 && on()) { await wait(1500); if (!on()) return; await sayAr(l[1]); } } })(); }
   }
-  function ringSvg(f){ const r = 26, c = 2 * Math.PI * r; return '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="6"/><circle class="rg" cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--ac,#F2B43C)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor"></text></svg>'; }
-  function upd(R, f, n){ const c = 2 * Math.PI * 26; R.querySelector(".rg").setAttribute("stroke-dasharray", (c * Math.max(0, f)).toFixed(1) + " " + c.toFixed(1)); R.querySelector("text").textContent = Math.max(0, n); }
+  /* إعادة وتضبيط: كلمات مخفية، الأستاذ يعيدها، والطالب يتأكد قبل الاختبار */
+  function revV(e, i, round){
+    stopSay(); clearInterval(timer); round = round || 1; S = { v: "rev", e, i, round }; const l = e.lines[i], n = e.lines.length, W = l[0].split(/\s+/);
+    const hide = (w, k) => (round === 1 ? k % 2 === 1 : k % 4 !== 0) && /[A-Za-z]{2,}/.test(w) ? w.replace(/[A-Za-z]/g, (ch, q) => q === w.search(/[A-Za-z]/) ? ch : "_") : w;
+    H(e.t, (i + 1) + " / " + n);
+    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><div class="essK">' + (round === 1 ? 'إعادة: كمّل الكلمات المخفية براسك' : 'تضبيط: أغلب الكلمات مخفية') + '</div>'
+      + '<div class="essCard"><div class="essEn" id="esCz">' + esc(W.map(hide).join(" ")) + '</div><div class="essAr">' + esc(l[1]) + '</div><button class="essSpk" id="esSay" aria-label="اسمعها">🔊</button></div>'
+      + '<div class="essRow"><button class="essBtn" id="esShow">شوف الجملة</button><button class="essBtn" id="esMore">' + (round === 1 ? 'تضبيط أكثر' : 'عيد الوقت') + '</button></div>'
+      + '<button class="essBtn ac" id="esRdy">ضبطتها، اختبرني</button>';
+    B().scrollTop = 0;
+    B().querySelector("#esSay").onclick = () => sayEn(l[0]);
+    B().querySelector("#esShow").onclick = () => { B().querySelector("#esCz").textContent = l[0]; sayEn(l[0]); };
+    B().querySelector("#esMore").onclick = () => round === 1 ? revV(e, i, 2) : studyV(e, i);
+    B().querySelector("#esRdy").onclick = () => testV(e, i);
+    if (cfg().tch) (async () => { await sayAr(round === 1 ? "هسة نعيدها سوا" : "خلي نضبطها"); if (S.v !== "rev" || S.i !== i) return; await sayEn(l[0]); })();
+  }
+  function ringSvg(f){ const r = 26, c = 2 * Math.PI * r; return '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="6"/><circle class="rg" cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--ac,#F2B43C)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor"></text></svg>'; }
+  function upd(R, f, n){ const c = 2 * Math.PI * 26; R.querySelector(".rg").setAttribute("stroke-dasharray", (c * Math.max(0, f)).toFixed(1) + " " + c.toFixed(1)); R.querySelector("text").textContent = mmss(n); }
   /* الاختبار: المعنى العربي فقط، والطالب يكتب الجملة */
   function testV(e, i, group){
     stopSay(); clearInterval(timer); const idx = group || [i], n = e.lines.length, target = idx.map(j => e.lines[j][0]).join(" ");
