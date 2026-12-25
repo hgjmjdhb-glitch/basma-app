@@ -11,14 +11,19 @@
 
   /* ---------- الصوت ---------- */
   let au = null, seq = 0, rd = 0;
+  const spd = () => { const v = +((ls.get("ess_cfg", {}) || {}).sp); return v >= 0.5 && v <= 1.5 ? v : 0.9; };
+  const SPEEDS = [[0.6, "🐢 بطيء"], [0.75, "أبطأ"], [0.9, "عادي"], [1.15, "أسرع"]];
+  const normW = w => String(w).toLowerCase().replace(/[^a-z0-9']/g, "").replace(/'s$/, "");
+  const meanW = w => { const d = window.ESS_DICT || {}, k = normW(w); return d[k] || d[k.replace(/'/g, "")] || ""; };
+  const wordsHtml = en => String(en).split(/\s+/).filter(Boolean).map((w, k) => '<button class="essW" data-w="' + k + '">' + esc(w) + '</button>').join(" ");
   function enVoice(){ try{ const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)); return v.find(x => /google/i.test(x.name) && /US|GB/.test(x.lang)) || v.find(x => /US|GB/.test(x.lang)) || v[0] || null; }catch(e){ return null; } }
   function stopSay(){ seq++; rd++; try{ speechSynthesis.cancel(); }catch(e){} try{ if (au) au.pause(); }catch(e){} try{ window.BasmaNative && BasmaNative.stopSpeak && BasmaNative.stopSpeak(); }catch(e){} }
   function sayEn(t){ const id = ++seq; return new Promise(res => {
     const N = window.BasmaNative;
-    if (N && N.speakLang) { window.__ttsEv = (i, ev) => { if (+i === id && (ev === "done" || ev === "err")) res(); }; try{ N.speakLang(String(id), t, "en", "0.9"); return; }catch(e){} }
+    if (N && N.speakLang) { window.__ttsEv = (i, ev) => { if (+i === id && (ev === "done" || ev === "err")) res(); }; try{ N.speakLang(String(id), t, "en", String(spd())); return; }catch(e){} }
     const v = enVoice();
-    if (v) { try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .9; u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 2500 + t.length * 110); return; }catch(e){} }
-    try{ au = au || new Audio(); au.src = SAY_URL + "?l=en&t=" + encodeURIComponent(t.slice(0, 300)); au.playbackRate = 1; au.onended = au.onerror = () => res(); const p = au.play(); if (p && p.catch) p.catch(() => res()); setTimeout(res, 3000 + t.length * 120); }catch(e){ res(); }
+    if (v) { try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = spd(); u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 2500 + t.length * 110 / spd()); return; }catch(e){} }
+    try{ au = au || new Audio(); au.src = SAY_URL + "?l=en&t=" + encodeURIComponent(t.slice(0, 300)); au.playbackRate = spd(); au.onended = au.onerror = () => res(); const p = au.play(); if (p && p.catch) p.catch(() => res()); setTimeout(res, 3000 + t.length * 120 / spd()); }catch(e){ res(); }
   }); }
   function sayAr(t){ const id = ++seq; return new Promise(res => {
     const N = window.BasmaNative;
@@ -106,6 +111,11 @@
 #essOv .essK{font:700 14px var(--fd,system-ui);color:var(--mut,#999);margin:2px 2px 8px}
 #essOv .essCard{position:relative}#essOv .essSpk{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--tx,#fff) 8%,transparent);font-size:17px}
 #essOv .essCard .essEn{padding-right:40px}
+#essOv .essW{all:unset;cursor:pointer;border-radius:8px;padding:0 2px;margin:0 -2px;transition:background .15s}#essOv .essW:active,#essOv .essW.on{background:color-mix(in srgb,var(--ac,#F2B43C) 30%,transparent)}
+#essOv .essWB{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac,#F2B43C) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac,#F2B43C) 40%,transparent)}#essOv .essWB b{direction:ltr;font:800 19px var(--fd,system-ui)}#essOv .essWB span{flex:1;font:700 16px var(--fd,system-ui)}#essOv .essWB button{border:0;min-width:44px;min-height:44px;border-radius:12px;background:var(--ac,#F2B43C);color:#141007;font-size:18px}
+#essOv .essCtl{display:flex;gap:8px;margin-top:12px}#essOv .essCtl button{flex:1;min-height:46px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx,#fff) 12%,transparent);background:var(--card,#1b1d24);color:inherit;font:700 14px var(--fd,system-ui)}#essOv .essCtl button.on{background:var(--ac,#F2B43C);color:#141007;border-color:transparent}
+#essOv .essSpd{display:flex;gap:6px;margin-top:8px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--tx,#fff) 6%,transparent)}#essOv .essSpd button{flex:1;min-height:40px;border:0;border-radius:11px;background:none;color:inherit;font:700 13px var(--fd,system-ui)}#essOv .essSpd button.on{background:var(--ac,#F2B43C);color:#141007}
+#essOv .essCum{margin-bottom:10px}#essOv .essCum .n{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--ac,#F2B43C);color:#141007;font:800 13px var(--fd,system-ui);margin-bottom:6px}#essOv .essCum.now{outline:2px solid var(--ac,#F2B43C)}
 #essOv .essTm{justify-content:center;margin:20px 0 6px}
 #essOv .essSh{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:2}
 #essOv .essShB{width:100%;background:var(--card,#1b1d24);border-radius:24px 24px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}#essOv .essShB>b{font:800 18px var(--fd,system-ui)}
@@ -157,19 +167,20 @@
   function studyV(e, i){
     stopSay(); clearInterval(timer); S = { v: "study", e, i }; const l = e.lines[i], n = e.lines.length, sec = secsFor(l[0]); let left = sec;
     H(e.t, (i + 1) + " / " + n);
-    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><div class="essK">احفظ الجملة</div>'
-      + '<div class="essCard"><div class="essEn">' + esc(l[0]) + '</div><div class="essAr">' + esc(l[1]) + '</div><button class="essSpk" id="esSay" aria-label="اسمعها">🔊</button></div>'
+    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round(i / n * 100) + '%"></i></div><div class="essK">اقرا وراجع السطر · دوس على أي كلمة تشوف معناها وتسمعها</div>'
+      + '<div class="essCard"><div class="essEn">' + wordsHtml(l[0]) + '</div><div id="esWB"></div><div class="essAr">' + esc(l[1]) + '</div><button class="essSpk" id="esSay" aria-label="اسمع الجملة">🔊</button></div>'
+      + ctlHtml()
       + '<div class="essTm">' + ringSvg(1) + '</div>'
-      + '<button class="essBtn ac" id="esRdy">حفظتها، اختبرني</button>';
+      + '<button class="essBtn ac" id="esRdy">قريتها وراجعتها، اختبرني</button>';
     B().scrollTop = 0;
     const R = B().querySelector(".essTm svg");
     timer = setInterval(() => { left--; upd(R, left / sec, left); if (left <= 0) { clearInterval(timer); revV(e, i); } }, 1000); upd(R, 1, left);
-    B().querySelector("#esSay").onclick = () => sayEn(l[0]);
-    B().querySelector("#esRdy").onclick = () => { clearInterval(timer); revV(e, i); };
-    /* أستاذ بصمة يردد: إنكليزي، معنى، إنكليزي… ويعيد الإنكليزي لحد ما يخلص الوقت */
-    if (cfg().tch) { const tok = S.tok = Math.random(), on = () => S.v === "study" && S.i === i && S.tok === tok;
+    const loop = () => { const tok = S.tok = Math.random(), on = () => S.v === "study" && S.i === i && S.tok === tok; markLoop(true);
       (async () => { await sayEn(l[0]); if (!on()) return; await sayAr(l[1]); let k = 0;
-        while (on()) { await wait(2500); if (!on()) return; await sayEn(l[0]); k++; if (k % 3 === 0 && on()) { await wait(1500); if (!on()) return; await sayAr(l[1]); } } })(); }
+        while (on()) { await wait(2500); if (!on()) return; await sayEn(l[0]); k++; if (k % 3 === 0 && on()) { await wait(1500); if (!on()) return; await sayAr(l[1]); } } })(); };
+    bindCtl(l[0], loop);
+    B().querySelector("#esRdy").onclick = () => { clearInterval(timer); revV(e, i); };
+    if (cfg().tch) loop();
   }
   /* إعادة وتضبيط: كلمات مخفية، الأستاذ يعيدها، والطالب يتأكد قبل الاختبار */
   function revV(e, i, round){
@@ -187,6 +198,20 @@
     B().querySelector("#esRdy").onclick = () => testV(e, i);
     if (cfg().tch) (async () => { await sayAr(round === 1 ? "هسة نعيدها سوا" : "خلي نضبطها"); if (S.v !== "rev" || S.i !== i) return; await sayEn(l[0]); })();
   }
+  /* أزرار الصوت: إعادة الجملة، تشغيل/إيقاف الترديد، والسرعة */
+  function ctlHtml(){ const sp = spd(); return '<div class="essCtl"><button id="esRep">🔊 عيد الجملة</button><button id="esLoop">🔁 ردد</button></div>'
+    + '<div class="essSpd">' + SPEEDS.map(([v, t]) => '<button data-sp="' + v + '" class="' + (Math.abs(v - sp) < .01 ? "on" : "") + '">' + t + '</button>').join("") + '</div>'; }
+  function markLoop(on){ const b = ov && ov.querySelector("#esLoop"); if (b) { b.classList.toggle("on", !!on); b.textContent = on ? "⏸ وقّف الترديد" : "🔁 ردد"; } }
+  function bindCtl(en, loop){ const R = B(), W = en.split(/\s+/).filter(Boolean), stopLoop = () => { S.tok = 0; markLoop(false); stopSay(); };
+    const say = () => { stopLoop(); sayEn(en); };
+    R.querySelector("#esSay").onclick = say; R.querySelector("#esRep").onclick = say;
+    R.querySelector("#esLoop").onclick = () => { if (S.tok) stopLoop(); else if (loop) { stopSay(); loop(); } };
+    R.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { const x = cfg(); x.sp = +b.dataset.sp; ls.set("ess_cfg", x); R.querySelectorAll("[data-sp]").forEach(y => y.classList.toggle("on", y === b)); stopLoop(); sayEn(en); });
+    R.querySelectorAll(".essW").forEach(b => b.onclick = () => { const w = W[+b.dataset.w] || b.textContent, m = meanW(w), box = b.closest(".essCard, .essCum").querySelector(".essWBx, #esWB");
+      R.querySelectorAll(".essW.on").forEach(y => y.classList.remove("on")); b.classList.add("on"); stopLoop();
+      const clean = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g, "");
+      if (box) { box.innerHTML = '<div class="essWB"><b>' + esc(clean) + '</b><span>' + esc(m || "—") + '</span><button aria-label="اسمع الكلمة">🔊</button></div>'; box.querySelector("button").onclick = () => sayEn(clean); }
+      sayEn(clean); }); }
   function ringSvg(f){ const r = 26, c = 2 * Math.PI * r; return '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="6"/><circle class="rg" cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--ac,#F2B43C)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor"></text></svg>'; }
   function upd(R, f, n){ const c = 2 * Math.PI * 26; R.querySelector(".rg").setAttribute("stroke-dasharray", (c * Math.max(0, f)).toFixed(1) + " " + c.toFixed(1)); R.querySelector("text").textContent = mmss(n); }
   /* الاختبار: المعنى العربي فقط، والطالب يكتب الجملة */
@@ -210,7 +235,7 @@
       h += pass || ok2 ? '<div class="essRow">' + (pass ? '' : '<button class="essBtn" id="esAgain">عيد حفظها</button>') + '<button class="essBtn ac" id="esNext">' + (group ? "كمّل" : i + 1 >= n ? "الاختبار الكامل" : "الجملة الجاية") + '</button></div>' : '<button class="essBtn ac" id="esAgain">عيد حفظها</button>';
       B().querySelector("#esR").innerHTML = h; B().querySelector("#esChk").disabled = true; B().querySelector("#esHint").disabled = true;
       if (cfg().tch) sayAr(pass ? (r.pct === 100 ? "عاشت إيدك، حافظها تمام" : "ممتاز، كمّل") : ok2 ? "قريب، ركّز على الكلمات الحمرة" : "ولا يهمك، نعيدها سوا");
-      const again = B().querySelector("#esAgain"); if (again) again.onclick = () => group ? studyV(e, idx[0]) : studyV(e, i);
+      const again = B().querySelector("#esAgain"); if (again) again.onclick = () => group ? cumV(e, idx[idx.length - 1]) : studyV(e, i);
       const nx = B().querySelector("#esNext"); if (nx) nx.onclick = () => next(e, i, group, r.pct);
       setTimeout(() => B().querySelector("#esR").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     };
@@ -218,10 +243,32 @@
   function next(e, i, group, pct){
     const n = e.lines.length, p = prog(e.id);
     if (!group) { if (pct >= 60 && !p.ok.includes(i)) p.ok.push(i); p.k = Math.min(i + 1, n); setProg(e.id, p);
-      /* كل 3 جمل: مراجعة الثلاث سوا */
-      if ((i + 1) % 3 === 0 && i > 0) return testV(e, i, [i - 2, i - 1, i]);
+      /* من السطر الثاني فما فوق: مراجعة كل الأسطر من الأول لحد هسة */
+      if (i > 0) return cumV(e, i);
       if (i + 1 >= n) return finalV(e); return studyV(e, i + 1); }
     const last = group[group.length - 1]; if (last + 1 >= n) return finalV(e); studyV(e, last + 1);
+  }
+  /* مراجعة تراكمية: الأسطر من 1 لحد السطر الحالي، الأستاذ يقراهن ورا بعض */
+  function cumV(e, upto){
+    stopSay(); clearInterval(timer); const n = e.lines.length, idx = Array.from({ length: upto + 1 }, (_, k) => k), tok = Math.random(); S = { v: "cum", e, i: upto, tok };
+    H(e.t, "مراجعة 1 – " + (upto + 1));
+    B().innerHTML = '<div class="essBar"><i style="width:' + Math.round((upto + 1) / n * 100) + '%"></i></div><div class="essK">راجع الأسطر من 1 لحد ' + (upto + 1) + ' سوا</div>'
+      + idx.map(k => '<div class="essCard essCum" data-c="' + k + '"><div class="n">' + (k + 1) + '</div><div class="essEn" style="font-size:19px">' + wordsHtml(e.lines[k][0]) + '</div><div class="essWBx"></div><div class="essAr">' + esc(e.lines[k][1]) + '</div></div>').join("")
+      + '<div class="essCtl"><button id="esCumPlay">🔊 اسمعهن كلهن</button><button id="esCumStop">⏸ وقّف</button></div>'
+      + '<div class="essSpd">' + SPEEDS.map(([v, t]) => '<button data-sp="' + v + '" class="' + (Math.abs(v - spd()) < .01 ? "on" : "") + '">' + t + '</button>').join("") + '</div>'
+      + '<button class="essBtn ac" id="esCumT">اختبرني بالأسطر 1 – ' + (upto + 1) + '</button>'
+      + '<button class="essBtn" id="esCumN">' + (upto + 1 >= n ? "روح للاختبار الكامل" : "كمّل للسطر " + (upto + 2)) + '</button>';
+    B().scrollTop = 0; const R = B(), on = t => S.v === "cum" && S.tok === t;
+    const play = async () => { const t = S.tok = Math.random(); for (const k of idx) { if (!on(t)) return; R.querySelectorAll(".essCum").forEach(c => c.classList.toggle("now", +c.dataset.c === k)); try{ R.querySelector('[data-c="' + k + '"]').scrollIntoView({ behavior: "smooth", block: "center" }); }catch(x){} await sayEn(e.lines[k][0]); await wait(900); } if (on(t)) R.querySelectorAll(".essCum").forEach(c => c.classList.remove("now")); };
+    R.querySelector("#esCumPlay").onclick = () => { stopSay(); play(); };
+    R.querySelector("#esCumStop").onclick = () => { S.tok = 0; stopSay(); R.querySelectorAll(".essCum").forEach(c => c.classList.remove("now")); };
+    R.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { const x = cfg(); x.sp = +b.dataset.sp; ls.set("ess_cfg", x); R.querySelectorAll("[data-sp]").forEach(y => y.classList.toggle("on", y === b)); });
+    R.querySelectorAll(".essW").forEach(b => b.onclick = () => { S.tok = 0; stopSay(); const card = b.closest(".essCum"), k = +card.dataset.c, w = e.lines[k][0].split(/\s+/).filter(Boolean)[+b.dataset.w] || b.textContent, clean = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g, ""), box = card.querySelector(".essWBx");
+      R.querySelectorAll(".essW.on").forEach(y => y.classList.remove("on")); b.classList.add("on");
+      box.innerHTML = '<div class="essWB"><b>' + esc(clean) + '</b><span>' + esc(meanW(w) || "—") + '</span><button aria-label="اسمع الكلمة">🔊</button></div>'; box.querySelector("button").onclick = () => sayEn(clean); sayEn(clean); });
+    R.querySelector("#esCumT").onclick = () => testV(e, upto, idx);
+    R.querySelector("#esCumN").onclick = () => upto + 1 >= n ? finalV(e) : studyV(e, upto + 1);
+    if (cfg().tch) (async () => { const t = S.tok; await sayAr("هسة نراجع الأسطر من الأول"); if (on(t)) play(); })();
   }
   /* الاختبار الكامل */
   function finalV(e){
