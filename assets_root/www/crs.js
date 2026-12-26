@@ -609,6 +609,21 @@ body.chatOn #rzCard{display:none!important}
   function markSeen(){ lsSet("seenE", visEx().map(x => x.id)); lsSet("seenG", Object.values(S.subs).filter(s => s.st === "g").map(s => s.eid)); lsSet("seenA", Array.from(new Set(lsGet("seenA", []).concat(visAnn().map(a => a.id))))); const sp = lsGet("seenP", []); badge(hasFu() ? visPrep().filter(x => !sp.includes(x.id)).length : 0); }
 
   /* ---------- الرسم ---------- */
+  /* v537: كل خطوة داخل الدورات تنحسب بسجل الرجوع — الرجوع يرجعك لنفس الخطوة اللي قبلها بالضبط */
+  const snap = () => ({ view: S.view, fSub: S.fSub || null, fTab: S.fTab || null, hTab: S.hTab || null, fhTab: S.fhTab || null, tab: S.tab || null });
+  const vis = () => { const v = document.getElementById("vCrs"); return v && !v.classList.contains("hide"); };
+  function go(fn, top){ let st = history.state || {};
+    try { if (!st.cs) history.replaceState(Object.assign({}, st, { cs: snap() }), ""); } catch(e){}
+    const before = JSON.stringify(snap()); fn(); const now = snap();
+    if (JSON.stringify(now) === before) return;
+    VY[before] = window.scrollY || 0;
+    try { history.pushState({ v: (st && st.v) || "crs", cs: now }, ""); } catch(e){}
+    render(); if (top) { try { const R = $("crsRoot"); R && R.scrollIntoView({ block: "start" }); } catch(e){} } }
+  const VY = {};
+  addEventListener("popstate", () => { setTimeout(() => { const st = history.state; if (!st || !st.cs || !vis()) return;
+    if (document.querySelector(".ov:not(.hide), .kShO")) return;
+    const k = JSON.stringify(snap()); if (k === JSON.stringify(st.cs)) return;
+    Object.assign(S, st.cs); render(); const y = VY[JSON.stringify(st.cs)]; if (y != null) setTimeout(() => window.scrollTo(0, y), 30); }, 10); });
   /* ================= v3: إعادة تصميم الدورات — بسيطة ومرتبة ================= */
   const SJ_IC = { "الأحياء": "🧬", "الكيمياء": "⚗️", "الفيزياء": "⚛️", "الرياضيات": "📐", "العربي": "📖", "الإنكليزي": "🔤", "الإسلامية": "🕌" };
   const sjIc = sj => SJ_IC[sj] || "📘";
@@ -696,14 +711,14 @@ body.chatOn #rzCard{display:none!important}
     else h += '<div class="nt">الأسئلة تبين لما يفتح الامتحان، ويوصلك إشعار.</div>';
     h += '<div class="ac">' + B.map(([a, t, p]) => '<button data-a="' + a + '" class="' + (p ? "p" : "") + '">' + t + '</button>').join("") + '<button data-a="x">إغلاق</button></div></div>';
     o.innerHTML = h; document.body.appendChild(o);
-    const close = () => o.remove();
+    const close = () => o.remove(); try { window.subOpen && window.subOpen(o, close); } catch(e){}
     o.onclick = ev => { if (ev.target === o) close(); };
     o.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a; close(); if (a === "up") upload(id); else if (a === "q") showQ(id); else if (a === "mk") showMarked(id); });
   }
   function bindV3(R){
     R.querySelectorAll("[data-xs]").forEach(b => b.onclick = () => exSheet(b.dataset.xs));
-    R.querySelectorAll("[data-ht]").forEach(b => b.onclick = () => { S.hTab = b.dataset.ht; render(); });
-    R.querySelectorAll("[data-fh]").forEach(b => b.onclick = () => { S.fhTab = b.dataset.fh; render(); });
+    R.querySelectorAll("[data-ht]").forEach(b => b.onclick = () => go(() => { S.hTab = b.dataset.ht; }));
+    R.querySelectorAll("[data-fh]").forEach(b => b.onclick = () => go(() => { S.fhTab = b.dataset.fh; }));
   }
   function head(sub, ttl){ return '<div class="cH">' + ICO.doc + '<div><h2>' + (ttl || "مراجعة نصف السنة") + '</h2><small>' + esc(sub) + '</small></div></div>'; }
   function render(){
@@ -724,7 +739,7 @@ body.chatOn #rzCard{display:none!important}
     else R.innerHTML = topBar("مراجعة نصف السنة", hi, true) + h + studentV3();
     bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); bindV3(R); markSeen(); cdTick();
   }
-  function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
+  function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => go(() => { S.tab = b.dataset.ct; })); }
 
   function sales(){
     const F6 = [[ICO.clock, "امتحان مثل الوزاري", "نفس النمط والوقت"], [ICO.cam, "يصححها أستاذ", "مو برنامج، ويا ملاحظات"], [ICO.target, "تعرف وين تخسر", "تصلّح ضعفك قبل الامتحان"], [ICO.cal, "خطة مو تراكم", "مواعيد ثابتة لكل مادة"], [ICO.cup, "تنافس الدورة", "متصدرين حسب الدرجات"], [ICO.phone, "إشعار على جوالك", "المواعيد وتصحيح ورقتك"]];
@@ -900,9 +915,9 @@ body.chatOn #rzCard{display:none!important}
   function bindChat(R){ const b = R.querySelector("#crsChB"); if (b) b.onclick = () => chatOpen(me().id, ""); chatBadge();
     const pn = R.querySelector("#crsPn"); if (pn) pn.onclick = async () => { pn.disabled = true; pn.textContent = "…"; try { await window.bsmPushEnable(); } catch(e){} setTimeout(render, 1500); }; }
   function bindFollow(R){
-    R.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => { S.view = b.dataset.cv; S.fSub = null; render(); });
-    R.querySelectorAll("[data-sj]").forEach(b => b.onclick = () => { S.fSub = b.dataset.sj || null; S.fTab = null; render(); try { R.scrollIntoView({ block: "start" }); } catch(e){} });
-    R.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => { S.fTab = b.dataset.ft; render(); });
+    R.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => go(() => { S.view = b.dataset.cv; S.fSub = null; }));
+    R.querySelectorAll("[data-sj]").forEach(b => b.onclick = () => { const st = history.state; if (!b.dataset.sj && st && st.cs && st.cs.fSub && S.fSub) { try { history.back(); return; } catch(e){} } go(() => { S.fSub = b.dataset.sj || null; S.fTab = null; }, true); });
+    R.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => go(() => { S.fTab = b.dataset.ft; }));
   }
   function bindStudent(){
     document.querySelectorAll("#crsRoot [data-q]").forEach(b => b.onclick = () => showQ(b.dataset.q));
