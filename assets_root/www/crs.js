@@ -1062,15 +1062,11 @@ body.chatOn #rzCard{display:none!important}
     let busy = false;
     const add = async () => { if (busy) return; const fl = await pick(); if (!fl) return; busy = true; draw("جارٍ فتح الصورة…"); try { const img = await scanDoc(fl); if (img) P.push(img); } catch(e){ try { P.push(await shrink(fl, 2000, 880000)); } catch(_){ toast("تعذّر قراءة الصورة، جرّب صورة ثانية"); } } busy = false; draw(); setTimeout(() => { const b = o.querySelector(".b"); b.scrollTop = b.scrollHeight; }, 60); };
     const draw = (msg) => { const b = o.querySelector(".b");
-      const step = (n, t, on, done) => '<div class="' + (done ? "d" : on ? "on" : "") + '"><i>' + (done ? "✓" : n) + '</i>' + t + '</div>';
-      b.innerHTML = '<div class="uSt">' + step(1, "صوّر الصفحات", !P.length, P.length > 0) + step(2, "سلّم الورقة", P.length > 0, false) + '</div>'
-        + (P.length ? '<div class="uGr">' + P.map((p, i) => '<div class="uTh"><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button><b>' + (i + 1) + '</b><button class="rm" data-rm="' + i + '" aria-label="احذف الصفحة">✕</button>'
-            + (P.length > 1 ? '<div class="mv">' + (i > 0 ? '<button data-up="' + i + '" aria-label="قدّم">→</button>' : '<span></span>') + (i < P.length - 1 ? '<button data-dn="' + i + '" aria-label="أخّر">←</button>' : '<span></span>') + '</div>' : '') + '</div>').join("")
-            + (P.length < MAXP ? '<button class="uAd" id="crsAdd"' + (busy ? ' disabled' : '') + '><i>＋</i>أضف صفحة<small>' + (P.length + 1) + '</small></button>' : '') + '</div>'
-            + '<div class="uHn">دوس على الصفحة حتى تكبّرها · ✕ تحذفها' + (P.length > 1 ? ' · الأسهم ترتّبها' : '') + '</div>'
-          : '<button class="uEm" id="crsAdd0"' + (busy ? ' disabled' : '') + '><i>📷</i>صوّر أول صفحة<small>أو اختارها من المعرض</small></button><div class="uHn">صوّر كل صفحة لوحدها، والتطبيق يقصّها ويوضّح الكتابة وحده</div>')
+      b.innerHTML = (P.length ? '<div class="uGr">' + P.map((p, i) => '<div class="uTh"><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button><b>' + (i + 1) + '</b><button class="rm" data-rm="' + i + '" aria-label="احذف الصفحة">✕</button></div>').join("")
+            + (P.length < MAXP ? '<button class="uAd" id="crsAdd"' + (busy ? ' disabled' : '') + '><i>＋</i>أضف صفحة</button>' : '') + '</div>'
+          : '<button class="uEm" id="crsAdd0"' + (busy ? ' disabled' : '') + '><i>📷</i>صوّر ورقتك</button>')
         + (msg ? '<div class="uHn" style="color:var(--ac)">' + esc(msg) + '</div>' : '');
-      ft.innerHTML = '<button class="oB uSd" id="crsSend"' + (P.length && !busy ? '' : ' disabled') + '>' + (P.length ? 'سلّم الورقة · ' + P.length + (P.length === 1 ? ' صفحة' : ' صفحات') : 'صوّر صفحة حتى تسلّم') + '</button>';
+      ft.innerHTML = '<button class="oB uSd" id="crsSend"' + (P.length && !busy ? '' : ' disabled') + '>' + (P.length ? '✓ سلّم (' + P.length + ')' : 'سلّم') + '</button>';
       b.querySelectorAll("[data-rm]").forEach(r => r.onclick = () => (window.appConfirm || ((m, t, fn) => confirm(m) && fn()))("تحذف صفحة " + (+r.dataset.rm + 1) + "؟", "حذف", () => { P.splice(+r.dataset.rm, 1); draw(); }));
       b.querySelectorAll("[data-up]").forEach(r => r.onclick = () => { const i = +r.dataset.up; [P[i - 1], P[i]] = [P[i], P[i - 1]]; draw(); });
       b.querySelectorAll("[data-dn]").forEach(r => r.onclick = () => { const i = +r.dataset.dn; [P[i + 1], P[i]] = [P[i], P[i + 1]]; draw(); });
