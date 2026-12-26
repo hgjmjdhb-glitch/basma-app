@@ -346,8 +346,9 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stAdm{display:flex!important}`;
   document.head.appendChild(st);
   const BK='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
-  const IC={rep:'<svg viewBox="0 0 24 24"><path d="M4 21V4m0 0h11l-1.5 4L15 12H4"/></svg>',crs:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6M8 11h6"/></svg>'};
-  let repN=0;
+  const IC={ph:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',rep:'<svg viewBox="0 0 24 24"><path d="M4 21V4m0 0h11l-1.5 4L15 12H4"/></svg>',crs:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6M8 11h6"/></svg>'};
+  let repN=0, phN=0;
+  async function phCount(){ try{ const F=window.bsmFS(); const sn=await F.getDocs(F.query(F.collection(F.db,"avreq"),F.where("st","==","p"),F.limit(60))); phN=sn.size; }catch(e){} return phN; }
   async function repCount(){ try{ const F=window.bsmFS(); const sn=await F.getDocs(F.query(F.collection(F.db,"reports"),F.where("st","==","new"),F.limit(50))); repN=sn.size; }catch(e){} return repN; }
   function page(){ let p=$("admPg"); if(!p){ p=document.createElement("div"); p.id="admPg"; p.className="ov"; p.dir="rtl"; p.style.display="block"; p.style.alignItems=""; p.style.backdropFilter="none"; p.style.webkitBackdropFilter="none"; { let bg=""; for (const e of [document.body, document.documentElement]) { const c=getComputedStyle(e).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) { bg=c; break; } } p.style.setProperty("background", bg||"#000", "important"); } document.body.appendChild(p); } return p; }
   function close(){ const p=$("admPg"); if(p) p.remove(); }
@@ -356,12 +357,30 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
       +'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
-      +'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
+      +'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
-    $("admRep").onclick=reports;
+    $("admRep").onclick=reports; $("admPh").onclick=photos;
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
+  }
+  async function photos(){
+    const p=page();
+    p.innerHTML='<div class="ah"><button class="ab" id="admB" aria-label="رجوع">'+BK+'</button><div style="flex:1"><h2>🖼️ الصور</h2><small>صور الطلاب بانتظار الموافقة</small></div></div><div id="admPL" class="em">جاري التحميل…</div>';
+    $("admB").onclick=()=>{ phCount().then(()=>{ if($("admCrs")) home(); }); home(); };
+    let L=[]; try{ const F=window.bsmFS(); const sn=await F.getDocs(F.query(F.collection(F.db,"avreq"),F.where("st","==","p"),F.limit(60))); sn.forEach(d=>L.push(Object.assign({id:d.id},d.data()))); L.sort((a,b)=>(b.t||0)-(a.t||0)); }catch(e){ const el=$("admPL"); if(el) el.textContent="تعذّر تحميل الصور"; return; }
+    const ok=v=>typeof v==="string"&&/^data:image\/(jpeg|webp|png);base64,/.test(v);
+    const draw=()=>{ const el=$("admPL"); if(!el) return;
+      if(!L.length){ el.className="em"; el.innerHTML="✅ ما كو صور بانتظار الموافقة"; return; } el.className="ag";
+      el.innerHTML=L.map(r=>'<div class="rp" style="margin:0;text-align:center"><img alt="" src="'+(ok(r.img)?r.img:"")+'" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block;margin:0 auto 10px;max-width:150px;background:#222"><b style="display:block">'+esc(r.n||"طالب")+'</b><small>'+(r.t?new Date(r.t).toLocaleString("ar-IQ-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"")+'</small><div class="a"><button class="ok" data-y="'+esc(r.id)+'">✓ قبول</button><button data-n="'+esc(r.id)+'">✕ رفض</button></div><div class="a" style="margin-top:6px"><button data-pf="'+esc(r.id)+'">ملفه</button></div></div>').join("");
+      const done=id=>{ L=L.filter(x=>x.id!==id); phN=Math.max(0,phN-1); draw(); };
+      el.querySelectorAll("[data-y]").forEach(b=>b.onclick=async()=>{ const r=L.find(x=>x.id===b.dataset.y); if(!r) return; b.disabled=true; b.textContent="…";
+        try{ const F=window.bsmFS(), v=Math.random().toString(36).slice(2,8).replace(/[^0-9a-z]/g,"a").padEnd(6,"x");
+          await F.setDoc(F.doc(F.db,"avok",r.id),{img:r.img,v,t:Date.now(),by:F.user.id}); await F.deleteDoc(F.doc(F.db,"avreq",r.id)).catch(()=>{}); done(r.id); }
+        catch(e){ b.disabled=false; b.textContent="✓ قبول"; alert("تعذّر القبول ("+(e&&(e.code||e.message)||"?")+")"); } });
+      el.querySelectorAll("[data-n]").forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const F=window.bsmFS(); await F.updateDoc(F.doc(F.db,"avreq",b.dataset.n),{st:"no"}); done(b.dataset.n); }catch(e){ b.disabled=false; alert("تعذّر الرفض"); } });
+      el.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{ close(); window.bsmOpenPf&&window.bsmOpenPf(b.dataset.pf); }); };
+    draw();
   }
   async function reports(){
     const p=page();
@@ -377,7 +396,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ const F=window.bsmFS(); await F.updateDoc(F.doc(F.db,"reports",b.dataset.ok),{st:"done"}); const r=L.find(x=>x.id===b.dataset.ok); if(r) r.st="done"; repN=Math.max(0,repN-1); draw(); }catch(e){ b.disabled=false; } }); };
     draw();
   }
-  window.bsmAdmOpen=async()=>{ home(); try{ window.subOpen&&window.subOpen($("admPg"),close); }catch(e){} await repCount(); if($("admPg")&&$("admRep")) home(); };
+  window.bsmAdmOpen=async()=>{ home(); try{ window.subOpen&&window.subOpen($("admPg"),close); }catch(e){} await Promise.all([repCount(), phCount()]); if($("admPg")&&$("admRep")) home(); };
   setInterval(()=>{ try{
     if(!(window.bsmMeVer&&window.bsmMeVer())) return; const box=document.querySelector("#cpf .cp-staff")||document.querySelector("#cpf .cp-rows"); if(!box||$("stAdm")) return;
     const b=document.createElement("button"); b.type="button"; b.className="cp-r"; b.id="stAdm";
