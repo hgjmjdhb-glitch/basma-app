@@ -357,10 +357,10 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
       +'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
-      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
+      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
-    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home);
+    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home);
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
   }
@@ -527,4 +527,51 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 
   setInterval(()=>{ chipHook(); load(false); banner(); },5000);
   setTimeout(()=>{ load(true); chipHook(); },2500);
+})();
+
+/* v547: 🎲 السحب العشوائي — أسماء اللي يدرسون هسة، وسحب اسم يفوز بكود مراجعة نصف السنة */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const st=document.createElement("style"); st.textContent=`
+#admPg .dwN{display:flex;flex-wrap:wrap;gap:8px}#admPg .dwN span{background:#ffffff10;border-radius:12px;padding:7px 12px;font-size:13.5px;font-weight:600}
+#admPg .dwN span.x{opacity:.35;text-decoration:line-through}
+#admPg .dwBox{margin:6px 0 14px;border-radius:24px;padding:28px 16px;text-align:center;background:radial-gradient(circle at 50% 30%,#3a2c00,#111 70%);box-shadow:inset 0 0 0 1.5px #F5C54266;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#admPg .dwBox small{color:#bbb;font-size:13px}#admPg .dwBox b{font-size:34px;font-weight:800;color:#fff;line-height:1.3;word-break:break-word}
+#admPg .dwBox.win b{color:#FFD86B;font-size:38px;text-shadow:0 0 24px #F5C54288}
+#admPg .dwGo{width:100%;border:0;border-radius:18px;padding:17px;font:inherit;font-weight:800;font-size:17px;background:linear-gradient(135deg,#FFE29A,#F0A020);color:#1a1205;cursor:pointer}
+#admPg .dwGo:disabled{opacity:.5}#admPg .dwA{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#admPg .dwA button{border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;font-size:14px;background:#ffffff12;color:#fff;cursor:pointer}#admPg .dwA .ok{background:#F5C542;color:#111;grid-column:1/-1;font-size:15.5px;padding:15px}
+#admPg .dwC{margin-top:12px;padding:14px;border-radius:16px;background:#0f2a1a;color:#b9f0da;text-align:center;line-height:1.8}#admPg .dwC code{display:block;font-size:22px;font-weight:800;color:#fff;letter-spacing:1px;direction:ltr;user-select:all}`;
+  document.head.appendChild(st);
+  window.bsmDrawAdmin=async(page,back)=>{
+    const F=window.bsmFS(); let L=[], out=new Set(), win=null;
+    page.innerHTML='<div class="ah"><button class="ab" id="dwB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🎲 السحب العشوائي</h2><small>من اللي يدرسون هسة · الجائزة كود مراجعة نصف السنة</small></div></div>'
+      +'<div class="dwBox" id="dwBox"><small>جاري جلب اللي يدرسون هسة…</small></div><button class="dwGo" id="dwGo" disabled>🎲 اسحب اسم</button><div id="dwRes"></div>'
+      +'<div class="as" id="dwH">اللي يدرسون هسة</div><div class="dwN" id="dwN"></div><div class="dwA" style="grid-template-columns:1fr"><button id="dwR">🔄 حدّث القائمة</button></div>';
+    page.querySelector("#dwB").onclick=back;
+    const box=$("dwBox"), go=$("dwGo");
+    const pool=()=>L.filter(r=>!out.has(r.id));
+    const names=()=>{ $("dwH").textContent="اللي يدرسون هسة ("+L.length+")"; $("dwN").innerHTML=L.length?L.map(r=>'<span class="'+(out.has(r.id)?"x":"")+'">'+esc(r.name||"طالب")+'</span>').join(""):'<div class="em" style="width:100%;padding:16px">ما أحد يدرس هسة</div>'; };
+    async function fetchL(){ box.className="dwBox"; box.innerHTML="<small>جاري جلب اللي يدرسون هسة…</small>"; go.disabled=true;
+      try{ const sn=await F.getDocs(F.query(F.collection(F.db,"board"),F.where("live",">",Date.now()),F.limit(300))); L=[]; sn.forEach(d=>{ const x=d.data()||{}; if(window.bsmVer&&window.bsmVer(d.id)) return; L.push({id:d.id,name:String(x.name||"طالب")}); }); }catch(e){ box.innerHTML="<small>تعذّر جلب القائمة</small>"; return; }
+      names(); box.innerHTML=L.length?'<small>'+L.length+' طالب يدرسون هسة</small><b>جاهز للسحب 🎯</b>':'<small>ما أحد يدرس هسة</small><b>😴</b>'; go.disabled=!pool().length; }
+    $("dwR").onclick=()=>{ out=new Set(); win=null; $("dwRes").innerHTML=""; fetchL(); };
+    go.onclick=()=>{ const P=pool(); if(!P.length) return; go.disabled=true; $("dwRes").innerHTML=""; box.className="dwBox";
+      const w=P[Math.floor((crypto.getRandomValues(new Uint32Array(1))[0]/4294967296)*P.length)]; let i=0, d=50; const total=34;
+      const step=()=>{ const r=i<total-1?P[Math.floor(Math.random()*P.length)]:w; box.innerHTML='<small>🎲 جاري السحب…</small><b>'+esc(r.name)+'</b>'; try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){}
+        i++; if(i<total){ d=Math.min(420,d*1.11); setTimeout(step,d); } else done(w); };
+      step(); };
+    function done(w){ win=w; box.className="dwBox win"; box.innerHTML='<small>🎉 الفائز</small><b>'+esc(w.name)+'</b>'; try{ window.confettiFx&&window.confettiFx(); }catch(e){} try{ navigator.vibrate&&navigator.vibrate([80,50,160]); }catch(e){}
+      $("dwRes").innerHTML='<div class="dwA"><button class="ok" id="dwGift">🎁 انطيه كود مراجعة نصف السنة</button><button id="dwPf">ملفه</button><button id="dwAgain">🎲 اسحب غيره</button></div>';
+      $("dwPf").onclick=()=>{ const p=$("admPg"); if(p) p.remove(); window.bsmOpenPf&&window.bsmOpenPf(w.id); };
+      $("dwAgain").onclick=()=>{ out.add(w.id); names(); go.disabled=!pool().length; go.click(); };
+      $("dwGift").onclick=async()=>{ const b=$("dwGift"); b.disabled=true; b.textContent="…";
+        try{ if(!window.crsGiftCode) throw new Error("افتح لوحة الدورات مرة وحدة وارجع"); const r=await window.crsGiftCode(w.id,w.name,"بسحب بصمة");
+          out.add(w.id); names(); go.disabled=!pool().length;
+          $("dwRes").innerHTML='<div class="dwC">✅ انرسل الكود لـ <b>'+esc(w.name)+'</b> برسالة من الأستاذ + إشعار<code>'+esc(r.code)+'</code>'+(r.enr?'<small>ملاحظة: هو مشترك أصلاً بالدورة</small>':'')+'</div><div class="dwA"><button class="ok" id="dwAnn">📢 أعلن الفائز لكل الطلاب</button></div>';
+          $("dwAnn").onclick=async()=>{ const a=$("dwAnn"); a.disabled=true; try{ await window.bsmAnnPost("🎉 الفائز بسحب بصمة: "+w.name+" ربح اشتراك مراجعة نصف السنة مجاناً! ادرسوا بأوقات المفاجآت وممكن تكونون الفائز الجاي 🎁"); a.textContent="✅ انعلن بالرئيسية"; }catch(e){ a.disabled=false; a.textContent="تعذّر، حاول مجدداً"; } };
+        }catch(e){ b.disabled=false; b.textContent="🎁 انطيه كود مراجعة نصف السنة"; alert("تعذّر إنشاء الكود ("+(e&&(e.code||e.message)||"?")+")"); } }; }
+    fetchL();
+  };
 })();

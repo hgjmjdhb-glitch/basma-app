@@ -1863,6 +1863,15 @@ body.chatOn #rzCard{display:none!important}
   }
 
   /* ---------- التشغيل ---------- */
+  /* v547: هدية كود نصف السنة لفائز السحب: كود جديد يوصله برسالة من الأستاذ + إشعار */
+  window.crsGiftCode = async (uid, name, why) => { const f = F(); if (!f || !(S.admin || isAdm())) throw new Error("admin");
+    let enr = false; try { const d = await f.getDoc(f.doc(f.db, "crs_enr", uid)); enr = d.exists(); } catch(e){}
+    const c = "BSM-" + rid(4) + "-" + rid(4); await f.setDoc(f.doc(f.db, "crs_codes", c), { used: false, t: Date.now() });
+    const x = "🎉 مبروك " + String(name || "") + "! ربحت " + (why || "بالسحب") + " اشتراك مراجعة نصف السنة مجاناً 🎁\nكودك: " + c + "\nروح لخانة الدورات واكتب الكود بمربع «عندك كود؟» ودوس تفعيل." + (enr ? "\n(انت مشترك أصلاً، تكدر تنطي الكود لصديقك)" : "");
+    const t = Date.now();
+    try { await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: "a", x, t }); await f.setDoc(f.doc(f.db, "crs_chat", uid), { last: x.slice(0, 80), lt: t, t, us: f.increment(1), n: String(name || "طالب").slice(0, 40) }, { merge: true }); } catch(e){}
+    try { pushTo([uid], "🎁 ربحت كود مراجعة نصف السنة!", "افتح بصمة وشوف رسالة الأستاذ", "crs-msg", "chat"); } catch(e){}
+    return { code: c, enr }; };
   window.crsAdmin = () => { S.tab = "adm"; S.sTab = ""; try { render(); } catch(e){} };
   window.crsOpen = async () => { render(); await load(true); render(); };
   /* الضغط على الإشعار يوديك لمكانه: المحادثة، أو المادة، أو الامتحانات */
