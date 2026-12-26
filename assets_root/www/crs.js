@@ -323,6 +323,14 @@ body.chatOn #rzCard{display:none!important}
 @media (prefers-reduced-motion:reduce){#crsRoot .sT:active{transform:none}}
 `; document.head.appendChild(st2); }
   { const st3 = document.createElement("style"); st3.textContent = `
+.aG{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.aT{position:relative;text-align:right;border:0;border-radius:20px;background:var(--card,#141414);color:var(--tx,#fff);font:inherit;padding:16px 16px 18px;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-height:122px}
+.aT:active{transform:scale(.98)}.aT i{font-style:normal;font-size:26px;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 14%,transparent);margin-bottom:6px}
+.aT b{font-size:16.5px;font-weight:800}.aT span{font-size:12.5px;color:var(--mut,#999);line-height:1.5}
+.aT em{position:absolute;top:12px;left:12px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#ef4444;color:#fff;font-style:normal;font-size:12.5px;font-weight:800;display:grid;place-items:center}
+.aNew{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:18px;background:var(--ac);color:#000;font:inherit;font-weight:800;font-size:16px;padding:15px;margin:2px 0 14px;cursor:pointer}
+.aNew i{font-style:normal;font-size:22px;line-height:1}.aNew.on{background:var(--card,#1a1a1a);color:var(--tx,#fff)}
+
 .uSt{display:flex;gap:8px;margin:2px 0 14px}.uSt>div{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--card,#141414);color:var(--mut,#999);font-weight:700;font-size:13.5px}
 .uSt i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;background:#ffffff14;flex:none}
 .uSt .on{color:var(--tx,#fff);box-shadow:inset 0 0 0 1.5px var(--ac)}.uSt .on i{background:var(--ac);color:#000}.uSt .d{color:var(--tx,#fff)}.uSt .d i{background:#22c55e;color:#000}
@@ -435,7 +443,7 @@ body.chatOn #rzCard{display:none!important}
 `; document.head.appendChild(st3); }
 
   /* ---------- الحالة ---------- */
-  const S = { th: null, thL: [], unA: 0, enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], ann: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
+  const S = { th: null, thL: [], unA: 0, enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], ann: [], staff: false, admin: false, tab: "ex", sTab: "", busy: false, at: 0, view: "h", fSub: null };
   const exC = x => x.c === "f" ? "f" : "h";
   const hasFu = () => !!(S.enr && S.enr.fu);
   const fsOf = e => (e && Array.isArray(e.fs) && e.fs.length) ? e.fs : SUBJ;
@@ -532,7 +540,7 @@ body.chatOn #rzCard{display:none!important}
     if (S.staff && !wS) {
       wS = f.onSnapshot(f.query(f.collection(f.db, "crs_chat"), f.orderBy("lt", "desc"), f.limit(80)), q => { const prev = S.unA; S.thL = []; q.forEach(d => S.thL.push(Object.assign({ id: d.id }, d.data())));
         S.unA = S.thL.filter(t => (t.ua || 0) > 0).length; chatBadge(); if (S.unA > prev && !$("crsChat")) { const t = S.thL.find(t => t.ua > 0); say("💬 رسالة من " + (t && t.n || "طالب"), t && t.last || ""); }
-        if (S.staff && S.tab === "adm" && S.sTab === "ch" && $("crsAB")) admCh(); }, () => {});
+        if (S.staff && S.tab === "adm" && S.sTab === "ch" && $("crsAB")) admCh(); else if (S.staff && S.tab === "adm" && !S.sTab && $("crsAdm")) admRender(); }, () => {});
     }
   }
   function chatBadge(){
@@ -610,7 +618,7 @@ body.chatOn #rzCard{display:none!important}
 
   /* ---------- الرسم ---------- */
   /* v537: كل خطوة داخل الدورات تنحسب بسجل الرجوع — الرجوع يرجعك لنفس الخطوة اللي قبلها بالضبط */
-  const snap = () => ({ view: S.view, fSub: S.fSub || null, fTab: S.fTab || null, hTab: S.hTab || null, fhTab: S.fhTab || null, tab: S.tab || null });
+  const snap = () => ({ view: S.view, fSub: S.fSub || null, fTab: S.fTab || null, hTab: S.hTab || null, fhTab: S.fhTab || null, tab: S.tab || null, sTab: S.sTab || "" });
   const vis = () => { const v = document.getElementById("vCrs"); return v && !v.classList.contains("hide"); };
   function go(fn, top){ let st = history.state || {};
     try { if (!st.cs) history.replaceState(Object.assign({}, st, { cs: snap() }), ""); } catch(e){}
@@ -721,7 +729,7 @@ body.chatOn #rzCard{display:none!important}
     if (S.enr === null) { R.innerHTML = topBar("الدورات", "جارٍ التحميل…") + '<div class="kEmpty">جارٍ التحميل…</div>'; return; }
     let h = "";
     if (S.staff) h += seg("ct", S.tab, [["ex", "الدورة"], ["adm", "لوحة الإدارة"]]);
-    if (S.staff && S.tab === "adm") { R.innerHTML = topBar("لوحة الإدارة", "الدورات") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
+    if (S.staff && S.tab === "adm") { R.innerHTML = (S.sTab ? "" : topBar("لوحة الإدارة", "أهلاً أستاذ") + h) + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
     if (!S.enr) { R.innerHTML = topBar("الدورات", "اشترك وابدأ المراجعة") + h + salesV3(); bindTabs(R); bindSales(); return; }
     if (!S.enr.pp && !S.staff) { R.innerHTML = topBar("أهلاً بيك بالدورة", "خطوة وحدة وتبدي") + h + ppCard(); bindTabs(R); bindPp(); return; }
     const subj = S.view === "f" && S.fSub;
@@ -1158,13 +1166,40 @@ body.chatOn #rzCard{display:none!important}
       catch(e){ b.disabled = false; toast("تعذّر الحفظ، تأكد من نشر قواعد Firebase الجديدة (ess)"); } };
     B.querySelectorAll("[data-esd]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الإنشاء من الطلاب؟", "حذف", async () => { try { await f.deleteDoc(f.doc(f.db, "ess", b.dataset.esd)); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
+  /* v541: لوحة الإدارة — رئيسية بمربعات واضحة، وكل قسم بصفحة لوحده */
+  const ADM_T = () => [
+    ["ch", "💬", "الرسائل", "راسل الطلاب ورد عليهم", S.unA || 0],
+    ["ex", "📝", "الامتحانات", "أضف امتحان أو عدّله", S.ex.filter(x => x.open <= Date.now() && x.close > Date.now()).length],
+    ["gr", "✅", "التصحيح", "صحح أوراق الطلاب", 0],
+    ["pr", "📖", "التحاضير", "تحاضير دورة المتابعة", 0],
+    ["an", "📢", "الإعلانات", "إعلان يوصل لكل الطلاب", 0],
+    ["es", "✍️", "الإنشاءات", "إنشاءات الإنكليزي", 0]
+  ].concat(S.admin ? [["st", "👥", "المشتركين", "الطلاب ومواد المتابعة", 0], ["codes", "🎟️", "الأكواد", "أكواد الاشتراك", 0]] : []);
   function admRender(){
-    const A = $("crsAdm"); if (!A) return;
-    const T = [["ch", "الرسائل" + (S.unA ? " (" + S.unA + ")" : "")], ["an", "الإعلانات"], ["ex", "الامتحانات"], ["pr", "التحاضير"], ["gr", "التصحيح"], ["es", "الإنشاءات"]].concat(S.admin ? [["codes", "الأكواد"], ["st", "المشتركين"]] : []);
-    A.innerHTML = '<div class="cTabs">' + T.map(([k, t]) => '<button data-at="' + k + '" class="' + (S.sTab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div><div id="crsAB"></div>';
-    A.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { S.sTab = b.dataset.at; admRender(); });
+    const A = $("crsAdm"); if (!A) return; const T = ADM_T();
+    if (!S.sTab || !T.some(t => t[0] === S.sTab)) {
+      const now = Date.now(), op = S.ex.filter(x => x.open <= now && x.close > now).length, up = S.ex.filter(x => x.open > now).length;
+      A.innerHTML = '<div class="kStats"><div class="kStat"><b>' + (S.unA || 0) + '</b><span>رسائل جديدة</span></div><div class="kStat"><b>' + op + '</b><span>امتحان مفتوح</span></div><div class="kStat"><b>' + up + '</b><span>امتحان جاي</span></div></div>'
+        + '<div class="aG">' + T.map(([k, e, t, d, n]) => '<button class="aT" data-at="' + k + '">' + (n && (k === "ch") ? '<em>' + n + '</em>' : '') + '<i>' + e + '</i><b>' + t + '</b><span>' + d + '</span></button>').join("") + '</div>';
+      A.querySelectorAll("[data-at]").forEach(b => b.onclick = () => go(() => { S.sTab = b.dataset.at; }, true));
+      return;
+    }
+    const cur = T.find(t => t[0] === S.sTab);
+    A.innerHTML = '<div class="kTop"><button class="kIco" id="aBk" aria-label="رجوع للوحة" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>' + cur[1] + ' ' + cur[2] + '</h2><small>لوحة الإدارة</small></div></div><div id="crsAB"></div>';
+    $("aBk").onclick = () => { const st = history.state; if (st && st.cs && st.cs.sTab) { try { history.back(); return; } catch(e){} } go(() => { S.sTab = ""; }); };
     ({ ch: admCh, an: admAn, ex: admEx, pr: admPr, gr: admGr, es: admEs, codes: admCodes, st: admSt })[S.sTab]();
-    drRestore(S.sTab);
+    drRestore(S.sTab); admFold(S.sTab);
+  }
+  /* فورم "جديد" ينطوي تحت زر كبير، حتى القائمة تبين أول ما تفتح القسم */
+  function admFold(tab){
+    const B = $("crsAB"); if (!B) return; const c = B.querySelector(".cCard"); if (!c) return;
+    const h = c.querySelector("h3"); if (!h || !/جديد|إنشاء أكواد/.test(h.textContent)) return;
+    const D = S.dr[tab] || {}, has = Object.keys(D).some(k => String(D[k] || "").trim()) || (tab === "ex" && S.exImg);
+    const lab = { ex: "امتحان جديد", pr: "تحضير جديد", an: "إعلان جديد", es: "إنشاء جديد", codes: "إنشاء أكواد" }[tab] || h.textContent;
+    const btn = document.createElement("button"); btn.className = "aNew"; btn.innerHTML = '<i>＋</i>' + esc(lab);
+    c.before(btn); const open = (S.aOpen && S.aOpen[tab]) || has;
+    const set = o => { c.style.display = o ? "" : "none"; btn.classList.toggle("on", o); btn.innerHTML = o ? '<i>−</i>إخفاء' : '<i>＋</i>' + esc(lab); (S.aOpen = S.aOpen || {})[tab] = o; };
+    set(!!open); btn.onclick = () => { set(c.style.display === "none"); if (c.style.display !== "none") { const f = c.querySelector("input:not([type=file]),textarea,select"); try { c.scrollIntoView({ block: "start", behavior: "smooth" }); } catch(e){} } };
   }
   /* مسودة النماذج: اللي تكتبه أو تختاره ما يضيع إذا الصفحة انعادت (مثلاً بعد اختيار صورة) */
   S.dr = S.dr || {};
@@ -1438,7 +1473,7 @@ body.chatOn #rzCard{display:none!important}
       M.textContent = "✅ وصلت لـ " + ok + " طالب"; btn.textContent = "تم"; setTimeout(() => o.remove(), 1400); }; }
   function admCh(){
     const B = $("crsAB"); if (!B) return;
-    const nb = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button class="cBtn" id="crsNew" style="min-height:48px;font-size:14.5px">✉️ راسل مشترك</button><button class="cBtn" id="crsAll" style="min-height:48px;font-size:14.5px">📢 رسالة للكل</button></div>';
+    const nb = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button class="aNew" id="crsNew" style="margin:0">✉️ راسل مشترك</button><button class="aNew on" id="crsAll" style="margin:0">📢 رسالة للكل</button></div>';
     const tb = '<button class="cBtn gh" id="crsPT" style="width:100%;margin-bottom:10px;min-height:42px;font-size:14px">🔔 فحص الإشعارات على جوالي</button>';
     const miss = S.thL.filter(t => !PRF[t.id]).map(t => t.id); if (miss.length) { profs(miss).then(() => { if (S.sTab === "ch" && $("crsAB")) admCh(); }); }
     S.thL.forEach(t => t.n = accN(t.id, t.n));
