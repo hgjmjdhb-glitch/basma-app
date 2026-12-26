@@ -127,6 +127,21 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
     }
+    match /evt/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /stars/{id} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.eid + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','n','eid','t','m'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 30
+        && request.resource.data.m is number && request.resource.data.t is number
+        && get(/databases/$(database)/documents/evt/star).data.id == request.resource.data.eid
+        && get(/databases/$(database)/documents/evt/star).data.end + 7200000 > request.time.toMillis();
+      allow delete: if isStaff();
+    }
     match /ann/{id} {
       allow read: if true;
       allow write: if isStaff()

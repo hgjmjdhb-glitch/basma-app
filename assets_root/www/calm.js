@@ -357,10 +357,10 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
       +'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
-      +'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
+      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
-    $("admRep").onclick=reports; $("admPh").onclick=photos;
+    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home);
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
   }
@@ -403,4 +403,130 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     b.innerHTML='<span class="cp-ri"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="cp-rt"><b>لوحة الإدارة '+(window.bsmVB||"")+'</b><small>كل أدوات الإدارة بمكان واحد</small></span><svg class="cp-ch" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
     b.onclick=()=>window.bsmAdmOpen(); box.prepend(b);
   }catch(e){} },1000);
+})();
+
+/* v545: 🌟 نجم الليلة — مفاجأة يطلقها الأدمن بأي وكت: اللي يكمل دقائق الدراسة ياخذ اللقب + شهادة تقديرية */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const TITLE="نجم الليلة", WEEK=7*86400000;
+  const FS=()=>{ try{ return window.bsmFS&&window.bsmFS(); }catch(e){ return null; } };
+  const LSg=k=>{ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }, LSs=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const hm=t=>new Date(t).toLocaleTimeString("ar-IQ-u-nu-latn",{hour:"numeric",minute:"2-digit"});
+  const dd=t=>new Date(t).toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  let E=null, STARS=new Set(), lastLoad=0;
+  const st=document.createElement("style"); st.textContent=`
+.stBan{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#3a2c00,#141414 70%);box-shadow:inset 0 0 0 1.5px #F5C54288;color:#fff;font:inherit;width:100%;text-align:right;border:0;cursor:pointer}
+.stBan i{font-style:normal;font-size:30px;flex:none}.stBan b{display:block;font-size:15.5px;color:#FFD86B}.stBan span{display:block;font-size:12.5px;color:#ddd;margin-top:3px;line-height:1.6}
+.stBan .bar{height:6px;border-radius:3px;background:#ffffff1a;margin-top:8px;overflow:hidden}.stBan .bar u{display:block;height:100%;background:linear-gradient(90deg,#FFE29A,#F0A020);border-radius:3px}
+.stChip{display:inline-flex;align-items:center;gap:3px;margin-inline-start:6px;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:800;color:#1a1205;background:linear-gradient(135deg,#FFE29A,#F0A020);vertical-align:middle;white-space:nowrap}
+#stCert{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px}
+#stCert img{width:min(92vw,430px);border-radius:16px;box-shadow:0 10px 40px #F5C54233}#stCert .r{display:flex;gap:10px;width:min(92vw,430px)}
+#stCert button{flex:1;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}#stCert .s{background:#F5C542;color:#111}#stCert .c{background:#222;color:#fff}
+#stCert h3{color:#FFD86B;margin:0;font-size:20px;text-align:center}`;
+  document.head.appendChild(st);
+
+  /* ---------- الحدث ---------- */
+  async function load(force){ const F=FS(); if(!F||!F.db) return; if(!force&&Date.now()-lastLoad<90000) return; lastLoad=Date.now();
+    try{ const sn=await F.getDoc(F.doc(F.db,"evt","star")); E=sn.exists()?sn.data():null; }catch(e){}
+    try{ const sn=await F.getDocs(F.query(F.collection(F.db,"stars"),F.where("t",">",Date.now()-WEEK),F.limit(300))); const S=new Set(); sn.forEach(d=>{ const x=d.data(); if(x&&x.uid) S.add(x.uid); }); STARS=S; }catch(e){}
+    banner(); }
+  const active=()=>!!(E&&E.id&&Date.now()<E.end&&Date.now()>=E.t0-60000);
+  const myKey=()=>"bsm_star_"+(E&&E.id);
+  const mine=()=>LSg(myKey())||{m:0,got:0};
+
+  /* الدقائق تنحسب من جلسات الدراسة اللي تخلص بعد الإعلان (بس الوقت اللي بعد الإعلان) */
+  window.bsmStarAdd=async(min)=>{ try{ if(!(min>0)) return; await load(false); if(!active()) return; const F=FS(); if(!F||!F.user) return;
+      const s=mine(); if(s.got) return; const cr=Math.max(0,Math.min(min,(Date.now()-E.t0)/60000)); s.m=Math.round((s.m+cr)*10)/10; LSs(myKey(),s);
+      if(s.m>=E.min){ s.got=Date.now(); LSs(myKey(),s); const n=String(F.user.name||"طالب").slice(0,30);
+        try{ await F.setDoc(F.doc(F.db,"stars",E.id+"_"+F.user.id),{uid:F.user.id,n,eid:E.id,t:Date.now(),m:Math.round(s.m)}); }catch(e){}
+        STARS.add(F.user.id); LSs("bsm_star_last",{n,t:s.got,m:Math.round(s.m)}); cert(n,s.got,Math.round(s.m),true); }
+      banner(); }catch(e){} };
+
+  /* ---------- بانر بالرئيسية ---------- */
+  function banner(){ try{
+    const home=$("vHome"); if(!home) return; let b=$("stBan"); const F=FS(); const last=LSg("bsm_star_last");
+    let html="";
+    if(active()&&F&&F.user){ const s=mine(), p=Math.min(100,Math.round(s.m/E.min*100));
+      html=s.got?'<i>🌟</i><div style="flex:1"><b>مبروك! صرت '+TITLE+'</b><span>دوس حتى تشوف شهادتك التقديرية</span></div>'
+        :'<i>🌟</i><div style="flex:1"><b>مفاجأة! '+TITLE+'</b><span>كمّل '+E.min+' دقيقة دراسة قبل '+hm(E.end)+' وخذ لقب '+TITLE+' + شهادة تقديرية · درست '+Math.floor(s.m)+' من '+E.min+'</span><div class="bar"><u style="width:'+p+'%"></u></div></div>'; }
+    else if(last&&Date.now()-last.t<WEEK){ html='<i>🌟</i><div style="flex:1"><b>انت '+TITLE+'</b><span>دوس حتى تشوف شهادتك التقديرية</span></div>'; }
+    if(!html){ if(b) b.remove(); return; }
+    if(!b){ b=document.createElement("button"); b.type="button"; b.id="stBan"; b.className="stBan"; home.prepend(b); }
+    if(b.dataset.h!==html){ b.innerHTML=html; b.dataset.h=html; }
+    b.onclick=()=>{ const l=LSg("bsm_star_last"); if(l&&(!active()||mine().got)) cert(l.n,l.t,l.m,false); else if(window.showView) window.showView("timer"); };
+  }catch(e){} }
+
+  /* ---------- الشهادة التقديرية ---------- */
+  async function certImg(name,t,m){
+    try{ await document.fonts.load('700 60px "Readex Pro"'); }catch(e){}
+    const W=1080,H=1350,c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"), F='"Readex Pro","IBM Plex Sans Arabic",sans-serif';
+    g.fillStyle="#0a0a0a"; g.fillRect(0,0,W,H);
+    const rg=g.createRadialGradient(W/2,380,40,W/2,380,700); rg.addColorStop(0,"rgba(245,197,66,.22)"); rg.addColorStop(1,"rgba(245,197,66,0)"); g.fillStyle=rg; g.fillRect(0,0,W,H);
+    const gold=g.createLinearGradient(0,0,W,H); gold.addColorStop(0,"#FFE29A"); gold.addColorStop(.5,"#F5C542"); gold.addColorStop(1,"#C98A12");
+    g.strokeStyle=gold; g.lineWidth=6; g.strokeRect(40,40,W-80,H-80); g.lineWidth=2; g.strokeRect(62,62,W-124,H-124);
+    [[62,62],[W-62,62],[62,H-62],[W-62,H-62]].forEach(([x,y])=>{ g.fillStyle=gold; g.beginPath(); g.arc(x,y,9,0,7); g.fill(); });
+    g.textAlign="center"; g.direction="rtl";
+    // نجمة
+    const star=(cx,cy,R,r)=>{ g.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r:R; g.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a)); } g.closePath(); };
+    g.save(); g.shadowColor="rgba(245,197,66,.7)"; g.shadowBlur=40; star(W/2,250,95,40); g.fillStyle=gold; g.fill(); g.restore();
+    g.fillStyle="#F5C542"; g.font="600 34px "+F; g.fillText("بصمة",W/2,420);
+    g.fillStyle="#fff"; g.font="700 92px "+F; g.fillText("شهادة تقديرية",W/2,540);
+    g.fillStyle="#bdbdbd"; g.font="400 38px "+F; g.fillText("تُمنح هذه الشهادة إلى",W/2,640);
+    let fs=86; g.font="700 "+fs+"px "+F; while(g.measureText(name).width>W-220&&fs>44){ fs-=4; g.font="700 "+fs+"px "+F; }
+    g.fillStyle=gold; g.fillText(name,W/2,755);
+    g.strokeStyle="rgba(245,197,66,.35)"; g.lineWidth=2; g.beginPath(); g.moveTo(260,800); g.lineTo(W-260,800); g.stroke();
+    g.fillStyle="#fff"; g.font="400 38px "+F; g.fillText("تقديراً للالتزام والحضور وقت النداء",W/2,880);
+    g.fillText("بعد دراسة "+m+" دقيقة بليلة المفاجأة",W/2,940);
+    // شارة اللقب
+    const bw=520,bh=104,bx=(W-bw)/2,by=995; g.fillStyle=gold; g.beginPath(); if(g.roundRect) g.roundRect(bx,by,bw,bh,52); else g.rect(bx,by,bw,bh); g.fill();
+    g.fillStyle="#1a1205"; g.font="700 52px "+F; g.fillText("🌟 "+TITLE,W/2,by+70);
+    g.fillStyle="#9a9a9a"; g.font="400 30px "+F; g.fillText(dd(t),W/2,1170);
+    g.fillStyle="#F5C542"; g.font="600 32px "+F; g.fillText("إدارة بصمة",W/2,1235);
+    return c.toDataURL("image/png"); }
+  async function cert(name,t,m,fresh){
+    let o=$("stCert"); if(o) o.remove(); o=document.createElement("div"); o.id="stCert"; o.className="ov";
+    o.innerHTML='<h3>'+(fresh?'🎉 مبروك! صرت '+TITLE:'🌟 شهادتك التقديرية')+'</h3><img alt="شهادة تقديرية" src=""><div class="r"><button class="s" id="stSave">حفظ الشهادة</button><button class="c" id="stClose">سد</button></div>';
+    o.style.setProperty("display","flex","important"); document.body.appendChild(o); try{ window.subOpen&&window.subOpen(o,()=>o.remove()); }catch(e){}
+    const url=await certImg(name,t,m); const im=o.querySelector("img"); if(im) im.src=url;
+    $("stClose").onclick=()=>o.remove(); o.onclick=e=>{ if(e.target===o) o.remove(); };
+    $("stSave").onclick=async()=>{ try{ const bl=await (await fetch(url)).blob(), f=new File([bl],"basma-star.png",{type:"image/png"});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"شهادة تقديرية — بصمة"}); return; } }catch(e){}
+      const a=document.createElement("a"); a.href=url; a.download="basma-star.png"; document.body.appendChild(a); a.click(); a.remove();
+      try{ window.toast&&window.toast("إذا ما انحفظت، ادوس مطوّل على الشهادة واحفظها"); }catch(e){} };
+    if(fresh){ try{ navigator.vibrate&&navigator.vibrate([60,40,120]); }catch(e){} }
+  }
+  window.bsmStarCert=cert;
+
+  /* ---------- اللقب جنب الاسم بالمتصدرين ---------- */
+  function chipHook(){ const o=window.lqAddChip; if(!o||o.__st) return; const w=function(el,r,me){ try{ o.apply(this,arguments); }catch(e){} try{ if(el&&r&&STARS.has(r.id)&&!el.querySelector(".stChip")) el.insertAdjacentHTML("beforeend",'<span class="stChip">🌟 '+TITLE+'</span>'); }catch(e){} }; w.__st=1; window.lqAddChip=w; }
+
+  /* ---------- لوحة الإدارة: أطلق المفاجأة ---------- */
+  window.bsmStarAdmin=async(page,back)=>{
+    const F=FS(); await load(true);
+    const on=active();
+    page.innerHTML='<div class="ah"><button class="ab" id="stB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🌟 '+TITLE+'</h2><small>مفاجأة للي يدرسون هسة</small></div></div>'
+      +(on?'<div class="rp"><b>🟢 المفاجأة شغالة هسة</b><p>اللي يكمل '+E.min+' دقيقة قبل '+hm(E.end)+' ياخذ لقب '+TITLE+' + شهادة تقديرية.</p><div class="a"><button id="stStop">⏹ أوقفها</button></div></div>'
+        :'<div class="rp"><b>أطلق مفاجأة جديدة</b><p style="background:none;padding:0;margin:6px 0 12px;color:#aaa">كل الطلاب يشوفون بانر بالرئيسية، واللي يكمل الدقائق ياخذ اللقب أسبوع + شهادة تقديرية ينزلها صورة.</p>'
+          +'<label style="display:block;font-weight:700;margin:8px 0 6px">كم دقيقة لازم يدرس؟</label><div class="a" id="stM">'+[20,30,45,60].map(v=>'<button data-m="'+v+'"'+(v===30?' class="ok"':'')+'>'+v+'</button>').join("")+'</div>'
+          +'<label style="display:block;font-weight:700;margin:14px 0 6px">المفاجأة تبقى شغالة لمدة</label><div class="a" id="stD">'+[[60,"ساعة"],[120,"ساعتين"],[180,"3 ساعات"]].map(([v,t])=>'<button data-d="'+v+'"'+(v===120?' class="ok"':'')+'>'+t+'</button>').join("")+'</div>'
+          +'<div class="a" style="margin-top:16px"><button class="ok" id="stGo" style="padding:15px;font-size:16px">🌟 أطلق المفاجأة هسة</button></div></div>')
+      +'<div class="as">الفائزين'+(E&&E.id?' · آخر مفاجأة':'')+'</div><div id="stW" class="em">جاري التحميل…</div>';
+    page.querySelector("#stB").onclick=back;
+    let m=30,d=120;
+    page.querySelectorAll("#stM [data-m]").forEach(b=>b.onclick=()=>{ m=+b.dataset.m; page.querySelectorAll("#stM button").forEach(x=>x.classList.toggle("ok",x===b)); });
+    page.querySelectorAll("#stD [data-d]").forEach(b=>b.onclick=()=>{ d=+b.dataset.d; page.querySelectorAll("#stD button").forEach(x=>x.classList.toggle("ok",x===b)); });
+    const go=page.querySelector("#stGo"); if(go) go.onclick=async()=>{ go.disabled=true; go.textContent="…";
+      try{ const t0=Date.now(), id="e"+t0.toString(36), end=t0+d*60000;
+        await F.setDoc(F.doc(F.db,"evt","star"),{id,t0,end,min:m,by:F.user.id});
+        try{ await window.bsmAnnPost("🌟 مفاجأة "+TITLE+"! اللي يكمل "+m+" دقيقة دراسة قبل "+hm(end)+" ياخذ لقب "+TITLE+" + شهادة تقديرية. يلا ابدأ هسة!"); }catch(e){}
+        window.bsmStarAdmin(page,back); }catch(e){ go.disabled=false; go.textContent="🌟 أطلق المفاجأة هسة"; alert("تعذّر الإطلاق ("+(e&&(e.code||e.message)||"?")+") — تأكد من نشر قواعد Firebase الجديدة"); } };
+    const sp=page.querySelector("#stStop"); if(sp) sp.onclick=async()=>{ sp.disabled=true; try{ await F.setDoc(F.doc(F.db,"evt","star"),Object.assign({},E,{end:Date.now()})); }catch(e){} window.bsmStarAdmin(page,back); };
+    const W=page.querySelector("#stW"); if(!E||!E.id){ W.textContent="بعد ما أطلقت أي مفاجأة"; return; }
+    try{ const sn=await F.getDocs(F.query(F.collection(F.db,"stars"),F.where("eid","==",E.id),F.limit(300))); const L=[]; sn.forEach(x=>L.push(x.data())); L.sort((a,b)=>a.t-b.t);
+      W.className=L.length?"":"em"; W.innerHTML=L.length?'<div class="rp">'+L.map((x,i)=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff12"><b>'+(i+1)+'. '+esc(x.n)+'</b><small>'+x.m+' دقيقة · '+hm(x.t)+'</small></div>').join("")+'</div>':"بعد ما أحد كمّل";
+    }catch(e){ W.textContent="تعذّر تحميل الفائزين"; } };
+
+  setInterval(()=>{ chipHook(); load(false); banner(); },5000);
+  setTimeout(()=>{ load(true); chipHook(); },2500);
 })();
