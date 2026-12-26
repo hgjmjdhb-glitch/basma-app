@@ -138,8 +138,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','n','eid','t','m'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 30
         && request.resource.data.m is number && request.resource.data.t is number
-        && get(/databases/$(database)/documents/evt/star).data.id == request.resource.data.eid
-        && get(/databases/$(database)/documents/evt/star).data.end + 7200000 > request.time.toMillis();
+        && ((get(/databases/$(database)/documents/evt/star).data.id == request.resource.data.eid
+             && get(/databases/$(database)/documents/evt/star).data.end + 7200000 > request.time.toMillis())
+          || (get(/databases/$(database)/documents/evt/draw).data.id == request.resource.data.eid
+             && request.auth.uid in get(/databases/$(database)/documents/evt/draw).data.ids));
       allow delete: if isStaff();
     }
     match /ann/{id} {

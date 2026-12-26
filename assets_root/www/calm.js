@@ -490,11 +490,18 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     let full=nm; if(!full){ const v=prompt("🌟 مبروك! اكتب اسمك الكامل مثل ما تريده بالشهادة التقديرية:", name||""); if(v==null) return; full=v.trim().slice(0,40); if(full.length<2) full=name; try{ localStorage.setItem(k,full); }catch(e){} }
     if(!window.bsmCertX){ alert("حدّث التطبيق حتى تطلع الشهادة"); return; }
     window.bsmCertX(full,{gd:girl?"g":"b",t,ic:"🌟",st:TITLE,
-      l1:(girl?"لحضورها":"لحضوره")+" وقت النداء وفوز"+(girl?"ها":"ه")+" بمفاجأة «"+TITLE+"»",
-      l2:"بعد "+m+" دقيقة دراسة · "+dd(t),
+      l1:m?(girl?"لحضورها":"لحضوره")+" وقت النداء وفوز"+(girl?"ها":"ه")+" بمفاجأة «"+TITLE+"»":(girl?"لمشاركتها":"لمشاركته")+" في «قرعة بصمة المباشرة» وحضور"+(girl?"ها":"ه")+" وقت النداء",
+      l2:m?"بعد "+m+" دقيقة دراسة · "+dd(t):"لأن"+(girl?"ها چانت تدرس":"ه چان يدرس")+" وقت القرعة · "+dd(t),
       l3:"ومنح"+(girl?"ت":"")+" لقب «"+TITLE+"» تقديراً لالتزام"+(girl?"ها":"ه")+" ومثابرت"+(girl?"ها":"ه")});
   }
   window.bsmStarCert=cert;
+  /* v549: كل المشاركين بالقرعة المباشرة (غير الفائز) ياخذون اللقب + شهادة تقديرية */
+  window.bsmStarDraw=async(d)=>{ try{ const F=FS(); if(!F||!F.user||!d||!d.id) return; const k="bsm_star_"+d.id; if(LSg(k)) return; LSs(k,{got:Date.now()});
+      const n=String(F.user.name||"طالب").slice(0,30), t=Date.now();
+      try{ await F.setDoc(F.doc(F.db,"stars",d.id+"_"+F.user.id),{uid:F.user.id,n,eid:d.id,t,m:0}); }catch(e){}
+      STARS.add(F.user.id); LSs("bsm_star_last",{n,t,m:0}); banner();
+      setTimeout(()=>{ const o=document.getElementById("lvD"); if(o) o.remove(); cert(n,t,0,true); },6000); }catch(e){} };
+
 
   /* ---------- اللقب جنب الاسم بالمتصدرين ---------- */
   function chipHook(){ const o=window.lqAddChip; if(!o||o.__st) return; const w=function(el,r,me){ try{ o.apply(this,arguments); }catch(e){} try{ if(el&&r&&STARS.has(r.id)&&!el.querySelector(".stChip")) el.insertAdjacentHTML("beforeend",'<span class="stChip">🌟 '+TITLE+'</span>'); }catch(e){} }; w.__st=1; window.lqAddChip=w; }
@@ -575,7 +582,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     let LD=null, ex=[];
     $("dwLive").onclick=async()=>{ const P=pool(); if(!P.length) return; const lb=$("dwLive"); lb.disabled=true; lb.textContent="…";
       try{ LD=await window.bsmLiveStart(P); }catch(e){ lb.disabled=false; lb.textContent="🔴 القرعة بث مباشر لكل الطلاب"; alert("تعذّر بدء البث ("+(e&&(e.code||e.message)||"?")+") — تأكد من نشر قواعد Firebase"); return; }
-      try{ await window.bsmAnnPost("🔴 قرعة بصمة على الهواء هسة! الجائزة اشتراك مراجعة نصف السنة 🎁 افتح التطبيق وتابع"); }catch(e){}
+      try{ await window.bsmAnnPost("🔴 قرعة بصمة على الهواء هسة! الفائز ياخذ اشتراك مراجعة نصف السنة 🎁 وكل المشاركين ياخذون لقب نجم الليلة + شهادة تقديرية 🌟 افتح التطبيق وتابع"); }catch(e){}
       liveUI(); };
     function liveUI(){ go.style.display="none"; $("dwLive").style.display="none";
       box.className="dwBox"; box.innerHTML='<small><span style="color:#ef4444">🔴 على الهواء</span> · الطلاب يشوفون البث هسة</small><b>'+LD.names.length+' مشارك</b>';
@@ -640,16 +647,16 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     if(o.dataset.k===key) return; o.dataset.k=key;
     const N=D.names||[];
     if(D.st==="lobby"){
-      o.innerHTML='<button class="x" aria-label="صغّر">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 قرعة بصمة</h2><p>الجائزة: اشتراك <b style="color:#FFD86B">مراجعة نصف السنة</b> مجاناً 🎁<br>المشاركين: اللي يدرسون هسة ('+N.length+')</p>'
+      o.innerHTML='<button class="x" aria-label="صغّر">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 قرعة بصمة</h2><p>🎁 الفائز: اشتراك <b style="color:#FFD86B">مراجعة نصف السنة</b> مجاناً<br>🌟 كل المشاركين: لقب <b style="color:#FFD86B">نجم الليلة</b> + شهادة تقديرية<br>المشاركين: اللي يدرسون هسة ('+N.length+')</p>'
         +'<div class="nm"><b>⏳ القرعة تبدي بعد شوية…</b></div><div class="ppl">'+N.map(n=>'<span>'+esc(n)+'</span>').join("")+'</div>'
-        +((F&&F.user&&(D.ids||[]).includes(F.user.id))?'<div class="me">✅ اسمك داخل بالقرعة! بالتوفيق 🤞</div>':'<p style="font-size:13px;color:#999">اسمك مو داخل لأنك ما چنت تدرس وقت التسجيل. ادرس بالمفاجآت الجاية 💪</p>');
+        +((F&&F.user&&(D.ids||[]).includes(F.user.id))?'<div class="me">✅ اسمك داخل بالقرعة! مضمونلك اللقب والشهادة، وبالتوفيق بالكود 🤞</div>':'<p style="font-size:13px;color:#999">اسمك مو داخل لأنك ما چنت تدرس وقت التسجيل. ادرس بالمفاجآت الجاية 💪</p>');
       o.querySelector(".x").onclick=()=>{ hid=D.id; show(); };
     } else {
       o.innerHTML='<button class="x" aria-label="سد">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 جاري السحب…</h2><div class="nm"></div><p id="lvMsg">الجائزة: اشتراك مراجعة نصف السنة 🎁</p>';
       o.querySelector(".x").onclick=()=>{ hid=D.id+":spin"; show(); };
       spinInto(o.querySelector(".nm"), D, w=>{ const h=o.querySelector("h2"); if(h) h.textContent="🎉 الفائز"; try{ window.confettiFx&&window.confettiFx(); }catch(e){}
         const me=F&&F.user&&(D.ids||[])[D.w]===F.user.id, m=$("lvMsg"); if(m) m.innerHTML=me?'<span class="me" style="display:inline-block">🎉 مبروك! انت الفائز! الكود يوصلك برسالة من الأستاذ بخانة الدورات</span>':'مبروك للفائز! 👏 ادرس بالمفاجآت الجاية وممكن تكون انت الفائز';
-        if(me){ try{ navigator.vibrate&&navigator.vibrate([100,60,200,60,300]); }catch(e){} } });
+        if(me){ try{ navigator.vibrate&&navigator.vibrate([100,60,200,60,300]); }catch(e){} } else if(F&&F.user&&(D.ids||[]).includes(F.user.id)){ if(m) m.innerHTML='مبروك للفائز! 👏<br><span class="me" style="display:inline-block;margin-top:10px">🌟 وانت ربحت لقب نجم الليلة + شهادة تقديرية لأنك چنت تدرس!</span>'; try{ window.bsmStarDraw&&window.bsmStarDraw(D); }catch(e){} } });
     }
   }catch(e){} }
   setInterval(()=>{ watch(); if(D&&!fresh(D)) show(); },3000);
