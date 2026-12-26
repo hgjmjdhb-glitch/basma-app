@@ -728,8 +728,7 @@ body.chatOn #rzCard{display:none!important}
     if (!u) { R.innerHTML = topBar("الدورات", "سجّل دخولك حتى تشترك") + '<div class="kEmpty"><b>🔐</b>سجّل دخولك حتى تشترك بالدورة</div>'; return; }
     if (S.enr === null) { R.innerHTML = topBar("الدورات", "جارٍ التحميل…") + '<div class="kEmpty">جارٍ التحميل…</div>'; return; }
     let h = "";
-    if (S.staff) h += seg("ct", S.tab, [["ex", "الدورة"], ["adm", "لوحة الإدارة"]]);
-    if (S.staff && S.tab === "adm") { R.innerHTML = (S.sTab ? "" : topBar("لوحة الإدارة", "أهلاً أستاذ") + h) + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
+    if (S.staff && S.tab === "adm") { R.innerHTML = (S.sTab ? "" : '<div class="kTop"><button class="kIco" id="aHm" aria-label="رجوع" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>🎓 لوحة الدورات</h2><small>لوحة الإدارة</small></div></div>' + h) + '<div id="crsAdm"></div>'; { const hb = R.querySelector("#aHm"); if (hb) hb.onclick = () => { S.tab = "ex"; try { history.back(); } catch(e){ render(); } }; } bindTabs(R); admRender(); return; }
     if (!S.enr) { R.innerHTML = topBar("الدورات", "اشترك وابدأ المراجعة") + h + salesV3(); bindTabs(R); bindSales(); return; }
     if (!S.enr.pp && !S.staff) { R.innerHTML = topBar("أهلاً بيك بالدورة", "خطوة وحدة وتبدي") + h + ppCard(); bindTabs(R); bindPp(); return; }
     const subj = S.view === "f" && S.fSub;
@@ -1863,6 +1862,7 @@ body.chatOn #rzCard{display:none!important}
   }
 
   /* ---------- التشغيل ---------- */
+  window.crsAdmin = () => { S.tab = "adm"; S.sTab = ""; try { render(); } catch(e){} };
   window.crsOpen = async () => { render(); await load(true); render(); };
   /* الضغط على الإشعار يوديك لمكانه: المحادثة، أو المادة، أو الامتحانات */
   async function crsGo(go){
