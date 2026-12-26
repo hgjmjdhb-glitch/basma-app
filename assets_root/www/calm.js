@@ -485,16 +485,14 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     g.fillStyle="#F5C542"; g.font="600 32px "+F; g.fillText("إدارة بصمة",W/2,1235);
     return c.toDataURL("image/png"); }
   async function cert(name,t,m,fresh){
-    let o=$("stCert"); if(o) o.remove(); o=document.createElement("div"); o.id="stCert"; o.className="ov";
-    o.innerHTML='<h3>'+(fresh?'🎉 مبروك! صرت '+TITLE:'🌟 شهادتك التقديرية')+'</h3><img alt="شهادة تقديرية" src=""><div class="r"><button class="s" id="stSave">حفظ الشهادة</button><button class="c" id="stClose">سد</button></div>';
-    o.style.setProperty("display","flex","important"); document.body.appendChild(o); try{ window.subOpen&&window.subOpen(o,()=>o.remove()); }catch(e){}
-    const url=await certImg(name,t,m); const im=o.querySelector("img"); if(im) im.src=url;
-    $("stClose").onclick=()=>o.remove(); o.onclick=e=>{ if(e.target===o) o.remove(); };
-    $("stSave").onclick=async()=>{ try{ const bl=await (await fetch(url)).blob(), f=new File([bl],"basma-star.png",{type:"image/png"});
-        if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"شهادة تقديرية — بصمة"}); return; } }catch(e){}
-      const a=document.createElement("a"); a.href=url; a.download="basma-star.png"; document.body.appendChild(a); a.click(); a.remove();
-      try{ window.toast&&window.toast("إذا ما انحفظت، ادوس مطوّل على الشهادة واحفظها"); }catch(e){} };
-    if(fresh){ try{ navigator.vibrate&&navigator.vibrate([60,40,120]); }catch(e){} }
+    const F=FS(), u=F&&F.user, girl=!!(u&&u.gd==="g"), k="basma_lg_cn"; let nm=""; try{ nm=localStorage.getItem(k)||""; }catch(e){}
+    if(fresh){ try{ navigator.vibrate&&navigator.vibrate([60,40,120]); }catch(e){} try{ window.confettiFx&&window.confettiFx(); }catch(e){} try{ window.toast&&window.toast("🎉 مبروك! صرت "+TITLE+" 🌟"); }catch(e){} }
+    let full=nm; if(!full){ const v=prompt("🌟 مبروك! اكتب اسمك الكامل مثل ما تريده بالشهادة التقديرية:", name||""); if(v==null) return; full=v.trim().slice(0,40); if(full.length<2) full=name; try{ localStorage.setItem(k,full); }catch(e){} }
+    if(!window.bsmCertX){ alert("حدّث التطبيق حتى تطلع الشهادة"); return; }
+    window.bsmCertX(full,{gd:girl?"g":"b",t,ic:"🌟",st:TITLE,
+      l1:(girl?"لحضورها":"لحضوره")+" وقت النداء وفوز"+(girl?"ها":"ه")+" بمفاجأة «"+TITLE+"»",
+      l2:"بعد "+m+" دقيقة دراسة · "+dd(t),
+      l3:"ومنح"+(girl?"ت":"")+" لقب «"+TITLE+"» تقديراً لالتزام"+(girl?"ها":"ه")+" ومثابرت"+(girl?"ها":"ه")});
   }
   window.bsmStarCert=cert;
 

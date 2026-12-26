@@ -177,7 +177,7 @@
     try { localStorage.setItem(k, name); } catch(e){}
     cert(L, name);
   }
-  async function cert(L, name){
+  async function cert(L, name, X){
     try { await document.fonts.load("800 80px 'Readex Pro'"); await document.fonts.load("600 30px 'IBM Plex Sans Arabic'"); } catch(e){}
     const W = 2000, H = 1414, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
     const girl = L.win && L.win.gd === "g";
@@ -195,22 +195,24 @@
     T("تتشرّف إدارة تطبيق بصمة بمنح هذه الشهادة إلى", 540, "600 44px 'IBM Plex Sans Arabic', sans-serif", "#6b5a3a");
     T(name, 690, "800 104px 'Readex Pro', sans-serif", "#1f1600");
     g.strokeStyle = gold; g.lineWidth = 4; g.beginPath(); g.moveTo(W / 2 - 460, 730); g.lineTo(W / 2 + 460, 730); g.stroke();
-    T((girl ? "لحصولها" : "لحصوله") + " على المركز الأول في «" + (L.name || "دوري بصمة") + "»", 830, "700 50px 'IBM Plex Sans Arabic', sans-serif", "#3d2c0a");
-    T("بمجموع " + fmtH((L.win && L.win.s) || 0) + " دراسة · من " + dShow(L.start) + " إلى " + dShow(L.end), 910, "600 40px 'IBM Plex Sans Arabic', sans-serif", "#6b5a3a");
-    T("ومنح" + (girl ? "ت" : "") + " لقب «" + (girl ? "بطلة" : "بطل") + " دوري بصمة» تقديراً لجهد" + (girl ? "ها" : "ه") + " ومثابرت" + (girl ? "ها" : "ه"), 985, "600 40px 'IBM Plex Sans Arabic', sans-serif", "#6b5a3a");
+    T(X ? X.l1 : (girl ? "لحصولها" : "لحصوله") + " على المركز الأول في «" + (L.name || "دوري بصمة") + "»", 830, "700 50px 'IBM Plex Sans Arabic', sans-serif", "#3d2c0a");
+    T(X ? X.l2 : "بمجموع " + fmtH((L.win && L.win.s) || 0) + " دراسة · من " + dShow(L.start) + " إلى " + dShow(L.end), 910, "600 40px 'IBM Plex Sans Arabic', sans-serif", "#6b5a3a");
+    T(X ? X.l3 : "ومنح" + (girl ? "ت" : "") + " لقب «" + (girl ? "بطلة" : "بطل") + " دوري بصمة» تقديراً لجهد" + (girl ? "ها" : "ه") + " ومثابرت" + (girl ? "ها" : "ه"), 985, "600 40px 'IBM Plex Sans Arabic', sans-serif", "#6b5a3a");
     // الختم
     const sx = W / 2, sy = 1160; g.fillStyle = gold; g.beginPath(); for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, r = i % 2 ? 118 : 132; g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.closePath(); g.fill();
     g.fillStyle = "#fff6d6"; g.beginPath(); g.arc(sx, sy, 96, 0, 7); g.fill(); g.strokeStyle = "#a8700a"; g.lineWidth = 4; g.beginPath(); g.arc(sx, sy, 84, 0, 7); g.stroke();
-    T("🏆", sy + 8, "70px sans-serif", "#a8700a"); T("الأول", sy + 62, "800 30px 'Readex Pro', sans-serif", "#5a3d00");
+    T(X ? X.ic : "🏆", sy + 8, "70px sans-serif", "#a8700a"); T(X ? X.st : "الأول", sy + 62, "800 30px 'Readex Pro', sans-serif", "#5a3d00");
     g.textAlign = "right";
     g.font = "800 46px 'Readex Pro', sans-serif"; g.fillStyle = "#5a3d00"; g.fillText("إدارة بصمة", W - 250, 1170); g.font = "600 32px 'IBM Plex Sans Arabic', sans-serif"; g.fillStyle = "#6b5a3a"; g.fillText("التوقيع", W - 250, 1225);
-    g.textAlign = "left"; g.font = "800 40px 'Readex Pro', sans-serif"; g.fillStyle = "#5a3d00"; g.fillText(new Date().toLocaleDateString("ar-IQ-u-nu-latn", { year: "numeric", month: "long", day: "numeric" }), 250, 1170); g.font = "600 32px 'IBM Plex Sans Arabic', sans-serif"; g.fillStyle = "#6b5a3a"; g.fillText("التاريخ", 250, 1225);
+    g.textAlign = "left"; g.font = "800 40px 'Readex Pro', sans-serif"; g.fillStyle = "#5a3d00"; g.fillText(new Date((X && X.t) || Date.now()).toLocaleDateString("ar-IQ-u-nu-latn", { year: "numeric", month: "long", day: "numeric" }), 250, 1170); g.font = "600 32px 'IBM Plex Sans Arabic', sans-serif"; g.fillStyle = "#6b5a3a"; g.fillText("التاريخ", 250, 1225);
     const url = c.toDataURL("image/png");
     const o = document.createElement("div"); o.className = "lgCert"; o.innerHTML = '<img alt="الشهادة التقديرية"><div class="bt"><a download="basma-certificate.png">حفظ الصورة</a><button type="button" class="sh">مشاركة</button><button type="button" class="c">سد</button></div>';
     o.querySelector("img").src = url; o.querySelector("a").href = url; document.body.appendChild(o);
     o.querySelector(".c").onclick = () => o.remove();
     o.querySelector(".sh").onclick = async () => { try { const b = await (await fetch(url)).blob(), fl = new File([b], "basma-certificate.png", { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [fl] })) await navigator.share({ files: [fl], title: "شهادتي من بصمة" }); else toast("اضغط مطوّلاً على الصورة واحفظها"); } catch(e){} };
   }
+  /* v546: نفس تصميم الشهادة لأي جائزة ثانية (مثل نجم الليلة) */
+  window.bsmCertX = (name, X) => cert({ win: { gd: X && X.gd } }, name, X);
   window.lgCertTest = (name, L) => cert(L || { name: "دوري بصمة", start: "2026-12-18", end: "2026-12-24", win: { s: 120, gd: "b" } }, name || "أحمد حيدر علي");
 
   /* ---------- لقب البطل: من يفوز ينطيه اللقب ويطلعله إشعار ---------- */
