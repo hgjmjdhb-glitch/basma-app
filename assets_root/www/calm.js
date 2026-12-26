@@ -584,7 +584,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     async function spinLive(){ const g=$("lvGo"); g.disabled=true;
       try{ LD=await window.bsmLiveSpinGo(LD,ex); }catch(e){ g.disabled=false; alert(e.message||"تعذّر"); return; }
       $("dwRes").innerHTML='<div class="em" style="padding:10px">الكل يشوف السحب هسة…</div>';
-      window.bsmLiveSpin(box,LD,()=>{ const w={id:LD.ids[LD.w],name:LD.names[LD.w]}; box.innerHTML='<small>🎉 الفائز</small><b>'+esc(w.name)+'</b>'; box.className="dwBox win"; try{ window.confettiFx&&window.confettiFx(); }catch(e){}
+      box.dataset.base="dwBox"; window.bsmLiveSpin(box,LD,()=>{ const w={id:LD.ids[LD.w],name:LD.names[LD.w]}; box.innerHTML='<small>🎉 الفائز</small><b>'+esc(w.name)+'</b>'; box.className="dwBox win"; try{ window.confettiFx&&window.confettiFx(); }catch(e){}
         $("dwRes").innerHTML='<div class="dwA"><button class="ok" id="lvGift">🎁 انطيه كود مراجعة نصف السنة</button><button id="lvAgain">🎲 اسحب غيره على الهواء</button><button id="lvEnd2">⏹ إنهاء البث</button></div>';
         $("lvAgain").onclick=()=>{ ex.push(w.id); spinLive(); };
         $("lvEnd2").onclick=endLive;
@@ -606,7 +606,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #lvD .lv{display:inline-flex;align-items:center;gap:8px;background:#ef4444;color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:20px}
 #lvD .lv i{width:9px;height:9px;border-radius:50%;background:#fff;animation:lvP 1s infinite}@keyframes lvP{50%{opacity:.25}}
 #lvD h2{margin:0;font-size:26px;font-weight:800;color:#FFD86B}#lvD p{margin:0;color:#ccc;font-size:14.5px;line-height:1.8}
-#lvD .nm{min-height:120px;width:100%;max-width:420px;border-radius:26px;display:flex;align-items:center;justify-content:center;padding:18px;background:#ffffff0a;box-shadow:inset 0 0 0 1.5px #F5C54255}
+#lvD .nm small{display:none}#lvD .nm{min-height:120px;width:100%;max-width:420px;border-radius:26px;display:flex;align-items:center;justify-content:center;padding:18px;background:#ffffff0a;box-shadow:inset 0 0 0 1.5px #F5C54255}
 #lvD .nm b{font-size:36px;font-weight:800;line-height:1.3;word-break:break-word}#lvD .nm.win{background:linear-gradient(135deg,#5a4200,#1a1300);box-shadow:0 0 50px #F5C54255,inset 0 0 0 2px #F5C542}#lvD .nm.win b{color:#FFD86B;font-size:40px}
 #lvD .ppl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:460px;max-height:30vh;overflow:auto}#lvD .ppl span{background:#ffffff12;border-radius:10px;padding:5px 10px;font-size:12.5px}
 #lvD .me{background:#F5C542;color:#111;font-weight:800;border-radius:16px;padding:12px 18px;font-size:16px}
@@ -621,11 +621,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   const fresh=d=>d&&d.id&&(d.st==="lobby"||d.st==="spin")&&Date.now()-(d.t||0)<45*60000&&!(d.st==="spin"&&Date.now()>d.at+d.dur+90000);
   function watch(){ const F=FS(); if(!F||!F.db||!F.onSnapshot||unsub) return; try{ unsub=F.onSnapshot(F.doc(F.db,"evt","draw"),sn=>{ D=sn.exists()?sn.data():null; show(); },()=>{ unsub=null; }); }catch(e){ unsub=null; } }
   /* يرسم الدوران محلياً: أسماء عشوائية تبطّي لحد وكت الكشف، وبعدين الفائز — نفس اللحظة عند الكل */
-  function spinInto(el, d, onWin){ clearTimeout(spinT); const N=d.names||[], w=N[d.w]||"؟";
+  function spinInto(el, d, onWin){ clearTimeout(spinT); const N=d.names||[], w=N[d.w]||"؟", B=el.dataset.base||"nm";
     const tick=()=>{ const now=SN(), end=d.at+d.dur;
-      if(now<d.at){ el.className="nm"; el.innerHTML="<b>⏳ "+Math.ceil((d.at-now)/1000)+"</b>"; spinT=setTimeout(tick,250); return; }
-      if(now>=end){ el.className="nm win"; el.innerHTML="<b>"+esc(w)+"</b>"; onWin&&onWin(w); return; }
-      const p=(now-d.at)/d.dur; el.className="nm"; el.innerHTML="<b>"+esc(N[Math.floor(Math.random()*N.length)]||"")+"</b>";
+      if(now<d.at){ el.className=B; el.innerHTML="<small>القرعة تبدي بعد</small><b>⏳ "+Math.ceil((d.at-now)/1000)+"</b>"; spinT=setTimeout(tick,250); return; }
+      if(now>=end){ el.className=B+" win"; el.innerHTML="<small>🎉 الفائز</small><b>"+esc(w)+"</b>"; onWin&&onWin(w); return; }
+      const p=(now-d.at)/d.dur; el.className=B; el.innerHTML="<small>🎲 جاري السحب…</small><b>"+esc(N[Math.floor(Math.random()*N.length)]||"")+"</b>";
       try{ navigator.vibrate&&navigator.vibrate(6); }catch(e){} spinT=setTimeout(tick,Math.min(520,45+Math.pow(p,2.4)*520)); };
     tick(); }
   window.bsmLiveSpin=spinInto;
