@@ -322,6 +322,103 @@ body.chatOn #rzCard{display:none!important}
 #crsAdm .cTabs button{padding:10px 2px;font-size:13px;border-radius:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){#crsRoot .sT:active{transform:none}}
 `; document.head.appendChild(st2); }
+  { const st3 = document.createElement("style"); st3.textContent = `/* ===== v3: إعادة تصميم الدورات — بسيطة ومرتبة ===== */
+#crsRoot .kTop{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
+#crsRoot .kTop .t{flex:1;min-width:0}
+#crsRoot .kTop h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.2px}
+#crsRoot .kTop small{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--mut)}
+#crsRoot .kIco{position:relative;width:46px;height:46px;border-radius:50%;border:0;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx);display:grid;place-items:center;flex:none}
+#crsRoot .kIco svg{width:22px;height:22px}
+#crsRoot .kIco em{position:absolute;top:-2px;inset-inline-end:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#e5484d;color:#fff;font:800 11px/20px var(--fd,system-ui);font-style:normal;text-align:center}
+#crsRoot .kSeg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--tx) 6%,transparent);margin-bottom:14px}
+#crsRoot .kSeg button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--mut);font:inherit;font-size:14.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+#crsRoot .kSeg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 0 color-mix(in srgb,var(--tx) 10%,transparent) inset,0 4px 14px rgba(0,0,0,.25)}
+#crsRoot .kSeg button i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:99px;font-size:11.5px;line-height:20px;background:color-mix(in srgb,var(--tx) 10%,transparent)}
+#crsRoot .kSeg button i.r{background:#e5484d;color:#fff}
+#crsRoot .kSeg.ac button.on{background:var(--ac);color:#111;box-shadow:none}
+#crsRoot .kStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+#crsRoot .kStat{border:0;text-align:center;padding:14px 6px;border-radius:18px;background:var(--card);color:var(--tx);font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}
+#crsRoot .kStat b{font-size:22px;font-weight:800;direction:ltr}
+#crsRoot .kStat span{font-size:12px;font-weight:700;color:var(--mut)}
+#crsRoot .kStat.go b{color:var(--ac)}
+#crsRoot .kList{display:flex;flex-direction:column;border-radius:20px;background:var(--card);overflow:hidden;margin-bottom:16px}
+#crsRoot .kRow{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:0;background:none;color:var(--tx);font:inherit;text-align:right}
+#crsRoot .kRow+.kRow{border-top:1px solid color-mix(in srgb,var(--tx) 7%,transparent)}
+#crsRoot .kRow .ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--tx) 7%,transparent)}
+#crsRoot .kRow .m{flex:1;min-width:0}
+#crsRoot .kRow .m b{display:block;font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crsRoot .kRow .m span{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crsRoot .kPill{flex:none;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--mut);white-space:nowrap}
+#crsRoot .kPill.o{background:color-mix(in srgb,#34d17a 18%,transparent);color:#34d17a}
+#crsRoot .kPill.g{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac);direction:ltr;font-size:14px}
+#crsRoot .kPill.r{background:color-mix(in srgb,#e5484d 16%,transparent);color:#ff7a7e}
+#crsRoot .kHd{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 10px;font-size:13px;font-weight:800;color:var(--mut)}
+#crsRoot .kEmpty{padding:28px 18px;border-radius:20px;background:var(--card);text-align:center;color:var(--mut);font-size:14px;font-weight:600;line-height:1.8;margin-bottom:16px}
+#crsRoot .kEmpty b{display:block;font-size:30px;margin-bottom:6px}
+#crsRoot .kPod{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:8px;margin:4px 0 12px}
+#crsRoot .kPod>div{border-radius:18px;background:var(--card);text-align:center;padding:12px 6px}
+#crsRoot .kPod>div i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;font-style:normal;font-weight:800;background:color-mix(in srgb,var(--tx) 10%,transparent)}
+#crsRoot .kPod>div.p1{padding-top:18px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent)}
+#crsRoot .kPod>div.p1 i{background:var(--ac);color:#111;width:40px;height:40px}
+#crsRoot .kPod b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crsRoot .kPod span{font-size:13px;font-weight:800;color:var(--ac)}
+#crsRoot .kSubj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#crsRoot .kSj{position:relative;border:0;border-radius:20px;background:var(--card);color:var(--tx);font:inherit;text-align:right;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:118px}
+#crsRoot .kSj .e{font-size:26px}
+#crsRoot .kSj b{font-size:16px;font-weight:800}
+#crsRoot .kSj span{font-size:12px;font-weight:700;color:var(--mut)}
+#crsRoot .kSj span.o{color:#34d17a}#crsRoot .kSj span.a{color:var(--ac)}
+#crsRoot .kSj em{position:absolute;top:12px;inset-inline-start:12px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#e5484d;color:#fff;font:800 12px/22px var(--fd,system-ui);font-style:normal;text-align:center}
+#crsRoot .kSj .bar{height:5px;border-radius:9px;background:color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden;margin-top:auto}
+#crsRoot .kSj .bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+#crsRoot .kBan{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--ac) 10%,var(--card));margin-bottom:14px}
+#crsRoot .kBan svg{width:22px;height:22px;color:var(--ac);flex:none}
+#crsRoot .kBan div{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.6}
+#crsRoot .kBan div b{display:block;font-size:14.5px}
+#crsRoot .kBan button{flex:none;border:0;border-radius:12px;min-height:40px;padding:0 16px;background:var(--ac);color:#111;font:inherit;font-weight:800}
+/* صفحة الاشتراك */
+#crsRoot .kHero{border-radius:26px;padding:22px 20px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--ac) 26%,transparent),transparent 60%),var(--card);margin-bottom:12px}
+#crsRoot .kHero small{font-size:13px;font-weight:700;color:var(--ac)}
+#crsRoot .kHero h3{margin:6px 0 4px;font-size:27px;font-weight:800;line-height:1.35}
+#crsRoot .kHero p{margin:0;font-size:14px;color:var(--mut);font-weight:600;line-height:1.8}
+#crsRoot .kPrice{display:flex;align-items:baseline;gap:6px;margin-top:16px}
+#crsRoot .kPrice b{font-size:38px;font-weight:800;color:var(--ac);direction:ltr}
+#crsRoot .kPrice span{font-size:15px;font-weight:700;color:var(--mut)}
+#crsRoot .kCode{border-radius:22px;background:var(--card);padding:16px;margin-bottom:12px}
+#crsRoot .kCode label{display:block;font-size:14px;font-weight:800;margin-bottom:10px}
+#crsRoot .kCode .cIn{width:100%;height:54px;font-size:19px;letter-spacing:1.5px;text-align:center;border-radius:15px}
+#crsRoot .kCode .cBtn{width:100%;height:52px;margin-top:10px;border-radius:15px;background:var(--ac);color:#111;font-size:16px;font-weight:800}
+#crsRoot .kFeat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#crsRoot .kFeat>div{border-radius:18px;background:var(--card);padding:13px;display:flex;gap:10px;align-items:flex-start}
+#crsRoot .kFeat i{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}
+#crsRoot .kFeat i svg{width:18px;height:18px}
+#crsRoot .kFeat b{display:block;font-size:13.5px;font-weight:800;line-height:1.45}
+#crsRoot .kFeat span{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-top:2px;line-height:1.5}
+#crsRoot .kBuy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#crsRoot .kBuy a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:15px;font-weight:800;font-size:14.5px;text-decoration:none;color:#fff}
+#crsRoot .kBuy a.tg{background:#229ED9}#crsRoot .kBuy a.wa{background:#1fa855}
+#crsRoot .kBuy a svg{width:20px;height:20px}
+/* ورقة تفاصيل الامتحان */
+.kShO{position:fixed;inset:0;z-index:2147480500;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;animation:kFd .18s ease}
+.kSh{width:100%;max-width:640px;margin:0 auto;background:var(--card,#141417);color:var(--tx,#fff);border-radius:26px 26px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 18px);direction:rtl;font-family:var(--fd,system-ui);animation:kUp .22s cubic-bezier(.2,.8,.2,1)}
+.kSh .gr{width:40px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--tx,#fff) 18%,transparent);margin:0 auto 14px}
+.kSh h3{margin:0;font-size:20px;font-weight:800;line-height:1.5}
+.kSh .sb{margin-top:4px;font-size:13.5px;font-weight:600;color:var(--mut,#999)}
+.kSh .sc{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ac,#F2B43C) 12%,transparent)}
+.kSh .sc b{font-size:34px;font-weight:800;color:var(--ac,#F2B43C);direction:ltr}
+.kSh .sc span{font-size:13px;font-weight:700;color:var(--mut,#aaa)}
+.kSh .nt{margin-top:12px;padding:13px 14px;border-radius:16px;background:color-mix(in srgb,var(--tx,#fff) 6%,transparent);font-size:14.5px;font-weight:600;line-height:1.85}
+.kSh .nt small{display:block;font-size:12px;font-weight:800;color:var(--ac,#F2B43C);margin-bottom:3px}
+.kSh .tm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.kSh .tm div{padding:11px 12px;border-radius:14px;background:color-mix(in srgb,var(--tx,#fff) 6%,transparent)}
+.kSh .tm span{display:block;font-size:11.5px;font-weight:700;color:var(--mut,#999)}
+.kSh .tm b{display:block;margin-top:2px;font-size:14px;font-weight:800}
+.kSh .ac{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.kSh .ac button{min-height:52px;border-radius:15px;border:0;font:inherit;font-size:15.5px;font-weight:800;background:color-mix(in srgb,var(--tx,#fff) 9%,transparent);color:var(--tx,#fff)}
+.kSh .ac button.p{background:var(--ac,#F2B43C);color:#111}
+@keyframes kUp{from{transform:translateY(40px);opacity:.4}}@keyframes kFd{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kSh,.kShO{animation:none}}
+`; document.head.appendChild(st3); }
 
   /* ---------- الحالة ---------- */
   const S = { th: null, thL: [], unA: 0, enr: null, ex: [], subs: {}, lb: [], gr: [], prep: [], ann: [], staff: false, admin: false, tab: "ex", sTab: "ex", busy: false, at: 0, view: "h", fSub: null };
@@ -498,24 +595,120 @@ body.chatOn #rzCard{display:none!important}
   function markSeen(){ lsSet("seenE", visEx().map(x => x.id)); lsSet("seenG", Object.values(S.subs).filter(s => s.st === "g").map(s => s.eid)); lsSet("seenA", Array.from(new Set(lsGet("seenA", []).concat(visAnn().map(a => a.id))))); const sp = lsGet("seenP", []); badge(hasFu() ? visPrep().filter(x => !sp.includes(x.id)).length : 0); }
 
   /* ---------- الرسم ---------- */
+  /* ================= v3: إعادة تصميم الدورات — بسيطة ومرتبة ================= */
+  const SJ_IC = { "الأحياء": "🧬", "الكيمياء": "⚗️", "الفيزياء": "⚛️", "الرياضيات": "📐", "العربي": "📖", "الإنكليزي": "🔤", "الإسلامية": "🕌" };
+  const sjIc = sj => SJ_IC[sj] || "📘";
+  function topBar(title, sub, chat){ return '<div class="kTop"><div class="t"><h2>' + esc(title) + '</h2>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'
+    + (chat ? '<button class="kIco" id="crsChB" aria-label="راسل الأستاذ">' + ICO.chat + '<em class="cChN hide"></em></button>' : '') + '</div>'; }
+  const firstName = () => String(myName() || "").trim().split(/\s+/)[0] || "";
+  function exSt(x){ const now = Date.now(), s = S.subs[x.id];
+    if (s && s.st === "g") return "g"; if (x.open > now) return "w"; if (s) return x.close > now ? "pe" : "p"; if (x.close <= now) return "e"; return "o"; }
+  function kRow(x){ const k = exSt(x), s = S.subs[x.id];
+    const pill = k === "g" ? '<span class="kPill g">' + s.g + '/' + (s.mx || x.max) + '</span>' : k === "w" ? '<span class="kPill">' + fmtS(x.open) + '</span>' : k === "o" ? '<span class="kPill o">مفتوح</span>' : k === "e" ? '<span class="kPill r">فاتك</span>' : '<span class="kPill">قيد التصحيح</span>';
+    const sub = k === "o" ? "يُغلق " + fmtS(x.close) : k === "w" ? "يفتح " + fmtS(x.open) : k === "g" ? "انصحح · من " + x.max : k === "e" ? "انتهى " + fmtS(x.close) : "سلّمت · بانتظار التصحيح";
+    return '<button class="kRow" data-xs="' + x.id + '"><span class="ic">' + sjIc(x.subj) + '</span><span class="m"><b>' + esc(x.title) + '</b><span>' + esc(x.subj) + ' · ' + sub + '</span></span>' + pill + '</button>'; }
+  function kList(L){ return L.length ? '<div class="kList">' + L.map(kRow).join("") + '</div>' : ''; }
+  function myRank(){ const u = me(), i = S.lb.findIndex(r => r.id === (u && u.id)); return i >= 0 ? i + 1 : null; }
+  function avgOf(E){ const G = E.map(x => S.subs[x.id]).filter(s => s && s.st === "g"); return G.length ? Math.round(G.reduce((a, s) => a + s.g / (s.mx || 100) * 100, 0) / G.length) : null; }
+  function stats(E, tabKey){ const a = avgOf(E), r = myRank(), g = E.filter(x => exSt(x) === "g").length;
+    return '<div class="kStats"><div class="kStat"><b>' + (a == null ? "—" : a + "%") + '</b><span>معدلك</span></div>'
+      + '<button class="kStat go" data-' + tabKey + '="l"><b>' + (r ? "#" + r : "—") + '</b><span>ترتيبك ←</span></button>'
+      + '<div class="kStat"><b>' + g + '</b><span>انصححت</span></div></div>'; }
+  function lbV3(){ const u = me(); if (!S.lb.length) return '<div class="kEmpty"><b>🏆</b>الترتيب يطلع بعد أول تصحيح.<br>كل درجة تاخذها تنجمع هنا.</div>';
+    const L = S.lb, nm = r => r.id === u.id ? "أنت" : esc(r.n), p = i => L[i] ? '<div class="p' + (i + 1) + '"><i>' + (i + 1) + '</i><b>' + nm(L[i]) + '</b><span>' + (+L[i].pts || 0) + '</span></div>' : '<div></div>';
+    let h = '<div class="kPod">' + p(1) + p(0) + p(2) + '</div>';
+    const rest = L.slice(3, 10), myI = L.findIndex(r => r.id === u.id);
+    const row = (r, i) => '<div class="kRow' + (r.id === u.id ? '" style="background:color-mix(in srgb,var(--ac) 12%,transparent)' : '') + '"><span class="ic" style="font-size:15px;font-weight:800">' + (i + 1) + '</span><span class="m"><b>' + nm(r) + '</b><span>' + (r.cnt || 0) + ' امتحان</span></span><span class="kPill g">' + (+r.pts || 0) + '</span></div>';
+    if (rest.length || myI >= 10) h += '<div class="kList">' + rest.map((r, k) => row(r, k + 3)).join("") + (myI >= 10 ? row(L[myI], myI) : '') + '</div>';
+    return h; }
+  function seg(key, cur, items, ac){ return '<div class="kSeg' + (ac ? ' ac' : '') + '" role="tablist">' + items.map(([k, t, n, red]) => '<button role="tab" aria-selected="' + (cur === k) + '" data-' + key + '="' + k + '" class="' + (cur === k ? "on" : "") + '">' + t + (n ? '<i class="' + (red ? "r" : "") + '">' + n + '</i>' : '') + '</button>').join("") + '</div>'; }
+  /* نصف السنة */
+  function studentV3(){
+    const E = S.ex.filter(x => exC(x) === "h"); let h = nextUp(E);
+    h += stats(E, "ht");
+    const open = E.filter(x => exSt(x) === "o").length, G = E.filter(x => exSt(x) === "g");
+    if (!["x", "r", "l"].includes(S.hTab)) S.hTab = "x";
+    h += seg("ht", S.hTab, [["x", "الامتحانات", open, true], ["r", "النتائج", G.length], ["l", "المتصدرين"]], true);
+    if (S.hTab === "x") {
+      const now = Date.now(), A = E.filter(x => x.id !== S.heroX && ["o", "w", "pe", "p"].includes(exSt(x)) && x.open <= now + 14 * 86400000);
+      const o = A.filter(x => ["o", "pe"].includes(exSt(x))).sort((a, b) => a.close - b.close), w = A.filter(x => exSt(x) === "w").sort((a, b) => a.open - b.open), p = A.filter(x => exSt(x) === "p");
+      const miss = E.filter(x => exSt(x) === "e").sort((a, b) => b.close - a.close).slice(0, 3);
+      if (!o.length && !w.length && !p.length && !S.heroX) h += '<div class="kEmpty"><b>📭</b>ما كو امتحانات هسة.<br>أول ما ينزل امتحان يوصلك إشعار.</div>';
+      if (o.length) h += '<div class="kHd">مفتوحة هسة</div>' + kList(o);
+      if (w.length) h += '<div class="kHd">جاية</div>' + kList(w);
+      if (p.length) h += '<div class="kHd">بانتظار التصحيح</div>' + kList(p);
+      if (miss.length) h += '<div class="kHd">فاتتك</div>' + kList(miss);
+    } else if (S.hTab === "r") {
+      h += G.length ? kList(G.sort((a, b) => b.close - a.close)) : '<div class="kEmpty"><b>📝</b>بعد ما تسلّم أول امتحان وينصحح،<br>تطلع درجتك هنا.</div>';
+    } else h += lbV3();
+    return h;
+  }
+  /* دورة المتابعة: الرئيسية */
+  function followHomeV3(){
+    const D = upDt(visPrep()), E = S.ex.filter(x => exC(x) === "f" && mySubj().includes(x.subj)); let h = nextUp(E, D);
+    h += stats(E, "fh");
+    if (!["s", "d", "l"].includes(S.fhTab)) S.fhTab = "s";
+    const soon = D.filter(p => dayN(dtOf(p)) - dayN(Date.now()) <= 14);
+    h += seg("fh", S.fhTab, [["s", "موادي"], ["d", "المواعيد", soon.length], ["l", "المتصدرين"]], true);
+    if (S.fhTab === "s") {
+      h += '<div class="kSubj">' + mySubj().map(sj => { const t = subStat(sj), bad = t.nw + t.open;
+        const line = t.open ? '<span class="o">امتحان مفتوح هسة</span>' : t.D.length && dayN(dtOf(t.D[0])) - dayN(Date.now()) <= 7 ? '<span class="a">امتحان ' + relD(dtOf(t.D[0])).replace(" 🔥", "") + '</span>' : t.nw ? '<span class="a">' + t.nw + ' جديد</span>' : '<span>' + (t.P.length ? t.P.length + ' تحضير' : 'ما كو شي بعد') + (t.avg != null ? ' · ' + t.avg + '%' : '') + '</span>';
+        return '<button class="kSj" data-sj="' + esc(sj) + '">' + (bad ? '<em>' + bad + '</em>' : '') + '<span class="e">' + sjIc(sj) + '</span><div><b>' + esc(sj) + '</b><br>' + line + '</div><div class="bar"><i style="width:' + (t.avg || 0) + '%"></i></div></button>'; }).join("") + '</div>';
+    } else if (S.fhTab === "d") {
+      h += soon.length ? '<div class="tW">' + soon.map(p => dtLine(p, true)).join("") + '</div>' : '<div class="kEmpty"><b>🗓️</b>ما كو مواعيد امتحانات قريبة.</div>';
+    } else h += lbV3();
+    return h;
+  }
+  /* صفحة الاشتراك */
+  function salesV3(){
+    const F6 = [[ICO.clock, "امتحان مثل الوزاري", "نفس النمط والوقت"], [ICO.cam, "يصححها أستاذ", "درجة ويا ملاحظات"], [ICO.target, "تعرف وين تخسر", "تصلّح ضعفك قبل الامتحان"], [ICO.cal, "خطة مو تراكم", "مواعيد ثابتة لكل مادة"], [ICO.cup, "تنافس الدورة", "متصدرين حسب الدرجات"], [ICO.phone, "إشعار على جوالك", "بكل موعد وتصحيح"]];
+    return '<div class="kHero"><small>السادس العلمي · جميع المواد</small><h3>مراجعة نصف السنة</h3><p>امتحانات أسبوعية لكل مادة، تصوّر ورقتك من البيت وترجعلك مصححة.</p><div class="kPrice"><b>' + PRICE + '</b><span>دينار للدورة كاملة</span></div></div>'
+      + '<div class="kCode"><label for="crsCode">عندك كود؟ فعّله هنا</label><input id="crsCode" class="cIn cCode" placeholder="BSM-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" lang="en" dir="ltr"><button id="crsAct" class="cBtn">تفعيل الدورة</button></div>'
+      + '<div class="kHd">ما عندك كود؟ اشترك من هنا</div><div class="kBuy"><a class="tg" href="' + TG + '" target="_blank" rel="noopener">' + ICO.tg + 'تليكرام</a><a class="wa" href="' + WA + '" target="_blank" rel="noopener">' + ICO.wa + 'واتساب</a></div>'
+      + '<div class="kHd" style="margin-top:16px">شنو تحصل بالدورة</div><div class="kFeat">' + F6.map(f => '<div><i>' + f[0] + '</i><div><b>' + f[1] + '</b><span>' + f[2] + '</span></div></div>').join("") + '</div>';
+  }
+  /* ورقة تفاصيل امتحان: كل الأزرار بمكان واحد */
+  function exSheet(id){
+    const x = S.ex.find(e => e.id === id); if (!x) return; const k = exSt(x), s = S.subs[x.id];
+    const o = document.createElement("div"); o.className = "kShO";
+    let h = '<div class="kSh" role="dialog" aria-label="' + esc(x.title) + '"><div class="gr"></div><h3>' + sjIc(x.subj) + ' ' + esc(x.title) + '</h3><div class="sb">' + esc(x.subj) + ' · من ' + x.max + ' درجة</div>';
+    if (k === "g") h += '<div class="sc"><b>' + s.g + '<small style="font-size:18px;color:var(--mut,#aaa)">/' + (s.mx || x.max) + '</small></b><span>درجتك بهذا الامتحان</span></div>' + (s.note ? '<div class="nt"><small>ملاحظة الأستاذ</small>' + esc(s.note) + '</div>' : '');
+    h += '<div class="tm"><div><span>يفتح</span><b>' + fmtS(x.open) + '</b></div><div><span>يُغلق</span><b>' + fmtS(x.close) + '</b></div></div>';
+    const B = [];
+    if (k === "o") B.push(["up", "📷 صوّر وسلّم", 1], ["q", "عرض الأسئلة"]);
+    else if (k === "pe") B.push(["q", "عرض الأسئلة"], ["up", "عدّل تسليمك"]);
+    else if (k === "g") B.push(["mk", "📄 ورقتك المصححة", 1], ["q", "عرض الأسئلة"]);
+    else if (k === "p" || k === "e") B.push(["q", "عرض الأسئلة"]);
+    else h += '<div class="nt">الأسئلة تبين لما يفتح الامتحان، ويوصلك إشعار.</div>';
+    h += '<div class="ac">' + B.map(([a, t, p]) => '<button data-a="' + a + '" class="' + (p ? "p" : "") + '">' + t + '</button>').join("") + '<button data-a="x">إغلاق</button></div></div>';
+    o.innerHTML = h; document.body.appendChild(o);
+    const close = () => o.remove();
+    o.onclick = ev => { if (ev.target === o) close(); };
+    o.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a; close(); if (a === "up") upload(id); else if (a === "q") showQ(id); else if (a === "mk") showMarked(id); });
+  }
+  function bindV3(R){
+    R.querySelectorAll("[data-xs]").forEach(b => b.onclick = () => exSheet(b.dataset.xs));
+    R.querySelectorAll("[data-ht]").forEach(b => b.onclick = () => { S.hTab = b.dataset.ht; render(); });
+    R.querySelectorAll("[data-fh]").forEach(b => b.onclick = () => { S.fhTab = b.dataset.fh; render(); });
+  }
   function head(sub, ttl){ return '<div class="cH">' + ICO.doc + '<div><h2>' + (ttl || "مراجعة نصف السنة") + '</h2><small>' + esc(sub) + '</small></div></div>'; }
   function render(){
     const R = $("crsRoot"); if (!R) return; const u = me();
-    if (!u) { R.innerHTML = head("السادس العلمي · جميع المواد") + '<div class="cMut">سجّل دخولك حتى تشترك بالدورة</div>'; return; }
-    if (S.enr === null) { R.innerHTML = head("جارٍ التحميل…") + '<div class="cMut">جارٍ التحميل…</div>'; return; }
+    if (!u) { R.innerHTML = topBar("الدورات", "سجّل دخولك حتى تشترك") + '<div class="kEmpty"><b>🔐</b>سجّل دخولك حتى تشترك بالدورة</div>'; return; }
+    if (S.enr === null) { R.innerHTML = topBar("الدورات", "جارٍ التحميل…") + '<div class="kEmpty">جارٍ التحميل…</div>'; return; }
     let h = "";
-    if (S.staff) h += '<div class="cTabs">' + [["ex", "الدورة"], ["adm", "لوحة الإدارة"]].map(([k, t]) => '<button data-ct="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
-    if (S.staff && S.tab === "adm") { R.innerHTML = head("لوحة الإدارة", "الدورات") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
-    if (!S.enr) { R.innerHTML = head("السادس العلمي · جميع المواد").replace('<div class="cH">','<div class="cH cHs">') + h + sales(); bindTabs(R); bindSales(); return; }
-    if (!S.enr.pp && !S.staff) { R.innerHTML = head("أهلاً بيك بالدورة") + h + ppCard(); bindTabs(R); bindPp(); return; }
-    if (hasFu()) h += '<div class="cTabs cSw">' + [["h", "نصف السنة"], ["f", "دورة المتابعة"]].map(([k, t]) => '<button data-cv="' + k + '" class="' + (S.view === k ? "on" : "") + '">' + t + '</button>').join("") + '</div>';
+    if (S.staff) h += seg("ct", S.tab, [["ex", "الدورة"], ["adm", "لوحة الإدارة"]]);
+    if (S.staff && S.tab === "adm") { R.innerHTML = topBar("لوحة الإدارة", "الدورات") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
+    if (!S.enr) { R.innerHTML = topBar("الدورات", "اشترك وابدأ المراجعة") + h + salesV3(); bindTabs(R); bindSales(); return; }
+    if (!S.enr.pp && !S.staff) { R.innerHTML = topBar("أهلاً بيك بالدورة", "خطوة وحدة وتبدي") + h + ppCard(); bindTabs(R); bindPp(); return; }
+    if (hasFu()) h += seg("cv", S.view, [["h", "نصف السنة"], ["f", "دورة المتابعة"]]);
     else S.view = "h";
-    if (!S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="cPn">' + ICO.bell + '<div><b>شغّل الإشعارات</b><span>حتى ما يفوتك امتحان أو تحضير</span></div><button id="crsPn">شغّل</button></div>';
+    if (!S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="kBan">' + ICO.bell + '<div><b>شغّل الإشعارات</b>حتى ما يفوتك امتحان أو تحضير</div><button id="crsPn">شغّل</button></div>';
     if (!S.fSub) h += annBox();
-    const chB = '<button class="cChI" id="crsChB" aria-label="راسل الأستاذ" title="راسل الأستاذ">' + ICO.chat + '<em class="cChN hide"></em></button>';
-    const hd = (a, b) => head(a, b).replace(/<\/div>$/, chB + '</div>');
-    if (S.view === "f") { R.innerHTML = hd("تحاضير وامتحانات كل مادة", "دورة المتابعة") + h + follow(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen(); cdTick(); return; }
-    R.innerHTML = hd("أهلاً بيك بالدورة") + h + student(); bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); markSeen(); cdTick();
+    const nm = firstName(), hi = nm ? "أهلاً " + nm : "أهلاً بيك";
+    if (S.view === "f") { R.innerHTML = topBar("دورة المتابعة", hi, true) + h + (S.fSub ? follow() : followHomeV3()); }
+    else R.innerHTML = topBar("مراجعة نصف السنة", hi, true) + h + studentV3();
+    bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); bindV3(R); markSeen(); cdTick();
   }
   function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => { S.tab = b.dataset.ct; render(); }); }
 
