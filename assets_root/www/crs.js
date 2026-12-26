@@ -643,13 +643,7 @@ body.chatOn #rzCard{display:none!important}
     return '<div class="kStats"><div class="kStat"><b>' + (a == null ? "—" : a + "%") + '</b><span>معدلك</span></div>'
       + '<button class="kStat go" data-' + tabKey + '="l"><b>' + (r ? "#" + r : "—") + '</b><span>ترتيبك ←</span></button>'
       + '<div class="kStat"><b>' + g + '</b><span>انصححت</span></div></div>'; }
-  function lbV3(){ const u = me(); if (!S.lb.length) return '<div class="kEmpty"><b>🏆</b>الترتيب يطلع بعد أول تصحيح.<br>كل درجة تاخذها تنجمع هنا.</div>';
-    const L = S.lb, nm = r => r.id === u.id ? "أنت" : esc((window.bsmNm || String)(r.n)), p = i => L[i] ? '<div class="p' + (i + 1) + '"><i>' + (i + 1) + '</i><b>' + nm(L[i]) + '</b><span>' + (+L[i].pts || 0) + '</span></div>' : '<div></div>';
-    let h = '<div class="kPod">' + p(1) + p(0) + p(2) + '</div>';
-    const rest = L.slice(3, 10), myI = L.findIndex(r => r.id === u.id);
-    const row = (r, i) => '<div class="kRow' + (r.id === u.id ? '" style="background:color-mix(in srgb,var(--ac) 12%,transparent)' : '') + '"><span class="ic" style="font-size:15px;font-weight:800">' + (i + 1) + '</span><span class="m"><b>' + nm(r) + '</b><span>' + (r.cnt || 0) + ' امتحان</span></span><span class="kPill g">' + (+r.pts || 0) + '</span></div>';
-    if (rest.length || myI >= 10) h += '<div class="kList">' + rest.map((r, k) => row(r, k + 3)).join("") + (myI >= 10 ? row(L[myI], myI) : '') + '</div>';
-    return h; }
+  function lbV3(){ return lbHtml().replace('<div class="cSec">المتصدرين</div>', ''); }
   function seg(key, cur, items, ac){ return '<div class="kSeg' + (ac ? ' ac' : '') + '" role="tablist">' + items.map(([k, t, n, red]) => '<button role="tab" aria-selected="' + (cur === k) + '" data-' + key + '="' + k + '" class="' + (cur === k ? "on" : "") + '">' + t + (n ? '<i class="' + (red ? "r" : "") + '">' + n + '</i>' : '') + '</button>').join("") + '</div>'; }
   /* نصف السنة */
   function studentV3(){
@@ -1412,15 +1406,42 @@ body.chatOn #rzCard{display:none!important}
         catch(e){ qxBusy(false); toast("ما كدر يقرا الصورة: " + String(e && e.message || e).slice(0, 90)); } }); });
     B.querySelectorAll("[data-del]").forEach(b => b.onclick = () => (window.appConfirm || ((m, o, fn) => confirm(m) && fn()))("تحذف هذا الامتحان؟ تسليمات الطلاب تبقى محفوظة.", "حذف", async () => { const f = F(); try { { const x = S.ex.find(e => e.id === b.dataset.del); if (x && x.qh) { const tk = await f.idToken(); await fetch(NOTIFY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ uids: [], cancel: 1, sid: "ex_" + x.id }) }).catch(() => {}); } } await f.deleteDoc(f.doc(f.db, "crs_exams", b.dataset.del)); try { await f.deleteDoc(f.doc(f.db, "crs_eimg", b.dataset.del)); } catch(e){} S.at = 0; await load(true); admRender(); } catch(e){ toast("تعذّر الحذف"); } }));
   }
+  /* v538: الأستاذ يراسل أي مشترك، أو يدز رسالة وحدة لكل المشتركين */
+  async function enrList(){ const f = F(), L = []; const q = await f.getDocs(f.collection(f.db, "crs_enr")); q.forEach(d => L.push(Object.assign({ id: d.id }, d.data())));
+    await profs(L.map(s => s.id)).catch(() => {}); L.forEach(s => s.n = accN(s.id, s.n || "طالب")); L.sort((a, b) => String(a.n).localeCompare(String(b.n), "ar")); return L; }
+  async function pickSt(){
+    const o = ov("راسل مشترك", '<input id="psQ" class="cIn" placeholder="ابحث باسم الطالب…" autocomplete="off"><div id="psL" class="cMut" style="margin-top:10px">جارٍ التحميل…</div>');
+    let L = []; try { L = await enrList(); } catch(e){ const x = o.querySelector("#psL"); if (x) x.textContent = "تعذّر التحميل"; return; }
+    const draw = () => { const q = (o.querySelector("#psQ").value || "").trim(), R = L.filter(s => !q || String(s.n).includes(q)).slice(0, 80), box = o.querySelector("#psL"); if (!box) return;
+      box.className = ""; box.innerHTML = R.length ? R.map(s => '<button class="cTh" data-ps="' + s.id + '"><div class="av">' + esc(String(s.n).trim().charAt(0)) + '</div><div class="tx"><b>' + esc(s.n) + '</b><span>' + (s.fu ? "نصف السنة + المتابعة" : "نصف السنة") + '</span></div></button>').join("") : '<div class="cMut">ما لكيت أحد بهالاسم</div>';
+      box.querySelectorAll("[data-ps]").forEach(b => b.onclick = () => { const st = L.find(x => x.id === b.dataset.ps); o.remove(); chatOpen(st.id, st.n); }); };
+    o.querySelector("#psQ").oninput = draw; draw(); }
+  async function bcast(){
+    const o = ov("رسالة لكل المشتركين", '<label class="cL">لمنو؟</label><div class="cTabs" id="bcW"><button data-w="a" class="on">كل المشتركين</button><button data-w="f">المتابعة بس</button></div>'
+      + '<label class="cL" style="margin-top:10px">الرسالة</label><textarea id="bcX" class="cIn" rows="5" maxlength="1000" placeholder="اكتب رسالتك… توصل لكل طالب بمحادثته ويا إشعار"></textarea><button id="bcS" class="cBtn" style="width:100%;margin-top:10px;min-height:50px">📢 دز للكل</button><div id="bcM" class="cMut" style="text-align:center;margin-top:8px"></div>');
+    let w = "a"; o.querySelectorAll("#bcW button").forEach(b => b.onclick = () => { w = b.dataset.w; o.querySelectorAll("#bcW button").forEach(x => x.classList.toggle("on", x === b)); });
+    o.querySelector("#bcS").onclick = async () => { const x = o.querySelector("#bcX").value.trim(), btn = o.querySelector("#bcS"), M = o.querySelector("#bcM"); if (x.length < 2) { toast("اكتب الرسالة"); return; }
+      btn.disabled = true; M.textContent = "جارٍ التحميل…"; const f = F(); let L = [];
+      try { L = await enrList(); } catch(e){ btn.disabled = false; M.textContent = "تعذّر تحميل المشتركين"; return; }
+      if (w === "f") L = L.filter(s => s.fu); if (!L.length) { btn.disabled = false; M.textContent = "ما كو مشتركين"; return; }
+      let ok = 0; const t0 = Date.now();
+      for (let i = 0; i < L.length; i += 10) { await Promise.all(L.slice(i, i + 10).map(async (s, k) => { const t = t0 + i + k;
+        try { await f.setDoc(f.doc(f.db, "crs_chat", s.id, "m", rid(12)), { f: "a", x: x.slice(0, 1000), t }); await f.setDoc(f.doc(f.db, "crs_chat", s.id), { last: x.slice(0, 80), lt: t, t, us: f.increment(1), n: s.n }, { merge: true }); ok++; } catch(e){} }));
+        M.textContent = "انرسلت " + ok + " من " + L.length + "…"; }
+      try { pushTo(L.map(s => s.id), "💬 رسالة من الأستاذ", x.slice(0, 160), "crs-msg", "chat"); } catch(e){}
+      M.textContent = "✅ وصلت لـ " + ok + " طالب"; btn.textContent = "تم"; setTimeout(() => o.remove(), 1400); }; }
   function admCh(){
     const B = $("crsAB"); if (!B) return;
+    const nb = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button class="cBtn" id="crsNew" style="min-height:48px;font-size:14.5px">✉️ راسل مشترك</button><button class="cBtn" id="crsAll" style="min-height:48px;font-size:14.5px">📢 رسالة للكل</button></div>';
     const tb = '<button class="cBtn gh" id="crsPT" style="width:100%;margin-bottom:10px;min-height:42px;font-size:14px">🔔 فحص الإشعارات على جوالي</button>';
     const miss = S.thL.filter(t => !PRF[t.id]).map(t => t.id); if (miss.length) { profs(miss).then(() => { if (S.sTab === "ch" && $("crsAB")) admCh(); }); }
     S.thL.forEach(t => t.n = accN(t.id, t.n));
-    B.innerHTML = tb + (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
+    B.innerHTML = nb + tb + (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
       : '<div class="cMut">ما كو رسائل بعد. من يراسلك طالب تطلع هنا، وتكدر تبدي انت مراسلة أي مشترك من تبويب المشتركين.</div>');
     B.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { const t = S.thL.find(x => x.id === b.dataset.th); chatOpen(t.id, t.n || "طالب"); });
     const pt = $("crsPT"); if (pt) pt.onclick = pushTest;
+    const nw = $("crsNew"); if (nw) nw.onclick = pickSt;
+    const al = $("crsAll"); if (al) al.onclick = bcast;
     chatBadge();
   }
   function admAn(){
