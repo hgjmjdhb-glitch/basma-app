@@ -322,7 +322,21 @@ body.chatOn #rzCard{display:none!important}
 #crsAdm .cTabs button{padding:10px 2px;font-size:13px;border-radius:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){#crsRoot .sT:active{transform:none}}
 `; document.head.appendChild(st2); }
-  { const st3 = document.createElement("style"); st3.textContent = `/* ===== v3: إعادة تصميم الدورات — بسيطة ومرتبة ===== */
+  { const st3 = document.createElement("style"); st3.textContent = `
+.uSt{display:flex;gap:8px;margin:2px 0 14px}.uSt>div{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--card,#141414);color:var(--mut,#999);font-weight:700;font-size:13.5px}
+.uSt i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;background:#ffffff14;flex:none}
+.uSt .on{color:var(--tx,#fff);box-shadow:inset 0 0 0 1.5px var(--ac)}.uSt .on i{background:var(--ac);color:#000}.uSt .d{color:var(--tx,#fff)}.uSt .d i{background:#22c55e;color:#000}
+.uGr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.uTh{position:relative;border-radius:16px;overflow:hidden;background:#fff;aspect-ratio:3/4}
+.uTh .im{all:unset;display:block;width:100%;height:100%;cursor:pointer}.uTh img{width:100%;height:100%;object-fit:cover;display:block}
+.uTh>b{position:absolute;top:8px;right:8px;min-width:26px;height:26px;border-radius:13px;background:#000c;color:var(--ac);display:grid;place-items:center;font-size:13px}
+.uTh .rm{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;border:0;background:#000c;color:#fff;font-size:14px;cursor:pointer}
+.uTh .mv{position:absolute;bottom:8px;inset-inline:8px;display:flex;justify-content:space-between}.uTh .mv button{width:34px;height:30px;border-radius:10px;border:0;background:#000c;color:#fff;font-size:15px;cursor:pointer}
+.uAd{aspect-ratio:3/4;border-radius:16px;border:2px dashed color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 7%,transparent);color:var(--ac);font:inherit;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.uAd i{font-style:normal;font-size:34px;line-height:1;width:58px;height:58px;border-radius:50%;background:var(--ac);color:#000;display:grid;place-items:center}.uAd small{color:var(--mut,#999);font-weight:600;font-size:12px}
+.uAd small:before{content:"صفحة "}.uHn{text-align:center;color:var(--mut,#999);font-size:12.5px;margin:12px 4px 4px;line-height:1.7}
+.uSd{width:100%;font-size:16px!important;padding:16px!important}
+/* ===== v3: إعادة تصميم الدورات — بسيطة ومرتبة ===== */
 #crsRoot .kTop{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
 #crsRoot .kTop .t{flex:1;min-width:0}
 #crsRoot .kTop h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.2px}
@@ -1048,16 +1062,20 @@ body.chatOn #rzCard{display:none!important}
     let busy = false;
     const add = async () => { if (busy) return; const fl = await pick(); if (!fl) return; busy = true; draw("جارٍ فتح الصورة…"); try { const img = await scanDoc(fl); if (img) P.push(img); } catch(e){ try { P.push(await shrink(fl, 2000, 880000)); } catch(_){ toast("تعذّر قراءة الصورة، جرّب صورة ثانية"); } } busy = false; draw(); setTimeout(() => { const b = o.querySelector(".b"); b.scrollTop = b.scrollHeight; }, 60); };
     const draw = (msg) => { const b = o.querySelector(".b");
-      b.innerHTML = '<div class="uTip"><i>📸</i><div><b>صوّر كل صفحة لوحدها</b>صوّرها على سطح غامق إذا تكدر، وبعدها التطبيق يقص الورقة ويعدّلها ويوضّح الكتابة ويشيل الظل وحده. تكدر تضيف كل الصفحات اللي تحتاجها.</div></div>'
-        + (P.length ? P.map((p, i) => '<div class="uPg"><div class="ph"><b>صفحة ' + (i + 1) + '</b>' + (i > 0 ? '<button data-up="' + i + '" aria-label="قدّم الصفحة">↑</button>' : '') + (i < P.length - 1 ? '<button data-dn="' + i + '" aria-label="أخّر الصفحة">↓</button>' : '') + '<button class="rm" data-rm="' + i + '" aria-label="احذف الصفحة">🗑</button></div><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button></div>').join("")
-          : '<button class="uEm" id="crsAdd0"><i>📷</i>صوّر أول صفحة<small>أو اختارها من المعرض</small></button>')
-        + (msg ? '<div class="cMut" style="text-align:center;color:var(--mut)">' + esc(msg) + '</div>' : '');
-      ft.innerHTML = (P.length && P.length < MAXP ? '<button class="oG" id="crsAdd">＋ صفحة</button>' : '') + '<button class="oB" id="crsSend"' + (P.length && !busy ? '' : ' disabled') + '>سلّم الورقة' + (P.length ? ' (' + P.length + ')' : '') + '</button>';
+      const step = (n, t, on, done) => '<div class="' + (done ? "d" : on ? "on" : "") + '"><i>' + (done ? "✓" : n) + '</i>' + t + '</div>';
+      b.innerHTML = '<div class="uSt">' + step(1, "صوّر الصفحات", !P.length, P.length > 0) + step(2, "سلّم الورقة", P.length > 0, false) + '</div>'
+        + (P.length ? '<div class="uGr">' + P.map((p, i) => '<div class="uTh"><button class="im" data-v="' + i + '"><img src="' + p + '" alt="صفحة ' + (i + 1) + '"></button><b>' + (i + 1) + '</b><button class="rm" data-rm="' + i + '" aria-label="احذف الصفحة">✕</button>'
+            + (P.length > 1 ? '<div class="mv">' + (i > 0 ? '<button data-up="' + i + '" aria-label="قدّم">→</button>' : '<span></span>') + (i < P.length - 1 ? '<button data-dn="' + i + '" aria-label="أخّر">←</button>' : '<span></span>') + '</div>' : '') + '</div>').join("")
+            + (P.length < MAXP ? '<button class="uAd" id="crsAdd"' + (busy ? ' disabled' : '') + '><i>＋</i>أضف صفحة<small>' + (P.length + 1) + '</small></button>' : '') + '</div>'
+            + '<div class="uHn">دوس على الصفحة حتى تكبّرها · ✕ تحذفها' + (P.length > 1 ? ' · الأسهم ترتّبها' : '') + '</div>'
+          : '<button class="uEm" id="crsAdd0"' + (busy ? ' disabled' : '') + '><i>📷</i>صوّر أول صفحة<small>أو اختارها من المعرض</small></button><div class="uHn">صوّر كل صفحة لوحدها، والتطبيق يقصّها ويوضّح الكتابة وحده</div>')
+        + (msg ? '<div class="uHn" style="color:var(--ac)">' + esc(msg) + '</div>' : '');
+      ft.innerHTML = '<button class="oB uSd" id="crsSend"' + (P.length && !busy ? '' : ' disabled') + '>' + (P.length ? 'سلّم الورقة · ' + P.length + (P.length === 1 ? ' صفحة' : ' صفحات') : 'صوّر صفحة حتى تسلّم') + '</button>';
       b.querySelectorAll("[data-rm]").forEach(r => r.onclick = () => (window.appConfirm || ((m, t, fn) => confirm(m) && fn()))("تحذف صفحة " + (+r.dataset.rm + 1) + "؟", "حذف", () => { P.splice(+r.dataset.rm, 1); draw(); }));
       b.querySelectorAll("[data-up]").forEach(r => r.onclick = () => { const i = +r.dataset.up; [P[i - 1], P[i]] = [P[i], P[i - 1]]; draw(); });
       b.querySelectorAll("[data-dn]").forEach(r => r.onclick = () => { const i = +r.dataset.dn; [P[i + 1], P[i]] = [P[i], P[i + 1]]; draw(); });
       b.querySelectorAll("[data-v]").forEach(r => r.onclick = () => viewImgs(P, +r.dataset.v));
-      const a0 = b.querySelector("#crsAdd0"), a = ft.querySelector("#crsAdd"); if (a0) a0.onclick = add; if (a) a.onclick = add;
+      const a0 = b.querySelector("#crsAdd0"), a = b.querySelector("#crsAdd"); if (a0) a0.onclick = add; if (a) a.onclick = add;
       const s = ft.querySelector("#crsSend"); if (s) s.onclick = () => send(x, P, s, o); };
     draw();
     /* إذا سلّم قبل: نجيب صفحاته حتى يعدّل عليها بدل ما يعيد كلشي */
