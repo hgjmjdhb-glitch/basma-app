@@ -636,7 +636,7 @@ body.chatOn #rzCard{display:none!important}
   const SJ_IC = { "الأحياء": "🧬", "الكيمياء": "⚗️", "الفيزياء": "⚛️", "الرياضيات": "📐", "العربي": "📖", "الإنكليزي": "🔤", "الإسلامية": "🕌" };
   const sjIc = sj => SJ_IC[sj] || "📘";
   function topBar(title, sub, chat){ return '<div class="kTop"><div class="t"><h2>' + esc(title) + '</h2>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'
-    + (chat ? '<button class="kIco" id="crsChB" aria-label="راسل الأستاذ">' + ICO.chat + '<em class="cChN hide"></em></button>' : '') + '</div>'; }
+    + (chat && S.staff ? '<button class="kIco" id="crsAdmB" aria-label="لوحة الإدارة" style="margin-inline-end:8px">⚙️</button>' : '') + (chat ? '<button class="kIco" id="crsChB" aria-label="راسل الأستاذ">' + ICO.chat + '<em class="cChN hide"></em></button>' : '') + '</div>'; }
   const firstName = () => String(myName() || "").trim().split(/\s+/)[0] || "";
   function exSt(x){ const now = Date.now(), s = S.subs[x.id];
     if (s && s.st === "g") return "g"; if (x.open > now) return "w"; if (s) return x.close > now ? "pe" : "p"; if (x.close <= now) return "e"; return "o"; }
@@ -728,8 +728,8 @@ body.chatOn #rzCard{display:none!important}
     if (!u) { R.innerHTML = topBar("الدورات", "سجّل دخولك حتى تشترك") + '<div class="kEmpty"><b>🔐</b>سجّل دخولك حتى تشترك بالدورة</div>'; return; }
     if (S.enr === null) { R.innerHTML = topBar("الدورات", "جارٍ التحميل…") + '<div class="kEmpty">جارٍ التحميل…</div>'; return; }
     let h = "";
-    if (S.staff && S.tab === "adm") { R.innerHTML = (S.sTab ? "" : '<div class="kTop"><button class="kIco" id="aHm" aria-label="رجوع" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>🎓 لوحة الدورات</h2><small>لوحة الإدارة</small></div></div>' + h) + '<div id="crsAdm"></div>'; { const hb = R.querySelector("#aHm"); if (hb) hb.onclick = () => { S.tab = "ex"; try { history.back(); } catch(e){ render(); } }; } bindTabs(R); admRender(); return; }
-    if (!S.enr) { R.innerHTML = topBar("الدورات", "اشترك وابدأ المراجعة") + h + salesV3(); bindTabs(R); bindSales(); return; }
+    if (S.staff && S.tab === "adm") { R.innerHTML = (S.sTab ? "" : '<div class="kTop"><button class="kIco" id="aHm" aria-label="رجوع" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>🎓 لوحة الدورات</h2><small>لوحة الإدارة</small></div></div>' + h) + '<div id="crsAdm"></div>'; { const hb = R.querySelector("#aHm"); if (hb) hb.onclick = () => { const st = history.state; if (st && st.cs && st.cs.tab === "adm") { try { history.back(); return; } catch(e){} } go(() => { S.tab = "ex"; S.sTab = ""; }); }; } bindTabs(R); admRender(); return; }
+    if (!S.enr) { R.innerHTML = topBar("الدورات", "اشترك وابدأ المراجعة", S.staff) + h + salesV3(); bindTabs(R); bindSales(); { const ab = R.querySelector("#crsAdmB"); if (ab) ab.onclick = () => go(() => { S.tab = "adm"; S.sTab = ""; }, true); } if (S.staff) bindChat(R); return; }
     if (!S.enr.pp && !S.staff) { R.innerHTML = topBar("أهلاً بيك بالدورة", "خطوة وحدة وتبدي") + h + ppCard(); bindTabs(R); bindPp(); return; }
     const subj = S.view === "f" && S.fSub;
     if (!hasFu()) S.view = "h";
@@ -739,6 +739,7 @@ body.chatOn #rzCard{display:none!important}
     const nm = firstName(), hi = nm ? "أهلاً " + nm : "أهلاً بيك";
     if (S.view === "f") { R.innerHTML = (S.fSub ? h + follow() : topBar("دورة المتابعة", hi, true) + h + followHomeV3()); }
     else R.innerHTML = topBar("مراجعة نصف السنة", hi, true) + h + studentV3();
+    { const ab = R.querySelector("#crsAdmB"); if (ab) ab.onclick = () => go(() => { S.tab = "adm"; S.sTab = ""; }, true); }
     bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); bindV3(R); markSeen(); cdTick();
   }
   function bindTabs(R){ R.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => go(() => { S.tab = b.dataset.ct; })); }
