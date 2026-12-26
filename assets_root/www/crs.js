@@ -629,7 +629,7 @@ body.chatOn #rzCard{display:none!important}
       + '<button class="kStat go" data-' + tabKey + '="l"><b>' + (r ? "#" + r : "—") + '</b><span>ترتيبك ←</span></button>'
       + '<div class="kStat"><b>' + g + '</b><span>انصححت</span></div></div>'; }
   function lbV3(){ const u = me(); if (!S.lb.length) return '<div class="kEmpty"><b>🏆</b>الترتيب يطلع بعد أول تصحيح.<br>كل درجة تاخذها تنجمع هنا.</div>';
-    const L = S.lb, nm = r => r.id === u.id ? "أنت" : esc(r.n), p = i => L[i] ? '<div class="p' + (i + 1) + '"><i>' + (i + 1) + '</i><b>' + nm(L[i]) + '</b><span>' + (+L[i].pts || 0) + '</span></div>' : '<div></div>';
+    const L = S.lb, nm = r => r.id === u.id ? "أنت" : esc((window.bsmNm || String)(r.n)), p = i => L[i] ? '<div class="p' + (i + 1) + '"><i>' + (i + 1) + '</i><b>' + nm(L[i]) + '</b><span>' + (+L[i].pts || 0) + '</span></div>' : '<div></div>';
     let h = '<div class="kPod">' + p(1) + p(0) + p(2) + '</div>';
     const rest = L.slice(3, 10), myI = L.findIndex(r => r.id === u.id);
     const row = (r, i) => '<div class="kRow' + (r.id === u.id ? '" style="background:color-mix(in srgb,var(--ac) 12%,transparent)' : '') + '"><span class="ic" style="font-size:15px;font-weight:800">' + (i + 1) + '</span><span class="m"><b>' + nm(r) + '</b><span>' + (r.cnt || 0) + ' امتحان</span></span><span class="kPill g">' + (+r.pts || 0) + '</span></div>';
@@ -795,7 +795,7 @@ body.chatOn #rzCard{display:none!important}
   function lbHtml(){ const u = me(); if (!S.lb.length) return '<div class="cSec">المتصدرين</div><div class="eM">الترتيب يطلع بعد أول تصحيح. كل درجة تاخذها تنجمع هنا.</div>';
     const myI = S.lb.findIndex(r => r.id === u.id), mine = S.lb[myI]; let h = '<div class="cSec">المتصدرين</div>';
     if (mine) h += '<div class="mR"><div><span>ترتيبك</span><b>#' + (myI + 1) + '</b></div><div><span>مجموع درجاتك</span><b>' + (+mine.pts || 0) + '</b></div><div><span>امتحانات</span><b>' + (mine.cnt || 0) + '</b></div></div>';
-    h += '<div class="lB">'; S.lb.slice(0, 10).forEach((r, i) => { h += '<div class="cLb' + (i < 3 ? " top" : "") + (r.id === u.id ? " me" : "") + '"><i>' + (i + 1) + '</i><span>' + (r.id === u.id ? "أنت" : esc(r.n)) + '<small>' + (r.cnt || 0) + ' امتحان</small></span><b>' + (+r.pts || 0) + '<small> درجة</small></b></div>'; });
+    h += '<div class="lB">'; S.lb.slice(0, 10).forEach((r, i) => { h += '<div class="cLb' + (i < 3 ? " top" : "") + (r.id === u.id ? " me" : "") + '"><i>' + (i + 1) + '</i><span>' + (r.id === u.id ? "أنت" : esc((window.bsmNm || String)(r.n))) + '<small>' + (r.cnt || 0) + ' امتحان</small></span><b>' + (+r.pts || 0) + '<small> درجة</small></b></div>'; });
     if (myI >= 10) h += '<div class="cLb me"><i>' + (myI + 1) + '</i><span>أنت<small>' + (mine.cnt || 0) + ' امتحان</small></span><b>' + (+mine.pts || 0) + '<small> درجة</small></b></div>';
     return h + '</div>'; }
   /* ================= تصميم الدورات v2 ================= */
