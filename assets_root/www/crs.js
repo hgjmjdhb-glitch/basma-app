@@ -724,12 +724,13 @@ body.chatOn #rzCard{display:none!important}
     if (S.staff && S.tab === "adm") { R.innerHTML = topBar("لوحة الإدارة", "الدورات") + h + '<div id="crsAdm"></div>'; bindTabs(R); admRender(); return; }
     if (!S.enr) { R.innerHTML = topBar("الدورات", "اشترك وابدأ المراجعة") + h + salesV3(); bindTabs(R); bindSales(); return; }
     if (!S.enr.pp && !S.staff) { R.innerHTML = topBar("أهلاً بيك بالدورة", "خطوة وحدة وتبدي") + h + ppCard(); bindTabs(R); bindPp(); return; }
-    if (hasFu()) h += seg("cv", S.view, [["h", "نصف السنة"], ["f", "دورة المتابعة"]]);
-    else S.view = "h";
-    if (!S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="kBan">' + ICO.bell + '<div><b>شغّل الإشعارات</b>حتى ما يفوتك امتحان أو تحضير</div><button id="crsPn">شغّل</button></div>';
+    const subj = S.view === "f" && S.fSub;
+    if (!hasFu()) S.view = "h";
+    else if (!subj) h += seg("cv", S.view, [["h", "نصف السنة"], ["f", "دورة المتابعة"]]);
+    if (!subj && !S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="kBan">' + ICO.bell + '<div><b>شغّل الإشعارات</b>حتى ما يفوتك امتحان أو تحضير</div><button id="crsPn">شغّل</button></div>';
     if (!S.fSub) h += annBox();
     const nm = firstName(), hi = nm ? "أهلاً " + nm : "أهلاً بيك";
-    if (S.view === "f") { R.innerHTML = topBar("دورة المتابعة", hi, true) + h + (S.fSub ? follow() : followHomeV3()); }
+    if (S.view === "f") { R.innerHTML = (S.fSub ? h + follow() : topBar("دورة المتابعة", hi, true) + h + followHomeV3()); }
     else R.innerHTML = topBar("مراجعة نصف السنة", hi, true) + h + studentV3();
     bindTabs(R); bindStudent(); bindFollow(R); bindChat(R); bindV3(R); markSeen(); cdTick();
   }
@@ -886,19 +887,24 @@ body.chatOn #rzCard{display:none!important}
     /* v533: خانتين واضحات بالمادة: التحاضير، والامتحانات */
     const openN = t.open, upE = t.E.filter(x => x.open > now).length + t.D.length;
     if (S.fTab !== "p" && S.fTab !== "e") S.fTab = openN ? "e" : "p";
-    let h = '<div class="sH"><button class="cBack" data-sj="" aria-label="كل المواد">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h3>' + esc(sj) + '</h3></div>';
-    h += '<div class="sS"><div>' + (t.avg == null ? '<b>—</b>' : ring(t.avg, 46)) + '<span>معدلك</span></div><div><b>' + t.G.length + '<small>/' + done + '</small></b><span>انصححت</span></div><div><b>' + t.P.length + '</b><span>تحضير</span></div></div>';
-    h += '<div class="sTb" role="tablist">'
-      + '<button role="tab" data-ft="p" aria-selected="' + (S.fTab === "p") + '" class="' + (S.fTab === "p" ? "on" : "") + '">📖 التحاضير<i>' + t.P.length + '</i></button>'
-      + '<button role="tab" data-ft="e" aria-selected="' + (S.fTab === "e") + '" class="' + (S.fTab === "e" ? "on" : "") + '">📝 الامتحانات' + (openN ? '<i class="o">' + openN + ' مفتوح</i>' : '<i>' + (t.E.length + t.D.length) + '</i>') + '</button></div>';
+    /* v539: صفحة المادة بالتصميم الجديد — بدون تكرار */
+    let h = '<div class="kTop"><button class="kIco" data-sj="" aria-label="رجوع لكل المواد" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>' + sjIc(sj) + ' ' + esc(sj) + '</h2><small>دورة المتابعة</small></div></div>';
+    h += '<div class="kStats"><div class="kStat"><b>' + (t.avg == null ? "—" : t.avg + "%") + '</b><span>معدلك</span></div><div class="kStat"><b>' + t.G.length + '</b><span>انصححت</span></div><div class="kStat"><b>' + t.P.length + '</b><span>تحضير</span></div></div>';
+    h += seg("ft", S.fTab, [["e", "الامتحانات", openN, true], ["p", "التحاضير", t.P.length]], true);
     if (S.fTab === "p") {
-      if (!t.P.length) h += '<div class="eM">ما كو تحاضير لهاي المادة بعد. أول ما ينزل تحضير يوصلك إشعار.</div>';
+      if (!t.P.length) h += '<div class="kEmpty"><b>📖</b>ما كو تحاضير لهاي المادة بعد.<br>أول ما ينزل تحضير يوصلك إشعار.</div>';
       else h += '<div class="pL">' + t.P.map(p => '<article class="pC"><div class="pH"><b>' + esc(p.title) + '</b><span>' + fmtS(p.t) + '</span></div>' + (p.body ? '<div class="pB">' + esc(p.body) + '</div>' : '')
         + ((p.due || p.exAt) ? '<div class="pF">' + (p.due ? '<span class="pK' + (p.due > now ? '' : ' x') + '">📖 للـ ' + fmtS(p.due) + '</span>' : '') + (p.exAt ? '<span class="pK a">📝 امتحان ' + fmtS(p.exAt) + '</span>' : '') + '</div>' : '') + '</article>').join("") + '</div>';
     } else {
       h += nextUp(t.E, t.D);
-      if (t.D.length) h += '<div class="cSec">المواعيد الجاية</div><div class="tW">' + t.D.map(p => dtLine(p)).join("") + '</div>';
-      const g = exGroups(t.E, "ما كو امتحانات لهاي المادة هسة"); h += g || (t.D.length ? "" : '<div class="eM">ما كو امتحانات لهاي المادة هسة</div>');
+      const X = t.E.filter(x => x.id !== S.heroX), by = k => X.filter(x => k.includes(exSt(x)));
+      const o = by(["o", "pe"]).sort((a, b) => a.close - b.close), w = by(["w"]).sort((a, b) => a.open - b.open), pd = by(["p"]), g = by(["g"]).sort((a, b) => b.close - a.close), ms = by(["e"]).sort((a, b) => b.close - a.close).slice(0, 3);
+      if (o.length) h += '<div class="kHd">مفتوحة هسة</div>' + kList(o);
+      if (w.length || t.D.length) h += '<div class="kHd">جاية</div>' + kList(w) + (t.D.length ? '<div class="tW">' + t.D.map(p => dtLine(p)).join("") + '</div>' : '');
+      if (pd.length) h += '<div class="kHd">بانتظار التصحيح</div>' + kList(pd);
+      if (g.length) h += '<div class="kHd">النتائج</div>' + kList(g);
+      if (ms.length) h += '<div class="kHd">فاتتك</div>' + kList(ms);
+      if (!S.heroX && !o.length && !w.length && !t.D.length && !pd.length && !g.length && !ms.length) h += '<div class="kEmpty"><b>📭</b>ما كو امتحانات لهاي المادة هسة.</div>';
     }
     return h;
   }
