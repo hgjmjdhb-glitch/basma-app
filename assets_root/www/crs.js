@@ -296,7 +296,8 @@ body.chatOn #rzCard{display:none!important}
 #crsRoot .sS{display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);margin-bottom:10px}
 #crsRoot .sS>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;min-height:84px}
 #crsRoot .sS>div+div{border-inline-start:1px solid color-mix(in srgb,var(--tx) 7%,transparent)}
-#crsRoot .sS b{font-size:24px;font-weight:800;color:var(--tx)}#crsRoot .sS b small{font-size:14px;color:var(--mut)}#crsRoot .sS span{font-size:12px;color:var(--mut)}
+#crsRoot .sS b{font-size:24px;font-weight:800;color:var(--tx)}#crsRoot .sTb{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--tx) 6%,transparent);margin:4px 0 14px}#crsRoot .sTb button{border:0;border-radius:14px;min-height:50px;font:inherit;font-size:15px;font-weight:800;background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:8px}#crsRoot .sTb button.on{background:var(--ac);color:#111}#crsRoot .sTb i{font-style:normal;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent)}#crsRoot .sTb button.on i{background:rgba(0,0,0,.15)}#crsRoot .sTb i.o{background:#e5484d;color:#fff}#crsRoot .pL{display:flex;flex-direction:column;gap:10px}
+#crsRoot .sS b small{font-size:14px;color:var(--mut)}#crsRoot .sS span{font-size:12px;color:var(--mut)}
 #crsRoot .pC{padding:14px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);margin-bottom:8px}
 #crsRoot .pH{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 #crsRoot .pH b{font-size:16px;font-weight:800}#crsRoot .pH span{flex:none;font-size:12px;color:var(--mut)}
@@ -666,15 +667,23 @@ body.chatOn #rzCard{display:none!important}
     lsSet("seenP", Array.from(new Set(lsGet("seenP", []).concat(S.prep.filter(p => p.subj === sj).map(p => p.id)))));
     lsSet("seenX", Array.from(new Set(lsGet("seenX", []).concat(S.prep.filter(p => p.subj === sj && p.exAt).map(dtKey)))).slice(-300));
     const done = t.E.filter(x => x.close <= now || S.subs[x.id]).length;
+    /* v533: خانتين واضحات بالمادة: التحاضير، والامتحانات */
+    const openN = t.open, upE = t.E.filter(x => x.open > now).length + t.D.length;
+    if (S.fTab !== "p" && S.fTab !== "e") S.fTab = openN ? "e" : "p";
     let h = '<div class="sH"><button class="cBack" data-sj="" aria-label="كل المواد">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><h3>' + esc(sj) + '</h3></div>';
     h += '<div class="sS"><div>' + (t.avg == null ? '<b>—</b>' : ring(t.avg, 46)) + '<span>معدلك</span></div><div><b>' + t.G.length + '<small>/' + done + '</small></b><span>انصححت</span></div><div><b>' + t.P.length + '</b><span>تحضير</span></div></div>';
-    h += nextUp(t.E, t.D);
-    if (t.D.length) h += '<div class="cSec">مواعيد الامتحانات</div><div class="tW">' + t.D.map(p => dtLine(p)).join("") + '</div>';
-    h += '<div class="cSec">التحاضير</div>';
-    if (!t.P.length) h += '<div class="eM">ما كو تحاضير لهاي المادة بعد</div>';
-    t.P.forEach(p => { h += '<article class="pC"><div class="pH"><b>' + esc(p.title) + '</b><span>' + fmtS(p.t) + '</span></div>' + (p.body ? '<div class="pB">' + esc(p.body) + '</div>' : '')
-      + ((p.due || p.exAt) ? '<div class="pF">' + (p.due ? '<span class="pK' + (p.due > now ? '' : ' x') + '">📖 للـ ' + fmtS(p.due) + '</span>' : '') + (p.exAt ? '<span class="pK a">📝 امتحان ' + fmtS(p.exAt) + '</span>' : '') + '</div>' : '') + '</article>'; });
-    { const g = exGroups(t.E, "ما كو امتحانات لهاي المادة هسة"); if (g) h += '<div class="cSec">امتحانات المادة</div>' + g; }
+    h += '<div class="sTb" role="tablist">'
+      + '<button role="tab" data-ft="p" aria-selected="' + (S.fTab === "p") + '" class="' + (S.fTab === "p" ? "on" : "") + '">📖 التحاضير<i>' + t.P.length + '</i></button>'
+      + '<button role="tab" data-ft="e" aria-selected="' + (S.fTab === "e") + '" class="' + (S.fTab === "e" ? "on" : "") + '">📝 الامتحانات' + (openN ? '<i class="o">' + openN + ' مفتوح</i>' : '<i>' + (t.E.length + t.D.length) + '</i>') + '</button></div>';
+    if (S.fTab === "p") {
+      if (!t.P.length) h += '<div class="eM">ما كو تحاضير لهاي المادة بعد. أول ما ينزل تحضير يوصلك إشعار.</div>';
+      else h += '<div class="pL">' + t.P.map(p => '<article class="pC"><div class="pH"><b>' + esc(p.title) + '</b><span>' + fmtS(p.t) + '</span></div>' + (p.body ? '<div class="pB">' + esc(p.body) + '</div>' : '')
+        + ((p.due || p.exAt) ? '<div class="pF">' + (p.due ? '<span class="pK' + (p.due > now ? '' : ' x') + '">📖 للـ ' + fmtS(p.due) + '</span>' : '') + (p.exAt ? '<span class="pK a">📝 امتحان ' + fmtS(p.exAt) + '</span>' : '') + '</div>' : '') + '</article>').join("") + '</div>';
+    } else {
+      h += nextUp(t.E, t.D);
+      if (t.D.length) h += '<div class="cSec">المواعيد الجاية</div><div class="tW">' + t.D.map(p => dtLine(p)).join("") + '</div>';
+      const g = exGroups(t.E, "ما كو امتحانات لهاي المادة هسة"); h += g || (t.D.length ? "" : '<div class="eM">ما كو امتحانات لهاي المادة هسة</div>');
+    }
     return h;
   }
   function annBox(){
@@ -685,7 +694,8 @@ body.chatOn #rzCard{display:none!important}
     const pn = R.querySelector("#crsPn"); if (pn) pn.onclick = async () => { pn.disabled = true; pn.textContent = "…"; try { await window.bsmPushEnable(); } catch(e){} setTimeout(render, 1500); }; }
   function bindFollow(R){
     R.querySelectorAll("[data-cv]").forEach(b => b.onclick = () => { S.view = b.dataset.cv; S.fSub = null; render(); });
-    R.querySelectorAll("[data-sj]").forEach(b => b.onclick = () => { S.fSub = b.dataset.sj || null; render(); try { R.scrollIntoView({ block: "start" }); } catch(e){} });
+    R.querySelectorAll("[data-sj]").forEach(b => b.onclick = () => { S.fSub = b.dataset.sj || null; S.fTab = null; render(); try { R.scrollIntoView({ block: "start" }); } catch(e){} });
+    R.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => { S.fTab = b.dataset.ft; render(); });
   }
   function bindStudent(){
     document.querySelectorAll("#crsRoot [data-q]").forEach(b => b.onclick = () => showQ(b.dataset.q));
