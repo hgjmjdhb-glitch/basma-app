@@ -23,6 +23,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['name','day','n','total','week','wn','streak','best','subs','live','days','tk','tt','gd','av','fid','liar','ll','ss','lrm','lq'])
         && (request.resource.data.get('lq', null) == null || (request.resource.data.lq is string && request.resource.data.lq.size() <= 12))
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
+        && !request.resource.data.name.lower().matches('.*(@|https?:|t[.]me|telegram|tele|tiktok|tik tok|instagram|insta|snapchat|تليكرام|تلكرام|تلغرام|تيليجرام|تلي|تيك توك|تيكتوك|انستا|سناب|قناه|قناة|يوزر|[0-9]{6,}).*')
         && request.resource.data.n is number && request.resource.data.n <= 60
         && request.resource.data.total is number && request.resource.data.total >= 0
         && ((resource == null && request.resource.data.total == 0 && !exists(/databases/$(database)/documents/blk/$(id))) || (resource != null && (request.resource.data.total <= resource.data.total + 8 || exists(/databases/$(database)/documents/grant/$(id)))))
