@@ -127,6 +127,10 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
     }
+    match /crs_aiuse/{id} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
     match /evt/{id} {
       allow read: if true;
       allow write: if isStaff();

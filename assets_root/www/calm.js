@@ -356,14 +356,20 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const p=page(), rows=[...document.querySelectorAll("#cpf .st-row")];
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
-      +'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
+      +'<div class="rp" id="admAi" style="display:flex;align-items:center;gap:12px"><div style="font-size:26px">💸</div><div style="flex:1"><b>مصاريف الذكاء</b><br><small id="admAiT">جاري الحساب…</small></div></div>'+'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
       +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
+    aiSpend();
     $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home);
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
   }
+  async function aiSpend(){ const el=$("admAiT"); if(!el) return; try{ const F=window.bsmFS(), d=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
+      const [a,b]=await Promise.all([F.getDoc(F.doc(F.db,"crs_aiuse","d_"+d)),F.getDoc(F.doc(F.db,"crs_aiuse","m_"+d.slice(0,7)))]);
+      const v=s=>s&&s.exists()?s.data():{c:0,n:0}, A=v(a), B=v(b), $f=c=>"$"+((+c||0)/1e6).toFixed(2);
+      const e=$("admAiT"); if(e) e.innerHTML='اليوم: <b style="color:#FFD86B">'+$f(A.c)+'</b> ('+(A.n||0)+' طلب) · هذا الشهر: <b style="color:#FFD86B">'+$f(B.c)+'</b> ('+(B.n||0)+' طلب)<br><span style="font-size:11.5px;color:#888">يحسب كل طلبات التصحيح والدلائل والإعادات · تقريبي، والفاتورة النهائية من Google</span>';
+    }catch(e){ const x=$("admAiT"); if(x) x.textContent="ينحسب بعد ما تنشر الـ Worker الجديد وقواعد Firebase"; } }
   async function photos(){
     const p=page();
     p.innerHTML='<div class="ah"><button class="ab" id="admB" aria-label="رجوع">'+BK+'</button><div style="flex:1"><h2>🖼️ الصور</h2><small>صور الطلاب بانتظار الموافقة</small></div></div><div id="admPL" class="em">جاري التحميل…</div>';
