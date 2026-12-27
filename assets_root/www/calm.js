@@ -559,10 +559,12 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   document.head.appendChild(st);
   window.bsmDrawAdmin=async(page,back)=>{
     const F=window.bsmFS(); let L=[], out=new Set(), win=null;
-    page.innerHTML='<div class="ah"><button class="ab" id="dwB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🎲 السحب العشوائي</h2><small>الفائز: كود مراجعة نصف السنة + عبارة فوك لكل الطلاب · الباقين: لقب نجم الليلة + شهادة</small></div></div>'
-      +'<div class="dwBox" id="dwBox"><small>جاري جلب اللي يدرسون هسة…</small></div><button class="dwGo" id="dwLive" disabled style="background:#ef4444;color:#fff;margin-bottom:10px">🔴 القرعة بث مباشر لكل الطلاب</button><button class="dwGo" id="dwGo" disabled style="background:#222;color:#fff">🎲 سحب سري (بس انت تشوفه)</button><div id="dwRes"></div>'
+    page.innerHTML='<div class="ah"><button class="ab" id="dwB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🎲 السحب العشوائي</h2><small>من اللي يدرسون هسة · انت تختار الجوائز</small></div></div>'
+      +'<div class="rp" id="pzBox"><b>🎁 شنو يفوز الفائز؟ (اختار بكيفك)</b><div class="a" style="flex-wrap:wrap;margin-top:10px"><button data-pz="code" class="ok">🎟️ كود نصف السنة</button><button data-pz="shout" class="ok">💬 عبارة فوك</button><button data-pz="star" class="ok">🌟 لقب وشهادة للباقين</button></div><input id="pzTxt" maxlength="80" placeholder="جائزة ثانية تكتبها بيدك (اختياري) مثلاً: ملزمة مجانية" style="width:100%;box-sizing:border-box;margin-top:10px;border-radius:12px;border:1.5px solid #333;background:#0b0b0b;color:#fff;font:inherit;font-size:14.5px;padding:12px"></div>'+'<div class="dwBox" id="dwBox"><small>جاري جلب اللي يدرسون هسة…</small></div><button class="dwGo" id="dwLive" disabled style="background:#ef4444;color:#fff;margin-bottom:10px">🔴 القرعة بث مباشر لكل الطلاب</button><button class="dwGo" id="dwGo" disabled style="background:#222;color:#fff">🎲 سحب سري (بس انت تشوفه)</button><div id="dwRes"></div>'
       +'<div class="as" id="dwH">اللي يدرسون هسة</div><div class="dwN" id="dwN"></div><div class="dwA" style="grid-template-columns:1fr"><button id="dwR">🔄 حدّث القائمة</button></div>';
     page.querySelector("#dwB").onclick=back;
+    const PZS={code:1,shout:1,star:1}; page.querySelectorAll("[data-pz]").forEach(b=>{ const L=b.textContent; const paint=()=>{ const on=!!PZS[b.dataset.pz]; b.classList.toggle("ok",on); b.style.opacity=on?"1":".55"; b.textContent=(on?"✓ ":"")+L; }; paint(); b.onclick=()=>{ const k=b.dataset.pz; PZS[k]=PZS[k]?0:1; paint(); b.blur(); }; });
+    const pzNow=()=>({code:PZS.code,shout:PZS.shout,star:PZS.star,txt:(($("pzTxt")||{}).value||"").trim().slice(0,80)});
     const box=$("dwBox"), go=$("dwGo");
     const pool=()=>L.filter(r=>!out.has(r.id));
     const names=()=>{ $("dwH").textContent="اللي يدرسون هسة ("+L.length+")"; $("dwN").innerHTML=L.length?L.map(r=>'<span class="'+(out.has(r.id)?"x":"")+'">'+esc(r.name||"طالب")+'</span>').join(""):'<div class="em" style="width:100%;padding:16px">ما أحد يدرس هسة</div>'; };
@@ -587,10 +589,10 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
         }catch(e){ b.disabled=false; b.textContent="🎁 انطيه كود مراجعة نصف السنة"; alert("تعذّر إنشاء الكود ("+(e&&(e.code||e.message)||"?")+")"); } }; }
     let LD=null, ex=[];
     $("dwLive").onclick=async()=>{ const P=pool(); if(!P.length) return; const lb=$("dwLive"); lb.disabled=true; lb.textContent="…";
-      try{ LD=await window.bsmLiveStart(P); }catch(e){ lb.disabled=false; lb.textContent="🔴 القرعة بث مباشر لكل الطلاب"; alert("تعذّر بدء البث ("+(e&&(e.code||e.message)||"?")+") — تأكد من نشر قواعد Firebase"); return; }
-      try{ await window.bsmAnnPost("🔴 قرعة بصمة على الهواء هسة! الفائز ياخذ اشتراك مراجعة نصف السنة 🎁 وكل المشاركين ياخذون لقب نجم الليلة + شهادة تقديرية 🌟 افتح التطبيق وتابع"); }catch(e){}
+      try{ const z=pzNow(); if(!z.code&&!z.shout&&!z.star&&!z.txt){ lb.disabled=false; alert("اختار جائزة وحدة على الأقل"); return; } if(z.txt&&window.bsmPromo&&window.bsmPromo(z.txt)){ lb.disabled=false; alert("نص الجائزة بيه روابط أو يوزرات"); return; } LD=await window.bsmLiveStart(P,z); }catch(e){ lb.disabled=false; lb.textContent="🔴 القرعة بث مباشر لكل الطلاب"; alert("تعذّر بدء البث ("+(e&&(e.code||e.message)||"?")+") — تأكد من نشر قواعد Firebase"); return; }
+      try{ const z=LD.pz||{}, pr=[z.code?"اشتراك مراجعة نصف السنة":"",z.txt||"",z.shout?"عبارة تطلع لكل الطلاب":""].filter(Boolean).join(" + "); await window.bsmAnnPost("🔴 قرعة بصمة على الهواء هسة!"+(pr?" الفائز ياخذ: "+pr+" 🎁":"")+(z.star?" وكل المشاركين ياخذون لقب نجم الليلة + شهادة تقديرية 🌟":"")+" افتح التطبيق وتابع"); }catch(e){}
       liveUI(); };
-    function liveUI(){ go.style.display="none"; $("dwLive").style.display="none";
+    function liveUI(){ go.style.display="none"; $("dwLive").style.display="none"; { const pb=$("pzBox"); if(pb) pb.style.display="none"; }
       box.className="dwBox"; box.innerHTML='<small><span style="color:#ef4444">🔴 على الهواء</span> · الطلاب يشوفون البث هسة</small><b>'+LD.names.length+' مشارك</b>';
       $("dwRes").innerHTML='<div class="dwA"><button class="ok" id="lvGo" style="background:#ef4444;color:#fff">🎲 اسحب على الهواء</button><button id="lvEnd" style="grid-column:1/-1">⏹ إنهاء البث</button></div>';
       $("lvGo").onclick=spinLive; $("lvEnd").onclick=endLive; }
@@ -598,10 +600,10 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       try{ LD=await window.bsmLiveSpinGo(LD,ex); }catch(e){ g.disabled=false; alert(e.message||"تعذّر"); return; }
       $("dwRes").innerHTML='<div class="em" style="padding:10px">الكل يشوف السحب هسة…</div>';
       box.dataset.base="dwBox"; window.bsmLiveSpin(box,LD,()=>{ const w={id:LD.ids[LD.w],name:LD.names[LD.w]}; box.innerHTML='<small>🎉 الفائز</small><b>'+esc(w.name)+'</b>'; box.className="dwBox win"; try{ window.confettiFx&&window.confettiFx(); }catch(e){}
-        $("dwRes").innerHTML='<div class="dwA"><button class="ok" id="lvGift">🎁 انطيه كود مراجعة نصف السنة</button><button id="lvAgain">🎲 اسحب غيره على الهواء</button><button id="lvEnd2">⏹ إنهاء البث</button></div>';
+        $("dwRes").innerHTML='<div class="dwA">'+(LD.pz&&LD.pz.code?'<button class="ok" id="lvGift">🎁 انطيه كود مراجعة نصف السنة</button>':'')+(LD.pz&&LD.pz.txt?'<div class="dwC" style="grid-column:1/-1">🎁 جائزته: <b>'+esc(LD.pz.txt)+'</b><br><small>سلّمها انت للفائز (تكدر تراسله من الرسائل)</small></div>':'')+'<button id="lvAgain">🎲 اسحب غيره على الهواء</button><button id="lvEnd2">⏹ إنهاء البث</button></div>';
         $("lvAgain").onclick=()=>{ ex.push(w.id); spinLive(); };
         $("lvEnd2").onclick=endLive;
-        $("lvGift").onclick=async()=>{ const b=$("lvGift"); b.disabled=true; b.textContent="…";
+        if($("lvGift")) $("lvGift").onclick=async()=>{ const b=$("lvGift"); b.disabled=true; b.textContent="…";
           try{ const r=await window.crsGiftCode(w.id,w.name,"بقرعة بصمة المباشرة"); b.outerHTML='<div class="dwC" style="grid-column:1/-1">✅ انرسل الكود لـ <b>'+esc(w.name)+'</b><code>'+esc(r.code)+'</code></div>';
             try{ await window.bsmAnnPost("🎉 الفائز بقرعة بصمة المباشرة: "+w.name+" ربح اشتراك مراجعة نصف السنة مجاناً! 🎁"); }catch(e){} }
           catch(e){ b.disabled=false; b.textContent="🎁 انطيه كود مراجعة نصف السنة"; alert("تعذّر إنشاء الكود ("+(e&&(e.code||e.message)||"?")+")"); } }; }); }
@@ -609,7 +611,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
         el.innerHTML=on?'<div class="rp"><b>💬 العبارة الحالية فوك:</b><p>'+esc(S.x)+'</p><small>'+esc(S.n||"")+'</small><div class="a"><button id="shDel">🗑 احذف العبارة</button></div></div>':'';
         const d=$("shDel"); if(d) d.onclick=async()=>{ d.disabled=true; try{ await window.bsmShoutDel(); }catch(e){} shoutBox(); }; }catch(e){} }
     page.insertAdjacentHTML("beforeend",'<div id="dwShout" style="margin-top:14px"></div>'); shoutBox();
-    async function endLive(){ try{ await window.bsmLiveEnd(LD); }catch(e){} LD=null; ex=[]; go.style.display=""; $("dwLive").style.display=""; $("dwLive").textContent="🔴 القرعة بث مباشر لكل الطلاب"; $("dwRes").innerHTML=""; fetchL(); }
+    async function endLive(){ try{ await window.bsmLiveEnd(LD); }catch(e){} LD=null; ex=[]; go.style.display=""; $("dwLive").style.display=""; { const pb=$("pzBox"); if(pb) pb.style.display=""; } $("dwLive").textContent="🔴 القرعة بث مباشر لكل الطلاب"; $("dwRes").innerHTML=""; fetchL(); }
     fetchL();
   };
 })();
@@ -646,10 +648,14 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       try{ navigator.vibrate&&navigator.vibrate(6); }catch(e){} spinT=setTimeout(tick,Math.min(520,45+Math.pow(p,2.4)*520)); };
     tick(); }
   window.bsmLiveSpin=spinInto;
+  /* v555: الجوائز يختارها الأستاذ لكل قرعة */
+  const PZ=d=>{ const z=(d&&d.pz)||{code:1,shout:1,star:1}; return {code:!!z.code,shout:!!z.shout,star:!!z.star,txt:String(z.txt||"").slice(0,80)}; };
+  const winTxt=z=>[z.code?'اشتراك <b style="color:#FFD86B">مراجعة نصف السنة</b> مجاناً':'',z.txt?'<b style="color:#FFD86B">'+esc(z.txt)+'</b>':'',z.shout?'يكتب عبارة تطلع لكل الطلاب':''].filter(Boolean).join(' + ');
+  window.bsmPzText=winTxt;
   function show(){ try{
     const F=FS(); let o=$("lvD"), pill=$("lvPill");
     if(!fresh(D)||isStaff()){ if(o) o.remove(); if(pill) pill.remove(); clearTimeout(spinT); return; }
-    try{ if(D.st==="spin"&&SN()>=D.at+D.dur&&F&&F.user&&(D.ids||[])[D.w]===F.user.id){ const w=JSON.parse(localStorage.getItem("bsm_shout_win")||"null"); if(!w||w.did!==D.id) window.bsmShoutWin&&window.bsmShoutWin(D); } }catch(e){}
+    try{ if(D.st==="spin"&&SN()>=D.at+D.dur&&F&&F.user&&(D.ids||[])[D.w]===F.user.id){ const w=JSON.parse(localStorage.getItem("bsm_shout_win")||"null"); if((!w||w.did!==D.id)&&PZ(D).shout) window.bsmShoutWin&&window.bsmShoutWin(D); } }catch(e){}
     const key=D.id+":"+D.st;
     if(hid===D.id&&D.st!=="spin"){ if(o) o.remove(); if(!pill){ pill=document.createElement("button"); pill.id="lvPill"; pill.innerHTML="<i></i> قرعة بصمة على الهواء"; pill.onclick=()=>{ hid=""; show(); }; document.body.appendChild(pill); } return; }
     if(D.st==="spin"&&hid===D.id+":spin"){ if(o) o.remove(); return; }
@@ -658,22 +664,22 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     if(o.dataset.k===key) return; o.dataset.k=key;
     const N=D.names||[];
     if(D.st==="lobby"){
-      o.innerHTML='<button class="x" aria-label="صغّر">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 قرعة بصمة</h2><p>🎁 الفائز: اشتراك <b style="color:#FFD86B">مراجعة نصف السنة</b> مجاناً<br>🌟 كل المشاركين: لقب <b style="color:#FFD86B">نجم الليلة</b> + شهادة تقديرية<br>المشاركين: اللي يدرسون هسة ('+N.length+')</p>'
+      o.innerHTML='<button class="x" aria-label="صغّر">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 قرعة بصمة</h2><p>'+(winTxt(PZ(D))?'🎁 الفائز: '+winTxt(PZ(D))+'<br>':'')+(PZ(D).star?'🌟 كل المشاركين: لقب <b style="color:#FFD86B">نجم الليلة</b> + شهادة تقديرية<br>':'')+'المشاركين: اللي يدرسون هسة ('+N.length+')</p>'
         +'<div class="nm"><b>⏳ القرعة تبدي بعد شوية…</b></div><div class="ppl">'+N.map(n=>'<span>'+esc(n)+'</span>').join("")+'</div>'
-        +((F&&F.user&&(D.ids||[]).includes(F.user.id))?'<div class="me">✅ اسمك داخل بالقرعة! مضمونلك اللقب والشهادة، وبالتوفيق بالكود 🤞</div>':'<p style="font-size:13px;color:#999">اسمك مو داخل لأنك ما چنت تدرس وقت التسجيل. ادرس بالمفاجآت الجاية 💪</p>');
+        +((F&&F.user&&(D.ids||[]).includes(F.user.id))?'<div class="me">✅ اسمك داخل بالقرعة! '+(PZ(D).star?'مضمونلك اللقب والشهادة، و':'')+'بالتوفيق 🤞</div>':'<p style="font-size:13px;color:#999">اسمك مو داخل لأنك ما چنت تدرس وقت التسجيل. ادرس بالمفاجآت الجاية 💪</p>');
       o.querySelector(".x").onclick=()=>{ hid=D.id; show(); };
     } else {
-      o.innerHTML='<button class="x" aria-label="سد">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 جاري السحب…</h2><div class="nm"></div><p id="lvMsg">الجائزة: اشتراك مراجعة نصف السنة 🎁</p>';
+      o.innerHTML='<button class="x" aria-label="سد">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 جاري السحب…</h2><div class="nm"></div><p id="lvMsg">'+(winTxt(PZ(D))?'🎁 الجائزة: '+winTxt(PZ(D)):'')+'</p>';
       o.querySelector(".x").onclick=()=>{ hid=D.id+":spin"; show(); };
       spinInto(o.querySelector(".nm"), D, w=>{ const h=o.querySelector("h2"); if(h) h.textContent="🎉 الفائز"; try{ window.confettiFx&&window.confettiFx(); }catch(e){}
-        const me=F&&F.user&&(D.ids||[])[D.w]===F.user.id, m=$("lvMsg"); if(m) m.innerHTML=me?'<span class="me" style="display:inline-block">🎉 مبروك! انت الفائز! الكود يوصلك برسالة من الأستاذ، وهسة تكدر تكتب عبارة تطلع لكل الطلاب 🏆</span>':'مبروك للفائز! 👏 ادرس بالمفاجآت الجاية وممكن تكون انت الفائز';
-        if(me){ try{ navigator.vibrate&&navigator.vibrate([100,60,200,60,300]); }catch(e){} try{ window.bsmShoutWin&&window.bsmShoutWin(D); }catch(e){} } else if(F&&F.user&&(D.ids||[]).includes(F.user.id)){ if(m) m.innerHTML='مبروك للفائز! 👏<br><span class="me" style="display:inline-block;margin-top:10px">🌟 وانت ربحت لقب نجم الليلة + شهادة تقديرية لأنك چنت تدرس!</span>'; try{ window.bsmStarDraw&&window.bsmStarDraw(D); }catch(e){} } });
+        const me=F&&F.user&&(D.ids||[])[D.w]===F.user.id, m=$("lvMsg"); if(m) m.innerHTML=me?'<span class="me" style="display:inline-block">🎉 مبروك! انت الفائز!'+(PZ(D).code?' الكود يوصلك برسالة من الأستاذ.':'')+(PZ(D).txt?' جائزتك: '+esc(PZ(D).txt)+'، الأستاذ يتواصل وياك.':'')+(PZ(D).shout?' وهسة تكدر تكتب عبارة تطلع لكل الطلاب 🏆':'')+'</span>':'مبروك للفائز! 👏 ادرس بالمفاجآت الجاية وممكن تكون انت الفائز';
+        if(me){ try{ navigator.vibrate&&navigator.vibrate([100,60,200,60,300]); }catch(e){} try{ if(PZ(D).shout) window.bsmShoutWin&&window.bsmShoutWin(D); }catch(e){} } else if(F&&F.user&&(D.ids||[]).includes(F.user.id)&&PZ(D).star){ if(m) m.innerHTML='مبروك للفائز! 👏<br><span class="me" style="display:inline-block;margin-top:10px">🌟 وانت ربحت لقب نجم الليلة + شهادة تقديرية لأنك چنت تدرس!</span>'; try{ window.bsmStarDraw&&window.bsmStarDraw(D); }catch(e){} } });
     }
   }catch(e){} }
   setInterval(()=>{ watch(); if(D&&!fresh(D)) show(); },3000);
 
   /* ---------- أدوات الأدمن (داخل صفحة السحب العشوائي) ---------- */
-  window.bsmLiveStart=async(list)=>{ const F=FS(); const P=list.slice(0,150); const d={id:"d"+Date.now().toString(36),st:"lobby",t:Date.now(),names:P.map(r=>String(r.name||"طالب").slice(0,30)),ids:P.map(r=>r.id),by:F.user.id};
+  window.bsmLiveStart=async(list,pz)=>{ const F=FS(); const P=list.slice(0,150); const d={id:"d"+Date.now().toString(36),st:"lobby",t:Date.now(),names:P.map(r=>String(r.name||"طالب").slice(0,30)),ids:P.map(r=>r.id),by:F.user.id,pz:pz||{code:1,shout:1,star:1,txt:""}};
     await F.setDoc(F.doc(F.db,"evt","draw"),d); return d; };
   window.bsmLiveSpinGo=async(d,exclude)=>{ const F=FS(); const idx=d.ids.map((_,i)=>i).filter(i=>!(exclude||[]).includes(d.ids[i])); if(!idx.length) throw new Error("ما بقى أحد");
     const w=idx[Math.floor((crypto.getRandomValues(new Uint32Array(1))[0]/4294967296)*idx.length)];
