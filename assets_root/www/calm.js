@@ -559,7 +559,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   document.head.appendChild(st);
   window.bsmDrawAdmin=async(page,back)=>{
     const F=window.bsmFS(); let L=[], out=new Set(), win=null;
-    page.innerHTML='<div class="ah"><button class="ab" id="dwB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🎲 السحب العشوائي</h2><small>من اللي يدرسون هسة · الجائزة كود مراجعة نصف السنة</small></div></div>'
+    page.innerHTML='<div class="ah"><button class="ab" id="dwB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🎲 السحب العشوائي</h2><small>الفائز: كود مراجعة نصف السنة + عبارة فوك لكل الطلاب · الباقين: لقب نجم الليلة + شهادة</small></div></div>'
       +'<div class="dwBox" id="dwBox"><small>جاري جلب اللي يدرسون هسة…</small></div><button class="dwGo" id="dwLive" disabled style="background:#ef4444;color:#fff;margin-bottom:10px">🔴 القرعة بث مباشر لكل الطلاب</button><button class="dwGo" id="dwGo" disabled style="background:#222;color:#fff">🎲 سحب سري (بس انت تشوفه)</button><div id="dwRes"></div>'
       +'<div class="as" id="dwH">اللي يدرسون هسة</div><div class="dwN" id="dwN"></div><div class="dwA" style="grid-template-columns:1fr"><button id="dwR">🔄 حدّث القائمة</button></div>';
     page.querySelector("#dwB").onclick=back;
