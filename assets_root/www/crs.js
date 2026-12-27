@@ -728,7 +728,7 @@ body.chatOn #rzCard{display:none!important}
     if (!u) { R.innerHTML = topBar("الدورات", "سجّل دخولك حتى تشترك") + '<div class="kEmpty"><b>🔐</b>سجّل دخولك حتى تشترك بالدورة</div>'; return; }
     if (S.enr === null) { R.innerHTML = topBar("الدورات", "جارٍ التحميل…") + '<div class="kEmpty">جارٍ التحميل…</div>'; return; }
     let h = "";
-    if (S.staff && S.tab === "adm") { R.innerHTML = (S.sTab ? "" : '<div class="kTop"><button class="kIco" id="aHm" aria-label="رجوع" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>🎓 لوحة الدورات</h2><small>لوحة الإدارة</small></div></div>' + h) + '<div id="crsAdm"></div>'; { const hb = R.querySelector("#aHm"); if (hb) hb.onclick = () => { const st = history.state; if (st && st.cs && st.cs.tab === "adm") { try { history.back(); return; } catch(e){} } go(() => { S.tab = "ex"; S.sTab = ""; }); }; } bindTabs(R); admRender(); return; }
+    if (S.staff && S.tab === "adm") { R.innerHTML = (S.sTab ? "" : '<div class="kTop"><button class="kIco" id="aHm" aria-label="رجوع" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>🎓 لوحة الدورات</h2><small>لوحة الإدارة</small></div></div>' + h) + '<div id="crsAdm"></div>'; { const hb = R.querySelector("#aHm"); if (hb) hb.onclick = () => go(() => { S.tab = "ex"; S.sTab = ""; }, true); } bindTabs(R); admRender(); return; }
     if (!S.enr) { R.innerHTML = topBar("الدورات", "اشترك وابدأ المراجعة", S.staff) + h + salesV3(); bindTabs(R); bindSales(); { const ab = R.querySelector("#crsAdmB"); if (ab) ab.onclick = () => go(() => { S.tab = "adm"; S.sTab = ""; }, true); } if (S.staff) bindChat(R); return; }
     if (!S.enr.pp && !S.staff) { R.innerHTML = topBar("أهلاً بيك بالدورة", "خطوة وحدة وتبدي") + h + ppCard(); bindTabs(R); bindPp(); return; }
     const subj = S.view === "f" && S.fSub;
@@ -1186,7 +1186,7 @@ body.chatOn #rzCard{display:none!important}
     }
     const cur = T.find(t => t[0] === S.sTab);
     A.innerHTML = '<div class="kTop"><button class="kIco" id="aBk" aria-label="رجوع للوحة" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>' + cur[1] + ' ' + cur[2] + '</h2><small>لوحة الإدارة</small></div></div><div id="crsAB"></div>';
-    $("aBk").onclick = () => { const st = history.state; if (st && st.cs && st.cs.sTab) { try { history.back(); return; } catch(e){} } go(() => { S.sTab = ""; }); };
+    $("aBk").onclick = () => go(() => { S.sTab = ""; }, true);
     ({ ch: admCh, an: admAn, ex: admEx, pr: admPr, gr: admGr, es: admEs, codes: admCodes, st: admSt })[S.sTab]();
     drRestore(S.sTab); admFold(S.sTab);
   }
@@ -1883,8 +1883,8 @@ body.chatOn #rzCard{display:none!important}
     try { await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: "a", x, t }); await f.setDoc(f.doc(f.db, "crs_chat", uid), { last: x.slice(0, 80), lt: t, t, us: f.increment(1), n: String(name || "طالب").slice(0, 40) }, { merge: true }); } catch(e){}
     try { pushTo([uid], "🎁 ربحت كود مراجعة نصف السنة!", "افتح بصمة وشوف رسالة الأستاذ", "crs-msg", "chat"); } catch(e){}
     return { code: c, enr }; };
-  window.crsAdmin = () => { S.tab = "adm"; S.sTab = ""; try { render(); } catch(e){} };
-  window.crsOpen = async () => { render(); await load(true); render(); };
+  window.crsAdmin = () => { S.tab = "adm"; S.sTab = ""; S._admEntry = Date.now(); try { render(); } catch(e){} };
+  window.crsOpen = async () => { if (S.tab === "adm" && !(S._admEntry && Date.now() - S._admEntry < 4000)) { S.tab = "ex"; S.sTab = ""; } render(); await load(true); render(); }; /* v556: فتح خانة الدورات من تحت يرجعك لواجهة المشترك */
   /* الضغط على الإشعار يوديك لمكانه: المحادثة، أو المادة، أو الامتحانات */
   async function crsGo(go){
     go = String(go || ""); if (!go) return;
