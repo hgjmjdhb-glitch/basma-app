@@ -9,11 +9,11 @@ on:
       version_code:
         description: "رقم الإصدار (versionCode) — لازم يكون أكبر من آخر رقم رفعته على Google Play"
         required: true
-        default: "306"
+        default: "309"
       version_name:
         description: "اسم الإصدار الظاهر للمستخدم"
         required: true
-        default: "10.306"
+        default: "10.309"
 
 permissions:
   contents: write
@@ -67,8 +67,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          VERSION_CODE: ${{ inputs.version_code || '306' }}
-          VERSION_NAME: ${{ inputs.version_name || '10.306' }}
+          VERSION_CODE: ${{ inputs.version_code || '309' }}
+          VERSION_NAME: ${{ inputs.version_name || '10.309' }}
         run: gradle :app:bundleRelease --no-daemon --stacktrace
 
       - name: التأكد إنه موقّع
@@ -80,8 +80,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          VERSION_CODE: ${{ inputs.version_code || '306' }}
-          VERSION_NAME: ${{ inputs.version_name || '10.306' }}
+          VERSION_CODE: ${{ inputs.version_code || '309' }}
+          VERSION_NAME: ${{ inputs.version_name || '10.309' }}
         run: gradle :app:assembleRelease --no-daemon --stacktrace && ls app/build/outputs/apk/release/
 
       - name: مسح المفتاح
@@ -90,21 +90,21 @@ jobs:
 
       - name: تسمية الملف
         run: |
-          cp app/build/outputs/bundle/release/app-release.aab "basma-${{ inputs.version_code || '306' }}.aab"
-          cp app/build/outputs/apk/release/app-release.apk "basma-${{ inputs.version_code || '306' }}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "basma-${{ inputs.version_code || '309' }}.aab"
+          cp app/build/outputs/apk/release/app-release.apk "basma-${{ inputs.version_code || '309' }}.apk"
 
       - name: رفع ملف AAB
         uses: actions/upload-artifact@v4
         with:
-          name: basma-play-aab-${{ inputs.version_code || '306' }}
-          path: basma-${{ inputs.version_code || '306' }}.aab
+          name: basma-play-aab-${{ inputs.version_code || '309' }}
+          path: basma-${{ inputs.version_code || '309' }}.aab
 
       - name: نشره كإصدار للتنزيل
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: play-${{ inputs.version_code || '306' }}
-          name: نسخة Google Play ${{ inputs.version_name || '10.306' }} (${{ inputs.version_code || '306' }})
+          tag_name: play-${{ inputs.version_code || '309' }}
+          name: نسخة Google Play ${{ inputs.version_name || '10.309' }} (${{ inputs.version_code || '309' }})
           prerelease: true
           files: |
-            basma-${{ inputs.version_code || '306' }}.aab
-            basma-${{ inputs.version_code || '306' }}.apk
+            basma-${{ inputs.version_code || '309' }}.aab
+            basma-${{ inputs.version_code || '309' }}.apk
