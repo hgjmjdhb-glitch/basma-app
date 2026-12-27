@@ -605,6 +605,10 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
           try{ const r=await window.crsGiftCode(w.id,w.name,"بقرعة بصمة المباشرة"); b.outerHTML='<div class="dwC" style="grid-column:1/-1">✅ انرسل الكود لـ <b>'+esc(w.name)+'</b><code>'+esc(r.code)+'</code></div>';
             try{ await window.bsmAnnPost("🎉 الفائز بقرعة بصمة المباشرة: "+w.name+" ربح اشتراك مراجعة نصف السنة مجاناً! 🎁"); }catch(e){} }
           catch(e){ b.disabled=false; b.textContent="🎁 انطيه كود مراجعة نصف السنة"; alert("تعذّر إنشاء الكود ("+(e&&(e.code||e.message)||"?")+")"); } }; }); }
+    async function shoutBox(){ try{ const S=await window.bsmShoutGet(); const el=$("dwShout"); if(!el) return; const on=S&&S.x&&Date.now()<(+S.until||0);
+        el.innerHTML=on?'<div class="rp"><b>💬 العبارة الحالية فوك:</b><p>'+esc(S.x)+'</p><small>'+esc(S.n||"")+'</small><div class="a"><button id="shDel">🗑 احذف العبارة</button></div></div>':'';
+        const d=$("shDel"); if(d) d.onclick=async()=>{ d.disabled=true; try{ await window.bsmShoutDel(); }catch(e){} shoutBox(); }; }catch(e){} }
+    page.insertAdjacentHTML("beforeend",'<div id="dwShout" style="margin-top:14px"></div>'); shoutBox();
     async function endLive(){ try{ await window.bsmLiveEnd(LD); }catch(e){} LD=null; ex=[]; go.style.display=""; $("dwLive").style.display=""; $("dwLive").textContent="🔴 القرعة بث مباشر لكل الطلاب"; $("dwRes").innerHTML=""; fetchL(); }
     fetchL();
   };
@@ -645,6 +649,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   function show(){ try{
     const F=FS(); let o=$("lvD"), pill=$("lvPill");
     if(!fresh(D)||isStaff()){ if(o) o.remove(); if(pill) pill.remove(); clearTimeout(spinT); return; }
+    try{ if(D.st==="spin"&&SN()>=D.at+D.dur&&F&&F.user&&(D.ids||[])[D.w]===F.user.id){ const w=JSON.parse(localStorage.getItem("bsm_shout_win")||"null"); if(!w||w.did!==D.id) window.bsmShoutWin&&window.bsmShoutWin(D); } }catch(e){}
     const key=D.id+":"+D.st;
     if(hid===D.id&&D.st!=="spin"){ if(o) o.remove(); if(!pill){ pill=document.createElement("button"); pill.id="lvPill"; pill.innerHTML="<i></i> قرعة بصمة على الهواء"; pill.onclick=()=>{ hid=""; show(); }; document.body.appendChild(pill); } return; }
     if(D.st==="spin"&&hid===D.id+":spin"){ if(o) o.remove(); return; }
@@ -661,8 +666,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       o.innerHTML='<button class="x" aria-label="سد">✕</button><span class="lv"><i></i> بث مباشر</span><h2>🎲 جاري السحب…</h2><div class="nm"></div><p id="lvMsg">الجائزة: اشتراك مراجعة نصف السنة 🎁</p>';
       o.querySelector(".x").onclick=()=>{ hid=D.id+":spin"; show(); };
       spinInto(o.querySelector(".nm"), D, w=>{ const h=o.querySelector("h2"); if(h) h.textContent="🎉 الفائز"; try{ window.confettiFx&&window.confettiFx(); }catch(e){}
-        const me=F&&F.user&&(D.ids||[])[D.w]===F.user.id, m=$("lvMsg"); if(m) m.innerHTML=me?'<span class="me" style="display:inline-block">🎉 مبروك! انت الفائز! الكود يوصلك برسالة من الأستاذ بخانة الدورات</span>':'مبروك للفائز! 👏 ادرس بالمفاجآت الجاية وممكن تكون انت الفائز';
-        if(me){ try{ navigator.vibrate&&navigator.vibrate([100,60,200,60,300]); }catch(e){} } else if(F&&F.user&&(D.ids||[]).includes(F.user.id)){ if(m) m.innerHTML='مبروك للفائز! 👏<br><span class="me" style="display:inline-block;margin-top:10px">🌟 وانت ربحت لقب نجم الليلة + شهادة تقديرية لأنك چنت تدرس!</span>'; try{ window.bsmStarDraw&&window.bsmStarDraw(D); }catch(e){} } });
+        const me=F&&F.user&&(D.ids||[])[D.w]===F.user.id, m=$("lvMsg"); if(m) m.innerHTML=me?'<span class="me" style="display:inline-block">🎉 مبروك! انت الفائز! الكود يوصلك برسالة من الأستاذ، وهسة تكدر تكتب عبارة تطلع لكل الطلاب 🏆</span>':'مبروك للفائز! 👏 ادرس بالمفاجآت الجاية وممكن تكون انت الفائز';
+        if(me){ try{ navigator.vibrate&&navigator.vibrate([100,60,200,60,300]); }catch(e){} try{ window.bsmShoutWin&&window.bsmShoutWin(D); }catch(e){} } else if(F&&F.user&&(D.ids||[]).includes(F.user.id)){ if(m) m.innerHTML='مبروك للفائز! 👏<br><span class="me" style="display:inline-block;margin-top:10px">🌟 وانت ربحت لقب نجم الليلة + شهادة تقديرية لأنك چنت تدرس!</span>'; try{ window.bsmStarDraw&&window.bsmStarDraw(D); }catch(e){} } });
     }
   }catch(e){} }
   setInterval(()=>{ watch(); if(D&&!fresh(D)) show(); },3000);
@@ -674,4 +679,55 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const w=idx[Math.floor((crypto.getRandomValues(new Uint32Array(1))[0]/4294967296)*idx.length)];
     const nd=Object.assign({},d,{st:"spin",w,at:SN()+3500,dur:9000,t:Date.now()}); await F.setDoc(F.doc(F.db,"evt","draw"),nd); return nd; };
   window.bsmLiveEnd=async(d)=>{ const F=FS(); await F.setDoc(F.doc(F.db,"evt","draw"),Object.assign({},d,{st:"end",t:Date.now()})); };
+})();
+
+/* v553: 💬 عبارة فائز القرعة — الفائز يكتب عبارة تطلع لكل الطلاب فوك بالرئيسية (24 ساعة) */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const FS=()=>{ try{ return window.bsmFS&&window.bsmFS(); }catch(e){ return null; } };
+  const DAY=86400000, MAXL=80;
+  const st=document.createElement("style"); st.textContent=`
+#shBan{display:block;margin:0 0 14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#2a2000,#121212 75%);box-shadow:inset 0 0 0 1.5px #F5C54277;text-align:center}
+#shBan .q{font-size:17px;font-weight:800;color:#fff;line-height:1.6;word-break:break-word}#shBan .q:before{content:"«";color:#F5C542;margin-inline-end:4px}#shBan .q:after{content:"»";color:#F5C542;margin-inline-start:4px}
+#shBan small{display:block;margin-top:6px;color:#FFD86B;font-size:12.5px;font-weight:700}
+#shW{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:18px}
+#shW .b{width:min(94vw,430px);background:#141414;border-radius:24px;padding:20px;box-shadow:inset 0 0 0 1.5px #F5C54255;color:#fff;text-align:center}
+#shW h3{margin:0 0 6px;color:#FFD86B;font-size:20px}#shW p{margin:0 0 12px;color:#bbb;font-size:13.5px;line-height:1.7}
+#shW textarea{width:100%;box-sizing:border-box;min-height:90px;border-radius:14px;border:1.5px solid #333;background:#0b0b0b;color:#fff;font:inherit;font-size:16px;padding:12px;resize:none}
+#shW .c{color:#888;font-size:12px;text-align:left;margin-top:4px}#shW .e{color:#f87171;font-size:13px;min-height:18px;margin-top:6px}
+#shW .r{display:flex;gap:10px;margin-top:10px}#shW button{flex:1;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}#shW .s{background:#F5C542;color:#111}#shW .x{background:#222;color:#fff}
+.shMe{display:block;width:100%;margin:0 0 14px;padding:14px;border:0;border-radius:18px;background:linear-gradient(135deg,#FFE29A,#F0A020);color:#1a1205;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}`;
+  document.head.appendChild(st);
+  let SH=null, last=0;
+  async function load(force){ const F=FS(); if(!F||!F.db) return; if(!force&&Date.now()-last<60000) return; last=Date.now();
+    try{ const s=await F.getDoc(F.doc(F.db,"evt","shout")); SH=s.exists()?s.data():null; }catch(e){} draw(); }
+  const mineWin=()=>{ try{ return JSON.parse(localStorage.getItem("bsm_shout_win")||"null"); }catch(e){ return null; } };
+  function draw(){ try{ const home=$("vHome"); if(!home) return; const F=FS();
+    let b=$("shBan"); const on=SH&&SH.x&&Date.now()<(+SH.until||0);
+    if(on){ if(!b){ b=document.createElement("div"); b.id="shBan"; home.prepend(b); } const h='<div class="q">'+esc(SH.x)+'</div><small>🏆 '+esc(SH.n||"فائز القرعة")+' · فائز قرعة بصمة</small>'; if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; } }
+    else if(b) b.remove();
+    /* زر الفائز إذا بعده ما كتب عبارته */
+    let m=$("shMe"); const w=mineWin(), can=w&&F&&F.user&&w.uid===F.user.id&&Date.now()-w.t<DAY&&!(SH&&SH.did===w.did&&SH.x);
+    if(can){ if(!m){ m=document.createElement("button"); m.id="shMe"; m.className="shMe"; m.textContent="🏆 فزت بالقرعة! اكتب عبارتك تطلع لكل الطلاب"; m.onclick=()=>write(w.did); home.prepend(m); } }
+    else if(m) m.remove();
+  }catch(e){} }
+  function write(did){ const F=FS(); if(!F||!F.user) return; let o=$("shW"); if(o) o.remove();
+    o=document.createElement("div"); o.id="shW"; o.innerHTML='<div class="b"><h3>🏆 اكتب عبارتك</h3><p>عبارتك تطلع فوك بالرئيسية لكل طلاب بصمة لمدة 24 ساعة، ويه اسمك. ممنوع الروابط واليوزرات والترويج.</p><textarea id="shT" maxlength="'+MAXL+'" placeholder="مثلاً: ادرسوا يا جماعة، التعب ما يضيع 💪"></textarea><div class="c" id="shC">0/'+MAXL+'</div><div class="e" id="shE"></div><div class="r"><button class="s" id="shS">انشر العبارة</button><button class="x" id="shX">بعدين</button></div></div>';
+    document.body.appendChild(o); try{ window.subOpen&&window.subOpen(o,()=>o.remove()); }catch(e){}
+    const T=$("shT"); T.oninput=()=>{ $("shC").textContent=T.value.length+"/"+MAXL; $("shE").textContent=""; }; setTimeout(()=>{ try{ T.focus(); }catch(e){} },200);
+    $("shX").onclick=()=>o.remove();
+    $("shS").onclick=async()=>{ const x=T.value.replace(/\s+/g," ").trim().slice(0,MAXL), E=$("shE");
+      if(x.length<2){ E.textContent="اكتب عبارتك أول"; return; }
+      if((window.bsmPromo&&window.bsmPromo(x))||(window.bsmBad&&/@|https?:|t\.me|www\./i.test(x))){ E.textContent="🚫 ممنوع الروابط واليوزرات والترويج"; return; }
+      const btn=$("shS"); btn.disabled=true; btn.textContent="…"; const t=Date.now();
+      try{ await F.setDoc(F.doc(F.db,"evt","shout"),{uid:F.user.id,n:String(F.user.name||"طالب").slice(0,30),x,t,until:t+DAY,did}); SH={uid:F.user.id,n:F.user.name,x,t,until:t+DAY,did}; o.remove(); draw(); try{ window.toast&&window.toast("✅ عبارتك صارت فوك لكل الطلاب"); }catch(e){} }
+      catch(e){ btn.disabled=false; btn.textContent="انشر العبارة"; E.textContent="ما انحفظت، حاول مرة ثانية"; } };
+  }
+  /* يتسجل الفوز من شاشة القرعة المباشرة */
+  window.bsmShoutWin=(d)=>{ try{ const F=FS(); if(!F||!F.user||!d) return; localStorage.setItem("bsm_shout_win",JSON.stringify({uid:F.user.id,did:d.id,t:Date.now()})); setTimeout(()=>write(d.id),7000); draw(); }catch(e){} };
+  /* للأدمن: احذف العبارة */
+  window.bsmShoutGet=async()=>{ await load(true); return SH; };
+  window.bsmShoutDel=async()=>{ const F=FS(); await F.setDoc(F.doc(F.db,"evt","shout"),{x:"",until:0,t:Date.now()}); SH=null; draw(); };
+  setInterval(()=>{ load(false); draw(); },5000); setTimeout(()=>load(true),3000);
 })();
