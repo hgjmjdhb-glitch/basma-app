@@ -711,7 +711,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   const mineWin=()=>{ try{ return JSON.parse(localStorage.getItem("bsm_shout_win")||"null"); }catch(e){ return null; } };
   function draw(){ try{ const home=$("vHome"); if(!home) return; const F=FS();
     let b=$("shBan"); const on=SH&&SH.x&&Date.now()<(+SH.until||0);
-    if(on){ if(!b){ b=document.createElement("div"); b.id="shBan"; home.prepend(b); } const h='<div class="q">'+esc(SH.x)+'</div><small>🏆 '+esc(SH.n||"فائز القرعة")+' · فائز قرعة بصمة</small>'; if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; } }
+    if(on){ if(!b){ b=document.createElement("div"); b.id="shBan"; home.prepend(b); } const adm=!!(window.bsmMeVer&&window.bsmMeVer()); const h=(adm?'<button id="shDelB" aria-label="احذف العبارة" style="float:left;margin:-6px -6px 0 0;width:32px;height:32px;border-radius:50%;border:0;background:#ffffff18;color:#fff;font-size:14px;cursor:pointer">✕</button>':'')+'<div class="q">'+esc(SH.x)+'</div><small>🏆 '+esc(SH.n||"فائز القرعة")+' · فائز قرعة بصمة</small>'; if(b.dataset.h!==h){ b.innerHTML=h; b.dataset.h=h; const d=b.querySelector("#shDelB"); if(d) d.onclick=async()=>{ if(!confirm("تشيل عبارة الفائز من واجهة التطبيق لكل الطلاب؟")) return; d.disabled=true; try{ await window.bsmShoutDel(); try{ window.toast&&window.toast("✅ انشالت العبارة"); }catch(e){} }catch(e){ d.disabled=false; alert("ما انشالت، حاول مرة ثانية"); } }; } }
     else if(b) b.remove();
     /* زر الفائز إذا بعده ما كتب عبارته */
     let m=$("shMe"); const w=mineWin(), can=w&&F&&F.user&&w.uid===F.user.id&&Date.now()-w.t<DAY&&!(SH&&SH.did===w.did&&SH.x);
