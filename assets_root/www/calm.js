@@ -895,7 +895,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #askPg .f{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid #ffffff12;background:#0a0a0a}
 #askPg textarea{flex:1;min-height:46px;max-height:130px;border-radius:16px;border:1.5px solid #2a2a2a;background:#141414;color:#fff;font:inherit;font-size:15.5px;padding:11px 14px;resize:none;line-height:1.5}
 #askPg .f button{transform:scaleX(-1);width:48px;height:48px;border-radius:50%;border:0;background:#F5C542;color:#111;font-size:20px;cursor:pointer;flex:none}#askPg .f button:disabled{opacity:.4}
-#askPg .tp{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}#askPg .tp button,#askPg .mo button{border:1px solid #F5C54244;background:#141005;color:#FFD86B;border-radius:13px;padding:9px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}#askPg .mo{align-self:flex-end;display:flex;flex-wrap:wrap;gap:6px;max-width:90%}#askPg .mo:before{content:'مواضيع قريبة:';width:100%;font-size:11.5px;color:#888}
+#askPg .tp{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}#askPg .tp button,#askPg .mo button{border:1px solid #F5C54244;background:#141005;color:#FFD86B;border-radius:13px;padding:9px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}#askPg .mo{align-self:flex-end;display:flex;flex-wrap:wrap;gap:6px;max-width:90%}#askPg .mo.op:before{content:'';width:0}#askPg .mo.op button{background:#F5C542;color:#111;border-color:#F5C542}#askPg .mo:before{content:'مواضيع قريبة:';width:100%;font-size:11.5px;color:#888}
 #askPg .avs{position:relative;display:inline-block;flex:none;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#FFE29A,#E8A020);box-shadow:0 0 0 2px #F5C54266}#askPg .avs svg{width:100%;height:100%;display:block}#askPg .ar{display:flex;gap:8px;align-items:flex-end;align-self:flex-end;max-width:92%}#askPg .ar .m{max-width:none}
 #askPg .n{text-align:center;font-size:11.5px;color:#777;padding:0 12px 6px}
 .askT .hm-ti{background:linear-gradient(135deg,#FFE29A,#F0A020)!important}.askT .hm-ti svg{stroke:#1a1205!important}`;
@@ -1046,8 +1046,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     LAST=top.t.id;
     return {a,id:top.t.id,more:rest.slice(rest[0]&&rest[0].s>=top.s*0.7?1:0,3).map(x=>x.t.id),fu:!!MORE[top.t.id]};
   }
-  const TT={focus:"ما أكدر أركز",lazy:"الكسل والتأجيل",fear:"خوف الوزاري",plan:"رتبلي جدول",hours:"كم ساعة أدرس؟",sleep:"النوم والسهر",phone:"التلفون يضيع وقتي",memory:"أنسى بسرعة",phys:"الفيزياء",chem:"الكيمياء",bio:"الأحياء",math:"الرياضيات",arab:"العربي",eng:"الإنكليزي",isl:"الإسلامية",min:"الأسئلة الوزارية",avg:"المعدل والهدف",late:"بديت متأخر",down:"تعبان ومحبط",home:"ضغط البيت",tutor:"المدرسين والملازم",night:"ليلة الامتحان",exam:"داخل القاعة",hard:"المادة صعبة",rev:"المراجعة",food:"الأكل والطاقة",comp:"المقارنة بغيري",fail:"درجة واطية",app:"شلون أستفيد من بصمة",break:"الاستراحة",motiv:"حمّسني",summ:"التلخيص",school:"الدوام والمدرسة",conf:"الثقة بالنفس",sick:"مريض أو تعبان",pray:"الدعاء والتوكل",lonely:"أحس وحيد",adab:"مواد الأدبي",half:"نصف السنة والشهري",write:"كتابتي بطيئة",acc:"مشكلة بالتطبيق",start:"من وين أبدي؟",group:"الدراسة ويه صديق",music:"الأغاني وقت الدراسة",time:"الصبح لو الليل؟",speed:"أريد أصير أسرع",cheat:"الغش والتسريبات",second:"الدور الثاني",work:"أشتغل وأدرس",place:"ما عندي مكان أدرس",power:"الكهرباء والحر",net:"النت ضعيف",mind:"الخرائط الذهنية",goal:"هدف اليوم",def:"التعاريف والتعاليل",essay:"الإنشاء بالإنكليزي",passage:"القطعة بالإنكليزي",nahw:"القواعد والإعراب",poem:"حفظ الشعر",ayat:"حفظ الآيات",draw:"الرسوم",genet:"مسائل الوراثة",calc:"التفاضل والتكامل",complex:"الأعداد المركبة",tests:"اختبر نفسي",result:"خايف من أهلي",hate:"أكره الدراسة",friends:"الأصدقاء يشتتوني",college:"شنو أختار كلية؟",joke:"ضحّكني",bored:"مليت من المادة",ramadan:"الدراسة برمضان",teachpress:"المدرس ما يشرح",crash:"باقي وقت قليل",commute:"وقت الطريق"};
-  const TOP12=["focus","lazy","fear","plan","hours","phone","memory","late","down","night","phys","math"];
+  const TT={focus:"ما أكدر أركز",lazy:"الكسل والتأجيل",fear:"خوف الوزاري",plan:"رتبلي جدول",hours:"كم ساعة أدرس؟",sleep:"النوم والسهر",phone:"التلفون يضيع وقتي",memory:"أنسى بسرعة",phys:"الفيزياء",chem:"الكيمياء",bio:"الأحياء",math:"الرياضيات",arab:"العربي",eng:"الإنكليزي",isl:"الإسلامية",min:"الأسئلة الوزارية",avg:"المعدل والهدف",late:"بديت متأخر",down:"تعبان ومحبط",home:"ضغط البيت",tutor:"المدرسين والملازم",night:"ليلة الامتحان",exam:"داخل القاعة",hard:"المادة صعبة",rev:"المراجعة",food:"الأكل والطاقة",comp:"المقارنة بغيري",fail:"درجة واطية",app:"شلون أستفيد من بصمة",break:"الاستراحة",motiv:"حمّسني",summ:"التلخيص",school:"الدوام والمدرسة",conf:"الثقة بالنفس",sick:"مريض أو تعبان",pray:"الدعاء والتوكل",lonely:"أحس وحيد",adab:"مواد الأدبي",half:"نصف السنة والشهري",write:"كتابتي بطيئة",acc:"مشكلة بالتطبيق",start:"من وين أبدي؟",group:"الدراسة ويه صديق",music:"الأغاني وقت الدراسة",time:"الصبح لو الليل؟",speed:"أريد أصير أسرع",cheat:"الغش والتسريبات",second:"الدور الثاني",work:"أشتغل وأدرس",place:"ما عندي مكان أدرس",power:"الكهرباء والحر",net:"النت ضعيف",mind:"الخرائط الذهنية",goal:"هدف اليوم",def:"التعاريف والتعاليل",essay:"الإنشاء بالإنكليزي",passage:"القطعة بالإنكليزي",nahw:"القواعد والإعراب",poem:"حفظ الشعر",ayat:"حفظ الآيات",draw:"الرسوم",genet:"مسائل الوراثة",calc:"التفاضل والتكامل",complex:"الأعداد المركبة",tests:"اختبر نفسي",result:"خايف من أهلي",hate:"أكره الدراسة",friends:"الأصدقاء يشتتوني",college:"شنو أختار كلية؟",joke:"ضحّكني",bored:"مليت من المادة",ramadan:"الدراسة برمضان",teachpress:"المدرس ما يشرح",crash:"باقي وقت قليل",commute:"وقت الطريق",stats:"📊 قيّم دراستي"};
+  const TOP12=["stats","focus","lazy","fear","plan","hours","phone","memory","late","down","night","phys","math"];
   const AVS='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset="1" stop-color="#E8A020"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#avg)"/><path d="M10 64c1-12 10-18 22-18s21 6 22 18z" fill="#151515"/><path d="M26 46l6 8 6-8z" fill="#fff"/><path d="M30.5 49h3l1 9-2.5 3-2.5-3z" fill="#D4A017"/><rect x="28" y="39" width="8" height="8" rx="3" fill="#e8b98f"/><ellipse cx="32" cy="29" rx="12" ry="13.5" fill="#f1c9a0"/><path d="M20 27c-1-10 6-15 12-15s14 4 12 15c-1-5-4-8-12-8s-11 3-12 8z" fill="#2b1d12"/><ellipse cx="19.6" cy="30" rx="1.8" ry="3" fill="#e8b98f"/><ellipse cx="44.4" cy="30" rx="1.8" ry="3" fill="#e8b98f"/><rect x="22.5" y="26.5" width="8" height="6" rx="2.2" fill="#fff6" stroke="#1a1a1a" stroke-width="1.4"/><rect x="33.5" y="26.5" width="8" height="6" rx="2.2" fill="#fff6" stroke="#1a1a1a" stroke-width="1.4"/><path d="M30.5 29h3" stroke="#1a1a1a" stroke-width="1.4"/><circle cx="26.5" cy="29.5" r="1.2" fill="#1a1a1a"/><circle cx="37.5" cy="29.5" r="1.2" fill="#1a1a1a"/><path d="M27 36.5c3-1.6 7-1.6 10 0" stroke="#2b1d12" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M28.5 39.3c2.2 1.4 4.8 1.4 7 0" stroke="#a0522d" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>';
   const AVI='<img src="hm_teacher.webp" alt="أستاذ بصمة" draggable="false" style="position:absolute;width:104%;max-width:none;height:auto;left:-2%;top:7%">';
   const AV=(sz)=>'<span class="avs" style="width:'+sz+'px;height:'+sz+'px">'+AVI+'</span>';
@@ -1066,19 +1066,121 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     paint(); }
   function paint(wait){ const L=$("askL"); if(!L) return;
     if(!H.length&&!wait){ L.innerHTML='<div class="e"><div style="display:flex;justify-content:center;margin-bottom:12px">'+AV(84)+'</div><h3>هلا بيك! آني أستاذ بصمة</h3><p>اختار موضوع، أو اكتبلي مشكلتك بكلماتك.</p><div class="tp" id="askTp">'+TOP12.map(k=>'<button data-tp="'+k+'">'+esc(TT[k])+'</button>').join("")+'<button id="askAll" style="background:#F5C542;color:#111">كل المواضيع ▾</button></div><p style="margin-top:14px;font-size:13px;color:#888">✍️ أو اكتب سؤالك بالمربع تحت</p></div>';
-      L.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>topic(b.dataset.tp)); L.querySelectorAll("[data-zd]").forEach(b=>b.onclick=()=>send("زيدني")); return; }
-    L.innerHTML=H.map((m,i)=>(m.r==="u"?'<div class="m u">'+esc(m.x).replace(/\n/g,"<br>")+'</div>':'<div class="ar"><div class="m a">'+fmt(m.x)+'</div>'+AV(30)+'</div>')+(m.r==="a"&&i===H.length-1&&!wait&&m.more&&m.more.length?'<div class="mo">'+m.more.filter(k=>TT[k]||k==="__more").map(k=>k==="__more"?'<button data-zd="1">➕ زيدني</button>':'<button data-tp="'+k+'">'+esc(TT[k])+'</button>').join("")+'</div>':'')).join("")+(wait?'<div class="m a w"><i></i><i></i><i></i></div>':"");
+      L.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>topic(b.dataset.tp)); return; }
+    L.innerHTML=H.map((m,i)=>(m.r==="u"?'<div class="m u">'+esc(m.x).replace(/\n/g,"<br>")+'</div>':'<div class="ar"><div class="m a">'+fmt(m.x)+'</div>'+AV(30)+'</div>')+(m.r==="a"&&i===H.length-1&&!wait&&m.op&&m.op.length?'<div class="mo op">'+m.op.map((o,j)=>'<button data-op="'+j+'">'+esc(o.l)+'</button>').join("")+'</div>':'')+(m.r==="a"&&i===H.length-1&&!wait&&!(m.op&&m.op.length)&&m.more&&m.more.length?'<div class="mo">'+m.more.filter(k=>TT[k]||k==="__more").map(k=>k==="__more"?'<button data-zd="1">➕ زيدني</button>':'<button data-tp="'+k+'">'+esc(TT[k])+'</button>').join("")+'</div>':'')).join("")+(wait?'<div class="m a w"><i></i><i></i><i></i></div>':"");
     L.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>topic(b.dataset.tp));
+    L.querySelectorAll("[data-zd]").forEach(b=>b.onclick=()=>send("زيدني")); L.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ const m=H[H.length-1], o=m&&m.op&&m.op[+b.dataset.op]; if(o) act(o.a,o.l.replace(/^[^\u0600-\u06FF0-9]+\s*/,"")); });
     L.scrollTop=L.scrollHeight; }
+  /* v570: طبقة الذكاء — يعرف دراستك، يرتبلك جدول بأسئلة، يفهم الأرقام، ويسألك أسئلة متابعة */
+  const hw=h=>h===1?"ساعة":h===2?"ساعتين":h<=10?h+" ساعات":h+" ساعة";
+  const fm=m=>{ m=Math.round(m||0); const h=Math.floor(m/60), r=m%60; return h?(hw(h)+(r?" و"+r+" دقيقة":"")):(r+" دقيقة"); };
+  const ST_=()=>{ try{ return window.bsmMyStats&&window.bsmMyStats(); }catch(e){ return null; } };
+  const CORE_S=["فيزياء","كيمياء","أحياء","رياضيات","عربي","انكليزي","إسلامية"];
+  let FLOW=null; const SEEN={};
+  function statLine(){ const S=ST_(); if(!S||!S.in) return ""; const avg=S.week/7;
+    if(S.today<30) return "\n\n📊 اليوم بعدك ما درست هواي ("+fm(S.today)+"). شغّل المؤقت هسة وخلّي أول 25 دقيقة تحسب 💪";
+    if(S.today<avg) return "\n\n📊 اليوم درست "+fm(S.today)+"، وهذا أقل من معدلك ("+fm(avg)+" باليوم). باقي فرصة تعوّض!";
+    return "\n\n📊 عاشت إيدك، اليوم درست "+fm(S.today)+"، أكثر من معدلك. كمّل هيج 🔥"; }
+  function statsAns(){ const S=ST_(); if(!S||!S.in) return {a:"سجّل دخول بالتطبيق حتى أكدر أشوف دراستك وأقيّمها 🙂",id:"stats"};
+    const avg=S.week/7, L=[];
+    L.push("📊 خلّي نشوف دراستك:");
+    L.push("• اليوم: "+fm(S.today));
+    L.push("• آخر 7 أيام: "+fm(S.week)+" (معدلك "+fm(avg)+" باليوم)");
+    L.push("• سلسلتك: "+S.streak+" يوم ورا بعض"+(S.best>S.streak?" (أحسن سلسلة إلك "+S.best+")":""));
+    const E=Object.entries(S.subs||{}).sort((a,b)=>b[1]-a[1]), tot=E.reduce((a,b)=>a+b[1],0);
+    if(E.length) L.push("• أكثر مادة تدرسها: "+E[0][0]);
+    const weakS=tot>120?CORE_S.filter(s=>((S.subs||{})[s]||0)<tot*0.06):[];
+    L.push("");
+    if(avg<90) L.push("رأيي: معدلك قليل. حاول توصل ساعتين باليوم هالأسبوع، وبعدها زيد تدريجياً.");
+    else if(avg<240) L.push("رأيي: بداية زينة 👍 حاول توصل 4 لـ 5 ساعات باليوم.");
+    else if(avg<420) L.push("رأيي: ممتاز 🔥 إنت ماشي صح، كمّل بنفس الثبات.");
+    else L.push("رأيي: شغل قوي جداً 💪 بس انتبه للنوم والراحة حتى ما تتعب.");
+    if(weakS.length) L.push("لاحظت إنك ما تدرس هواي: "+weakS.slice(0,3).join("، ")+". لا تهملهن!");
+    if(S.streak===0) L.push("السلسلة صفر. ادرس اليوم ولو 25 دقيقة حتى تبديها من جديد ✨");
+    return {a:L.join("\n"),id:"stats",op:[{l:"📅 رتبلي جدول",a:"plan"},{l:"💪 حمّسني",a:"t:motiv"}]}; }
+  function hoursEval(h){ let a;
+    if(h<2) a="⏳ "+h+" ساعة قليلة للسادس. ابدي بيها إذا هسة بادي، بس زيدها نص ساعة كل أسبوع لحد ما توصل 4 لـ 5 ساعات.";
+    else if(h<4) a="⏳ "+h+" ساعات بداية معقولة 👍 بس للسادس الأحسن توصل 5 ساعات تقريباً، خصوصاً قرب الامتحانات.";
+    else if(h<=8) a="⏳ "+h+" ساعات ممتازة 🔥 المهم تكون ساعات مركّزة بدون تلفون، ومعها استراحات.";
+    else if(h<=10) a="⏳ "+h+" ساعات هواي زينة، بس انتبه: نام 7 ساعات وخذ استراحات، لا تحرق نفسك.";
+    else a="⚠️ "+h+" ساعات هواي وممكن تتعب وتنسى. الأحسن 7 لـ 9 ساعات مركّزة أحسن من 12 مشتتة.";
+    return {a:a+statLine(),id:"hours"}; }
+  function daysEval(d){ let a;
+    if(d<=7) a="⏳ باقي "+d+" "+(d===1?"يوم":"أيام")+". هسة وقت التركيز:\n• ركّز على الأسئلة الوزارية المكررة والتعاريف المهمة.\n• الفصول الأكثر درجات أول.\n• ملخصات بدل الكتاب كامل.\n• نام 6 لـ 7 ساعات على الأقل.";
+    else if(d<=30) a="⏳ باقي "+d+" يوم. هاي فترة المراجعة المكثفة:\n• قسّمها: ثلثين للمراجعة وحل الوزاري، وثلث للفصول الناقصة.\n• كل يوم مادتين أو ثلاث.\n• امتحن نفسك امتحان كامل كل أسبوع.";
+    else if(d<=90) a="⏳ باقي "+d+" يوم، يعني حوالي "+Math.round(d/7)+" أسابيع. وقت كافي إذا تبدي هسة:\n• خلّص المنهج بأول "+Math.round(d*0.6)+" يوم.\n• والباقي ("+Math.round(d*0.4)+" يوم) للمراجعة والوزاري.\n• 5 لـ 6 ساعات باليوم تكفي.";
+    else a="⏳ باقي "+d+" يوم، يعني وقت هواي 👌\n• ادرس بثبات 4 لـ 5 ساعات باليوم.\n• خلّص كل فصل وحل وزاريه أول بأول.\n• لا تأجل، لأن الوقت يمشي أسرع مما تتصور.";
+    const hrs=Math.round(d*5); a+="\n\n📌 إذا تدرس 5 ساعات باليوم، يصير عندك تقريباً "+hrs+" ساعة دراسة. هذا شي كبير!";
+    return {a,id:"days",op:[{l:"📅 رتبلي جدول",a:"plan"}]}; }
+  /* معالج الجدول */
+  const SCI=["فيزياء","كيمياء","أحياء","رياضيات","عربي","إنكليزي","إسلامية"], ADB=["عربي","إنكليزي","إسلامية","رياضيات","تاريخ","جغرافية","اقتصاد"];
+  const PD=[6,0,1,2,3,4], PDN={6:"السبت",0:"الأحد",1:"الاثنين",2:"الثلاثاء",3:"الأربعاء",4:"الخميس",5:"الجمعة"};
+  function genPlan(F,shuf){ const subs=F.br==="ادبي"?ADB:SCI, h=F.h, n=h<=3?2:h<=5?3:h<=7?4:5, per=Math.max(1,Math.round(h/n*2)/2);
+    const w={}; subs.forEach(s=>{ w[s]=(F.br!=="ادبي"&&["فيزياء","كيمياء","أحياء","رياضيات"].indexOf(s)>=0)?2:1; if(F.weak.indexOf(s)>=0) w[s]+=2; });
+    const tot=6*n, sw=subs.reduce((a,s)=>a+w[s],0), tgt={}, got={}; subs.forEach(s=>{ tgt[s]=w[s]/sw*tot; got[s]=0; });
+    const order=subs.slice(); if(shuf) order.sort(()=>Math.random()-.5);
+    const LIGHT=F.br==="ادبي"?[]:["عربي","إنكليزي","إسلامية"];
+    const D={}; PD.forEach(d=>{ const day=[]; for(let i=0;i<n;i++){ const needL=LIGHT.length&&n>=3&&i===n-1&&!day.some(s=>LIGHT.indexOf(s)>=0); let best=null,bv=-1e9; order.forEach(s=>{ if(day.indexOf(s)>=0) return; if(needL&&LIGHT.indexOf(s)<0) return; if(!needL&&LIGHT.length&&LIGHT.indexOf(s)>=0&&day.some(x=>LIGHT.indexOf(x)>=0)) return; const v=tgt[s]-got[s]+(shuf?Math.random()*0.3:0); if(v>bv){ bv=v; best=s; } }); if(!best) best=order.find(s=>day.indexOf(s)<0); day.push(best); got[best]++; } D[d]=day; });
+    return {D,per,n}; }
+  const PH=h=>({0.5:"نص ساعة",1:"ساعة",1.5:"ساعة ونص",2:"ساعتين",2.5:"ساعتين ونص",3:"3 ساعات"})[h]||h+" ساعات";
+  function planText(F,G){ const L=["📅 هذا جدولك ("+F.h+" ساعات باليوم"+(F.weak.length?"، وركّزت على "+F.weak.join(" و"):"")+"):",""];
+    PD.forEach(d=>L.push("• "+PDN[d]+": "+G.D[d].map(s=>s+" ("+PH(G.per)+")").join("، ")));
+    L.push("• الجمعة: مراجعة الأسبوع وحل أخطاء ("+PH(Math.min(3,F.h))+")"); L.push(""); L.push("بين كل مادة ومادة استراحة 10 لـ 15 دقيقة ☕");
+    return L.join("\n"); }
+  function planStep(v,label){ /* يرجع {a,op} */
+    if(!FLOW||FLOW.type!=="plan"){ FLOW={type:"plan",step:"br",br:"",h:0,weak:[]}; return {a:"تدلل، خلّي أرتبلك جدول على كيفك 📅\nأول شي: فرعك شنو؟",id:"plan",op:[{l:"🔬 علمي",a:"p:br:علمي"},{l:"📚 أدبي",a:"p:br:ادبي"}]}; }
+    if(FLOW.step==="br"){ FLOW.br=v; FLOW.step="h"; return {a:"زين 👌 كم ساعة تكدر تدرس باليوم بصراحة؟",id:"plan",op:[3,4,5,6,7,8].map(x=>({l:x+" ساعات",a:"p:h:"+x}))}; }
+    if(FLOW.step==="h"){ FLOW.h=Math.max(2,Math.min(10,+v||4)); FLOW.step="w"; const subs=FLOW.br==="ادبي"?ADB:SCI; return {a:"تمام. أي مادة تحس نفسك ضعيف بيها؟ (أركّز عليها أكثر)",id:"plan",op:subs.map(s=>({l:s,a:"p:w:"+s})).concat([{l:"ماكو، كلهن زينات",a:"p:w:-"}])}; }
+    if(FLOW.step==="w"){ if(v&&v!=="-"&&FLOW.weak.indexOf(v)<0) FLOW.weak.push(v);
+      if(v!=="-"&&FLOW.weak.length<2){ FLOW.step="w2"; const subs=(FLOW.br==="ادبي"?ADB:SCI).filter(s=>FLOW.weak.indexOf(s)<0); return {a:"وبعد مادة ثانية؟",id:"plan",op:subs.map(s=>({l:s,a:"p:w:"+s})).concat([{l:"لا، بس هاي",a:"p:w:-"}])}; }
+      return makePlan(false); }
+    if(FLOW.step==="w2"){ if(v&&v!=="-"&&FLOW.weak.indexOf(v)<0) FLOW.weak.push(v); return makePlan(false); }
+    return makePlan(true); }
+  function makePlan(shuf){ const G=genPlan(FLOW,shuf); FLOW.G=G; FLOW.step="done"; return {a:planText(FLOW,G),id:"plan",op:[{l:"💾 حطه بجدولي",a:"p:save"},{l:"🔄 رتب غيره",a:"p:re"},{l:"⏳ غيّر الساعات",a:"p:hrs"}]}; }
+  function planSave(){ if(!FLOW||!FLOW.G) return {a:"رتب الجدول أول 🙂",id:"plan"}; const S8=["إسلامية","عربي","إنكليزي","رياضيات","فيزياء","كيمياء","أحياء"], G=FLOW.G, D={};
+    PD.forEach(d=>{ D[d]=G.D[d].map(s=>S8.indexOf(s)>=0?{s,x:"",tm:"",h:G.per}:{s:"أخرى",x:s,tm:"",h:G.per}); }); D[5]=[{s:"أخرى",x:"مراجعة الأسبوع وحل أخطاء",tm:"",h:Math.min(3,FLOW.h)}];
+    const ok=window.bsmPlanSet&&window.bsmPlanSet(D);
+    return {a:ok?"✅ انحفظ الجدول بـ «جدولي»! راح يذكرك التطبيق كل يوم بمهامه، ومن تخلص أي مهمة أشّر عليها «تم الإنجاز» 💪":"🔒 «جدولي» بعده مقفول عندك. افتحه من الصفحة اللي طلعتلك، وبعدها ارجع دوس «حطه بجدولي».",id:"plan",op:ok?[{l:"📅 افتح جدولي",a:"open:plan"}]:[{l:"💾 حطه بجدولي",a:"p:save"}]}; }
+  /* أسئلة متابعة لبعض المواضيع */
+  const ASKQ={
+    focus:{q:"شنو أكثر شي يشتتك؟",op:[["📱 التلفون","t:phone"],["💭 أفكاري","t:down"],["🔊 الصوت والمكان","t:place"],["😴 النعاس","t:sleep"],["🤯 ما أفهم الدرس","t:hard"]]},
+    fear:{q:"خايف من شنو بالضبط؟",op:[["😟 من أهلي والنتيجة","t:result"],["⏰ ما ألحق المنهج","t:late"],["🧠 أنسى بالقاعة","t:exam"],["📝 الأسئلة صعبة","t:min"]]},
+    lazy:{q:"شنو اللي يخليك تأجل أكثر؟",op:[["📱 التلفون","t:phone"],["😩 الملل","t:bored"],["🤷 ما أعرف من وين أبدي","t:start"],["💔 ما عندي رغبة","t:hate"]]},
+    down:{q:"تحب نحجي عن شي معين؟",op:[["😟 ضغط البيت","t:home"],["📉 درجاتي","t:fail"],["🫂 أحس وحيد","t:lonely"],["💪 حمّسني","t:motiv"]]},
+    late:{q:"شكد باقيلك تقريباً؟",op:[["أسبوع","d:7"],["شهر","d:30"],["3 أشهر","d:90"],["أكثر","d:150"]]},
+  };
+  const NEG=/(تعبان|حزين|ضايج|ضايق|مضغوط|محبط|زهقان|مكتئب|متضايق|مقهور|خايف)/;
+  function smart(x){ const n=" "+NORM(x)+" ";
+    if(/(احصاي|احصائ|شكد درست|كم درست|مستواي|تقدمي|ساعاتي|قيمني|قيمي|دراستي اليوم|شلون دراستي|شوف دراستي)/.test(n)) return statsAns();
+    let m=n.match(/باقي\s*(\d+)\s*(يوم|ايام|اسبوع|اسابيع|شهر|اشهر)/); if(m){ const k=/اسب/.test(m[2])?7:/شهر/.test(m[2])?30:1; return daysEval(+m[1]*k); }
+    m=n.match(/(\d+(?:\.\d+)?)\s*(ساعه|ساعات|ساع)/); if(m&&/(كافي|يكفي|زين|قليل|هواي|ادرس|اقرا|باليوم|يوميا)/.test(n)) return hoursEval(+m[1]);
+    if(FLOW&&FLOW.type==="plan"&&FLOW.step==="h"){ const k=n.match(/(\d+)/); if(k) return planStep(k[1]); }
+    return null; }
+  function decorate(r,x){ if(r.risk||r.op) return r; const n=" "+NORM(x)+" ";
+    SEEN[r.id]=(SEEN[r.id]||0)+1;
+    if(SEEN[r.id]>1&&r.a){ const ls=r.a.split("\n"), bi=ls.map((l,i)=>/^•/.test(l)?i:-1).filter(i=>i>=0); if(bi.length>4){ const B=bi.map(i=>ls[i]), k=(SEEN[r.id]-1)%B.length, R=B.slice(k).concat(B.slice(0,k)).slice(0,4); const out=[]; let put=false; ls.forEach((l,i)=>{ if(bi.indexOf(i)>=0){ if(!put){ out.push(...R); put=true; } } else out.push(l); }); r.a=out.join("\n"); } }
+    if(NEG.test(n)&&["down","risk","fear","hi"].indexOf(r.id)<0) r.a="أحس بيك 🤍\n"+r.a;
+    if(["focus","lazy","hours","motiv","goal","start"].indexOf(r.id)>=0) r.a+=statLine();
+    if(ASKQ[r.id]&&SEEN[r.id]===1){ r.a+="\n\n"+ASKQ[r.id].q; r.op=ASKQ[r.id].op.map(o=>({l:o[0],a:o[1]})); }
+    return r; }
+  function act(a,label){ if(busy) return; busy=true; H.push({r:"u",x:label}); paint(true); let r;
+    if(a==="t:stats") r=statsAns();
+    else if(a.indexOf("t:")===0){ const id=a.slice(2), t=KB.find(k=>k.id===id); LAST=id; r={a:t?t.a:"",id,more:MORE[id]?["__more"]:[]}; r=decorate(r,label); }
+    else if(a==="plan"){ FLOW=null; r=planStep(); }
+    else if(a.indexOf("p:")===0){ const [_,k,v]=a.split(":"); if(k==="save") r=planSave(); else if(k==="re") r=makePlan(true); else if(k==="hrs"){ FLOW.step="h"; r={a:"كم ساعة تريد باليوم؟",id:"plan",op:[3,4,5,6,7,8].map(x=>({l:x+" ساعات",a:"p:h:"+x}))}; } else r=planStep(v,label); }
+    else if(a.indexOf("d:")===0) r=daysEval(+a.slice(2));
+    else if(a==="open:plan"){ busy=false; H.pop(); paint(); const p=$("askPg"); if(p) p.remove(); window.bsmPlanOpen&&window.bsmPlanOpen(); return; }
+    setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[],op:r.op||null}); save(); busy=false; paint(); },550); }
   function send(x){ x=String(x||"").trim(); if(busy||x.length<2) return;
     if(window.bsmPromo&&window.bsmPromo(x)){ window.toast&&window.toast("🚫 ممنوع الروابط واليوزرات"); return; }
     busy=true; const T=$("askT"); if(T){ T.value=""; T.style.height=""; }
-    H.push({r:"u",x}); paint(true); const r=answer(x);
+    H.push({r:"u",x}); paint(true); let r=smart(x); if(!r){ const pl=answer(x); r=(pl.id==="plan")?(FLOW=null,planStep()):decorate(pl,x); }
     try{ const F0=FS(), nm=F0&&F0.user&&String(F0.user.name||"").trim().split(/\s+/)[0]; if(nm&&!r.risk&&["hi","thx"].indexOf(r.id)<0&&Math.random()<.45&&!/[a-z0-9]{6,}/i.test(nm)&&nm.length<=14) r.a=["تدلل "+nm+" 🌷\n","هلا "+nm+"، ","أبشر "+nm+" 💛\n"][Math.floor(Math.random()*3)]+r.a; }catch(e){}
     if(r.fu) r.more=["__more"].concat(r.more||[]);
-    setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[]}); save(); busy=false; paint();
+    setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[],op:r.op||null}); save(); busy=false; paint();
       const F=FS(); if(F&&F.user&&F.db) try{ F.addDoc(F.collection(F.db,"ask"),{uid:F.user.id,n:String(F.user.name||"طالب").slice(0,30),q:x.slice(0,600),a:r.id,t:Date.now(),risk:!!r.risk}).catch(()=>{}); }catch(e){} },650+Math.random()*500); }
-  function topic(id){ if(busy||!TT[id]) return; busy=true; H.push({r:"u",x:TT[id]}); paint(true); const t=KB.find(k=>k.id===id); LAST=id;
+  function topic(id){ if(id==="plan"){ act("plan",TT.plan); return; } act("t:"+id,TT[id]); return;
+    if(busy||!TT[id]) return; busy=true; H.push({r:"u",x:TT[id]}); paint(true); const t=KB.find(k=>k.id===id); LAST=id;
     setTimeout(()=>{ H.push({r:"a",x:t.a,more:MORE[id]?["__more"]:[]}); save(); busy=false; paint(); },500); }
   window.bsmAskOpen=open;
   function tile(){ try{ if(document.querySelector(".askT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
@@ -1224,6 +1326,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const b=document.createElement("button"); b.type="button"; b.className="hm-t plnT"; b.innerHTML='<span class="hm-ti"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5l2 2 4-4"/></svg></span><span>جدولي</span>';
     b.addEventListener("click",e=>{ e.stopPropagation(); open(); }); const a=g.querySelector(".askT"); if(a) a.after(b); else g.prepend(b); badge(); }catch(e){} }
   window.bsmPlanOpen=open;
+  window.bsmPlanSet=(D)=>{ if(window.bsmUnlOk&&!window.bsmUnlOk()){ window.bsmUnlOpen&&window.bsmUnlOpen(()=>{ window.bsmPlanSet(D); openIn(); }); return false; } for(let w=0;w<7;w++) P.d[w]=(D[w]||[]).map(o=>Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)},o)); save(); return true; };
   setTimeout(()=>{ tile(); sched(); pull(); },1800); setInterval(()=>{ tile(); badge(); },5000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ sched(); badge(); if($("plnPg")) paint(); } });
 })();
