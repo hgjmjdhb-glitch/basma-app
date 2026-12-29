@@ -357,11 +357,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
       +'<div class="rp" id="admAi" style="display:flex;align-items:center;gap:12px"><div style="font-size:26px">💸</div><div style="flex:1"><b>مصاريف الذكاء</b><br><small id="admAiT">جاري الحساب…</small></div></div>'+'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
-      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<button class="at w" id="admAsk" style="margin-top:12px"><div class="i">🧑‍🏫</div><div><b>أسئلة أستاذ بصمة</b><br><span>شوف شنو يسألون الطلاب وشنو انجاوبوا</span></div></button>'+'<button class="at w" id="admShr" style="margin-top:12px"><div class="i">📣</div><div><b>قرعة المشاركة</b><br><span>الطلاب يشاركون التطبيق ويرفعون دليل، وانت تقبلهم بالقرعة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
+      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<button class="at w" id="admUnl" style="margin-top:12px"><div class="i">🔓</div><div><b>طلبات فتح «جدولي»</b><br><span>دلائل الطلاب: 5 طلاب جابوهم وستوري، اقبل أو ارفض</span></div></button>'+'<button class="at w" id="admAsk" style="margin-top:12px"><div class="i">🧑‍🏫</div><div><b>أسئلة أستاذ بصمة</b><br><span>شوف شنو يسألون الطلاب وشنو انجاوبوا</span></div></button>'+'<button class="at w" id="admShr" style="margin-top:12px"><div class="i">📣</div><div><b>قرعة المشاركة</b><br><span>الطلاب يشاركون التطبيق ويرفعون دليل، وانت تقبلهم بالقرعة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
     aiSpend();
-    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home); $("admShr").onclick=()=>window.bsmShrAdmin&&window.bsmShrAdmin(page(),home); $("admAsk").onclick=()=>window.bsmAskAdmin&&window.bsmAskAdmin(page(),home);
+    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home); $("admShr").onclick=()=>window.bsmShrAdmin&&window.bsmShrAdmin(page(),home); $("admAsk").onclick=()=>window.bsmAskAdmin&&window.bsmAskAdmin(page(),home); $("admUnl").onclick=()=>window.bsmUnlAdmin&&window.bsmUnlAdmin(page(),home);
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
   }
@@ -968,7 +968,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   const tasks=w=>P.d[w].slice().sort((a,b)=>(a.tm||"99").localeCompare(b.tm||"99"));
   const meta=t=>[t.tm?"⏰ "+t.tm:"",t.h?"⏳ "+(t.h%1?t.h:t.h)+" "+(t.h===1?"ساعة":t.h===2?"ساعتين":t.h<=10&&t.h%1===0?"ساعات":"ساعة"):""].filter(Boolean).join(" · ");
   /* ===== التذكيرات (تطبيق الأندرويد) ===== */
-  function sched(){ const N=window.BasmaNative; if(!N||!N.scheduleNotify) return;
+  function sched(){ const N=window.BasmaNative; if(!N||!N.scheduleNotify) return; if(window.bsmUnlOk&&!window.bsmUnlOk()){ try{ for(let i=40;i<90;i++) N.cancelNotify(i); }catch(e){} return; }
     try{ for(let i=40;i<90;i++) N.cancelNotify(i); }catch(e){}
     const now=Date.now(); let tid=50;
     for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()+i); const w=d.getDay(), L=P.d[w]; if(!L.length) continue;
@@ -1014,7 +1014,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 .plnT .hm-ti{position:relative}.plnT em{position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;border-radius:10px;background:#ef4444;color:#fff;font-size:11px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}`;
   document.head.appendChild(st);
   let sel=today();
-  function open(){ let p=$("plnPg"); if(p) p.remove(); p=document.createElement("div"); p.id="plnPg"; document.body.appendChild(p); sel=today();
+  function open(){ if(window.bsmUnlOk&&!window.bsmUnlOk()){ window.bsmUnlOpen&&window.bsmUnlOpen(open); return; } openIn(); }
+  function openIn(){ let p=$("plnPg"); if(p) p.remove(); p=document.createElement("div"); p.id="plnPg"; document.body.appendChild(p); sel=today();
     const close=()=>{ const x=$("plnPg"); if(x) x.remove(); }; try{ window.subOpen&&window.subOpen(p,close); }catch(e){} paint(); pull(); }
   function paint(){ const p=$("plnPg"); if(!p) return; const tw=today(), isT=sel===tw, L=tasks(sel), dn=isT?doneT():[];
     const tot=P.d[tw].length, ok=P.d[tw].filter(t=>doneT().indexOf(t.id)>=0).length, any=ORD.some(w=>P.d[w].length);
@@ -1077,4 +1078,102 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   window.bsmPlanOpen=open;
   setTimeout(()=>{ tile(); sched(); pull(); },1800); setInterval(()=>{ tile(); badge(); },5000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ sched(); badge(); if($("plnPg")) paint(); } });
+})();
+
+
+/* v565: 🔓 فتح «جدولي» — الطالب يجيب 5 طلاب سادس للتطبيق + ينشر ستوري، يرفع الدلائل، والأدمن يقبل */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const FS=()=>{ try{ return window.bsmFS&&window.bsmFS(); }catch(e){ return null; } };
+  const LK="bsm_unl_plan", LINK="https://play.google.com/store/apps/details?id=dev.workers.hgjmjdhb.lucky_firefly_19aa.twa";
+  const MSG="📚 أنصحك بتطبيق بصمة للسادس الإعدادي: مؤقت دراسة، امتحانات، جدول أسبوعي، دوري ومتصدرين. نزّله مجاناً 👇\n"+LINK;
+  const SL=["الطالب 1","الطالب 2","الطالب 3","الطالب 4","الطالب 5","الستوري"];
+  let ST=null; try{ ST=localStorage.getItem(LK); }catch(e){}
+  window.bsmUnlOk=()=>ST==="ok"||!!(window.bsmMeVer&&window.bsmMeVer());
+  async function check(){ const F=FS(); if(!F||!F.user||!F.db) return null; try{ const s=await F.getDoc(F.doc(F.db,"unl",F.user.id)); const d=s.exists()?s.data():null; ST=d?d.st:null; try{ ST==="ok"?localStorage.setItem(LK,"ok"):localStorage.removeItem(LK); }catch(e){} return d; }catch(e){ return undefined; } }
+  setTimeout(check,3000);
+  const st=document.createElement("style"); st.textContent=`
+#unlPg{position:fixed;inset:0;z-index:81;background:#000;color:#fff;display:flex;flex-direction:column}
+#unlPg .h{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}
+#unlPg .h button{width:42px;height:42px;border-radius:50%;border:0;background:#ffffff12;display:flex;align-items:center;justify-content:center;cursor:pointer}#unlPg .h svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2}
+#unlPg .h b{display:block;font-size:19px;font-weight:800}#unlPg .h small{display:block;font-size:12.5px;color:#9a9a9a}
+#unlPg .bd{flex:1;overflow:auto;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#unlPg .hero{text-align:center;padding:10px 6px 16px}#unlPg .hero b{display:block;font-size:46px}#unlPg .hero h3{margin:6px 0;font-size:20px;color:#FFD86B}#unlPg .hero p{margin:0;color:#bbb;font-size:14px;line-height:1.8}
+#unlPg .stp{display:flex;gap:12px;align-items:flex-start;background:#111;border:1px solid #ffffff10;border-radius:18px;padding:14px;margin-bottom:10px;text-align:right}
+#unlPg .stp em{flex:none;width:32px;height:32px;border-radius:50%;background:#F5C542;color:#111;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+#unlPg .stp b{display:block;font-size:15px}#unlPg .stp small{display:block;color:#aaa;font-size:12.5px;line-height:1.7;margin-top:3px}
+#unlPg .stp button{margin-top:10px;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;font-size:13.5px;background:#ffffff14;color:#fff;cursor:pointer}
+#unlPg .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#unlPg .sl{position:relative;aspect-ratio:3/4;border-radius:14px;border:1.5px dashed #F5C54266;background:#0d0d0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#bbb;font-size:12.5px;font-weight:700;cursor:pointer;overflow:hidden;padding:0;font-family:inherit}
+#unlPg .sl b{font-size:22px;color:#FFD86B}#unlPg .sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#unlPg .sl span.n{position:absolute;bottom:0;left:0;right:0;background:#000b;color:#fff;font-size:11.5px;padding:4px}
+#unlPg .go{width:100%;margin-top:16px;border:0;border-radius:18px;padding:15px;background:#F5C542;color:#111;font:inherit;font-size:16px;font-weight:800;cursor:pointer}#unlPg .go:disabled{opacity:.45}
+#unlPg .sx{margin-top:4px;margin-bottom:12px;padding:13px;border-radius:16px;font-size:14px;font-weight:700;text-align:center;line-height:1.7}#unlPg .sx.p{background:#ffffff10;color:#FFD86B}#unlPg .sx.no{background:#2a0f0f;color:#fca5a5}
+#admPg .unG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#admPg .unG img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#000}`;
+  document.head.appendChild(st);
+  function compress(file){ return new Promise((res,rej)=>{ const im=new Image(), u=URL.createObjectURL(file); im.onload=()=>{ try{ const M=900, k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); let q=.62, o=c.toDataURL("image/jpeg",q); while(o.length>130000&&q>.25){ q-=.08; o=c.toDataURL("image/jpeg",q); }
+      if(o.length>130000){ const c2=document.createElement("canvas"); c2.width=Math.round(c.width*.7); c2.height=Math.round(c.height*.7); c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height); o=c2.toDataURL("image/jpeg",.45); } res(o); }catch(e){ rej(e); } }; im.onerror=()=>rej(new Error("img")); im.src=u; }); }
+  async function share(){ try{ if(navigator.share){ await navigator.share({title:"بصمة",text:MSG}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    try{ await navigator.clipboard.writeText(MSG); window.toast&&window.toast("✅ انسخ الرابط، دزه للطلاب"); }catch(e){ prompt("انسخ هذا ودزه:",MSG); } }
+  /* صورة ستوري جاهزة 1080×1920 */
+  function storyImg(){ return new Promise(res=>{ const c=document.createElement("canvas"); c.width=1080; c.height=1920; const g=c.getContext("2d");
+    const bg=g.createRadialGradient(540,620,60,540,760,1100); bg.addColorStop(0,"#4a3600"); bg.addColorStop(.5,"#140e00"); bg.addColorStop(1,"#000"); g.fillStyle=bg; g.fillRect(0,0,1080,1920);
+    g.strokeStyle="#C8901C"; g.lineWidth=4; g.strokeRect(50,50,980,1820);
+    const gold=(y,h)=>{ const gr=g.createLinearGradient(0,y-h,0,y); gr.addColorStop(0,"#FFF6D5"); gr.addColorStop(.45,"#FFD86B"); gr.addColorStop(.75,"#C8901C"); gr.addColorStop(1,"#FFE7A0"); return gr; };
+    const T=(t,y,f,cl)=>{ g.font=f; g.fillStyle=cl; g.textAlign="center"; g.direction="rtl"; g.fillText(t,540,y); };
+    const fin=()=>{ T("بصمة",640,"800 150px 'Readex Pro',sans-serif",gold(640,150)); T("تطبيق السادس الإعدادي",740,"600 52px 'Readex Pro',sans-serif","#f3ead0");
+      const L=["⏱️  مؤقت دراسة ودوري ومتصدرين","📝  امتحانات وأسئلة وزارية","📅  جدول أسبوعي وتذكير يومي","🧑‍🏫  أستاذ بصمة يساعدك بمشاكلك"]; L.forEach((x,i)=>{ g.fillStyle="#ffffff12"; g.beginPath(); g.roundRect(110,860+i*150,860,118,30); g.fill(); T(x,935+i*150,"600 46px 'Readex Pro',sans-serif","#fff"); });
+      g.fillStyle="#F5C542"; g.beginPath(); g.roundRect(150,1520,780,150,75); g.fill(); T("نزّله مجاناً من Google Play",1612,"800 54px 'Readex Pro',sans-serif","#1a1205");
+      T("ابحث عن «بصمة»",1760,"600 42px 'Readex Pro',sans-serif","#FFD86B"); c.toBlob(b=>res(b),"image/png"); };
+    const im=new Image(); im.onload=()=>{ g.save(); g.beginPath(); g.roundRect(390,210,300,300,70); g.clip(); g.drawImage(im,390,210,300,300); g.restore(); g.strokeStyle="#C8901C"; g.lineWidth=5; g.beginPath(); g.roundRect(390,210,300,300,70); g.stroke(); fin(); }; im.onerror=fin; im.src="icon-512.png"; }); }
+  async function story(){ try{ const b=await storyImg(); const f=new File([b],"basma-story.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],text:MSG}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+      const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="basma-story.png"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500); window.toast&&window.toast("✅ انحفظت صورة الستوري، انشرها"); }
+    catch(e){ window.toast&&window.toast("تعذّر تجهيز الصورة"); } }
+  let IM=[null,null,null,null,null,null];
+  window.bsmUnlOpen=async(after)=>{ let p=$("unlPg"); if(p) p.remove(); p=document.createElement("div"); p.id="unlPg"; document.body.appendChild(p);
+    const close=()=>{ const x=$("unlPg"); if(x) x.remove(); }; try{ window.subOpen&&window.subOpen(p,close); }catch(e){}
+    p.innerHTML='<div class="h"><button id="unB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><b>🔒 افتح «جدولي»</b><small>جاري التحميل…</small></div></div>';
+    $("unB").onclick=()=>{ if(history.state&&history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
+    const d=await check(); if(ST==="ok"){ close(); after&&after(); return; }
+    paint(d); };
+  function paint(d){ const p=$("unlPg"); if(!p) return; const pend=d&&d.st==="p";
+    p.innerHTML='<div class="h"><button id="unB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><b>🔒 افتح «جدولي»</b><small>جدول أسبوعي وتذكير يومي بمهامك</small></div></div><div class="bd">'
+      +(pend?'<div class="sx p">⏳ دلائلك وصلت وقيد المراجعة. أول ما تنقبل ينفتحلك «جدولي» 🌟</div>':d&&d.st==="no"?'<div class="sx no">❌ ما انقبلت الدلائل. تأكد إن الصور واضحة وبيها 5 طلاب مختلفين وستوري، وارفعها مرة ثانية</div>':'')
+      +'<div class="hero"><b>📅</b><h3>هاي الميزة تنفتح بمساعدتك</h3><p>جيب 5 طلاب سادس لبصمة، وانشر ستوري عن التطبيق، وارفع الدلائل. من تنقبل ينفتحلك «جدولي» للأبد.</p></div>'
+      +'<div class="stp"><em>1</em><div style="flex:1"><b>جيب 5 طلاب سادس للتطبيق</b><small>دز الرابط لأصدقائك بالسادس وانصحهم بيه، وخذ سكرين شوت لكل محادثة يبين إنك نصحته.</small><button id="unSh">🔗 دز رابط التطبيق</button></div></div>'
+      +'<div class="stp"><em>2</em><div style="flex:1"><b>انشر ستوري عن بصمة</b><small>انشر ستوري بالانستا أو التلي أو الواتساب أو السناب، وخذ سكرين شوت للستوري.</small><button id="unSt">📲 صورة ستوري جاهزة</button></div></div>'
+      +'<div class="stp"><em>3</em><div style="flex:1"><b>ارفع الدلائل (6 صور)</b><small>5 صور للطلاب + صورة الستوري</small><div class="gr">'+SL.map((n,i)=>'<button class="sl" data-i="'+i+'"'+(pend?' disabled':'')+'>'+(IM[i]?'<img src="'+IM[i]+'" alt=""><span class="n">'+n+' ✓</span>':'<b>＋</b>'+n)+'</button>').join("")+'</div></div></div>'
+      +(pend?'':'<button class="go" id="unGo"'+(IM.every(Boolean)?'':' disabled')+'>📤 أرسل الدلائل ('+IM.filter(Boolean).length+'/6)</button>')+'</div>';
+    $("unB").onclick=()=>{ if(history.state&&history.state.sub){ try{ history.back(); return; }catch(e){} } p.remove(); };
+    $("unSh").onclick=share; $("unSt").onclick=story;
+    p.querySelectorAll(".sl").forEach(b=>b.onclick=()=>pick(+b.dataset.i,d));
+    if($("unGo")) $("unGo").onclick=()=>send(d); }
+  function pick(i,d){ try{ if(window.BasmaNative&&BasmaNative.isNative&&!BasmaNative.hasPicker){ alert("حدّث تطبيق بصمة من Google Play حتى تكدر ترفع صور"); return; } }catch(e){}
+    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.style.cssText="position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"; document.body.appendChild(inp); setTimeout(()=>{ try{ inp.remove(); }catch(e){} },120000);
+    inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; if(!f) return; try{ IM[i]=await compress(f); }catch(e){ window.toast&&window.toast("تعذّر قراءة الصورة"); } paint(d); }; inp.click(); }
+  async function send(d){ const F=FS(); if(!F||!F.user){ window.toast&&window.toast("سجّل دخول أولاً"); return; } if(!IM.every(Boolean)) return;
+    const b=$("unGo"); b.disabled=true; b.textContent="جاري الإرسال…";
+    try{ const o={imgs:IM.slice(),st:"p",n:String(F.user.name||"طالب").slice(0,30),t:Date.now(),f:"plan"}; await F.setDoc(F.doc(F.db,"unl",F.user.id),o); ST="p"; IM=[null,null,null,null,null,null]; paint(o); window.toast&&window.toast("✅ وصلت دلائلك، راح نراجعها"); }
+    catch(e){ b.disabled=false; b.textContent="📤 أرسل الدلائل (6/6)"; alert("تعذّر الإرسال ("+(e&&(e.code||e.message)||"?")+")"); } }
+  /* ===== الأدمن ===== */
+  window.bsmUnlAdmin=async(page,back)=>{ const F=FS(); let tab="p";
+    async function render(){ page.innerHTML='<div class="ah"><button class="ab" id="unAB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🔓 طلبات فتح «جدولي»</h2><small>جاري التحميل…</small></div></div>';
+      page.querySelector("#unAB").onclick=back;
+      let L=[]; try{ const sn=await F.getDocs(F.query(F.collection(F.db,"unl"),F.where("st","==",tab),F.limit(40))); sn.forEach(d=>L.push(Object.assign({id:d.id},d.data()))); L.sort((a,b)=>(b.t||0)-(a.t||0)); }
+      catch(e){ page.insertAdjacentHTML("beforeend",'<div class="em">تعذّر التحميل — انشر قواعد Firebase الجديدة</div>'); return; }
+      const when=t=>{ const d=new Date(t); return d.getDate()+"/"+(d.getMonth()+1)+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); };
+      page.innerHTML='<div class="ah"><button class="ab" id="unAB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🔓 طلبات فتح «جدولي»</h2><small>5 طلاب + ستوري</small></div></div>'
+        +'<div class="shTb" style="display:flex;gap:8px;margin:12px 0"><button data-t="p" style="flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:800;'+(tab==="p"?"background:#F5C542;color:#111":"background:#ffffff10;color:#bbb")+'">بانتظار</button><button data-t="ok" style="flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:800;'+(tab==="ok"?"background:#F5C542;color:#111":"background:#ffffff10;color:#bbb")+'">مقبولين</button></div>'
+        +(L.length?L.map(r=>'<div class="rp" data-id="'+esc(r.id)+'"><div class="t"><b>'+esc(r.n||"طالب")+'</b><small>'+when(r.t||0)+'</small></div><div class="unG">'+(r.imgs||[]).map((im,i)=>'<img src="'+esc(im)+'" alt="'+(i<5?"طالب "+(i+1):"ستوري")+'">').join("")+'</div><small style="display:block;margin-top:6px;color:#888">أول 5 صور للطلاب، والأخيرة الستوري</small>'
+          +'<div class="a" style="margin-top:10px">'+(r.st==="p"?'<button class="ok" data-ok="'+esc(r.id)+'">✓ اقبل وافتح</button><button data-no="'+esc(r.id)+'">✕ ارفض</button>':'<button data-no="'+esc(r.id)+'">✕ اسحب الميزة</button>')+'</div></div>').join(""):'<div class="em" style="padding:20px">'+(tab==="p"?"ما أكو طلبات جديدة":"بعد ما قبلت أحد")+'</div>');
+      page.querySelector("#unAB").onclick=back;
+      page.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
+      page.querySelectorAll(".unG img").forEach(i=>i.onclick=()=>{ const z=document.createElement("div"); z.style.cssText="position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center"; z.innerHTML='<img src="'+i.src+'" style="max-width:100%;max-height:100%">'; z.onclick=()=>z.remove(); document.body.appendChild(z); });
+      const set=async(id,v,b)=>{ b.disabled=true; try{ await F.updateDoc(F.doc(F.db,"unl",id),{st:v}); if(v==="ok"&&window.crsPush) try{ window.crsPush(id,"🔓 انفتحلك «جدولي»!","انقبلت دلائلك. رتّب جدولك الأسبوعي هسة 📅"); }catch(e){} render(); }catch(e){ b.disabled=false; alert("تعذّر ("+(e&&(e.code||e.message)||"?")+")"); } };
+      page.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>set(b.dataset.ok,"ok",b));
+      page.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>set(b.dataset.no,"no",b));
+    }
+    render(); };
 })();
