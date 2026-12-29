@@ -357,11 +357,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
       +'<div class="rp" id="admAi" style="display:flex;align-items:center;gap:12px"><div style="font-size:26px">💸</div><div style="flex:1"><b>مصاريف الذكاء</b><br><small id="admAiT">جاري الحساب…</small></div></div>'+'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
-      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
+      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<button class="at w" id="admShr" style="margin-top:12px"><div class="i">📣</div><div><b>قرعة المشاركة</b><br><span>الطلاب يشاركون التطبيق ويرفعون دليل، وانت تقبلهم بالقرعة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
     aiSpend();
-    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home);
+    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home); $("admShr").onclick=()=>window.bsmShrAdmin&&window.bsmShrAdmin(page(),home);
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
   }
@@ -557,9 +557,9 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #admPg .dwA button{border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;font-size:14px;background:#ffffff12;color:#fff;cursor:pointer}#admPg .dwA .ok{background:#F5C542;color:#111;grid-column:1/-1;font-size:15.5px;padding:15px}
 #admPg .dwC{margin-top:12px;padding:14px;border-radius:16px;background:#0f2a1a;color:#b9f0da;text-align:center;line-height:1.8}#admPg .dwC code{display:block;font-size:22px;font-weight:800;color:#fff;letter-spacing:1px;direction:ltr;user-select:all}`;
   document.head.appendChild(st);
-  window.bsmDrawAdmin=async(page,back)=>{
+  window.bsmDrawAdmin=async(page,back,preset)=>{
     const F=window.bsmFS(); let L=[], out=new Set(), win=null;
-    page.innerHTML='<div class="ah"><button class="ab" id="dwB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🎲 السحب العشوائي</h2><small>من اللي يدرسون هسة · انت تختار الجوائز</small></div></div>'
+    page.innerHTML='<div class="ah"><button class="ab" id="dwB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🎲 '+(preset?'قرعة المشاركة':'السحب العشوائي')+'</h2><small>'+(preset?'من المقبولين':'من اللي يدرسون هسة')+' · انت تختار الجوائز</small></div></div>'
       +'<div class="rp" id="pzBox"><b>🎁 شنو يفوز الفائز؟ (اختار بكيفك)</b><div class="a" style="flex-wrap:wrap;margin-top:10px"><button data-pz="code" class="ok">🎟️ كود نصف السنة</button><button data-pz="shout" class="ok">💬 عبارة فوك</button><button data-pz="star" class="ok">🌟 لقب وشهادة للباقين</button></div><input id="pzTxt" maxlength="80" placeholder="جائزة ثانية تكتبها بيدك (اختياري) مثلاً: ملزمة مجانية" style="width:100%;box-sizing:border-box;margin-top:10px;border-radius:12px;border:1.5px solid #333;background:#0b0b0b;color:#fff;font:inherit;font-size:14.5px;padding:12px"></div>'+'<div class="dwBox" id="dwBox"><small>جاري جلب اللي يدرسون هسة…</small></div><button class="dwGo" id="dwLive" disabled style="background:#ef4444;color:#fff;margin-bottom:10px">🔴 القرعة بث مباشر لكل الطلاب</button><button class="dwGo" id="dwGo" disabled style="background:#222;color:#fff">🎲 سحب سري (بس انت تشوفه)</button><div id="dwRes"></div>'
       +'<div class="as" id="dwH">اللي يدرسون هسة</div><div class="dwN" id="dwN"></div><div class="dwA" style="grid-template-columns:1fr"><button id="dwR">🔄 حدّث القائمة</button></div>';
     page.querySelector("#dwB").onclick=back;
@@ -567,8 +567,9 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const pzNow=()=>({code:PZS.code,shout:PZS.shout,star:PZS.star,txt:(($("pzTxt")||{}).value||"").trim().slice(0,80)});
     const box=$("dwBox"), go=$("dwGo");
     const pool=()=>L.filter(r=>!out.has(r.id));
-    const names=()=>{ $("dwH").textContent="اللي يدرسون هسة ("+L.length+")"; $("dwN").innerHTML=L.length?L.map(r=>'<span class="'+(out.has(r.id)?"x":"")+'">'+esc(r.name||"طالب")+'</span>').join(""):'<div class="em" style="width:100%;padding:16px">ما أحد يدرس هسة</div>'; };
-    async function fetchL(){ box.className="dwBox"; box.innerHTML="<small>جاري جلب اللي يدرسون هسة…</small>"; go.disabled=true;
+    const names=()=>{ $("dwH").textContent=(preset?"المشاركين المقبولين":"اللي يدرسون هسة")+" ("+L.length+")"; $("dwN").innerHTML=L.length?L.map(r=>'<span class="'+(out.has(r.id)?"x":"")+'">'+esc(r.name||"طالب")+'</span>').join(""):'<div class="em" style="width:100%;padding:16px">ما أحد يدرس هسة</div>'; };
+    async function fetchL(){ box.className="dwBox"; box.innerHTML="<small>جاري جلب "+(preset?"المشاركين":"اللي يدرسون هسة")+"…</small>"; go.disabled=true;
+      if(preset){ try{ L=(await preset()).filter(r=>!(window.bsmVer&&window.bsmVer(r.id))); }catch(e){ box.innerHTML="<small>تعذّر جلب القائمة</small>"; return; } names(); box.innerHTML=L.length?'<small>'+L.length+' مشارك مقبول</small><b>جاهز للسحب 🎯</b>':'<small>ما أكو مشاركين مقبولين بعد</small><b>📭</b>'; go.disabled=!pool().length; $("dwLive").disabled=!pool().length; return; }
       try{ const sn=await F.getDocs(F.query(F.collection(F.db,"board"),F.where("live",">",Date.now()),F.limit(300))); L=[]; sn.forEach(d=>{ const x=d.data()||{}; if(window.bsmVer&&window.bsmVer(d.id)) return; L.push({id:d.id,name:String(x.name||"طالب")}); }); }catch(e){ box.innerHTML="<small>تعذّر جلب القائمة</small>"; return; }
       names(); box.innerHTML=L.length?'<small>'+L.length+' طالب يدرسون هسة</small><b>جاهز للسحب 🎯</b>':'<small>ما أحد يدرس هسة</small><b>😴</b>'; go.disabled=!pool().length; $("dwLive").disabled=!pool().length; }
     $("dwR").onclick=()=>{ out=new Set(); win=null; $("dwRes").innerHTML=""; fetchL(); };
@@ -736,4 +737,115 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   window.bsmShoutGet=async()=>{ await load(true); return SH; };
   window.bsmShoutDel=async()=>{ const F=FS(); await F.setDoc(F.doc(F.db,"evt","shout"),{x:"",until:0,t:Date.now()}); SH=null; draw(); };
   setInterval(()=>{ load(false); draw(); },5000); setTimeout(()=>load(true),3000);
+})();
+
+
+/* v560: 📣 قرعة المشاركة — الطالب يشارك التطبيق (كروب، صديق…) ويرفع صورة دليل، الأدمن يقبل، والمقبولين يدخلون القرعة */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const FS=()=>{ try{ return window.bsmFS&&window.bsmFS(); }catch(e){ return null; } };
+  const LINK="https://play.google.com/store/apps/details?id=dev.workers.hgjmjdhb.lucky_firefly_19aa.twa";
+  const MSG="📚 تطبيق بصمة للسادس الإعدادي: مؤقت دراسة، امتحانات، دوري ومتصدرين، ودورات مراجعة. نزّله مجاناً 👇\n"+LINK;
+  const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const when=t=>{ const d=new Date(t), h=d.getHours(), m=String(d.getMinutes()).padStart(2,"0"), h12=(h%12)||12, ap=h<12?"ص":"م";
+    const t0=new Date(); t0.setHours(0,0,0,0); const dd=Math.round((new Date(d).setHours(0,0,0,0)-t0)/86400000);
+    const day=dd===0?"اليوم":dd===1?"باچر":WD[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1); return day+" "+h12+":"+m+" "+ap; };
+  const left=t=>{ let s=Math.max(0,Math.floor((t-Date.now())/1000)); const d=Math.floor(s/86400); s%=86400; const h=Math.floor(s/3600), m=Math.floor(s%3600/60);
+    return d?d+" يوم و"+h+" ساعة":h?h+" ساعة و"+m+" دقيقة":m+" دقيقة"; };
+  const st=document.createElement("style"); st.textContent=`
+#shrC{margin:0 0 14px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#2a2000,#121212 72%);border:1.5px solid #F5C54266;color:#fff}
+#shrC h3{margin:0;font-size:18px;font-weight:800;color:#FFD86B}#shrC .pz{margin:6px 0 0;font-size:14px;color:#eee;line-height:1.7}
+#shrC .tm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#shrC .tm div{background:#ffffff0d;border-radius:14px;padding:9px 10px}#shrC .tm small{display:block;color:#aaa;font-size:11.5px}#shrC .tm b{font-size:13.5px}
+#shrC ol{margin:0 0 12px;padding:0 20px 0 0;color:#ccc;font-size:13.5px;line-height:1.9}
+#shrC .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shrC button{border:0;border-radius:15px;padding:13px 8px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+#shrC .s{background:#ffffff14;color:#fff}#shrC .u{background:#F5C542;color:#111}#shrC button:disabled{opacity:.45}
+#shrC .sx{margin-top:10px;padding:11px 12px;border-radius:14px;font-size:13.5px;font-weight:700;text-align:center;line-height:1.6}
+#shrC .sx.p{background:#ffffff10;color:#ffd86b}#shrC .sx.ok{background:#0f2a1a;color:#86efac}#shrC .sx.no{background:#2a0f0f;color:#fca5a5}
+#admPg .shI{width:100%;border-radius:14px;margin-top:8px;max-height:340px;object-fit:contain;background:#000;cursor:zoom-in}
+#admPg .shF label{display:block;margin:10px 0 4px;font-size:13px;color:#bbb}#admPg .shF input{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid #333;background:#0b0b0b;color:#fff;font:inherit;font-size:15px;padding:12px;color-scheme:dark}
+#admPg .shTb{display:flex;gap:8px;margin:12px 0}#admPg .shTb button{flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:800;font-size:14px;background:#ffffff10;color:#bbb;cursor:pointer}#admPg .shTb button.on{background:#F5C542;color:#111}
+#shrZ{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center}#shrZ img{max-width:100%;max-height:100%}`;
+  document.head.appendChild(st);
+
+  let EV=null, ME=null, lastE=0;
+  async function loadEv(force){ const F=FS(); if(!F||!F.db) return; if(!force&&Date.now()-lastE<60000) return; lastE=Date.now();
+    try{ const s=await F.getDoc(F.doc(F.db,"evt","share")); EV=s.exists()?s.data():null; }catch(e){}
+    ME=null; if(EV&&EV.on&&F.user){ try{ const m=await F.getDoc(F.doc(F.db,"shr",F.user.id)); const d=m.exists()?m.data():null; ME=d&&d.ev===EV.id?d:null; }catch(e){} }
+    draw(); }
+  const live=()=>EV&&EV.on&&EV.id&&Date.now()<(+EV.at||0)+3*3600000;
+  function draw(){ try{ const home=$("vHome"); if(!home) return; let c=$("shrC");
+    if(!live()){ if(c) c.remove(); return; }
+    if(!c){ c=document.createElement("div"); c.id="shrC"; const ban=$("shBan"); if(ban&&ban.parentNode===home) ban.after(c); else home.prepend(c); }
+    const open=Date.now()<EV.dl, done=Date.now()>=EV.at;
+    let sx="";
+    if(ME&&ME.st==="ok") sx='<div class="sx ok">✅ انقبل دليلك، انت داخل القرعة. بالتوفيق 🍀</div>';
+    else if(ME&&ME.st==="p") sx='<div class="sx p">⏳ دليلك وصل وقيد المراجعة</div>';
+    else if(ME&&ME.st==="no") sx='<div class="sx no">❌ ما انقبل الدليل'+(open?'، ارفع صورة ثانية واضحة':'')+'</div>';
+    c.innerHTML='<h3>📣 شارك بصمة وادخل القرعة</h3>'+(EV.pz?'<div class="pz">🎁 الجائزة: <b>'+esc(EV.pz)+'</b></div>':'')
+      +'<div class="tm"><div><small>آخر موعد للدليل</small><b>'+(open?when(EV.dl)+'<br><span style="color:#FFD86B;font-weight:700;font-size:12px">باقي '+left(EV.dl)+'</span>':'انتهى')+'</b></div><div><small>وقت القرعة</small><b>'+(done?'هسة 🔴':when(EV.at))+'</b></div></div>'
+      +(ME&&ME.st==="ok"?'':'<ol><li>شارك التطبيق بكروب أو ويه صديق</li><li>خذ سكرين شوت للمشاركة</li><li>ارفع الصورة هنا ونراجعها</li></ol>')
+      +'<div class="bt"><button class="s" id="shrS">🔗 شارك التطبيق</button><button class="u" id="shrU"'+(open&&!(ME&&ME.st==="ok")?'':' disabled')+'>'+(ME&&ME.st==="p"?'🔄 بدّل الدليل':'📷 ارفع الدليل')+'</button></div>'+sx;
+    $("shrS").onclick=share; $("shrU").onclick=pick;
+  }catch(e){} }
+  async function share(){ try{ if(navigator.share){ await navigator.share({title:"بصمة",text:MSG}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    try{ await navigator.clipboard.writeText(MSG); window.toast&&window.toast("✅ انسخ الرابط، الصقه بالكروب أو للصديق"); }catch(e){ prompt("انسخ هذا وشاركه:",MSG); } }
+  function compress(file){ return new Promise((res,rej)=>{ const im=new Image(), u=URL.createObjectURL(file); im.onload=()=>{ try{ const M=1100, k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); let q=.72, o=c.toDataURL("image/jpeg",q); while(o.length>380000&&q>.3){ q-=.1; o=c.toDataURL("image/jpeg",q); }
+      if(o.length>380000){ const c2=document.createElement("canvas"); c2.width=Math.round(c.width*.7); c2.height=Math.round(c.height*.7); c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height); o=c2.toDataURL("image/jpeg",.5); } res(o); }catch(e){ rej(e); } }; im.onerror=()=>rej(new Error("img")); im.src=u; }); }
+  function pick(){ const F=FS(); if(!F||!F.user){ window.toast&&window.toast("سجّل دخول أولاً"); return; } if(!live()||Date.now()>=EV.dl) return;
+    try{ if(window.BasmaNative&&BasmaNative.isNative&&!BasmaNative.hasPicker){ alert("حدّث تطبيق بصمة من Google Play حتى تكدر ترفع صورة"); return; } }catch(e){}
+    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.style.cssText="position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"; document.body.appendChild(inp); setTimeout(()=>{ try{ inp.remove(); }catch(e){} },120000);
+    inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const b=$("shrU"); if(b){ b.disabled=true; b.textContent="جاري الرفع…"; }
+      try{ const img=await compress(f); const d={img,t:Date.now(),n:String(F.user.name||"طالب").slice(0,30),st:"p",ev:EV.id};
+        await F.setDoc(F.doc(F.db,"shr",F.user.id),d); ME=d; draw(); window.toast&&window.toast("✅ وصل دليلك، راح نراجعه"); }
+      catch(e){ draw(); alert("تعذّر رفع الصورة ("+(e&&(e.code||e.message)||"?")+")"); } };
+    inp.click(); }
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadEv(false); });
+  setInterval(()=>{ loadEv(false); draw(); },30000); setTimeout(()=>loadEv(true),2600);
+
+  /* ===== الأدمن ===== */
+  const loc=t=>{ const d=new Date(t-new Date(t).getTimezoneOffset()*60000); return d.toISOString().slice(0,16); };
+  async function list(id){ const F=FS(); const sn=await F.getDocs(F.query(F.collection(F.db,"shr"),F.where("ev","==",id),F.limit(500))); const L=[]; sn.forEach(d=>L.push(Object.assign({id:d.id},d.data()))); L.sort((a,b)=>(a.t||0)-(b.t||0)); return L; }
+  window.bsmShrAdmin=async(page,back)=>{ const F=FS(); let tab="p";
+    const head=(t,s)=>'<div class="ah"><button class="ab" id="shrB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>'+t+'</h2><small>'+s+'</small></div></div>';
+    async function render(){ page.innerHTML=head("📣 قرعة المشاركة","جاري التحميل…"); page.querySelector("#shrB").onclick=back;
+      let E=null; try{ const s=await F.getDoc(F.doc(F.db,"evt","share")); E=s.exists()?s.data():null; }catch(e){}
+      if(!E||!E.on) return form(E);
+      let L=[]; try{ L=await list(E.id); }catch(e){ page.insertAdjacentHTML("beforeend",'<div class="em">تعذّر جلب الأدلة — تأكد من نشر قواعد Firebase الجديدة</div>'); }
+      const P=L.filter(r=>r.st==="p"), OK=L.filter(r=>r.st==="ok");
+      page.innerHTML=head("📣 قرعة المشاركة","شغّالة هسة")
+        +'<div class="rp"><b>🎁 '+esc(E.pz||"بدون جائزة مكتوبة")+'</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><p style="margin:0"><small>آخر موعد للدليل</small><br>'+when(E.dl)+'</p><p style="margin:0"><small>وقت القرعة</small><br>'+when(E.at)+'</p></div></div>'
+        +'<button class="dwGo" id="shrGo"'+(OK.length?'':' disabled')+'>🎲 ابدأ القرعة من المقبولين ('+OK.length+')</button>'
+        +'<div class="shTb"><button data-t="p" class="'+(tab==="p"?"on":"")+'">بانتظار ('+P.length+')</button><button data-t="ok" class="'+(tab==="ok"?"on":"")+'">مقبولين ('+OK.length+')</button></div><div id="shrL"></div>'
+        +'<div class="dwA" style="grid-template-columns:1fr 1fr"><button id="shrR">🔄 حدّث</button><button id="shrEnd">⏹ أنهِ الحدث</button></div>';
+      page.querySelector("#shrB").onclick=back;
+      page.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
+      $("shrR").onclick=render;
+      $("shrEnd").onclick=async()=>{ if(!confirm("تنهي قرعة المشاركة؟ تختفي من عند الطلاب")) return; try{ await F.updateDoc(F.doc(F.db,"evt","share"),{on:false}); }catch(e){ alert("تعذّر"); return; } render(); };
+      $("shrGo").onclick=()=>window.bsmDrawAdmin(page,render,async()=>(await list(E.id)).filter(r=>r.st==="ok").map(r=>({id:r.id,name:r.n||"طالب"})));
+      const R=tab==="p"?P:OK, el=$("shrL");
+      el.innerHTML=R.length?R.map(r=>'<div class="rp" data-id="'+esc(r.id)+'"><div class="t"><b>'+esc(r.n||"طالب")+'</b><small>'+when(r.t||0)+'</small></div><img class="shI" src="'+esc(r.img)+'" alt="دليل المشاركة">'
+        +'<div class="a" style="margin-top:10px">'+(r.st==="p"?'<button class="ok" data-ok="'+esc(r.id)+'">✓ اقبل</button><button data-no="'+esc(r.id)+'">✕ ارفض</button>':'<button data-no="'+esc(r.id)+'">✕ شيله من القرعة</button>')+'</div></div>').join("")
+        :'<div class="em" style="padding:20px">'+(tab==="p"?"ما أكو أدلة جديدة":"ما قبلت أحد بعد")+'</div>';
+      el.querySelectorAll(".shI").forEach(i=>i.onclick=()=>{ const z=document.createElement("div"); z.id="shrZ"; z.innerHTML='<img src="'+i.src+'">'; z.onclick=()=>z.remove(); document.body.appendChild(z); });
+      const setSt=async(id,v,b)=>{ b.disabled=true; try{ await F.updateDoc(F.doc(F.db,"shr",id),{st:v}); const c=el.querySelector('[data-id="'+CSS.escape(id)+'"]'); if(c) c.remove(); const r=L.find(x=>x.id===id); if(r) r.st=v; render(); }catch(e){ b.disabled=false; alert("تعذّر ("+(e&&(e.code||e.message)||"?")+")"); } };
+      el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>setSt(b.dataset.ok,"ok",b));
+      el.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>setSt(b.dataset.no,"no",b));
+    }
+    function form(E){ const now=Date.now(), dl=now+2*86400000, at=dl+3600000;
+      page.innerHTML=head("📣 قرعة المشاركة","الطلاب يشاركون التطبيق ويرفعون دليل")
+        +'<div class="rp shF"><b>رتّب القرعة</b><label>🎁 الجائزة</label><input id="shPz" maxlength="80" placeholder="مثلاً: كود مراجعة نصف السنة مجاناً">'
+        +'<label>⏳ آخر موعد لرفع الدليل</label><input id="shDl" type="datetime-local" value="'+loc(dl)+'"><label>🎲 وقت القرعة</label><input id="shAt" type="datetime-local" value="'+loc(at)+'">'
+        +'<small style="display:block;margin-top:10px;line-height:1.7">تطلع بطاقة بالرئيسية لكل الطلاب: يشاركون التطبيق، يرفعون سكرين شوت، وانت تقبل أو ترفض. المقبولين بس يدخلون القرعة.</small></div>'
+        +'<button class="dwGo" id="shGo">🚀 ابدأ قرعة المشاركة</button>'+(E&&E.id?'<small style="display:block;text-align:center;margin-top:10px;color:#888">آخر قرعة انتهت</small>':'');
+      page.querySelector("#shrB").onclick=back;
+      $("shGo").onclick=async()=>{ const pz=$("shPz").value.trim().slice(0,80), d=new Date($("shDl").value).getTime(), a=new Date($("shAt").value).getTime();
+        if(!pz){ alert("اكتب الجائزة"); return; } if(window.bsmPromo&&window.bsmPromo(pz)){ alert("الجائزة بيها روابط أو يوزرات"); return; }
+        if(!(d>Date.now()+60000)){ alert("آخر موعد للدليل لازم يكون بعد هسة"); return; } if(!(a>=d)){ alert("وقت القرعة لازم يكون بعد آخر موعد للدليل"); return; }
+        const b=$("shGo"); b.disabled=true; b.textContent="…"; const ev={id:"s"+Date.now().toString(36),on:true,pz,dl:d,at:a,t:Date.now(),by:F.user.id};
+        try{ await F.setDoc(F.doc(F.db,"evt","share"),ev); }catch(e){ b.disabled=false; b.textContent="🚀 ابدأ قرعة المشاركة"; alert("تعذّر ("+(e&&(e.code||e.message)||"?")+") — تأكد من نشر قواعد Firebase"); return; }
+        try{ await window.bsmAnnPost("📣 قرعة جديدة! شارك تطبيق بصمة بكروب أو ويه صديق، وارفع سكرين شوت من الرئيسية وادخل القرعة على: "+pz+" 🎁 آخر موعد "+when(d)); }catch(e){}
+        EV=ev; ME=null; draw(); render(); }; }
+    render(); };
 })();
