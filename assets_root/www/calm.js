@@ -754,14 +754,18 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   const left=t=>{ let s=Math.max(0,Math.floor((t-Date.now())/1000)); const d=Math.floor(s/86400); s%=86400; const h=Math.floor(s/3600), m=Math.floor(s%3600/60);
     return d?d+" يوم و"+h+" ساعة":h?h+" ساعة و"+m+" دقيقة":m+" دقيقة"; };
   const st=document.createElement("style"); st.textContent=`
-#shrC{margin:0 0 14px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#2a2000,#121212 72%);border:1.5px solid #F5C54266;color:#fff}
-#shrC h3{margin:0;font-size:18px;font-weight:800;color:#FFD86B}#shrC .pz{margin:6px 0 0;font-size:14px;color:#eee;line-height:1.7}
-#shrC .tm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#shrC .tm div{background:#ffffff0d;border-radius:14px;padding:9px 10px}#shrC .tm small{display:block;color:#aaa;font-size:11.5px}#shrC .tm b{font-size:13.5px}
-#shrC ol{margin:0 0 12px;padding:0 20px 0 0;color:#ccc;font-size:13.5px;line-height:1.9}
-#shrC .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shrC button{border:0;border-radius:15px;padding:13px 8px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
-#shrC .s{background:#ffffff14;color:#fff}#shrC .u{background:#F5C542;color:#111}#shrC button:disabled{opacity:.45}
-#shrC .sx{margin-top:10px;padding:11px 12px;border-radius:14px;font-size:13.5px;font-weight:700;text-align:center;line-height:1.6}
-#shrC .sx.p{background:#ffffff10;color:#ffd86b}#shrC .sx.ok{background:#0f2a1a;color:#86efac}#shrC .sx.no{background:#2a0f0f;color:#fca5a5}
+#shrC{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:12px 0 0;padding:12px 14px;border:1.5px solid #F5C54255;border-radius:18px;background:#1a1505;color:#fff;font:inherit;text-align:right;cursor:pointer}
+#shrC .i{font-size:22px}#shrC .m{flex:1;min-width:0}#shrC .m b{display:block;font-size:14.5px;font-weight:800;color:#FFD86B}#shrC .m small{display:block;font-size:12px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shrC .g{font-size:12px;font-weight:800;border-radius:10px;padding:5px 9px;background:#F5C542;color:#111;white-space:nowrap}#shrC .g.ok{background:#14532d;color:#86efac}#shrC .g.p{background:#ffffff14;color:#FFD86B}#shrC .g.no{background:#451a1a;color:#fca5a5}
+#shrW{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.8);display:flex;align-items:flex-end;justify-content:center}
+#shrW .b{width:100%;max-width:480px;background:#121212;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);color:#fff}
+#shrW h3{margin:0;font-size:18px;font-weight:800;color:#FFD86B}#shrW .pz{margin:6px 0 0;font-size:14px;color:#eee;line-height:1.7}
+#shrW .tm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#shrW .tm div{background:#ffffff0d;border-radius:14px;padding:9px 10px}#shrW .tm small{display:block;color:#aaa;font-size:11.5px}#shrW .tm b{font-size:13.5px}
+#shrW ol{margin:0 0 12px;padding:0 20px 0 0;color:#ccc;font-size:13.5px;line-height:1.9}
+#shrW .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shrW button{border:0;border-radius:15px;padding:13px 8px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+#shrW .s{background:#ffffff14;color:#fff}#shrW .u{background:#F5C542;color:#111}#shrW button:disabled{opacity:.45}#shrW .x{width:100%;margin-top:8px;background:transparent;color:#999}
+#shrW .sx{margin-top:10px;padding:11px 12px;border-radius:14px;font-size:13.5px;font-weight:700;text-align:center;line-height:1.6}
+#shrW .sx.p{background:#ffffff10;color:#ffd86b}#shrW .sx.ok{background:#0f2a1a;color:#86efac}#shrW .sx.no{background:#2a0f0f;color:#fca5a5}
 #admPg .shI{width:100%;border-radius:14px;margin-top:8px;max-height:340px;object-fit:contain;background:#000;cursor:zoom-in}
 #admPg .shF label{display:block;margin:10px 0 4px;font-size:13px;color:#bbb}#admPg .shF input{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid #333;background:#0b0b0b;color:#fff;font:inherit;font-size:15px;padding:12px;color-scheme:dark}
 #admPg .shTb{display:flex;gap:8px;margin:12px 0}#admPg .shTb button{flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:800;font-size:14px;background:#ffffff10;color:#bbb;cursor:pointer}#admPg .shTb button.on{background:#F5C542;color:#111}
@@ -775,19 +779,25 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     draw(); }
   const live=()=>EV&&EV.on&&EV.id&&Date.now()<(+EV.at||0)+3*3600000;
   function draw(){ try{ const home=$("vHome"); if(!home) return; let c=$("shrC");
-    if(!live()){ if(c) c.remove(); return; }
-    if(!c){ c=document.createElement("div"); c.id="shrC"; const ban=$("shBan"); if(ban&&ban.parentNode===home) ban.after(c); else home.prepend(c); }
+    if(!live()){ if(c) c.remove(); const w=$("shrW"); if(w) w.remove(); return; }
+    if(!c){ c=document.createElement("button"); c.type="button"; c.id="shrC"; const lt=$("hmLiveTop"); if(lt&&lt.parentNode) lt.after(c); else home.prepend(c); c.onclick=sheet; }
     const open=Date.now()<EV.dl, done=Date.now()>=EV.at;
+    const g=ME&&ME.st==="ok"?'<span class="g ok">✓ داخل</span>':ME&&ME.st==="p"?'<span class="g p">⏳ مراجعة</span>':ME&&ME.st==="no"&&open?'<span class="g no">ارفع ثاني</span>':open?'<span class="g">ادخل</span>':'';
+    const sub=done?'🔴 القرعة هسة':open?'🎁 '+esc(EV.pz||"")+' · باقي '+left(EV.dl):'انتهى وقت الدليل · القرعة '+when(EV.at);
+    c.innerHTML='<span class="i">📣</span><span class="m"><b>شارك بصمة وادخل القرعة</b><small>'+sub+'</small></span>'+g;
+    if($("shrW")) sheetBody();
+  }catch(e){} }
+  function sheet(){ let w=$("shrW"); if(w) w.remove(); w=document.createElement("div"); w.id="shrW"; w.innerHTML='<div class="b" id="shrWB"></div>'; w.onclick=e=>{ if(e.target===w) w.remove(); }; document.body.appendChild(w); try{ window.subOpen&&window.subOpen(w,()=>w.remove()); }catch(e){} sheetBody(); }
+  function sheetBody(){ const B=$("shrWB"); if(!B||!live()) return; const open=Date.now()<EV.dl, done=Date.now()>=EV.at;
     let sx="";
     if(ME&&ME.st==="ok") sx='<div class="sx ok">✅ انقبل دليلك، انت داخل القرعة. بالتوفيق 🍀</div>';
     else if(ME&&ME.st==="p") sx='<div class="sx p">⏳ دليلك وصل وقيد المراجعة</div>';
     else if(ME&&ME.st==="no") sx='<div class="sx no">❌ ما انقبل الدليل'+(open?'، ارفع صورة ثانية واضحة':'')+'</div>';
-    c.innerHTML='<h3>📣 شارك بصمة وادخل القرعة</h3>'+(EV.pz?'<div class="pz">🎁 الجائزة: <b>'+esc(EV.pz)+'</b></div>':'')
+    B.innerHTML='<h3>📣 شارك بصمة وادخل القرعة</h3>'+(EV.pz?'<div class="pz">🎁 الجائزة: <b>'+esc(EV.pz)+'</b></div>':'')
       +'<div class="tm"><div><small>آخر موعد للدليل</small><b>'+(open?when(EV.dl)+'<br><span style="color:#FFD86B;font-weight:700;font-size:12px">باقي '+left(EV.dl)+'</span>':'انتهى')+'</b></div><div><small>وقت القرعة</small><b>'+(done?'هسة 🔴':when(EV.at))+'</b></div></div>'
       +(ME&&ME.st==="ok"?'':'<ol><li>شارك التطبيق بكروب أو ويه صديق</li><li>خذ سكرين شوت للمشاركة</li><li>ارفع الصورة هنا ونراجعها</li></ol>')
-      +'<div class="bt"><button class="s" id="shrS">🔗 شارك التطبيق</button><button class="u" id="shrU"'+(open&&!(ME&&ME.st==="ok")?'':' disabled')+'>'+(ME&&ME.st==="p"?'🔄 بدّل الدليل':'📷 ارفع الدليل')+'</button></div>'+sx;
-    $("shrS").onclick=share; $("shrU").onclick=pick;
-  }catch(e){} }
+      +'<div class="bt"><button class="s" id="shrS">🔗 شارك التطبيق</button><button class="u" id="shrU"'+(open&&!(ME&&ME.st==="ok")?'':' disabled')+'>'+(ME&&ME.st==="p"?'🔄 بدّل الدليل':'📷 ارفع الدليل')+'</button></div>'+sx+'<button class="x" id="shrX">إغلاق</button>';
+    $("shrS").onclick=share; $("shrU").onclick=pick; $("shrX").onclick=()=>{ const w=$("shrW"); if(w) w.remove(); }; }
   async function share(){ try{ if(navigator.share){ await navigator.share({title:"بصمة",text:MSG}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
     try{ await navigator.clipboard.writeText(MSG); window.toast&&window.toast("✅ انسخ الرابط، الصقه بالكروب أو للصديق"); }catch(e){ prompt("انسخ هذا وشاركه:",MSG); } }
   function compress(file){ return new Promise((res,rej)=>{ const im=new Image(), u=URL.createObjectURL(file); im.onload=()=>{ try{ const M=1100, k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
@@ -845,7 +855,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
         if(!(d>Date.now()+60000)){ alert("آخر موعد للدليل لازم يكون بعد هسة"); return; } if(!(a>=d)){ alert("وقت القرعة لازم يكون بعد آخر موعد للدليل"); return; }
         const b=$("shGo"); b.disabled=true; b.textContent="…"; const ev={id:"s"+Date.now().toString(36),on:true,pz,dl:d,at:a,t:Date.now(),by:F.user.id};
         try{ await F.setDoc(F.doc(F.db,"evt","share"),ev); }catch(e){ b.disabled=false; b.textContent="🚀 ابدأ قرعة المشاركة"; alert("تعذّر ("+(e&&(e.code||e.message)||"?")+") — تأكد من نشر قواعد Firebase"); return; }
-        try{ await window.bsmAnnPost("📣 قرعة جديدة! شارك تطبيق بصمة بكروب أو ويه صديق، وارفع سكرين شوت من الرئيسية وادخل القرعة على: "+pz+" 🎁 آخر موعد "+when(d)); }catch(e){}
+        try{ await window.bsmAnnPost("📣 قرعة جديدة على "+pz+" 🎁 التفاصيل بالرئيسية"); }catch(e){}
         EV=ev; ME=null; draw(); render(); }; }
     render(); };
 })();
