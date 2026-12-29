@@ -1209,7 +1209,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   window.bsmAskOpen=open;
   function tile(){ try{ if(document.querySelector(".askT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
     const b=document.createElement("button"); b.type="button"; b.className="hm-t askT"; b.innerHTML='<span class="hm-ti" style="padding:0;overflow:hidden;position:relative">'+AVI+'</span><span>استشر أستاذ بصمة</span>';
-    b.addEventListener("click",e=>{ e.stopPropagation(); open(); }); g.prepend(b); }catch(e){} }
+    b.addEventListener("click",e=>{ e.stopPropagation(); open(); }); const pl=g.querySelector(".plnT"); if(pl) pl.before(b); else g.appendChild(b); }catch(e){} }
   setTimeout(tile,1500); setInterval(tile,5000);
 
   /* الأدمن: آخر الأسئلة */
@@ -1348,7 +1348,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   function badge(){ try{ const b=document.querySelector(".plnT"); if(!b) return; const tw=today(), left=P.d[tw].filter(t=>doneT().indexOf(t.id)<0).length; let e=b.querySelector("em"); if(left){ if(!e){ e=document.createElement("em"); b.querySelector(".hm-ti").appendChild(e); } e.textContent=left; } else if(e) e.remove(); }catch(e){} }
   function tile(){ try{ if(document.querySelector(".plnT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
     const b=document.createElement("button"); b.type="button"; b.className="hm-t plnT"; b.innerHTML='<span class="hm-ti"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5l2 2 4-4"/></svg></span><span>جدولي</span>';
-    b.addEventListener("click",e=>{ e.stopPropagation(); open(); }); const a=g.querySelector(".askT"); if(a) a.after(b); else g.prepend(b); badge(); }catch(e){} }
+    b.addEventListener("click",e=>{ e.stopPropagation(); open(); }); const a=g.querySelector(".askT"); if(a) a.after(b); else g.appendChild(b); badge(); }catch(e){} }
   window.bsmPlanOpen=open;
   window.bsmPlanSet=(D)=>{ if(window.bsmUnlOk&&!window.bsmUnlOk()){ window.bsmUnlOpen&&window.bsmUnlOpen(()=>{ window.bsmPlanSet(D); openIn(); }); return false; } for(let w=0;w<7;w++) P.d[w]=(D[w]||[]).map(o=>Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)},o)); save(); return true; };
   setTimeout(()=>{ tile(); sched(); pull(); },1800); setInterval(()=>{ tile(); badge(); },5000);
