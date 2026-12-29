@@ -884,7 +884,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #askPg .h button{width:42px;height:42px;border-radius:50%;border:0;background:#ffffff12;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}#askPg .h svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2}
 #askPg .h .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#FFE29A,#F0A020);display:flex;align-items:center;justify-content:center;font-size:22px}
 #askPg .h b{display:block;font-size:16.5px}#askPg .h small{display:block;font-size:12px;color:#9a9a9a}
-#askPg .l{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+#askPg .l{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
 #askPg .m{max-width:86%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.8;word-break:break-word}
 #askPg .m.u{align-self:flex-start;background:#F5C542;color:#111;border-bottom-right-radius:6px}
 #askPg .m.a{align-self:flex-end;background:#161616;border:1px solid #ffffff10;border-bottom-left-radius:6px}
@@ -896,7 +896,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #askPg textarea{flex:1;min-height:46px;max-height:130px;border-radius:16px;border:1.5px solid #2a2a2a;background:#141414;color:#fff;font:inherit;font-size:15.5px;padding:11px 14px;resize:none;line-height:1.5}
 #askPg .f button{transform:scaleX(-1);width:48px;height:48px;border-radius:50%;border:0;background:#F5C542;color:#111;font-size:20px;cursor:pointer;flex:none}#askPg .f button:disabled{opacity:.4}
 #askPg .tp{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}#askPg .tp button,#askPg .mo button{border:1px solid #F5C54244;background:#141005;color:#FFD86B;border-radius:13px;padding:9px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}#askPg .mo{align-self:flex-end;display:flex;flex-wrap:wrap;gap:6px;max-width:90%}#askPg .mo.op:before{content:'';width:0}#askPg .mo.op button{background:#F5C542;color:#111;border-color:#F5C542}#askPg .mo:before{content:'مواضيع قريبة:';width:100%;font-size:11.5px;color:#888}
-#askPg .avs{position:relative;display:inline-block;flex:none;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#FFE29A,#E8A020);box-shadow:0 0 0 2px #F5C54266}#askPg .avs svg{width:100%;height:100%;display:block}#askPg .ar{display:flex;gap:8px;align-items:flex-end;align-self:flex-end;max-width:92%}#askPg .ar .m{max-width:none}
+#askPg .avs{position:relative;display:inline-block;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #F5C54266}#askPg .avs svg{width:100%;height:100%;display:block}#askPg .ar{display:flex;gap:8px;align-items:flex-end;align-self:flex-end;max-width:92%}#askPg .ar .m{max-width:none}
+#askPg .nw{animation:askIn .2s ease-out}@keyframes askIn{from{opacity:0;transform:translateY(8px)}}
 #askPg .n{text-align:center;font-size:11.5px;color:#777;padding:0 12px 6px}
 .askT .hm-ti{background:linear-gradient(135deg,#FFE29A,#F0A020)!important}.askT .hm-ti svg{stroke:#1a1205!important}`;
   document.head.appendChild(st);
@@ -1049,7 +1050,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   const TT={focus:"ما أكدر أركز",lazy:"الكسل والتأجيل",fear:"خوف الوزاري",plan:"رتبلي جدول",hours:"كم ساعة أدرس؟",sleep:"النوم والسهر",phone:"التلفون يضيع وقتي",memory:"أنسى بسرعة",phys:"الفيزياء",chem:"الكيمياء",bio:"الأحياء",math:"الرياضيات",arab:"العربي",eng:"الإنكليزي",isl:"الإسلامية",min:"الأسئلة الوزارية",avg:"المعدل والهدف",late:"بديت متأخر",down:"تعبان ومحبط",home:"ضغط البيت",tutor:"المدرسين والملازم",night:"ليلة الامتحان",exam:"داخل القاعة",hard:"المادة صعبة",rev:"المراجعة",food:"الأكل والطاقة",comp:"المقارنة بغيري",fail:"درجة واطية",app:"شلون أستفيد من بصمة",break:"الاستراحة",motiv:"حمّسني",summ:"التلخيص",school:"الدوام والمدرسة",conf:"الثقة بالنفس",sick:"مريض أو تعبان",pray:"الدعاء والتوكل",lonely:"أحس وحيد",adab:"مواد الأدبي",half:"نصف السنة والشهري",write:"كتابتي بطيئة",acc:"مشكلة بالتطبيق",start:"من وين أبدي؟",group:"الدراسة ويه صديق",music:"الأغاني وقت الدراسة",time:"الصبح لو الليل؟",speed:"أريد أصير أسرع",cheat:"الغش والتسريبات",second:"الدور الثاني",work:"أشتغل وأدرس",place:"ما عندي مكان أدرس",power:"الكهرباء والحر",net:"النت ضعيف",mind:"الخرائط الذهنية",goal:"هدف اليوم",def:"التعاريف والتعاليل",essay:"الإنشاء بالإنكليزي",passage:"القطعة بالإنكليزي",nahw:"القواعد والإعراب",poem:"حفظ الشعر",ayat:"حفظ الآيات",draw:"الرسوم",genet:"مسائل الوراثة",calc:"التفاضل والتكامل",complex:"الأعداد المركبة",tests:"اختبر نفسي",result:"خايف من أهلي",hate:"أكره الدراسة",friends:"الأصدقاء يشتتوني",college:"شنو أختار كلية؟",joke:"ضحّكني",bored:"مليت من المادة",ramadan:"الدراسة برمضان",teachpress:"المدرس ما يشرح",crash:"باقي وقت قليل",commute:"وقت الطريق",stats:"📊 قيّم دراستي"};
   const TOP12=["stats","focus","lazy","fear","plan","hours","phone","memory","late","down","night","phys","math"];
   const AVS='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="avg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset="1" stop-color="#E8A020"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#avg)"/><path d="M10 64c1-12 10-18 22-18s21 6 22 18z" fill="#151515"/><path d="M26 46l6 8 6-8z" fill="#fff"/><path d="M30.5 49h3l1 9-2.5 3-2.5-3z" fill="#D4A017"/><rect x="28" y="39" width="8" height="8" rx="3" fill="#e8b98f"/><ellipse cx="32" cy="29" rx="12" ry="13.5" fill="#f1c9a0"/><path d="M20 27c-1-10 6-15 12-15s14 4 12 15c-1-5-4-8-12-8s-11 3-12 8z" fill="#2b1d12"/><ellipse cx="19.6" cy="30" rx="1.8" ry="3" fill="#e8b98f"/><ellipse cx="44.4" cy="30" rx="1.8" ry="3" fill="#e8b98f"/><rect x="22.5" y="26.5" width="8" height="6" rx="2.2" fill="#fff6" stroke="#1a1a1a" stroke-width="1.4"/><rect x="33.5" y="26.5" width="8" height="6" rx="2.2" fill="#fff6" stroke="#1a1a1a" stroke-width="1.4"/><path d="M30.5 29h3" stroke="#1a1a1a" stroke-width="1.4"/><circle cx="26.5" cy="29.5" r="1.2" fill="#1a1a1a"/><circle cx="37.5" cy="29.5" r="1.2" fill="#1a1a1a"/><path d="M27 36.5c3-1.6 7-1.6 10 0" stroke="#2b1d12" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M28.5 39.3c2.2 1.4 4.8 1.4 7 0" stroke="#a0522d" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>';
-  const AVI='<img src="hm_teacher.webp" alt="أستاذ بصمة" draggable="false" style="position:absolute;width:104%;max-width:none;height:auto;left:-2%;top:7%">';
+  const AVI='<img src="ask_av.webp" alt="أستاذ بصمة" draggable="false" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;max-width:none">';
   const AV=(sz)=>'<span class="avs" style="width:'+sz+'px;height:'+sz+'px">'+AVI+'</span>';
   let H=[]; try{ H=JSON.parse(localStorage.getItem(HK)||"[]")||[]; }catch(e){ H=[]; }
   const save=()=>{ try{ localStorage.setItem(HK,JSON.stringify(H.slice(-24))); }catch(e){} };
@@ -1067,10 +1068,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   function paint(wait){ const L=$("askL"); if(!L) return;
     if(!H.length&&!wait){ L.innerHTML='<div class="e"><div style="display:flex;justify-content:center;margin-bottom:12px">'+AV(84)+'</div><h3>هلا بيك! آني أستاذ بصمة</h3><p>اختار موضوع، أو اكتبلي مشكلتك بكلماتك.</p><div class="tp" id="askTp">'+TOP12.map(k=>'<button data-tp="'+k+'">'+esc(TT[k])+'</button>').join("")+'<button id="askAll" style="background:#F5C542;color:#111">كل المواضيع ▾</button></div><p style="margin-top:14px;font-size:13px;color:#888">✍️ أو اكتب سؤالك بالمربع تحت</p></div>';
       L.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>topic(b.dataset.tp)); return; }
-    L.innerHTML=H.map((m,i)=>(m.r==="u"?'<div class="m u">'+esc(m.x).replace(/\n/g,"<br>")+'</div>':'<div class="ar"><div class="m a">'+fmt(m.x)+'</div>'+AV(30)+'</div>')+(m.r==="a"&&i===H.length-1&&!wait&&m.op&&m.op.length?'<div class="mo op">'+m.op.map((o,j)=>'<button data-op="'+j+'">'+esc(o.l)+'</button>').join("")+'</div>':'')+(m.r==="a"&&i===H.length-1&&!wait&&!(m.op&&m.op.length)&&m.more&&m.more.length?'<div class="mo">'+m.more.filter(k=>TT[k]||k==="__more").map(k=>k==="__more"?'<button data-zd="1">➕ زيدني</button>':'<button data-tp="'+k+'">'+esc(TT[k])+'</button>').join("")+'</div>':'')).join("")+(wait?'<div class="m a w"><i></i><i></i><i></i></div>':"");
+    const ST0=Math.max(0,H.length-30);
+    L.innerHTML=H.map((m,i)=>i<ST0?'':(m.r==="u"?'<div class="m u'+(i===H.length-1?' nw':'')+'">'+esc(m.x).replace(/\n/g,"<br>")+'</div>':'<div class="ar'+(i===H.length-1?' nw':'')+'"><div class="m a">'+fmt(m.x)+'</div>'+AV(30)+'</div>')+(m.r==="a"&&i===H.length-1&&!wait&&m.op&&m.op.length?'<div class="mo op">'+m.op.map((o,j)=>'<button data-op="'+j+'">'+esc(o.l)+'</button>').join("")+'</div>':'')+(m.r==="a"&&i===H.length-1&&!wait&&!(m.op&&m.op.length)&&m.more&&m.more.length?'<div class="mo">'+m.more.filter(k=>TT[k]||k==="__more").map(k=>k==="__more"?'<button data-zd="1">➕ زيدني</button>':'<button data-tp="'+k+'">'+esc(TT[k])+'</button>').join("")+'</div>':'')).join("")+(wait?'<div class="m a w nw"><i></i><i></i><i></i></div>':"");
     L.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>topic(b.dataset.tp));
     L.querySelectorAll("[data-zd]").forEach(b=>b.onclick=()=>send("زيدني")); L.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ const m=H[H.length-1], o=m&&m.op&&m.op[+b.dataset.op]; if(o) act(o.a,o.l.replace(/^[^\u0600-\u06FF0-9]+\s*/,"")); });
-    L.scrollTop=L.scrollHeight; }
+    requestAnimationFrame(()=>{ try{ L.scrollTo({top:L.scrollHeight,behavior:H.length>1?"smooth":"auto"}); }catch(e){ L.scrollTop=L.scrollHeight; } }); }
   /* v570: طبقة الذكاء — يعرف دراستك، يرتبلك جدول بأسئلة، يفهم الأرقام، ويسألك أسئلة متابعة */
   const hw=h=>h===1?"ساعة":h===2?"ساعتين":h<=10?h+" ساعات":h+" ساعة";
   const fm=m=>{ m=Math.round(m||0); const h=Math.floor(m/60), r=m%60; return h?(hw(h)+(r?" و"+r+" دقيقة":"")):(r+" دقيقة"); };
@@ -1183,7 +1185,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     if(SEEN[r.id]>1&&r.a){ const ls=r.a.split("\n"), bi=ls.map((l,i)=>/^•/.test(l)?i:-1).filter(i=>i>=0); if(bi.length>4){ const B=bi.map(i=>ls[i]), k=(SEEN[r.id]-1)%B.length, R=B.slice(k).concat(B.slice(0,k)).slice(0,4); const out=[]; let put=false; ls.forEach((l,i)=>{ if(bi.indexOf(i)>=0){ if(!put){ out.push(...R); put=true; } } else out.push(l); }); r.a=out.join("\n"); } }
     if(NEG.test(n)&&["down","risk","fear","hi"].indexOf(r.id)<0) r.a="أحس بيك 🤍\n"+r.a;
     if(["focus","lazy","hours","motiv","goal","start"].indexOf(r.id)>=0) r.a+=statLine();
-    if(ASKQ[r.id]&&SEEN[r.id]===1){ r.a+="\n\n"+ASKQ[r.id].q; r.op=ASKQ[r.id].op.map(o=>({l:o[0],a:o[1]})); }
+    if(ASKQ[r.id]&&SEEN[r.id]===1){ r.a=r.a.replace("\n\nإذا تريد نصائح زيادة، اكتبلي «زيدني» 👇",""); r.a+="\n\n"+ASKQ[r.id].q; r.op=ASKQ[r.id].op.map(o=>({l:o[0],a:o[1]})); }
     return r; }
   function act(a,label){ if(busy) return; busy=true; H.push({r:"u",x:label}); paint(true); let r;
     if(a==="t:stats") r=statsAns();
@@ -1194,7 +1196,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     else if(a.indexOf("c:")===0){ const c=a.slice(2); if(c==="other") r={a:"تدلل 🙂 اكتبلي بالتفصيل شنو صاير وياك، وكلما توضح أكثر أفهمك أحسن.",id:"clar"}; else r={a:CATT[c],id:"clar",op:CATO[c].filter(k=>TT[k]).map(k=>({l:TT[k],a:k==="plan"?"plan":"t:"+k}))}; }
     else if(a.indexOf("m:")===0){ const M=MOOD[a.slice(2)]; r={a:M.a,id:"talk",op:M.op}; }
     else if(a==="open:plan"){ busy=false; H.pop(); paint(); const p=$("askPg"); if(p) p.remove(); window.bsmPlanOpen&&window.bsmPlanOpen(); return; }
-    setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[],op:r.op||null}); save(); busy=false; paint(); },550); }
+    setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[],op:r.op||null}); save(); busy=false; paint(); },320); }
   function send(x){ x=String(x||"").trim(); if(busy||x.length<2) return;
     if(window.bsmPromo&&window.bsmPromo(x)){ window.toast&&window.toast("🚫 ممنوع الروابط واليوزرات"); return; }
     busy=true; const T=$("askT"); if(T){ T.value=""; T.style.height=""; }
@@ -1202,7 +1204,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     try{ const F0=FS(), nm=F0&&F0.user&&String(F0.user.name||"").trim().split(/\s+/)[0]; if(nm&&!r.risk&&["hi","thx","talk","clar","none","plan","stats","days"].indexOf(r.id)<0&&Math.random()<.45&&/^[\u0600-\u06FF]{2,14}$/.test(nm)) r.a=["تدلل "+nm+" 🌷\n","هلا "+nm+"، ","أبشر "+nm+" 💛\n"][Math.floor(Math.random()*3)]+r.a; }catch(e){}
     if(r.fu) r.more=["__more"].concat(r.more||[]);
     setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[],op:r.op||null}); save(); busy=false; paint();
-      const F=FS(); if(F&&F.user&&F.db) try{ F.addDoc(F.collection(F.db,"ask"),{uid:F.user.id,n:String(F.user.name||"طالب").slice(0,30),q:x.slice(0,600),a:r.id,t:Date.now(),risk:!!r.risk}).catch(()=>{}); }catch(e){} },650+Math.random()*500); }
+      const F=FS(); if(F&&F.user&&F.db) try{ F.addDoc(F.collection(F.db,"ask"),{uid:F.user.id,n:String(F.user.name||"طالب").slice(0,30),q:x.slice(0,600),a:r.id,t:Date.now(),risk:!!r.risk}).catch(()=>{}); }catch(e){} },280+Math.random()*220); }
   function topic(id){ if(id==="plan"){ act("plan",TT.plan); return; } act("t:"+id,TT[id]); return;
     if(busy||!TT[id]) return; busy=true; H.push({r:"u",x:TT[id]}); paint(true); const t=KB.find(k=>k.id===id); LAST=id;
     setTimeout(()=>{ H.push({r:"a",x:t.a,more:MORE[id]?["__more"]:[]}); save(); busy=false; paint(); },500); }
