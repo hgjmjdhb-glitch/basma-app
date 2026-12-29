@@ -823,25 +823,35 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       let E=null; try{ const s=await F.getDoc(F.doc(F.db,"evt","share")); E=s.exists()?s.data():null; }catch(e){}
       if(!E||!E.on) return form(E);
       let L=[]; try{ L=await list(E.id); }catch(e){ page.insertAdjacentHTML("beforeend",'<div class="em">تعذّر جلب الأدلة — تأكد من نشر قواعد Firebase الجديدة</div>'); }
-      const P=L.filter(r=>r.st==="p"), OK=L.filter(r=>r.st==="ok");
+      const ADD=(Array.isArray(E.add)?E.add:[]).filter(x=>x&&x.id&&!L.some(r=>r.id===x.id&&r.st==="ok"));
+      const P=L.filter(r=>r.st==="p"), OK=L.filter(r=>r.st==="ok").concat(ADD.map(x=>({id:x.id,n:x.n,st:"ok",man:1})));
       page.innerHTML=head("📣 قرعة المشاركة","شغّالة هسة")
         +'<div class="rp"><b>🎁 '+esc(E.pz||"بدون جائزة مكتوبة")+'</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><p style="margin:0"><small>آخر موعد للدليل</small><br>'+when(E.dl)+'</p><p style="margin:0"><small>وقت القرعة</small><br>'+when(E.at)+'</p></div></div>'
         +'<button class="dwGo" id="shrGo"'+(OK.length?'':' disabled')+'>🎲 ابدأ القرعة من المقبولين ('+OK.length+')</button>'
         +'<div class="shTb"><button data-t="p" class="'+(tab==="p"?"on":"")+'">بانتظار ('+P.length+')</button><button data-t="ok" class="'+(tab==="ok"?"on":"")+'">مقبولين ('+OK.length+')</button></div><div id="shrL"></div>'
+        +'<div class="rp" style="margin-top:12px"><b>➕ ضيف مشترك من عندك</b><br><small>بدون دليل، يدخل القرعة مباشرة</small><input id="shQ" placeholder="اكتب اسم الطالب…" style="width:100%;box-sizing:border-box;margin-top:10px;border-radius:12px;border:1.5px solid #333;background:#0b0b0b;color:#fff;font:inherit;font-size:15px;padding:12px"><div id="shQR" style="margin-top:8px"></div></div>'
         +'<div class="dwA" style="grid-template-columns:1fr 1fr"><button id="shrR">🔄 حدّث</button><button id="shrEnd">⏹ أنهِ الحدث</button></div>';
       page.querySelector("#shrB").onclick=back;
       page.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
       $("shrR").onclick=render;
       $("shrEnd").onclick=async()=>{ if(!confirm("تنهي قرعة المشاركة؟ تختفي من عند الطلاب")) return; try{ await F.updateDoc(F.doc(F.db,"evt","share"),{on:false}); }catch(e){ alert("تعذّر"); return; } render(); };
-      $("shrGo").onclick=()=>window.bsmDrawAdmin(page,render,async()=>(await list(E.id)).filter(r=>r.st==="ok").map(r=>({id:r.id,name:r.n||"طالب"})));
+      $("shrGo").onclick=()=>window.bsmDrawAdmin(page,render,async()=>{ const A=(await list(E.id)).filter(r=>r.st==="ok").map(r=>({id:r.id,name:r.n||"طالب"})); let M=[]; try{ const s2=await F.getDoc(F.doc(F.db,"evt","share")); M=(s2.exists()&&s2.data().add)||[]; }catch(e){} M.forEach(x=>{ if(x&&x.id&&!A.some(r=>r.id===x.id)) A.push({id:x.id,name:x.n||"طالب"}); }); return A; });
+      let BRD=null; const addMan=async(id,n,b)=>{ b.disabled=true; const cur=Array.isArray(E.add)?E.add.slice():[]; if(!cur.some(x=>x.id===id)) cur.push({id,n:String(n||"طالب").slice(0,30)}); try{ await F.updateDoc(F.doc(F.db,"evt","share"),{add:cur}); E.add=cur; render(); }catch(e){ b.disabled=false; alert("تعذّر ("+(e&&(e.code||e.message)||"?")+")"); } };
+      const rmMan=async(id,b)=>{ b.disabled=true; const cur=(Array.isArray(E.add)?E.add:[]).filter(x=>x.id!==id); try{ await F.updateDoc(F.doc(F.db,"evt","share"),{add:cur}); E.add=cur; render(); }catch(e){ b.disabled=false; alert("تعذّر"); } };
+      const Q=$("shQ"); let qt=0; Q.oninput=()=>{ clearTimeout(qt); qt=setTimeout(async()=>{ const v=Q.value.trim().toLowerCase(), R=$("shQR"); if(v.length<2){ R.innerHTML=""; return; }
+        if(!BRD){ R.innerHTML='<small>جاري البحث…</small>'; try{ const sn=await F.getDocs(F.query(F.collection(F.db,"board"),F.limit(2000))); BRD=[]; sn.forEach(d=>{ const x=d.data()||{}; BRD.push({id:d.id,n:String(x.name||"طالب")}); }); }catch(e){ R.innerHTML='<small>تعذّر البحث</small>'; return; } }
+        const H=BRD.filter(x=>x.n.toLowerCase().includes(v)).slice(0,15);
+        R.innerHTML=H.length?H.map(x=>{ const inn=OK.some(r=>r.id===x.id); return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff10"><span style="flex:1">'+esc(x.n)+'</span>'+(inn?'<small style="color:#86efac">✓ داخل</small>':'<button data-ad="'+esc(x.id)+'" data-an="'+esc(x.n)+'" style="border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:800;background:#F5C542;color:#111;cursor:pointer">➕ ضيف</button>')+'</div>'; }).join(""):'<small>ما لكيت طالب بهذا الاسم</small>';
+        R.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>addMan(b.dataset.ad,b.dataset.an,b)); },350); };
       const R=tab==="p"?P:OK, el=$("shrL");
-      el.innerHTML=R.length?R.map(r=>'<div class="rp" data-id="'+esc(r.id)+'"><div class="t"><b>'+esc(r.n||"طالب")+'</b><small>'+when(r.t||0)+'</small></div><img class="shI" src="'+esc(r.img)+'" alt="دليل المشاركة">'
-        +'<div class="a" style="margin-top:10px">'+(r.st==="p"?'<button class="ok" data-ok="'+esc(r.id)+'">✓ اقبل</button><button data-no="'+esc(r.id)+'">✕ ارفض</button>':'<button data-no="'+esc(r.id)+'">✕ شيله من القرعة</button>')+'</div></div>').join("")
+      el.innerHTML=R.length?R.map(r=>'<div class="rp" data-id="'+esc(r.id)+'"><div class="t"><b>'+esc(r.n||"طالب")+'</b><small>'+(r.man?'':when(r.t||0))+'</small></div>'+(r.man?'<small style="display:block;margin-top:6px;color:#FFD86B">➕ مضاف من الإدارة</small>':'<img class="shI" src="'+esc(r.img)+'" alt="دليل المشاركة">')+''
+        +'<div class="a" style="margin-top:10px">'+(r.st==="p"?'<button class="ok" data-ok="'+esc(r.id)+'">✓ اقبل</button><button data-no="'+esc(r.id)+'">✕ ارفض</button>':r.man?'<button data-rm="'+esc(r.id)+'">✕ شيله من القرعة</button>':'<button data-no="'+esc(r.id)+'">✕ شيله من القرعة</button>')+'</div></div>').join("")
         :'<div class="em" style="padding:20px">'+(tab==="p"?"ما أكو أدلة جديدة":"ما قبلت أحد بعد")+'</div>';
       el.querySelectorAll(".shI").forEach(i=>i.onclick=()=>{ const z=document.createElement("div"); z.id="shrZ"; z.innerHTML='<img src="'+i.src+'">'; z.onclick=()=>z.remove(); document.body.appendChild(z); });
       const setSt=async(id,v,b)=>{ b.disabled=true; try{ await F.updateDoc(F.doc(F.db,"shr",id),{st:v}); const c=el.querySelector('[data-id="'+CSS.escape(id)+'"]'); if(c) c.remove(); const r=L.find(x=>x.id===id); if(r) r.st=v; render(); }catch(e){ b.disabled=false; alert("تعذّر ("+(e&&(e.code||e.message)||"?")+")"); } };
       el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>setSt(b.dataset.ok,"ok",b));
       el.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>setSt(b.dataset.no,"no",b));
+      el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>rmMan(b.dataset.rm,b));
     }
     function form(E){ const now=Date.now(), dl=now+2*86400000, at=dl+3600000;
       page.innerHTML=head("📣 قرعة المشاركة","الطلاب يشاركون التطبيق ويرفعون دليل")
