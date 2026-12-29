@@ -357,11 +357,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
       +'<div class="rp" id="admAi" style="display:flex;align-items:center;gap:12px"><div style="font-size:26px">💸</div><div style="flex:1"><b>مصاريف الذكاء</b><br><small id="admAiT">جاري الحساب…</small></div></div>'+'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
-      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<button class="at w" id="admShr" style="margin-top:12px"><div class="i">📣</div><div><b>قرعة المشاركة</b><br><span>الطلاب يشاركون التطبيق ويرفعون دليل، وانت تقبلهم بالقرعة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
+      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<button class="at w" id="admAsk" style="margin-top:12px"><div class="i">🧑‍🏫</div><div><b>أسئلة أستاذ بصمة</b><br><span>شوف شنو يسألون الطلاب وشنو انجاوبوا</span></div></button>'+'<button class="at w" id="admShr" style="margin-top:12px"><div class="i">📣</div><div><b>قرعة المشاركة</b><br><span>الطلاب يشاركون التطبيق ويرفعون دليل، وانت تقبلهم بالقرعة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
     aiSpend();
-    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home); $("admShr").onclick=()=>window.bsmShrAdmin&&window.bsmShrAdmin(page(),home);
+    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home); $("admShr").onclick=()=>window.bsmShrAdmin&&window.bsmShrAdmin(page(),home); $("admAsk").onclick=()=>window.bsmAskAdmin&&window.bsmAskAdmin(page(),home);
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
   }
@@ -868,4 +868,84 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
         try{ await window.bsmAnnPost("📣 قرعة جديدة على "+pz+" 🎁 التفاصيل بالرئيسية"); }catch(e){}
         EV=ev; ME=null; draw(); render(); }; }
     render(); };
+})();
+
+
+/* v563: 🧑‍🏫 استشر أستاذ بصمة — الطالب يكتب مشكلته ويجيه جواب (Workers AI المجاني) */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const FS=()=>{ try{ return window.bsmFS&&window.bsmFS(); }catch(e){ return null; } };
+  const URL_=()=>{ let u="https://super-base-7591.hgjmjdhb.workers.dev/send"; try{ u=localStorage.getItem("basma_notify_url")||u; }catch(e){} return u.replace(/\/send$/,"/ask"); };
+  const HK="bsm_ask_h", fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[-*•]\s+/gm,"• ").replace(/^#+\s*/gm,"").replace(/\n/g,"<br>");
+  const st=document.createElement("style"); st.textContent=`
+#askPg{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column}
+#askPg .h{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;border-bottom:1px solid #ffffff12}
+#askPg .h button{width:42px;height:42px;border-radius:50%;border:0;background:#ffffff12;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}#askPg .h svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2}
+#askPg .h .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#FFE29A,#F0A020);display:flex;align-items:center;justify-content:center;font-size:22px}
+#askPg .h b{display:block;font-size:16.5px}#askPg .h small{display:block;font-size:12px;color:#9a9a9a}
+#askPg .l{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+#askPg .m{max-width:86%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.8;word-break:break-word}
+#askPg .m.u{align-self:flex-start;background:#F5C542;color:#111;border-bottom-right-radius:6px}
+#askPg .m.a{align-self:flex-end;background:#161616;border:1px solid #ffffff10;border-bottom-left-radius:6px}
+#askPg .m.w{color:#aaa}#askPg .m.w i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#F5C542;animation:askD 1s infinite}#askPg .m.w i:nth-child(2){animation-delay:.15s}#askPg .m.w i:nth-child(3){animation-delay:.3s}@keyframes askD{50%{opacity:.2}}
+#askPg .e{margin:auto 0;text-align:center;padding:10px 6px}#askPg .e .av{width:74px;height:74px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#FFE29A,#F0A020);display:flex;align-items:center;justify-content:center;font-size:38px}
+#askPg .e h3{margin:0 0 6px;font-size:20px;color:#FFD86B}#askPg .e p{margin:0 0 16px;color:#aaa;font-size:14px;line-height:1.7}
+#askPg .e .c{display:flex;flex-direction:column;gap:8px}#askPg .e .c button{border:1px solid #ffffff18;background:#111;color:#eee;border-radius:14px;padding:12px;font:inherit;font-size:14px;cursor:pointer;text-align:right}
+#askPg .f{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid #ffffff12;background:#0a0a0a}
+#askPg textarea{flex:1;min-height:46px;max-height:130px;border-radius:16px;border:1.5px solid #2a2a2a;background:#141414;color:#fff;font:inherit;font-size:15.5px;padding:11px 14px;resize:none;line-height:1.5}
+#askPg .f button{transform:scaleX(-1);width:48px;height:48px;border-radius:50%;border:0;background:#F5C542;color:#111;font-size:20px;cursor:pointer;flex:none}#askPg .f button:disabled{opacity:.4}
+#askPg .n{text-align:center;font-size:11.5px;color:#777;padding:0 12px 6px}
+.askT .hm-ti{background:linear-gradient(135deg,#FFE29A,#F0A020)!important}.askT .hm-ti svg{stroke:#1a1205!important}`;
+  document.head.appendChild(st);
+  let H=[]; try{ H=JSON.parse(localStorage.getItem(HK)||"[]")||[]; }catch(e){ H=[]; }
+  const save=()=>{ try{ localStorage.setItem(HK,JSON.stringify(H.slice(-24))); }catch(e){} };
+  const SUG=["ما أكدر أركز بالدراسة، شسوي؟","رتبلي جدول دراسة يومي للسادس","خايف من الوزاري وأحس ضايع","شلون أدرس الفيزياء صح؟","أأجل الدراسة كل يوم، شلون أبطل؟"];
+  let busy=false, left=null;
+  function open(){ let p=$("askPg"); if(p) p.remove(); p=document.createElement("div"); p.id="askPg";
+    p.innerHTML='<div class="h"><button id="askB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="av">🧑‍🏫</div><div style="flex:1"><b>أستاذ بصمة</b><small id="askS">مساعد ذكي يساعدك بمشاكل الدراسة</small></div>'+(H.length?'<button id="askC" aria-label="محادثة جديدة" style="font-size:16px">🗑</button>':'')+'</div><div class="l" id="askL"></div><div class="n">أستاذ بصمة مساعد ذكي وممكن يغلط، تأكد من المعلومات المهمة</div><div class="f"><textarea id="askT" maxlength="900" placeholder="اكتب مشكلتك أو سؤالك…" rows="1"></textarea><button id="askGo" aria-label="إرسال">➤</button></div>';
+    document.body.appendChild(p); const close=()=>{ const x=$("askPg"); if(x) x.remove(); };
+    try{ window.subOpen&&window.subOpen(p,close); }catch(e){}
+    $("askB").onclick=()=>{ if(history.state&&history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
+    if($("askC")) $("askC").onclick=()=>{ if(!confirm("تبدي محادثة جديدة؟")) return; H=[]; save(); open(); };
+    const T=$("askT"); T.oninput=()=>{ T.style.height="auto"; T.style.height=Math.min(130,T.scrollHeight)+"px"; };
+    $("askGo").onclick=()=>send(T.value);
+    paint(); }
+  function paint(wait){ const L=$("askL"); if(!L) return;
+    if(!H.length&&!wait){ L.innerHTML='<div class="e"><div class="av">🧑‍🏫</div><h3>هلا بيك! آني أستاذ بصمة</h3><p>اكتبلي أي مشكلة بالدراسة: تشتت، تنظيم وقت، خوف من الامتحان، شلون تدرس مادة… وأساعدك خطوة بخطوة.</p><div class="c">'+SUG.map(x=>'<button>'+esc(x)+'</button>').join("")+'</div></div>';
+      L.querySelectorAll(".c button").forEach(b=>b.onclick=()=>send(b.textContent)); return; }
+    L.innerHTML=H.map(m=>'<div class="m '+(m.r==="u"?"u":"a")+'">'+(m.r==="u"?esc(m.x).replace(/\n/g,"<br>"):fmt(m.x))+'</div>').join("")+(wait?'<div class="m a w"><i></i><i></i><i></i></div>':"");
+    L.scrollTop=L.scrollHeight; }
+  async function send(x){ x=String(x||"").trim(); if(busy||x.length<3) return; const F=FS(); if(!F||!F.user){ window.toast&&window.toast("سجّل دخول أولاً"); return; }
+    if(window.bsmPromo&&window.bsmPromo(x)){ window.toast&&window.toast("🚫 ممنوع الروابط واليوزرات"); return; }
+    busy=true; const T=$("askT"); if(T){ T.value=""; T.style.height=""; } const g=$("askGo"); if(g) g.disabled=true;
+    const hist=H.slice(-6); H.push({r:"u",x}); paint(true);
+    let a="", err="";
+    try{ const tk=await F.idToken(); const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),60000);
+      const r=await fetch(URL_(),{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({q:x,h:hist,n:String(F.user.name||"طالب").slice(0,30)}),signal:ctl.signal}); clearTimeout(to);
+      const j=await r.json().catch(()=>({}));
+      if(j.a){ a=j.a; left=j.left; } else err=j.error||("e"+r.status); }
+    catch(e){ err="net"; }
+    if(a) H.push({r:"a",x:a});
+    else { H.pop(); const T2=$("askT"); if(T2) T2.value=x;
+      const M={limit:"خلصت أسئلتك لليوم (5 أسئلة) 🌙 ارجع باچر وأستاذ بصمة ينتظرك",busy:"أستاذ بصمة مشغول هواي اليوم، جرّب باچر 🙏",ai_off:"أستاذ بصمة بعده ما اشتغل، جرّب بعدين",net:"ما كدرنا نوصل، تأكد من النت وجرّب مرة ثانية"};
+      window.toast&&window.toast(M[err]||"صار خطأ، جرّب مرة ثانية"); }
+    save(); busy=false; if(g) g.disabled=false; paint();
+    const S=$("askS"); if(S&&left!=null) S.textContent=left>=99?"مساعد ذكي يساعدك بمشاكل الدراسة":"باقي لك اليوم "+left+" "+(left===1?"سؤال":"أسئلة"); }
+  window.bsmAskOpen=open;
+  function tile(){ try{ if(document.querySelector(".askT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
+    const b=document.createElement("button"); b.type="button"; b.className="hm-t askT"; b.innerHTML='<span class="hm-ti"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 16.5h.01"/></svg></span><span>استشر أستاذ بصمة</span>';
+    b.addEventListener("click",e=>{ e.stopPropagation(); open(); }); g.prepend(b); }catch(e){} }
+  setTimeout(tile,1500); setInterval(tile,5000);
+
+  /* الأدمن: آخر الأسئلة */
+  window.bsmAskAdmin=async(page,back)=>{ const F=FS();
+    page.innerHTML='<div class="ah"><button class="ab" id="akB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>🧑‍🏫 أسئلة أستاذ بصمة</h2><small>آخر 60 سؤال</small></div></div><div id="akL"><div class="em">جاري التحميل…</div></div>';
+    page.querySelector("#akB").onclick=back;
+    let L=[]; try{ const sn=await F.getDocs(F.query(F.collection(F.db,"ask"),F.orderBy("t","desc"),F.limit(60))); sn.forEach(d=>L.push(d.data())); }
+    catch(e){ $("akL").innerHTML='<div class="em">تعذّر التحميل — انشر قواعد Firebase الجديدة والـ Worker v24</div>'; return; }
+    const when=t=>{ const d=new Date(t); return d.getDate()+"/"+(d.getMonth()+1)+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); };
+    $("akL").innerHTML=L.length?L.map(r=>'<div class="rp"'+(r.risk?' style="border:1.5px solid #ef4444"':'')+'><div class="t"><b>'+esc(r.n||"طالب")+(r.risk?' <span class="w">⚠️ يحتاج انتباه</span>':'')+'</b><small>'+when(r.t||0)+'</small></div><p>'+esc(r.q)+'</p><small style="display:block;line-height:1.7;color:#bbb">'+fmt(String(r.a||"").slice(0,600))+'</small>'+(r.uid?'<div class="a" style="margin-top:8px"><button data-pf="'+esc(r.uid)+'">ملفه</button></div>':'')+'</div>').join(""):'<div class="em" style="padding:20px">بعد ما أحد سأل</div>';
+    page.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{ const p=$("admPg"); if(p) p.remove(); window.bsmOpenPf&&window.bsmOpenPf(b.dataset.pf); });
+  };
 })();
