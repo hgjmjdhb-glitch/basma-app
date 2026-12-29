@@ -902,7 +902,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   document.head.appendChild(st);
   /* v566: أجوبة جاهزة (بدون أي سيرفر) — كل موضوع: كلمات تدل عليه + جواب */
   const KB=[
-  {id:"hi",k:["هلا","هلو","مرحبا","السلام","سلام","شلونك","شونك","هاي","صباح","مساء"],a:"هلا بيك حبيبي 🌷 آني أستاذ بصمة.\nاكتبلي شنو مضايقك بالدراسة: تشتت، كسل، خوف من الوزاري، تنظيم وقت، أو شلون تدرس مادة معينة، وأساعدك خطوة بخطوة 💪"},
+  {id:"hi",k:["هلا","هلو","مرحبا","السلام","سلام","هاي"],a:"هلا بيك حبيبي 🌷 آني أستاذ بصمة.\nاكتبلي شنو مضايقك بالدراسة: تشتت، كسل، خوف من الوزاري، تنظيم وقت، أو شلون تدرس مادة معينة، وأساعدك خطوة بخطوة 💪"},
   {id:"thx",k:["شكرا","زين","تمام","اوكي","خوش","حلو","فهمت","مشكور","تسلم","يعطيك","عاشت","ممنون","الله يخليك","حبيبي استاذ"],a:"العفو حبيبي، هذا واجبي 🤍\nكمّل وأنا وياك، وإذا احتاجيت أي شي ارجعلي. بالتوفيق إن شاء الله ✨"},
   {id:"who",k:["منو انت","من انت","شنو انت","انت ذكاء","انت روبوت","انت بوت","انت حقيقي"],a:"آني أستاذ بصمة 🧑‍🏫، أجاوبك بنصائح جاهزة رتبها فريق بصمة لأكثر مشاكل طلاب السادس.\nإذا مشكلتك خاصة أو تحتاج مساعدة حقيقية، احجي ويه أستاذك أو أحد من أهلك تثق بيه."},
   {id:"focus",k:["تركيز","اركز","أركز","ركز","مشتت","تشتت","اسرح","سرحان","بالي مشغول","ما ادخل","ما افهم شي من اقرا"],a:"التشتت طبيعي، وهاي خطوات تبدي بيها اليوم 👇\n• شيل التلفون بغرفة ثانية، أو حطه على وضع الطيران.\n• ادرس بمؤقت بصمة: 25 دقيقة دراسة و5 استراحة.\n• قبل ما تبدي اكتب هدف صغير: «أخلص 5 صفحات».\n• ابدي بالمادة الأسهل حتى تسخن، وبعدها الأصعب.\n• مكان ثابت وهادئ، ومكتب مرتب بس عليه الكتاب.\nجربها ثلاث أيام وراح تحس بفرق 💪"},
@@ -1035,12 +1035,12 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const BROAD=["fear","hard","down","lazy","min","eng","arab","phys","chem","bio","math","isl","tutor","app","exam"];
     if(sc.some(x=>BROAD.indexOf(x.t.id)<0&&generic.indexOf(x.t.id)<0&&x.s>=2)){ sc.forEach(x=>{ if(BROAD.indexOf(x.t.id)>=0) x.s-=1.5; }); sc.sort((a,b)=>b.s-a.s); }
     let top=sc[0]; if(top&&generic.indexOf(top.t.id)>=0&&sc[1]) top=sc[1];
-    if(!top) return {a:"ما فهمت سؤالك بالضبط 🤔\nاكتبلي بكلمات ثانية، مثلاً: «ما أكدر أركز»، «خايف من الوزاري»، «شلون أدرس الفيزياء»، أو اختار من المواضيع:",id:"none",more:["focus","plan","fear","lazy"]};
+    if(!top) return {a:["حتى أفهمك أحسن 🤔 موضوعك يخص شنو؟","خلّيني أفهمك صح 🙂 هالشي يخص شنو أكثر؟","أريد أساعدك بالضبط 👌 اختارلي الموضوع الأقرب:"][Math.floor(Math.random()*3)],id:"none",op:CATS};
     const rest=sc.filter(x=>x.t.id!==top.t.id&&generic.indexOf(x.t.id)<0);
     let a=top.t.a;
     /* سؤالين بنفس الرسالة: نجاوب الثاني باختصار */
     if(rest[0]&&rest[0].s>=3&&rest[0].s>=top.s*0.7){ const L2=rest[0].t.a.split("\n").filter(l=>/^•/.test(l)).slice(0,3); if(L2.length) a+="\n\nوبخصوص «"+(TT[rest[0].t.id]||"")+"»:\n"+L2.join("\n"); }
-    if(top.s<=1&&TT[top.t.id]) a="إذا قصدك «"+TT[top.t.id]+"» 👇\n\n"+a;
+    if(top.s<=1&&TT[top.t.id]) return {a:"ما متأكد فهمتك صح 🤔 تقصد «"+TT[top.t.id]+"»؟ لو موضوع ثاني؟",id:"clar",op:[{l:"✅ إي، "+TT[top.t.id],a:top.t.id==="plan"?"plan":"t:"+top.t.id}].concat(CATS)};
     const hr=new Date().getHours(); if(hr>=1&&hr<5&&["sleep","risk","joke","thx","hi"].indexOf(top.t.id)<0&&Math.random()<.6) a+="\n\n🌙 وهسة الوقت متأخر حبيبي، لا تنسى تنام زين، النوم يثبّت اللي درسته.";
     if(MORE[top.t.id]) a+="\n\nإذا تريد نصائح زيادة، اكتبلي «زيدني» 👇";
     LAST=top.t.id;
@@ -1150,13 +1150,35 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     late:{q:"شكد باقيلك تقريباً؟",op:[["أسبوع","d:7"],["شهر","d:30"],["3 أشهر","d:90"],["أكثر","d:150"]]},
   };
   const NEG=/(تعبان|حزين|ضايج|ضايق|مضغوط|محبط|زهقان|مكتئب|متضايق|مقهور|خايف)/;
+
+  /* v571: حجي طبيعي — سلام، «عندي مشكلة»، وأسئلة توضيح بدل «ما فهمت» */
+  const CATS=[{l:"📚 الدراسة والتركيز",a:"c:study"},{l:"⏰ تنظيم الوقت",a:"c:time"},{l:"📖 مادة معينة",a:"c:subj"},{l:"😟 خوف وضغط",a:"c:feel"},{l:"🏠 البيت والأصدقاء",a:"c:home"},{l:"✍️ شي ثاني",a:"c:other"}];
+  const CATO={study:["focus","lazy","memory","hours","start","speed"],time:["plan","late","sleep","phone","crash","goal"],subj:["phys","chem","bio","math","arab","eng","isl","adab"],feel:["fear","down","conf","hate","fail","exam"],home:["home","result","friends","lonely","place","power"]};
+  const CATT={study:"تمام، شنو بالضبط بالدراسة؟",time:"زين، شنو بالضبط بالوقت؟",subj:"أي مادة؟",feel:"أفهمك 🤍 شنو أقرب شي لشعورك؟",home:"تدلل، شنو الموضوع؟"};
+  const clarify=(t)=>({a:t||"تدلل حبيبي، أنا وياك 🤍\nاحجيلي، مشكلتك تخص شنو؟",id:"clar",op:CATS});
+  const TALK=[
+    [/(^| )(شلونك|شونك|اشلونك|شخبارك|اخبارك|شلون الحال|كيف حالك|شلون صحتك)( |$)/,()=>({a:["الحمد لله بخير 🌷 وإنت شلونك؟ شلون دراستك اليوم؟","تمام الحمد لله، وإنت شلونك حبيبي؟ درست اليوم؟ 📚","بخير دامك بخير 😄 شلونك إنت؟ وشلون الدراسة؟"][Math.floor(Math.random()*3)],id:"talk",op:[{l:"😊 زين",a:"m:good"},{l:"😐 عادي",a:"m:ok"},{l:"😔 مو زين",a:"m:bad"}]})],
+    [/(^| )(زين وانت|تمام وانت|الحمد لله وانت|بخير وانت|زين الحمد لله|الحمد لله|الحمدلله|بخير|تمام الحمد)( |$)/,()=>({a:"الحمد لله، دوم 🌷\nشتحب نسوي اليوم؟ عندك مشكلة بالدراسة لو تريد أرتبلك يومك؟",id:"talk",op:[{l:"📊 قيّم دراستي",a:"t:stats"},{l:"📅 رتبلي جدول",a:"plan"},{l:"💪 حمّسني",a:"t:motiv"}]})],
+    [/(^| )(صباح الخير|صباحو|صباح النور|صباح)( |$)/,()=>({a:"صباح النور والسرور ☀️\nالصبح أحسن وقت للمواد الصعبة. شنو ناوي تدرس اليوم؟",id:"talk",op:[{l:"📅 رتبلي جدول",a:"plan"},{l:"🧭 من وين أبدي؟",a:"t:start"}]})],
+    [/(^| )(مساء الخير|مساء النور|مساء)( |$)/,()=>({a:"مساء النور 🌙\nشلون كان يومك؟ درست زين اليوم؟",id:"talk",op:[{l:"📊 قيّم دراستي",a:"t:stats"},{l:"😔 تعبان",a:"t:down"}]})],
+    [/(^| )(تصبح علي خير|تصبحون علي خير|اروح انام|رايح انام|راح انام|نعسان اريد انام)( |$)/,()=>({a:"وإنت من أهل الخير 🌙\nنوم الهنا، النوم يثبّت اللي درسته. باجر نكمل بقوة 💪",id:"talk"})],
+    [/(^| )(باي|مع السلامه|سلام عليكم وداعا|اشوفك|يلا باي|في امان الله)( |$)/,()=>({a:"بأمان الله حبيبي 🤍 ارجعلي أي وقت تحتاجني. بالتوفيق!",id:"talk"})],
+    [/(^| )(احبك|حبيبي استاذ|انت احسن استاذ|انت رهيب|عاشت ايدك استاذ|يا سلام عليك)( |$)/,()=>({a:"تسلم حبيبي، وإنت الأحسن 🤍\nفرحتي الحقيقية لما أشوفك تنجح. يلا خلّينا نشتغل 💪",id:"talk",op:[{l:"📊 قيّم دراستي",a:"t:stats"},{l:"📅 رتبلي جدول",a:"plan"}]})],
+    [/(^| )(شنو اسمك|اسمك شنو|منو سواك|منو صنعك)( |$)/,()=>({a:"آني أستاذ بصمة 🧑‍🏫، فريق تطبيق بصمة رتّبني حتى أساعد طلاب السادس بالدراسة والتنظيم والضغط.\nشلون أكدر أساعدك؟",id:"talk",op:CATS})],
+    [/(^| )(عندي مشكله|عندي مشاكل|عندي سؤال|ممكن اسالك|اريد اسالك|اريد نصيحه|انصحني|ساعدني|محتاج مساعده|اريد مساعده|استاذ ساعدني|ممكن تساعدني|اريد احجي|اريد احجيلك|عندي شي)( |$)/,()=>clarify()],
+    [/^ *(استاذ|يا استاذ|استاذي|اسمعني|هلو استاذ) *$/,()=>({a:"نعم حبيبي، أسمعك 👂\nاحجيلي شنو بخاطرك.",id:"talk",op:CATS})],
+    [/^ *(اي|ايي|نعم|ايه|اكيد|صح) *$/,()=>({a:"زين 👌 احجيلي أكثر حتى أفهمك، أو اختار:",id:"talk",op:CATS})],
+    [/^ *(لا|كلا|لا شكرا|ماكو شي|لا ماكو) *$/,()=>({a:"تمام حبيبي 🙂 إذا احتاجيت أي شي أنا هنا.",id:"talk"})],
+  ];
+  const MOOD={good:{a:"الله يديمها 😄 خلّي هالمزاج يتحول لساعات دراسة! شتريد نسوي؟",op:[{l:"📊 قيّم دراستي",a:"t:stats"},{l:"📅 رتبلي جدول",a:"plan"},{l:"🎯 هدف اليوم",a:"t:goal"}]},ok:{a:"عادي يعني ماشي الحال 🙂 خلّي نخلي يومك أحسن: شنو مضايقك شوية؟",op:CATS},bad:{a:"سلامتك حبيبي 🤍 شنو اللي مضايقك؟ احجيلي.",op:[{l:"😩 تعبان من الدراسة",a:"t:down"},{l:"😟 خايف",a:"t:fear"},{l:"🏠 مشاكل بالبيت",a:"t:home"},{l:"📉 درجاتي",a:"t:fail"},{l:"✍️ شي ثاني",a:"c:other"}]}};
+  function talk(x){ const n=" "+NORM(x).replace(/[؟?!.,،]/g," ").replace(/\s+/g," ").trim()+" "; for(const [re,f] of TALK){ if(re.test(n)) return f(); } return null; }
   function smart(x){ const n=" "+NORM(x)+" ";
     if(/(احصاي|احصائ|شكد درست|كم درست|مستواي|تقدمي|ساعاتي|قيمني|قيمي|دراستي اليوم|شلون دراستي|شوف دراستي)/.test(n)) return statsAns();
     let m=n.match(/باقي\s*(\d+)\s*(يوم|ايام|اسبوع|اسابيع|شهر|اشهر)/); if(m){ const k=/اسب/.test(m[2])?7:/شهر/.test(m[2])?30:1; return daysEval(+m[1]*k); }
     m=n.match(/(\d+(?:\.\d+)?)\s*(ساعه|ساعات|ساع)/); if(m&&/(كافي|يكفي|زين|قليل|هواي|ادرس|اقرا|باليوم|يوميا)/.test(n)) return hoursEval(+m[1]);
     if(FLOW&&FLOW.type==="plan"&&FLOW.step==="h"){ const k=n.match(/(\d+)/); if(k) return planStep(k[1]); }
     return null; }
-  function decorate(r,x){ if(r.risk||r.op) return r; const n=" "+NORM(x)+" ";
+  function decorate(r,x){ if(r.risk||r.op) return r; if(r.id==="hi"){ r.op=CATS; return r; } const n=" "+NORM(x)+" ";
     SEEN[r.id]=(SEEN[r.id]||0)+1;
     if(SEEN[r.id]>1&&r.a){ const ls=r.a.split("\n"), bi=ls.map((l,i)=>/^•/.test(l)?i:-1).filter(i=>i>=0); if(bi.length>4){ const B=bi.map(i=>ls[i]), k=(SEEN[r.id]-1)%B.length, R=B.slice(k).concat(B.slice(0,k)).slice(0,4); const out=[]; let put=false; ls.forEach((l,i)=>{ if(bi.indexOf(i)>=0){ if(!put){ out.push(...R); put=true; } } else out.push(l); }); r.a=out.join("\n"); } }
     if(NEG.test(n)&&["down","risk","fear","hi"].indexOf(r.id)<0) r.a="أحس بيك 🤍\n"+r.a;
@@ -1169,13 +1191,15 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     else if(a==="plan"){ FLOW=null; r=planStep(); }
     else if(a.indexOf("p:")===0){ const [_,k,v]=a.split(":"); if(k==="save") r=planSave(); else if(k==="re") r=makePlan(true); else if(k==="hrs"){ FLOW.step="h"; r={a:"كم ساعة تريد باليوم؟",id:"plan",op:[3,4,5,6,7,8].map(x=>({l:x+" ساعات",a:"p:h:"+x}))}; } else r=planStep(v,label); }
     else if(a.indexOf("d:")===0) r=daysEval(+a.slice(2));
+    else if(a.indexOf("c:")===0){ const c=a.slice(2); if(c==="other") r={a:"تدلل 🙂 اكتبلي بالتفصيل شنو صاير وياك، وكلما توضح أكثر أفهمك أحسن.",id:"clar"}; else r={a:CATT[c],id:"clar",op:CATO[c].filter(k=>TT[k]).map(k=>({l:TT[k],a:k==="plan"?"plan":"t:"+k}))}; }
+    else if(a.indexOf("m:")===0){ const M=MOOD[a.slice(2)]; r={a:M.a,id:"talk",op:M.op}; }
     else if(a==="open:plan"){ busy=false; H.pop(); paint(); const p=$("askPg"); if(p) p.remove(); window.bsmPlanOpen&&window.bsmPlanOpen(); return; }
     setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[],op:r.op||null}); save(); busy=false; paint(); },550); }
   function send(x){ x=String(x||"").trim(); if(busy||x.length<2) return;
     if(window.bsmPromo&&window.bsmPromo(x)){ window.toast&&window.toast("🚫 ممنوع الروابط واليوزرات"); return; }
     busy=true; const T=$("askT"); if(T){ T.value=""; T.style.height=""; }
-    H.push({r:"u",x}); paint(true); let r=smart(x); if(!r){ const pl=answer(x); r=(pl.id==="plan")?(FLOW=null,planStep()):decorate(pl,x); }
-    try{ const F0=FS(), nm=F0&&F0.user&&String(F0.user.name||"").trim().split(/\s+/)[0]; if(nm&&!r.risk&&["hi","thx"].indexOf(r.id)<0&&Math.random()<.45&&!/[a-z0-9]{6,}/i.test(nm)&&nm.length<=14) r.a=["تدلل "+nm+" 🌷\n","هلا "+nm+"، ","أبشر "+nm+" 💛\n"][Math.floor(Math.random()*3)]+r.a; }catch(e){}
+    H.push({r:"u",x}); paint(true); let r=smart(x); if(!r){ const pl=answer(x); const tk=["none","hi","thx","who"].indexOf(pl.id)>=0?talk(x):null; r=tk?tk:(pl.id==="plan")?(FLOW=null,planStep()):decorate(pl,x); }
+    try{ const F0=FS(), nm=F0&&F0.user&&String(F0.user.name||"").trim().split(/\s+/)[0]; if(nm&&!r.risk&&["hi","thx","talk","clar","none","plan","stats","days"].indexOf(r.id)<0&&Math.random()<.45&&/^[\u0600-\u06FF]{2,14}$/.test(nm)) r.a=["تدلل "+nm+" 🌷\n","هلا "+nm+"، ","أبشر "+nm+" 💛\n"][Math.floor(Math.random()*3)]+r.a; }catch(e){}
     if(r.fu) r.more=["__more"].concat(r.more||[]);
     setTimeout(()=>{ H.push({r:"a",x:r.a,more:r.more||[],op:r.op||null}); save(); busy=false; paint();
       const F=FS(); if(F&&F.user&&F.db) try{ F.addDoc(F.collection(F.db,"ask"),{uid:F.user.id,n:String(F.user.name||"طالب").slice(0,30),q:x.slice(0,600),a:r.id,t:Date.now(),risk:!!r.risk}).catch(()=>{}); }catch(e){} },650+Math.random()*500); }
