@@ -196,6 +196,7 @@ public class MainActivity extends AppCompatActivity {
         String lk = getIntent() != null ? getIntent().getStringExtra("link") : null;
         if (lk != null && lk.startsWith("https://" + HOST)) web.loadUrl(lk);
         else if (saved != null) web.restoreState(saved); else web.loadUrl(HOME);
+        handleWake(getIntent());
         checkUpdate();
     }
 
@@ -322,8 +323,43 @@ public class MainActivity extends AppCompatActivity {
         if (rq == RQ_NOTIF) { if (g.length > 0 && g[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) fetchToken(); else pushResult(null, "denied"); }
     }
 
+    private boolean wakePending = false;
+    private int savedVol = -1;
+    /** منبّه أستاذ بصمة: يطلع فوك قفل الشاشة ويشغّل الشاشة */
+    private void applyWake(boolean on) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(on); setTurnScreenOn(on); }
+            else if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+            if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } catch (Exception ignored) {}
+    }
+    private void handleWake(Intent it) {
+        if (it == null || !it.getBooleanExtra("wake", false)) return;
+        it.removeExtra("wake");
+        applyWake(true);
+        wakePending = true;
+        web.postDelayed(this::fireWake, 1200);
+    }
+    private void fireWake() {
+        if (!wakePending) return;
+        web.evaluateJavascript("(function(){try{if(window.bsmAlarmWake){window.bsmAlarmWake(false);return 1}}catch(e){}return 0})()", r -> {
+            if ("1".equals(r)) wakePending = false; else web.postDelayed(this::fireWake, 800);
+        });
+    }
+    private void loud(boolean on) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            int st = android.media.AudioManager.STREAM_MUSIC, mx = am.getStreamMaxVolume(st);
+            if (on) { if (savedVol < 0) savedVol = am.getStreamVolume(st); am.setStreamVolume(st, Math.max(savedVol, (int) Math.round(mx * 0.85)), 0); }
+            else if (savedVol >= 0) { am.setStreamVolume(st, savedVol, 0); savedVol = -1; }
+        } catch (Exception ignored) {}
+    }
+
     @Override protected void onNewIntent(Intent it) {
         super.onNewIntent(it);
+        setIntent(it);
+        handleWake(it);
         String link = it.getStringExtra("link");
         if (link != null && link.startsWith("https://" + HOST)) web.loadUrl(link);
     }
@@ -405,6 +441,17 @@ public class MainActivity extends AppCompatActivity {
         /** تسجيل الدخول بجوجل الأصلي: يطلع نافذة اختيار الحساب، ويرجع التوكن للموقع */
         @JavascriptInterface public void googleSignIn() { runOnUiThread(MainActivity.this::doGoogle); }
         @JavascriptInterface public void keepScreenOn(boolean on) { runOnUiThread(() -> web.setKeepScreenOn(on)); }
+        /** منبّه أستاذ بصمة */
+        @JavascriptInterface public void wakeDone() { runOnUiThread(() -> { applyWake(false); loud(false); }); }
+        @JavascriptInterface public void alarmLoud(boolean on) { runOnUiThread(() -> loud(on)); }
+        @JavascriptInterface public boolean canFullScreen() {
+            try { if (android.os.Build.VERSION.SDK_INT >= 34) return ((android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent(); } catch (Exception ignored) {}
+            return true;
+        }
+        @JavascriptInterface public void openFullScreenSettings() { runOnUiThread(() -> {
+            try { if (android.os.Build.VERSION.SDK_INT >= 34) { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName()))); return; } } catch (Exception ignored) {}
+            try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) {}
+        }); }
         /** يقرا النص بصوت عربي من محرك الموبايل، ويبلّغ الموقع عبر window.__ttsEv(id, "start"|"done"|"err") */
         @JavascriptInterface public void speak(String id, String text, String rate) { runOnUiThread(() -> ttsSpeak(id, text, rate)); }
         @JavascriptInterface public void speakLang(String id, String text, String lang, String rate) { runOnUiThread(() -> ttsSpeakLang(id, text, rate, lang)); }

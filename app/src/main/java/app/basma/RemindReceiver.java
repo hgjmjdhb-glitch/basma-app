@@ -18,6 +18,7 @@ import androidx.core.app.NotificationCompat;
 /** تذكير محلي بعد مدة (مثلاً: «الوقت المفتوح» بعد ساعة) — يشتغل حتى لو التطبيق مسكّر */
 public class RemindReceiver extends BroadcastReceiver {
     static final String CH = "basma_alarm";
+    static final int WAKE_ID = 95;
     /** منبّه بصوت قوي (صوت المنبّه) يتكرر لحد ما الطالب يفتح الإشعار أو يمسحه */
     @Override public void onReceive(Context c, Intent i) {
         String t = i.getStringExtra("t"), b = i.getStringExtra("b");
@@ -35,14 +36,19 @@ public class RemindReceiver extends BroadcastReceiver {
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
-        Intent o = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(c, 7100, o, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        int id = i.getIntExtra("id", 0);
+        boolean wake = id == WAKE_ID;
+        Intent o = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (wake) o.putExtra("wake", true);
+        PendingIntent pi = PendingIntent.getActivity(c, wake ? 7195 : 7100, o, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder nb = new NotificationCompat.Builder(c, CH)
             .setSmallIcon(R.drawable.ic_stat).setColor(0xFFF0A020)
             .setContentTitle(t).setContentText(b).setStyle(new NotificationCompat.BigTextStyle().bigText(b))
             .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setSound(snd, android.media.AudioManager.STREAM_ALARM).setVibrate(vib)
             .setAutoCancel(true).setContentIntent(pi);
+        /* منبّه أستاذ بصمة: تنفتح شاشته لوحدها فوك قفل الشاشة */
+        if (wake) { try { nb.setFullScreenIntent(pi, true); } catch (Exception ignored) {} }
         Notification n = nb.build();
         n.flags |= Notification.FLAG_INSISTENT;
         if (nm != null) nm.notify("remind" + i.getIntExtra("id", 0), 1, n);

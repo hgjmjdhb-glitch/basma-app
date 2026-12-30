@@ -1614,7 +1614,7 @@ html body .hm-go{position:relative;overflow:visible}
   const BOMB='<svg viewBox="0 0 80 80" width="86" height="86"><circle cx="36" cy="46" r="26" fill="#1c1c1c" stroke="#000" stroke-width="2"/><circle cx="27" cy="37" r="7" fill="#fff" opacity=".18"/><rect x="40" y="16" width="14" height="10" rx="2" fill="#444" transform="rotate(35 47 21)"/><path d="M52 14 q8 -8 14 -2" stroke="#b07a2a" stroke-width="3" fill="none"/><g class="spk"><circle cx="67" cy="11" r="5" fill="#FFD86B"/><circle cx="67" cy="11" r="2.5" fill="#fff"/><path d="M67 2v4M67 16v4M58 11h4M72 11h4M61 5l3 3M73 17l-3-3M73 5l-3 3M61 17l3-3" stroke="#ff8a00" stroke-width="2" stroke-linecap="round"/></g></svg>';
   let RUN=null;
   function wake(test){ if($("almW")) return; const w=document.createElement("div"); w.id="almW"; document.body.appendChild(w);
-    try{ N()&&N().keepScreenOn&&N().keepScreenOn(true); }catch(e){} try{ N()&&N().cancelNotify&&N().cancelNotify(NID); }catch(e){}
+    try{ N()&&N().keepScreenOn&&N().keepScreenOn(true); }catch(e){} try{ N()&&N().cancelNotify&&N().cancelNotify(NID); }catch(e){} try{ N()&&N().alarmLoud&&N().alarmLoud(true); }catch(e){}
     const t0=Date.now(); let q=null, bombs=0, lastB=Date.now(), stage="up";
     const D=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
     function clock(){ const d=new Date(), c=w.querySelector(".clk"); if(c) c.textContent=String(d.getHours()%12||12)+":"+String(d.getMinutes()).padStart(2,"0"); }
@@ -1639,6 +1639,7 @@ html body .hm-go{position:relative;overflow:visible}
       setTimeout(()=>{ f.remove(); t.remove(); const bu=w.querySelector(".bub"); if(bu&&$("almW")) bu.textContent="هسة كعدت؟ 😂"; },1100); }
     function done(){ stage="done"; w.classList.remove("asking"); clearInterval(RUN); RUN=null; A.done=A.next||Date.now(); sv(); try{ N()&&N().stopSpeak&&N().stopSpeak(); }catch(e){}
       w.innerHTML='<div class="clk"></div><div class="bub">صباح الخير يا بطل! 🌞<br>يلا اغسل وجهك وابدي يومك 💪</div><div class="tch"><img src="hm_teacher.webp" alt="أستاذ بصمة"></div><button class="up" style="animation:none">يلا نبدي 🚀</button>'; clock(); say("صباح الخير يا بطل، يلا ابدي يومك");
+      try{ N()&&N().wakeDone&&N().wakeDone(); }catch(e){}
       w.querySelector(".up").onclick=()=>{ w.remove(); try{ N()&&N().keepScreenOn&&N().keepScreenOn(false); }catch(e){} };
       if(!test) sched(); }
     base("يلا اكعد حبيبي اكعد! ⏰😄"); upBtn(); ring(); vib([500,200,500]); setTimeout(()=>say("يلا اكعد حبيبي، اكعد"),400);
@@ -1684,6 +1685,7 @@ html body .hm-go{position:relative;overflow:visible}
         +'<div class="row" style="border:0;padding-bottom:4px"><span class="ic">📅</span><span style="flex:1"><b>الأيام</b><small>دوس على اليوم حتى تشيله أو ترجعه</small></span></div><div class="days">'+ORD.map(d=>'<button data-d="'+d+'" class="'+(A.days.indexOf(d)>=0?"on":"")+'">'+DN[d]+'</button>').join("")+'</div></div>'
         +'<div class="card"><div class="row"><span class="ic">💣</span><span style="flex:1"><b>قنابل إذا ما كعدت</b><small>كل 10 ثواني قنبلة بصوت انفجار</small></span><button class="sw'+(A.bombs!==false?" on":"")+'" id="alBm" aria-label="القنابل"></button></div>'
         +'<div class="row"><span class="ic">🧮</span><span style="flex:1"><b>سؤال الإيقاف</b><small>تحل سؤال حتى يوگف</small></span><div class="seg">'+[[1,"سهل"],[2,"وسط"],[3,"صعب"]].map(o=>'<button data-l="'+o[0]+'" class="'+(A.lv===o[0]?"on":"")+'">'+o[1]+'</button>').join("")+'</div></div></div>'
+        +(N()&&N().canFullScreen&&!N().canFullScreen()?'<div class="card" style="border-color:#f8717155"><div class="row"><span class="ic">📲</span><span style="flex:1"><b>خلّي المنبّه يطلع على الشاشة</b><small>اسمح لبصمة تطلع فوك قفل الشاشة</small></span><button id="alFs" style="border:0;border-radius:12px;padding:9px 12px;background:#F5C542;color:#111;font:inherit;font-weight:800;font-size:13px;cursor:pointer">اسمح</button></div></div>':'')
         +'<div class="how"><div><span class="e">⏰</span>يرن بالوقت</div><div><span class="e">🧑‍🏫</span>«يلا اكعد»</div><div><span class="e">💣</span>قنابل إذا ما كعدت</div><div><span class="e">🧮</span>حل حتى يوگف</div></div>'
         +'<button class="test" id="alTest">🧪 جرّبه هسة</button>'
         +(N()&&N().scheduleNotify?'':'<div class="warn">المنبّه يرن بتطبيق بصمة من Google Play بس</div>')+'</div>';
@@ -1694,7 +1696,9 @@ html body .hm-go{position:relative;overflow:visible}
       p.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ const d=+b.dataset.d, k=A.days.indexOf(d); if(k>=0) A.days.splice(k,1); else A.days.push(d); sched(); draw(); });
       p.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ A.lv=+b.dataset.l; sv(); draw(); });
       $("alTest").onclick=()=>{ ac(); wake(true); };
+      if($("alFs")) $("alFs").onclick=()=>{ try{ N().openFullScreenSettings(); }catch(e){} };
     }; draw(); }
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&$("almP")&&$("alFs")&&N()&&N().canFullScreen&&N().canFullScreen()) page(); });
   function badge(){ const b=document.querySelector(".almT span:last-child"); if(b){ const [h,m]=A.t.split(":").map(Number); b.textContent=A.on?"منبّه "+(h%12||12)+":"+String(m).padStart(2,"0"):"منبّه أستاذ بصمة"; } }
   function tile(){ try{ if(document.querySelector(".almT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
     const b=document.createElement("button"); b.type="button"; b.className="hm-t almT"; b.innerHTML='<span class="hm-ti"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M4.5 4.5l3 2.5M19.5 4.5l-3 2.5M6.5 20l1.5-1.8M17.5 20 16 18.2"/></svg></span><span></span>';
