@@ -1556,3 +1556,113 @@ html body .hm-go{position:relative;overflow:visible}
   const go=()=>{ decorate(); treeProg(); snow(); nyCheck(); setInterval(decorate,3000); setInterval(treeProg,1000); setInterval(nyCheck,30000); };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(go,1200)); else setTimeout(go,1200);
 })();
+
+/* v576: ⏰ منبّه أستاذ بصمة — يرن بصوت المنبّه، الأستاذ يگول «يلا اكعد حبيبي اكعد»، وإذا ما كعد يرمي قنابل 💣 لحد ما يحل سؤال رياضيات */
+(function(){
+  const $=id=>document.getElementById(id);
+  const K="bsm_alarm", NID=95, N=()=>window.BasmaNative;
+  let A; try{ A=JSON.parse(localStorage.getItem(K)||"null"); }catch(e){} if(!A||typeof A!=="object") A={t:"06:30",on:false,rep:"daily",bombs:true,next:0,done:0};
+  const sv=()=>{ try{ localStorage.setItem(K,JSON.stringify(A)); }catch(e){} };
+  function nextAt(){ const [h,m]=(A.t||"06:30").split(":").map(Number), d=new Date(); d.setHours(h,m,0,0); if(d.getTime()<=Date.now()+5000) d.setDate(d.getDate()+1); return d.getTime(); }
+  function sched(){ const n=N(); try{ n&&n.cancelNotify&&n.cancelNotify(NID); }catch(e){}
+    if(!A.on){ A.next=0; sv(); return; } A.next=nextAt(); sv();
+    try{ n&&n.scheduleNotify&&n.scheduleNotify(NID,"⏰ أستاذ بصمة: يلا اكعد حبيبي اكعد!","افتحني هسة قبل لا أرمي القنبلة 💣😄",A.next-Date.now()); }catch(e){} }
+  /* ===== الأصوات (بدون ملفات) ===== */
+  let AC=null; const ac=()=>{ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){} return AC; };
+  function boom(){ const c=ac(); if(!c) return; const t=c.currentTime, len=1.6, b=c.createBuffer(1,c.sampleRate*len,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);
+    const src=c.createBufferSource(); src.buffer=b; const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(2400,t); lp.frequency.exponentialRampToValueAtTime(120,t+1.4); const g=c.createGain(); g.gain.setValueAtTime(1.6,t); g.gain.exponentialRampToValueAtTime(0.001,t+len);
+    src.connect(lp).connect(g).connect(c.destination); src.start(t);
+    const o=c.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(30,t+0.7); const og=c.createGain(); og.gain.setValueAtTime(1.4,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.9); o.connect(og).connect(c.destination); o.start(t); o.stop(t+1); }
+  function tick(hi){ const c=ac(); if(!c) return; const t=c.currentTime, o=c.createOscillator(), g=c.createGain(); o.type="square"; o.frequency.value=hi?1320:880; g.gain.setValueAtTime(.25,t); g.gain.exponentialRampToValueAtTime(.001,t+.14); o.connect(g).connect(c.destination); o.start(t); o.stop(t+.16); }
+  function ring(){ const c=ac(); if(!c) return; const t=c.currentTime; for(let i=0;i<6;i++){ const o=c.createOscillator(), g=c.createGain(); o.type="triangle"; o.frequency.value=i%2?1046:1318; g.gain.setValueAtTime(.0001,t+i*.18); g.gain.exponentialRampToValueAtTime(.35,t+i*.18+.02); g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.16); o.connect(g).connect(c.destination); o.start(t+i*.18); o.stop(t+i*.18+.18); } }
+  function say(txt){ try{ const n=N(); if(n&&n.speak){ n.speak("alm",txt,"1"); return; } }catch(e){} try{ const u=new SpeechSynthesisUtterance(txt); u.lang="ar"; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+  const vib=p=>{ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} };
+  /* ===== شاشة الإيقاظ ===== */
+  const st=document.createElement("style"); st.textContent=`
+#almW{position:fixed;inset:0;z-index:120;background:radial-gradient(120% 70% at 50% 20%,#3a2a00,#0b0800 55%,#000);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);text-align:center;user-select:none}
+#almW .clk{font-size:54px;font-weight:900;letter-spacing:1px;color:#FFD86B;direction:ltr}#almW .dt{font-size:13px;color:#bbb;margin-top:-2px}
+#almW .bub{position:relative;margin:14px auto 0;max-width:300px;background:#fff;color:#111;border-radius:22px;padding:12px 16px;font-size:18px;font-weight:800;line-height:1.6;animation:almPop .4s}
+#almW .bub:after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+#almW .tch{position:relative;width:170px;height:300px;margin-top:16px;flex:none}#almW .tch img{width:100%;height:100%;object-fit:contain;animation:almBob 1.6s ease-in-out infinite}
+#almW .bomb{position:absolute;font-size:64px;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
+#almW .bomb.fly{animation:almFly 1s cubic-bezier(.3,.6,.4,1) forwards}
+#almW .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:900;color:#ef4444;pointer-events:none;z-index:4;text-shadow:none}
+#almW .flash{position:absolute;inset:0;background:#fff;z-index:5;pointer-events:none;animation:almFlash .6s forwards}
+#almW .boomT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:none;font-size:120px;animation:almBoom 1.1s forwards}
+#almW .smk{position:absolute;border-radius:50%;background:#777;opacity:.0;z-index:4;pointer-events:none;animation:almSmk 1.6s forwards}
+#almW.shake{animation:almShk .5s}
+#almW .q{width:100%;max-width:340px;margin-top:auto;background:#121212;border:1.5px solid #F5C54255;border-radius:22px;padding:16px}
+#almW .q b{display:block;font-size:15px;color:#FFD86B}#almW .q .ex{font-size:38px;font-weight:900;direction:ltr;margin:6px 0 10px}
+#almW .q input{width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid #333;background:#000;color:#fff;font:inherit;font-size:26px;font-weight:800;text-align:center;padding:10px;direction:ltr}
+#almW .q button{width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;background:#F5C542;color:#111;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+#almW .q .er{color:#f87171;font-size:13.5px;font-weight:700;min-height:18px;margin-top:6px}
+#almW .up{margin-top:auto;width:100%;max-width:340px;border:0;border-radius:20px;padding:18px;background:#F5C542;color:#111;font:inherit;font-size:20px;font-weight:900;cursor:pointer;animation:almPulse 1.2s infinite}
+@keyframes almBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes almPop{from{transform:scale(.7);opacity:0}}
+@keyframes almFly{0%{transform:translate(20%,-10%) scale(.6) rotate(0)}60%{transform:translate(-50%,-160%) scale(1.3) rotate(260deg)}100%{transform:translate(-50%,40%) scale(1.6) rotate(540deg)}}
+@keyframes almFlash{0%{opacity:1}100%{opacity:0}}@keyframes almBoom{0%{transform:scale(.2);opacity:1}40%{transform:scale(1.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes almSmk{0%{opacity:.85;transform:scale(.3)}100%{opacity:0;transform:scale(2.6) translateY(-60px)}}
+@keyframes almShk{0%,100%{transform:translate(0)}20%{transform:translate(-14px,8px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-10px,-6px)}80%{transform:translate(8px,10px)}}
+@keyframes almPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.almT .hm-ti svg{stroke:currentColor}`;
+  document.head.appendChild(st);
+  let RUN=null;
+  function wake(test){ if($("almW")) return; const w=document.createElement("div"); w.id="almW"; document.body.appendChild(w);
+    try{ N()&&N().keepScreenOn&&N().keepScreenOn(true); }catch(e){} try{ N()&&N().cancelNotify&&N().cancelNotify(NID); }catch(e){}
+    const t0=Date.now(); let q=null, bombs=0, lastB=Date.now(), stage="up";
+    const D=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    function clock(){ const d=new Date(), c=w.querySelector(".clk"); if(c) c.textContent=String(d.getHours()%12||12)+":"+String(d.getMinutes()).padStart(2,"0"); }
+    function base(msg){ const d=new Date(); w.innerHTML='<div class="clk"></div><div class="dt">'+D[d.getDay()]+' · '+(d.getHours()<12?"صباحاً":"مساءً")+'</div><div class="bub">'+msg+'</div><div class="tch"><img src="hm_teacher.webp" alt="أستاذ بصمة"></div><div class="slot" style="width:100%;display:flex;justify-content:center;margin-top:auto"></div>'; clock(); }
+    function upBtn(){ const s=w.querySelector(".slot"); s.innerHTML='<button class="up">✅ كعدت!</button>'; s.querySelector(".up").onclick=()=>{ ac(); ask(); }; }
+    function ask(){ stage="q"; const ops=[["×",2,12,2,12],["+",12,89,11,79],["−",40,99,11,39]], o=ops[Math.floor(Math.random()*3)], a=o[1]+Math.floor(Math.random()*(o[2]-o[1]+1)), b=o[3]+Math.floor(Math.random()*(o[4]-o[3]+1));
+      q={x:a+" "+o[0]+" "+b,r:o[0]==="×"?a*b:o[0]==="+"?a+b:a-b};
+      const s=w.querySelector(".slot"); s.innerHTML='<div class="q"><b>حتى أتأكد إنك صاحي 😏 حل هذا:</b><div class="ex">'+q.x+' = ?</div><input id="almA" type="number" inputmode="numeric" placeholder="الجواب"><div class="er" id="almE"></div><button id="almOk">تأكيد</button></div>';
+      const inp=$("almA"); setTimeout(()=>{ try{ inp.focus(); }catch(e){} },100);
+      const chk=()=>{ if(+inp.value===q.r&&inp.value!==""){ done(); } else { $("almE").textContent="❌ غلط! ركّز… القنبلة جاية 💣"; inp.value=""; lastB=Date.now()-7000; } };
+      $("almOk").onclick=chk; inp.onkeydown=e=>{ if(e.key==="Enter") chk(); }; }
+    function bomb(){ bombs++; lastB=Date.now(); const msg=bombs===1?"ما كعدت؟ خذ هاي 💣😂":["يلا اكعد! 💣","بعدك نايم؟ 😤💣","هاي الثالثة! 💣💣","آخر وحدة… لا والله مو آخر وحدة 😂"][Math.min(3,bombs-2)]||"اكعد! 💣";
+      const bu=w.querySelector(".bub"); if(bu) bu.textContent=msg; say(bombs===1?"ما كعدت؟ خذ هاي":"يلا اكعد");
+      const bm=document.createElement("div"); bm.className="bomb fly"; bm.textContent="💣"; w.appendChild(bm);
+      let n=3; const cd=document.createElement("div"); cd.className="cd"; setTimeout(()=>{ w.appendChild(cd); const iv=setInterval(()=>{ if(!$("almW")){ clearInterval(iv); return; } if(n>0){ cd.textContent=n; tick(n===1); n--; } else { clearInterval(iv); cd.remove(); bm.remove(); explode(); } },650); },900); }
+    function explode(){ boom(); vib([400,80,400]); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+      const f=document.createElement("div"); f.className="flash"; w.appendChild(f); const t=document.createElement("div"); t.className="boomT"; t.textContent="💥"; w.appendChild(t);
+      for(let i=0;i<9;i++){ const s=document.createElement("div"); s.className="smk"; const sz=60+Math.random()*90; s.style.cssText="width:"+sz+"px;height:"+sz+"px;left:"+(30+Math.random()*40)+"%;top:"+(35+Math.random()*25)+"%;animation-delay:"+(Math.random()*.3)+"s"; w.appendChild(s); setTimeout(()=>s.remove(),2000); }
+      setTimeout(()=>{ f.remove(); t.remove(); const bu=w.querySelector(".bub"); if(bu&&$("almW")) bu.textContent="هسة كعدت؟ 😂"; },1100); }
+    function done(){ stage="done"; clearInterval(RUN); RUN=null; A.done=A.next||Date.now(); sv(); try{ N()&&N().stopSpeak&&N().stopSpeak(); }catch(e){}
+      w.innerHTML='<div class="clk"></div><div class="bub">صباح الخير يا بطل! 🌞<br>يلا اغسل وجهك وابدي يومك 💪</div><div class="tch"><img src="hm_teacher.webp" alt="أستاذ بصمة"></div><button class="up" style="animation:none">يلا نبدي 🚀</button>'; clock(); say("صباح الخير يا بطل، يلا ابدي يومك");
+      w.querySelector(".up").onclick=()=>{ w.remove(); try{ N()&&N().keepScreenOn&&N().keepScreenOn(false); }catch(e){} };
+      if(!test) sched(); }
+    base("يلا اكعد حبيبي اكعد! ⏰😄"); upBtn(); ring(); vib([500,200,500]); setTimeout(()=>say("يلا اكعد حبيبي، اكعد"),400);
+    RUN=setInterval(()=>{ if(!$("almW")){ clearInterval(RUN); RUN=null; return; } clock();
+      if(Date.now()-t0>5*60000){ done(); return; }
+      if(stage==="up"&&Date.now()-lastB>3500&&(Date.now()-lastB)%7000<1000) ring();
+      if(A.bombs!==false&&stage!=="done"&&Date.now()-lastB>(bombs?10000:11000)&&!w.querySelector(".bomb")) bomb(); },1000);
+  }
+  window.bsmAlarmWake=wake;
+  function check(){ if(!A.on||!A.next) return; const now=Date.now(); if(now>=A.next&&now-A.next<40*60000&&A.done!==A.next) wake(false); else if(now-A.next>=40*60000) sched(); }
+  /* ===== صفحة الإعداد ===== */
+  function page(){ let p=$("almP"); if(p) p.remove(); p=document.createElement("div"); p.id="almP"; p.style.cssText="position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column"; document.body.appendChild(p);
+    const close=()=>{ const x=$("almP"); if(x) x.remove(); }; try{ window.subOpen&&window.subOpen(p,close); }catch(e){}
+    const draw=()=>{ p.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px"><button id="alB" style="width:42px;height:42px;border-radius:50%;border:0;background:#ffffff12;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><b style="display:block;font-size:19px">⏰ منبّه أستاذ بصمة</b><small style="color:#999;font-size:12.5px">يكعّدك، وإذا ما كعدت… 💣</small></div></div>'
+      +'<div style="flex:1;overflow:auto;padding:6px 16px 24px;text-align:center">'
+      +'<div style="position:relative;width:130px;height:200px;margin:4px auto 0"><img src="hm_teacher.webp" style="width:100%;height:100%;object-fit:contain" alt=""></div>'
+      +'<div style="background:#111;border:1px solid #ffffff12;border-radius:20px;padding:16px;margin-top:10px"><div style="font-size:13px;color:#aaa;margin-bottom:8px">وقت الكعدة</div><input id="alT" type="time" value="'+A.t+'" style="width:100%;box-sizing:border-box;background:#000;border:1.5px solid #333;border-radius:14px;color:#FFD86B;font:inherit;font-size:34px;font-weight:900;text-align:center;padding:8px;color-scheme:dark">'
+      +'<div style="display:flex;align-items:center;gap:10px;margin-top:14px;text-align:right"><span style="flex:1;font-size:15px">تشغيل المنبّه (كل يوم)</span><button id="alOn" aria-label="تشغيل" style="width:52px;height:30px;border-radius:30px;border:0;position:relative;cursor:pointer;background:'+(A.on?"#F5C542":"#333")+'"><i style="position:absolute;top:3px;'+(A.on?"left:3px":"right:3px")+';width:24px;height:24px;border-radius:50%;background:#fff"></i></button></div>'
+      +'<div style="display:flex;align-items:center;gap:10px;margin-top:12px;text-align:right"><span style="flex:1;font-size:15px">💣 قنابل إذا ما كعدت</span><button id="alBm" aria-label="القنابل" style="width:52px;height:30px;border-radius:30px;border:0;position:relative;cursor:pointer;background:'+(A.bombs!==false?"#F5C542":"#333")+'"><i style="position:absolute;top:3px;'+(A.bombs!==false?"left:3px":"right:3px")+';width:24px;height:24px;border-radius:50%;background:#fff"></i></button></div></div>'
+      +'<div style="text-align:right;background:#0e0e0e;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13px;color:#bbb;line-height:1.9">• بالوقت يرن بصوت المنبّه لحد ما تفتحه.<br>• أستاذ بصمة يگولك «يلا اكعد حبيبي اكعد».<br>• إذا ما كعدت، كل 10 ثواني يرمي قنبلة بصوت انفجار 💥<br>• حتى يوگف، لازم تحل سؤال رياضيات 🧮</div>'
+      +(N()&&N().scheduleNotify?'':'<div style="margin-top:10px;font-size:12.5px;color:#f87171">المنبّه يرن بتطبيق بصمة من Google Play بس.</div>')
+      +'<button id="alTest" style="width:100%;margin-top:14px;border:1.5px solid #F5C54266;background:transparent;color:#FFD86B;border-radius:16px;padding:13px;font:inherit;font-weight:800;font-size:15px;cursor:pointer">🧪 جرّبه هسة</button></div>';
+      $("alB").onclick=()=>{ if(history.state&&history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
+      $("alT").onchange=e=>{ if(e.target.value){ A.t=e.target.value; if(A.on){ sched(); window.toast&&window.toast("⏰ المنبّه الساعة "+A.t); } else sv(); } };
+      $("alOn").onclick=()=>{ A.on=!A.on; sched(); draw(); window.toast&&window.toast(A.on?"⏰ انضبط المنبّه الساعة "+A.t+" كل يوم":"انطفى المنبّه"); badge(); };
+      $("alBm").onclick=()=>{ A.bombs=A.bombs===false; sv(); draw(); };
+      $("alTest").onclick=()=>{ ac(); wake(true); };
+    }; draw(); }
+  function badge(){ const b=document.querySelector(".almT span:last-child"); if(b) b.textContent=A.on?"منبّه "+A.t:"منبّه أستاذ بصمة"; }
+  function tile(){ try{ if(document.querySelector(".almT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
+    const b=document.createElement("button"); b.type="button"; b.className="hm-t almT"; b.innerHTML='<span class="hm-ti"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M4.5 4.5l3 2.5M19.5 4.5l-3 2.5M6.5 20l1.5-1.8M17.5 20 16 18.2"/></svg></span><span></span>';
+    b.addEventListener("click",e=>{ e.stopPropagation(); page(); }); const pl=g.querySelector(".plnT"); if(pl) pl.after(b); else g.appendChild(b); badge(); }catch(e){} }
+  window.bsmAlarmOpen=page;
+  setTimeout(()=>{ tile(); check(); if(A.on&&(!A.next||A.next<Date.now()-40*60000)) sched(); },1600); setInterval(tile,5000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check(); });
+  setInterval(check,15000);
+})();
