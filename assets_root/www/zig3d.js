@@ -184,7 +184,12 @@ function makeWorker(i, mats, wk) {
       add(head, new THREE.SphereGeometry(.026, 8, 6), skin, sd * .106, .075, 0, .42, .85, .7);
       const br = add(head, new THREE.BoxGeometry(.032, .006, .008), hr, sd * .042, .117, -.101); br.rotation.z = sd * -.08; });
     add(head, new THREE.SphereGeometry(.014, 10, 8), skin, 0, .07, -.106, .9, 1.2, .9);
-    add(head, new THREE.BoxGeometry(.03, .005, .006), MO, 0, .042, -.103);
+    if (!wk.girl) add(head, new THREE.BoxGeometry(.03, .005, .006), MO, 0, .042, -.103);
+    if (wk.girl) { const LS = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: .4 }), LP = new THREE.MeshStandardMaterial({ color: 0xd9777a, roughness: .45 }), BL = new THREE.MeshStandardMaterial({ color: 0xeea0a0, roughness: .9, transparent: true, opacity: .45 });
+      [-1, 1].forEach(sd => { const l = add(head, new THREE.BoxGeometry(.036, .006, .008), LS, sd * .041, .101, -.104); l.rotation.z = sd * -.12; add(head, new THREE.SphereGeometry(.018, 10, 8), BL, sd * .066, .058, -.09, 1.2, .7, .3);
+        add(head, new THREE.CapsuleGeometry(.026, .17, 4, 10), hr, sd * .098, -.005, -.025, 1, 1, .7); });
+      add(head, new THREE.SphereGeometry(.012, 10, 8), LP, 0, .043, -.101, 1.4, .55, .5);
+      const bow = add(head, new THREE.TorusGeometry(.016, .007, 6, 12), new THREE.MeshStandardMaterial({ color: [0xd94f7a, 0x7a5fd9, 0xe6a52c, 0x4fa3d9][i % 4], roughness: .4 }), .07, .17, -.04); bow.rotation.y = .8; }
     const H0 = wk.head; if (H0 !== "hijab") { add(head, new THREE.SphereGeometry(.117, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2.75), hr, 0, .086, .008, 1, 1.03, 1.03);
       add(head, new THREE.SphereGeometry(.116, 24, 16, -.35, Math.PI + .7, 0, Math.PI / 1.85), hr, 0, .086, .01, 1.01, 1.02, 1.03); }
   } else {
