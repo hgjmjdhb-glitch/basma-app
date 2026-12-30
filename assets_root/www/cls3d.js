@@ -282,7 +282,7 @@ class Room {
     const J = s.W.J, ph = s.ph, write = Math.sin(t * 9 + ph) * .5 + .5, look = Math.sin(t * .35 + ph), turn = Math.max(0, Math.sin(t * .11 + ph * 3) - .92) * 12;
     J.hips.position.y = .5; J.hips.position.z = 0;
     J.hpL.rotation.x = J.hpR.rotation.x = -1.5; J.knL.rotation.x = J.knR.rotation.x = 1.45 + Math.sin(t * .4 + ph) * .04; J.ftL.rotation.x = J.ftR.rotation.x = .05;
-    J.spine.rotation.x = .32 + Math.sin(t * 1.3 + ph) * .012; J.head.rotation.x = .38 + look * .05 - turn * .03; J.head.rotation.y = turn * .04 * (ph > 3 ? 1 : -1);
+    J.spine.rotation.x = .42 + Math.sin(t * 1.3 + ph) * .012; J.head.rotation.x = .72 + look * .06 - turn * .05; J.head.rotation.y = turn * .04 * (ph > 3 ? 1 : -1);
     J.shL.rotation.x = -1.05; J.elL.rotation.x = -.95; J.shL.rotation.z = -.12;
     J.shR.rotation.x = -1.0 - write * .05; J.elR.rotation.x = -1.05 + write * .08; J.shR.rotation.z = .1 + Math.sin(t * 2.2 + ph) * .03;
   }
