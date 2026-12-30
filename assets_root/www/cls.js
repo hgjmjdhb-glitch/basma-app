@@ -132,7 +132,7 @@ function render(){
   const ov=$("clsOv"); if(!ov||ov.classList.contains("hide")) return;
   const D=(window.clsData&&window.clsData())||{L:[],N:0};
   $("clsN").textContent=D.N;
-  if(render3(D)){ const cap=(R3&&R3.cap)||48; $("clsFoot").innerHTML=(D.N>Math.min(D.L.length,cap)?'<span class="cls-more">و'+(D.N-Math.min(D.L.length,cap))+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب حتى تشوف ملفه.<br>امشي بالدائرة اللي تحت، واسحب بإصبعك حتى تلف 360°، وقرّب بإصبعين.'; return; }
+  if(render3(D)){ const cap=(R3&&R3.cap)||48; $("clsFoot").style.display="none";$("clsFoot").innerHTML=(D.N>Math.min(D.L.length,cap)?'<span class="cls-more">و'+(D.N-Math.min(D.L.length,cap))+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب حتى تشوف ملفه.<br>امشي بالدائرة اللي تحت، واسحب بإصبعك حتى تلف 360°، وقرّب بإصبعين.'; return; }
   const sc=$("clsScene"), W=Math.min(sc.clientWidth||innerWidth,520), k=W/390;
   const per=4, R=Math.max(4,Math.ceil(D.L.length/per)), wb=Math.round(170*k);
   const rows=[]; let y=wb+18*k;
@@ -155,7 +155,7 @@ function render(){
   });
   sc.innerHTML=html;
   sc.querySelectorAll(".cls-seat[data-id]").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; close(); window.clsProf&&window.clsProf(id); });
-  $("clsFoot").innerHTML=(D.N>D.L.length?'<span class="cls-more">و'+(D.N-D.L.length)+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب حتى تشوف ملفه.';
+  $("clsFoot").style.display="none";$("clsFoot").innerHTML=(D.N>D.L.length?'<span class="cls-more">و'+(D.N-D.L.length)+' طالب غيرهم يدرسون هسه</span><br>':'')+'كل طالب يشغّل المؤقت يگعد بالصف واسمه يطلع فوك راسه.<br>دوس على أي طالب حتى تشوف ملفه.';
 }
 
 function open(noPush){
