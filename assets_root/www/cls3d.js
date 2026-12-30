@@ -34,7 +34,7 @@ class Room {
     this.build(); this.extras(); this.modern(); this.teacherBuild(); this.resize(); window.__cls3 = this;
     /* v580: تحكّم 360° من داخل الصف — تلف بكل الاتجاهات، تكبّر بالقرصة، ودوس على الأرض حتى تمشي. ما تكدر تطلع برا الصف أبداً */
     this.look = { yaw: 0, pitch: -.18, tyaw: 0, tpitch: -.18, fov: this.cam.fov, tfov: this.cam.fov, pos: V3(0, 1.62, this.D / 2 - 2.2), tpos: null };
-    this.ctl = { update: () => this.lookStep(), dispose: () => this.lookOff() }; this.lookOn(c); this.lookStep(true);
+    this.ctl = { update: () => this.lookStep(), dispose: () => { this.lookOff(); if (this.joy) this.joy.remove(); } }; this.lookOn(c); this.joyOn(); this.lookStep(true);
     let down = null; c.addEventListener("pointerdown", e => down = [e.clientX, e.clientY, performance.now()]);
     c.addEventListener("pointerup", e => { if (!down) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 400) { if (!this.pick(e.clientX, e.clientY)) this.walkTo(e.clientX, e.clientY); } down = null; });
     this.ray = new THREE.Raycaster(); this.t = 0; this.last = performance.now();
@@ -387,6 +387,15 @@ class Room {
     plant(W / 2 - .45, -D / 2 + .45, 1.3); plant(-W / 2 + .45, D / 2 - .45, 1.4); plant(W / 2 - .45, D / 2 - .45, 1.2);
     if (!document.getElementById("cls3vg")) { const st = document.createElement("style"); st.id = "cls3vg"; st.textContent = ".cls3{position:relative}.cls3:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.38) 100%);z-index:2}"; document.head.appendChild(st); }
   }
+  /* v583: دائرة تحكم (جويستك) حتى الطالب يمشي بالصف بإصبعه */
+  joyOn() { const L = this.look; L.jx = 0; L.jy = 0;
+    if (!document.getElementById("cls3joy")) { const st = document.createElement("style"); st.id = "cls3joy"; st.textContent = ".c3j{position:absolute;left:18px;bottom:18px;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffffff22,#ffffff0a 70%);border:2px solid #ffffff55;z-index:5;touch-action:none}.c3j i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE7A0,#E0A526);border:2px solid #fff8;transition:transform .12s}.c3j.on i{transition:none}.c3j b{position:absolute;left:0;right:0;top:-22px;text-align:center;font-size:11px;color:#fff;font-weight:700;opacity:.8;pointer-events:none}"; document.head.appendChild(st); }
+    const j = this.joy = document.createElement("div"); j.className = "c3j"; j.innerHTML = "<b>امشي</b><i></i>"; this.sc.appendChild(j); const k = j.firstElementChild.nextElementSibling; let id = null;
+    const set = e => { const r = j.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2 - 14; let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; } k.style.transform = "translate(" + dx + "px," + dy + "px)"; L.jx = dx / R; L.jy = dy / R; this.userT = performance.now(); };
+    j.addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); id = e.pointerId; try { j.setPointerCapture(id); } catch (x) { } j.classList.add("on"); L.tpos = null; set(e); });
+    j.addEventListener("pointermove", e => { if (e.pointerId !== id) return; e.stopPropagation(); set(e); });
+    const end = e => { if (e.pointerId !== id) return; id = null; j.classList.remove("on"); k.style.transform = ""; L.jx = 0; L.jy = 0; };
+    j.addEventListener("pointerup", end); j.addEventListener("pointercancel", end); }
   lookOn(c) { const L = this.look, P = new Map(); let pinch = 0;
     c.style.touchAction = "none";
     const dn = e => { P.set(e.pointerId, [e.clientX, e.clientY]); this.userT = performance.now(); try { c.setPointerCapture(e.pointerId); } catch (x) { } if (P.size === 2) { const [a, b] = [...P.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } };
@@ -403,7 +412,8 @@ class Room {
   walkTo(x, y) { const r = this.c.getBoundingClientRect(), v = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); this.ray.setFromCamera(v, this.cam);
     const pl = new THREE.Plane(V3(0, 1, 0), 0), q = V3(); if (!this.ray.ray.intersectPlane(pl, q)) return; const dir = q.sub(this.look.pos); dir.y = 0; const len = Math.min(dir.length(), 4.5); if (len < .3) return;
     this.look.tpos = this.bound(this.look.pos.clone().add(dir.setLength(len))); this.userT = performance.now(); }
-  lookStep(snap) { const L = this.look, k = snap ? 1 : .18;
+  lookStep(snap) { const L = this.look, k = snap ? 1 : .18, nw = performance.now(), dt = Math.min(.05, (nw - (L.lt || nw)) / 1000); L.lt = nw;
+    if (L.jx || L.jy) { const sp = 1.9 * dt, fx = -Math.sin(L.yaw), fz = -Math.cos(L.yaw), rx = Math.cos(L.yaw), rz = -Math.sin(L.yaw); L.pos.x += (fx * -L.jy + rx * L.jx) * sp; L.pos.z += (fz * -L.jy + rz * L.jx) * sp; }
     L.yaw += (L.tyaw - L.yaw) * k; L.pitch += (L.tpitch - L.pitch) * k; L.fov += (L.tfov - L.fov) * k;
     if (L.tpos) { L.pos.lerp(L.tpos, snap ? 1 : .07); if (L.pos.distanceTo(L.tpos) < .01) L.tpos = null; } this.bound(L.pos);
     this.cam.position.copy(L.pos); const cp = Math.cos(L.pitch); this.cam.lookAt(L.pos.x - Math.sin(L.yaw) * cp, L.pos.y + Math.sin(L.pitch), L.pos.z - Math.cos(L.yaw) * cp);
