@@ -14,14 +14,14 @@ let SEED = 7; const rnd = () => (SEED = (SEED * 16807) % 2147483647) / 214748364
 /* ---------------- الجودة ---------------- */
 const QUAL = {
   low:   { pr: 1,    sh: 0,    aa: false, parts: 120, fps: 30, lights: false, palms: 14, lod: 18 },
-  mid:   { pr: 1.25, sh: 1024, aa: false, parts: 260, fps: 45, lights: false, palms: 22, lod: 30 },
-  high:  { pr: 1.75, sh: 2048, aa: true,  parts: 420, fps: 60, lights: true,  palms: 30, lod: 45 },
+  mid:   { pr: 1.5,  sh: 2048, aa: true,  parts: 320, fps: 60, lights: true,  palms: 26, lod: 36 },
+  high:  { pr: 2,    sh: 4096, aa: true,  parts: 480, fps: 60, lights: true,  palms: 32, lod: 50 },
   ultra: { pr: 2,    sh: 4096, aa: true,  parts: 700, fps: 60, lights: true,  palms: 40, lod: 70 }
 };
 const QN = { low: "منخفضة", mid: "متوسطة", high: "عالية", ultra: "فائقة" };
 function autoQ() {
   const c = navigator.hardwareConcurrency || 4, m = navigator.deviceMemory || 4;
-  if (c >= 8 && m >= 8) return "high"; if (c >= 6 && m >= 4) return "mid"; return c <= 4 || m <= 2 ? "low" : "mid";
+  if (c >= 8 && m >= 6) return "high"; if (c >= 6 || m >= 4) return "mid"; return c <= 2 || m <= 2 ? "low" : "mid";
 }
 function getQ() { try { const q = localStorage.getItem("basma_3dq"); if (QUAL[q]) return q; } catch (e) { } return autoQ(); }
 
@@ -45,7 +45,7 @@ function vnoise(seed) {
   n.fbm = (x, y, o) => { let a = 0, f = 1, w = .5, t = 0; for (let i = 0; i < (o || 4); i++) { a += n(x * f, y * f) * w; t += w; f *= 2.03; w *= .5; } return a / t; };
   return n;
 }
-function texSize() { try { const q = localStorage.getItem("basma_3dq"); return q === "high" || q === "ultra" ? 1024 : 512; } catch (e) { return 512; } }
+function texSize() { try { const q = localStorage.getItem("basma_3dq"); return q === "low" ? 512 : 1024; } catch (e) { return 1024; } }
 /* يبني ثلاث خرائط: لون (مع تظليل الحواف والملاط)، ارتفاع → نورمال، وخشونة */
 function masonry(o) {
   const S = texSize(), K = S / 512, n = vnoise(o.seed || 11), a = cv(S, S), h = cv(S, S), r = cv(S, S);

@@ -1,7 +1,6 @@
 /* الصف الواقعي ثلاثي الأبعاد — «يدرسون الآن»: صف عراقي حقيقي (رحلات خشب، سبورة، مراوح سقفية، شبابيك وضوء الشمس)
    وكل طالب يدرس هسه گاعد على رحلته يكتب، واسمه فوگ راسه */
 import * as THREE from "./lib3d/three.js";
-import { OrbitControls } from "./lib3d/OrbitControls.js";
 import { RoundedBoxGeometry as RoundedBox } from "./lib3d/RoundedBoxGeometry.js";
 import { makeWorker, pose, applyPose, QUAL, getQ, masonry, sandTextures, spriteTex, decalTex, merge, M4, cv, normalFrom, vnoise } from "./zig3d.js";
 /* خشب صنوبر أصفر بعروق (مثل رحلات المدارس) */
@@ -32,17 +31,16 @@ class Room {
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0xe9e7e1);
     this.cam = new THREE.PerspectiveCamera(50, 1, .05, 100);
     this.build(); this.extras(); this.teacherBuild(); this.resize(); window.__cls3 = this;
-    const ctl = this.ctl = new OrbitControls(this.cam, c); ctl.target.set(0, 1.05, -this.D / 2 + 1.2); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false;
-    ctl.minDistance = 2; ctl.maxDistance = this.D - 1; ctl.minPolarAngle = 1.05; ctl.maxPolarAngle = 1.55; ctl.minAzimuthAngle = -.8; ctl.maxAzimuthAngle = .8; ctl.rotateSpeed = .45;
-    this.cam.position.set(-1.25, 3.35, this.D / 2 - .35); ctl.target.set(.2, -3.2, -this.D / 2 + 4); ctl.update();
-    ctl.addEventListener("start", () => this.userT = performance.now());
+    /* v580: تحكّم 360° من داخل الصف — تلف بكل الاتجاهات، تكبّر بالقرصة، ودوس على الأرض حتى تمشي. ما تكدر تطلع برا الصف أبداً */
+    this.look = { yaw: 0, pitch: -.18, tyaw: 0, tpitch: -.18, fov: this.cam.fov, tfov: this.cam.fov, pos: V3(0, 1.62, this.D / 2 - 2.2), tpos: null };
+    this.ctl = { update: () => this.lookStep(), dispose: () => this.lookOff() }; this.lookOn(c); this.lookStep(true);
     let down = null; c.addEventListener("pointerdown", e => down = [e.clientX, e.clientY, performance.now()]);
-    c.addEventListener("pointerup", e => { if (!down) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 400) this.pick(e.clientX, e.clientY); down = null; });
+    c.addEventListener("pointerup", e => { if (!down) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 400) { if (!this.pick(e.clientX, e.clientY)) this.walkTo(e.clientX, e.clientY); } down = null; });
     this.ray = new THREE.Raycaster(); this.t = 0; this.last = performance.now();
     this.onResize = () => this.resize(); addEventListener("resize", this.onResize);
     this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
-  resize() { const w = this.sc.clientWidth || innerWidth, h = this.sc.clientHeight || Math.round(innerHeight * .72); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1 ? 58 : 48; this.cam.updateProjectionMatrix(); this.W = w; this.H = h; }
+  resize() { const w = this.sc.clientWidth || innerWidth, h = this.sc.clientHeight || Math.round(innerHeight * .72); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1 ? 62 : 50; if (this.look) { this.look.fov = this.look.tfov = this.cam.fov; } this.cam.updateProjectionMatrix(); this.W = w; this.H = h; }
   /* ---------- الغرفة: مثل صفوف مدارسنا الحقيقية ---------- */
   build() {
     const S = this.scene, W = 11, D = this.D = 2.8 + ROWS * DESK_Z + 1.9, H = 3.5; this.Wd = W;
@@ -369,13 +367,34 @@ class Room {
     applyPose(W, A, B, T.mv);
     W.J.head.rotation.y = !moving && T.act === "watch" ? Math.sin(t * .55) * .75 : !moving && T.act === "look" ? Math.sin(t * .8) * .7 : !moving && T.act === "talk" ? Math.sin(t * .5) * .35 : 0;
   }
+  lookOn(c) { const L = this.look, P = new Map(); let pinch = 0;
+    c.style.touchAction = "none";
+    const dn = e => { P.set(e.pointerId, [e.clientX, e.clientY]); this.userT = performance.now(); try { c.setPointerCapture(e.pointerId); } catch (x) { } if (P.size === 2) { const [a, b] = [...P.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } };
+    const mv = e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId), dx = e.clientX - o[0], dy = e.clientY - o[1]; P.set(e.pointerId, [e.clientX, e.clientY]); this.userT = performance.now();
+      if (P.size === 1) { const k = .0042 * (L.fov / 55); L.tyaw += dx * k; L.tpitch = clamp(L.tpitch + dy * k, -1.05, .6); }
+      else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) L.tfov = clamp(L.tfov * pinch / d, 28, 80); pinch = d; } };
+    const up = e => { P.delete(e.pointerId); pinch = 0; };
+    const wh = e => { e.preventDefault(); L.tfov = clamp(L.tfov * (1 + Math.sign(e.deltaY) * .08), 28, 80); this.userT = performance.now(); };
+    c.addEventListener("pointerdown", dn); c.addEventListener("pointermove", mv); c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up); c.addEventListener("wheel", wh, { passive: false });
+    this._lk = [dn, mv, up, wh]; }
+  lookOff() { const c = this.c, [dn, mv, up, wh] = this._lk || []; if (!dn) return; c.removeEventListener("pointerdown", dn); c.removeEventListener("pointermove", mv); c.removeEventListener("pointerup", up); c.removeEventListener("pointercancel", up); c.removeEventListener("wheel", wh); }
+  /* حدود الصف: الكاميرا دايماً جوّه، بعيدة عن الجدران */
+  bound(p) { const m = .55; p.x = clamp(p.x, -this.Wd / 2 + m, this.Wd / 2 - m); p.z = clamp(p.z, -this.D / 2 + 1.6, this.D / 2 - 1.2); p.y = 1.62; return p; }
+  walkTo(x, y) { const r = this.c.getBoundingClientRect(), v = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); this.ray.setFromCamera(v, this.cam);
+    const pl = new THREE.Plane(V3(0, 1, 0), 0), q = V3(); if (!this.ray.ray.intersectPlane(pl, q)) return; const dir = q.sub(this.look.pos); dir.y = 0; const len = Math.min(dir.length(), 4.5); if (len < .3) return;
+    this.look.tpos = this.bound(this.look.pos.clone().add(dir.setLength(len))); this.userT = performance.now(); }
+  lookStep(snap) { const L = this.look, k = snap ? 1 : .18;
+    L.yaw += (L.tyaw - L.yaw) * k; L.pitch += (L.tpitch - L.pitch) * k; L.fov += (L.tfov - L.fov) * k;
+    if (L.tpos) { L.pos.lerp(L.tpos, snap ? 1 : .07); if (L.pos.distanceTo(L.tpos) < .01) L.tpos = null; } this.bound(L.pos);
+    this.cam.position.copy(L.pos); const cp = Math.cos(L.pitch); this.cam.lookAt(L.pos.x - Math.sin(L.yaw) * cp, L.pos.y + Math.sin(L.pitch), L.pos.z - Math.cos(L.yaw) * cp);
+    if (Math.abs(this.cam.fov - L.fov) > .01) { this.cam.fov = L.fov; this.cam.updateProjectionMatrix(); } }
   pick(x, y) {
     /* v403: قبل جان كل طالب عنده صندوق لمس عريض وطويل (متر × مترين) يغطي اللي وراه وجنبه، فتدوس على طالب ويفتح ملف غيره.
        هسه نفحص أجسام الطلاب الحقيقية، وأول جسم تلمسه الأشعة هو الطالب */
     const r = this.c.getBoundingClientRect(), v = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); this.ray.setFromCamera(v, this.cam);
     const roots = [...this.students.values()].map(s => s.bake || s.W.root); if (this.T && this.T.W) roots.push(this.T.W.root);
     const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; const m = o.material; return !(m && m.visible === false); };
-    const hit = this.ray.intersectObjects(roots, true).find(h => shown(h.object)); if (!hit) return;
+    const hit = this.ray.intersectObjects(roots, true).find(h => shown(h.object)); if (!hit) return false;
     let o = hit.object; while (o && !(o.userData && o.userData.sid)) o = o.parent;
     if (o && this.onPick && this.students.has(o.userData.sid)) this.onPick(o.userData.sid);
   }
@@ -385,7 +404,7 @@ class Room {
     this.fans.forEach((f, i) => f.rotation.y += dt * (5 + i));
     const d = new Date(); this.hands[0].rotation.z = -d.getMinutes() / 60 * Math.PI * 2; this.hands[1].rotation.z = -(d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2;
     const p = this.motes.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, p.getY(i) + Math.sin(this.t * .3 + i) * .0008); p.setX(i, p.getX(i) + .0006); if (p.getX(i) > -this.Wd / 2 + 3) p.setX(i, -this.Wd / 2); } p.needsUpdate = true;
-    if (!this.userT || now - this.userT > 9000) { const a = Math.sin(this.t * .07) * .32, c = this.ctl.target, r = this.D - 1.6; this.cam.position.lerp(V3(-1.25 + Math.sin(a) * 1.8, 3.35, this.D / 2 - .35), .01); }
+    if (!this.userT || now - this.userT > 9000) { this.look.tyaw += dt * .05 * Math.sin(this.t * .05 + 1); }
     this.ctl.update();
     this.teacherStep(dt, this.t);
     /* v403: الأسماء ما تتكدّس: الأقرب للكاميرا ياخذ مكانه أول، وأي اسم يغطي اسم أقرب ينخفي (اسمك يبقى دايماً) */
