@@ -253,7 +253,7 @@ class Room {
         beard: cm(0x18120e), hair: new THREE.MeshStandardMaterial({ color: hair, roughness: .55 }), eye: new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: .3 }), sandal: cm(0x222222), boot: cm(0x1d1d1f),
         wood: cm(0x3a2a1a), metal: cm(0x2244aa), reed: cm(0x777777), carry: cm(0xffffff), blob: new THREE.MeshBasicMaterial({ visible: false }) };
       const skin = [0xd9a272, 0xc98f62, 0xe2b38a, 0xb57b52, 0xeec3a0][h % 5];
-      const W = makeWorker(h, mats, { top: "shirt", skirt: girl ? "tunic" : "none", head: girl ? (f.hijab || h % 3 === 0 ? "hijab" : "long") : "none", legs: "pants", beard: 0, modern: 1, skin });
+      const W = makeWorker(h, mats, { top: "shirt", skirt: girl ? "tunic" : "none", head: girl ? (f.hijab || h % 3 === 0 ? "hijab" : "long") : "none", legs: "pants", beard: 0, modern: 1, cute: 1, skin });
       if (girl) W.root.traverse(o => { if (o.isMesh && o.material === mats.shirt && o.geometry.type === "CylinderGeometry") o.material = mats.pants; });
       W.mallet.visible = false; W.blob.visible = false; W.root.scale.setScalar(.97 + (h % 7) * .01);
       const st = this.seats[seat]; W.root.position.set(st.x, 0, st.z); this.scene.add(W.root); st.book.visible = true; st.bag.visible = true;
@@ -283,7 +283,7 @@ class Room {
     const J = s.W.J, ph = s.ph, write = Math.sin(t * 9 + ph) * .5 + .5, look = Math.sin(t * .35 + ph), turn = Math.max(0, Math.sin(t * .11 + ph * 3) - .92) * 12;
     J.hips.position.y = .5; J.hips.position.z = 0;
     J.hpL.rotation.x = J.hpR.rotation.x = -1.5; J.knL.rotation.x = J.knR.rotation.x = 1.45 + Math.sin(t * .4 + ph) * .04; J.ftL.rotation.x = J.ftR.rotation.x = .05;
-    J.spine.rotation.x = .32 + Math.sin(t * 1.3 + ph) * .012; J.head.rotation.x = .3 + look * .05 - turn * .03; J.head.rotation.y = Math.PI + turn * .04 * (ph > 3 ? 1 : -1);
+    J.spine.rotation.x = .22 + Math.sin(t * 1.3 + ph) * .012; J.head.rotation.x = -.05 + look * .05 - turn * .03; J.head.rotation.y = Math.PI + turn * .04 * (ph > 3 ? 1 : -1);
     J.shL.rotation.x = -1.05; J.elL.rotation.x = -.95; J.shL.rotation.z = -.12;
     J.shR.rotation.x = -1.0 - write * .05; J.elR.rotation.x = -1.05 + write * .08; J.shR.rotation.z = .1 + Math.sin(t * 2.2 + ph) * .03;
   }

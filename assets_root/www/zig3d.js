@@ -177,10 +177,23 @@ function makeWorker(i, mats, wk) {
   const neck = joint("neck", spine, 0, .42, 0); add(neck, new THREE.CylinderGeometry(.05, .055, .1, 10), skin, 0, .03, 0);
   const head = joint("head", neck, 0, .1, 0);
   add(head, new THREE.SphereGeometry(.11, 20, 16), skin, 0, .08, .005, .92, 1.08, 1);
+  if (wk.cute) { /* v588: وجه كيوت للصف: عيون كبيرة لامعة، خدود وردية، ابتسامة، شعر مرتب */
+    const W = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .2 }), E = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: .15 }), BL = new THREE.MeshStandardMaterial({ color: 0xf29a9a, roughness: .9, transparent: true, opacity: .75 }), MO = new THREE.MeshStandardMaterial({ color: 0x8a3b2e, roughness: .5 });
+    head.scale.setScalar(1.28);
+    [-1, 1].forEach(sd => { add(head, new THREE.SphereGeometry(.024, 14, 12), E, sd * .042, .085, -.093, 1, 1.25, .55); add(head, new THREE.SphereGeometry(.0085, 8, 6), W, sd * .042 + .008, .097, -.105); add(head, new THREE.SphereGeometry(.004, 6, 4), W, sd * .042 - .007, .077, -.106);
+      add(head, new THREE.SphereGeometry(.02, 10, 8), BL, sd * .066, .052, -.088, 1.2, .7, .35); add(head, new THREE.SphereGeometry(.022, 8, 6), skin, sd * .105, .075, 0, .45, .9, .7);
+      const br = add(head, new THREE.CapsuleGeometry(.004, .022, 3, 6), mats.hair || mats.beard, sd * .043, .124, -.1); br.rotation.z = Math.PI / 2 + sd * .15; });
+    add(head, new THREE.SphereGeometry(.009, 8, 6), skin, 0, .066, -.11, 1, .8, .8);
+    const sm = add(head, new THREE.TorusGeometry(.017, .0035, 6, 14, Math.PI), MO, 0, .045, -.104); sm.rotation.z = Math.PI;
+    const H0 = wk.head; if (H0 !== "hijab" && H0 !== "long") { const hr = mats.hair || mats.beard; add(head, new THREE.SphereGeometry(.118, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2.1), hr, 0, .088, .006, 1, 1.05, 1.04);
+      for (let k = -2; k <= 2; k++) { const f = add(head, new THREE.SphereGeometry(.03, 10, 8), hr, k * .028, .168 - Math.abs(k) * .007, -.082 + Math.abs(k) * .006, 1.1, .6, .55); f.rotation.z = k * .2; } }
+    else if (H0 === "long") add(head, new THREE.SphereGeometry(.118, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2.1), mats.hair || mats.beard, 0, .088, .006, 1, 1.05, 1.04);
+  } else {
   add(head, new THREE.SphereGeometry(.03, 8, 6), skin, 0, .07, -.105, 1, 1.3, .9);
   [-1, 1].forEach(sd => { add(head, new THREE.SphereGeometry(.014, 6, 6), mats.eye, sd * .038, .1, -.098); add(head, new THREE.SphereGeometry(.028, 8, 6), skin, sd * .105, .075, 0, .5, 1, .8); add(head, new THREE.BoxGeometry(.035, .008, .01), mats.beard, sd * .04, .125, -.1); });
   if (rnd() < (wk.beard === undefined ? 1 : wk.beard)) add(head, new THREE.SphereGeometry(.075, 12, 8), mats.beard, 0, 0, -.05, 1.25, .9, 1.1);
   else add(head, new THREE.BoxGeometry(.05, .012, .01), mats.beard, 0, .03, -.104);
+  }
   const H = wk.head;
   if (H === "band") add(head, new THREE.TorusGeometry(.105, .018, 6, 20), mats.band, 0, .13, 0).rotation.x = Math.PI / 2;
   else if (H === "turban") { add(head, new THREE.SphereGeometry(.125, 14, 10), mats.band, 0, .15, .005, 1.05, .62, 1.05); for (let k = 0; k < 3; k++) add(head, new THREE.TorusGeometry(.11 - k * .012, .03, 6, 18), mats.band, 0, .12 + k * .03, 0).rotation.set(Math.PI / 2 + (k - 1) * .12, 0, 0); }
@@ -190,7 +203,7 @@ function makeWorker(i, mats, wk) {
   else if (H === "hijab") { const hj = add(head, new THREE.SphereGeometry(.128, 22, 16, Math.PI * 1.5 + .85, Math.PI * 2 - 1.7), mats.band, 0, .08, .015, 1, 1.12, 1.04); hj.material.side = THREE.DoubleSide;
     add(head, new THREE.CylinderGeometry(.12, .2, .22, 18, 1, true), mats.band, 0, -.09, .015).material.side = THREE.DoubleSide; }
   else if (H === "long") { add(head, new THREE.SphereGeometry(.118, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mats.hair || mats.beard, 0, .085, .01); add(head, new THREE.CapsuleGeometry(.1, .2, 4, 10), mats.hair || mats.beard, 0, -.04, .07, 1.15, 1, .55); }
-  else add(head, new THREE.SphereGeometry(.112, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), mats.hair || mats.beard, 0, .09, .01);
+  else if (!wk.cute) add(head, new THREE.SphereGeometry(.112, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), mats.hair || mats.beard, 0, .09, .01);
   const SK = wk.skirt;
   if (SK === "kaunakes") { const s = add(hips, new THREE.CylinderGeometry(.17, .24, .42, 16, 1, true), mats.cloth, 0, -.2, 0); s.material.side = THREE.DoubleSide; }
   else if (SK === "tunic") { const s = add(hips, new THREE.CylinderGeometry(.18, .25, .46, 16, 1, true), mats.shirt, 0, -.2, 0); s.material.side = THREE.DoubleSide; }
