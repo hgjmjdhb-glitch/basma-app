@@ -8,6 +8,14 @@ let tmr=null;
 const CSS=`
 #clsOv{position:fixed;inset:0;z-index:80;background:#0B0907;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:var(--fb);color:#fff}
 #clsOv.hide{display:none}
+#clsOv.c3f{overflow:hidden}
+#clsOv.c3f .cls-bar{position:absolute;left:0;right:0;top:0;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.18) 70%,transparent);pointer-events:none}
+#clsOv.c3f .cls-bar>*{pointer-events:auto}
+#clsOv.c3f .cls-bar button,#clsOv.c3f .cls-n{background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#clsOv.c3f .cls-bar h2{text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#clsOv.c3f .cls-scene.cls3{position:fixed;inset:0;height:100%!important;width:100%}
+#clsOv.c3f .cls-foot{display:none}
+#clsOv.c3f .c3j{bottom:max(22px,env(safe-area-inset-bottom))}
 .cls-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 14px 12px;background:linear-gradient(180deg,rgba(11,9,7,.96),rgba(11,9,7,.75) 70%,transparent)}
 .cls-bar button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;flex:none}
 .cls-bar button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -124,8 +132,8 @@ function render3(D){
   const sc=$("clsScene");
   if(R3){ R3.update(D); return true; }
   if(R3fail) return false;
-  if(!R3load){ sc.classList.add("cls3"); sc.style.height=Math.max(380,Math.round(innerHeight-150))+"px"; sc.innerHTML='<div class="cls3l"><span></span>جاي يتجهز الصف…</div>';
-    R3load=import("./cls3d.js").then(m=>{ sc.innerHTML=""; R3=m.mount(sc,pick); R3.update((window.clsData&&window.clsData())||{L:[],N:0}); }).catch(e=>{ console.warn(e); R3fail=true; sc.classList.remove("cls3"); sc.style.height=""; render(); }); }
+  if(!R3load){ sc.classList.add("cls3"); sc.style.height="100%"; const ov=document.getElementById("clsOv"); if(ov) ov.classList.add("c3f"); sc.innerHTML='<div class="cls3l"><span></span>جاي يتجهز الصف…</div>';
+    R3load=import("./cls3d.js").then(m=>{ sc.innerHTML=""; R3=m.mount(sc,pick); R3.update((window.clsData&&window.clsData())||{L:[],N:0}); }).catch(e=>{ console.warn(e); R3fail=true; const ov2=document.getElementById("clsOv"); if(ov2) ov2.classList.remove("c3f"); sc.classList.remove("cls3"); sc.style.height=""; render(); }); }
   return true;
 }
 function render(){
