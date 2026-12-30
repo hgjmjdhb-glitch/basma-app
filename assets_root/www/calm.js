@@ -1458,8 +1458,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 /* v574: 🎄 ثيم رأس السنة (قوي) — ثلج، زينة معلقة، أضواء، عدّاد لـ 2027، ثلج على الأزرار، ألعاب نارية بليلة رأس السنة.
    ON=true يشغله للكل. للتجربة: localStorage bsm_xmas=1 */
 (function(){
-  const ON=true;
-  let on=ON; try{ const v=localStorage.getItem("bsm_xmas"); if(v==="1") on=true; if(v==="0") on=false; }catch(e){}
+  const ON=false;
+  let on=ON; try{ localStorage.removeItem("bsm_xmas"); }catch(e){}
   window.bsmXmas=v=>{ try{ localStorage.setItem("bsm_xmas",v?"1":"0"); }catch(e){} location.reload(); };
   if(!on) return;
   const now0=new Date(), YR=now0.getMonth()===11?now0.getFullYear()+1:now0.getFullYear(), NY=new Date(YR,0,1,0,0,0).getTime();
