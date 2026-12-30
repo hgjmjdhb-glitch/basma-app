@@ -1562,10 +1562,11 @@ html body .hm-go{position:relative;overflow:visible}
   const $=id=>document.getElementById(id);
   const K="bsm_alarm", NID=95, N=()=>window.BasmaNative;
   let A; try{ A=JSON.parse(localStorage.getItem(K)||"null"); }catch(e){} if(!A||typeof A!=="object") A={t:"06:30",on:false,rep:"daily",bombs:true,next:0,done:0};
+  if(!Array.isArray(A.days)) A.days=[0,1,2,3,4,5,6]; if(!A.lv) A.lv=1;
   const sv=()=>{ try{ localStorage.setItem(K,JSON.stringify(A)); }catch(e){} };
-  function nextAt(){ const [h,m]=(A.t||"06:30").split(":").map(Number), d=new Date(); d.setHours(h,m,0,0); if(d.getTime()<=Date.now()+5000) d.setDate(d.getDate()+1); return d.getTime(); }
+  function nextAt(){ const [h,m]=(A.t||"06:30").split(":").map(Number); for(let k=0;k<8;k++){ const d=new Date(); d.setDate(d.getDate()+k); d.setHours(h,m,0,0); if(d.getTime()>Date.now()+5000&&A.days.indexOf(d.getDay())>=0) return d.getTime(); } return 0; }
   function sched(){ const n=N(); try{ n&&n.cancelNotify&&n.cancelNotify(NID); }catch(e){}
-    if(!A.on){ A.next=0; sv(); return; } A.next=nextAt(); sv();
+    if(!A.on||!A.days.length){ A.next=0; sv(); return; } A.next=nextAt(); sv(); if(!A.next) return;
     try{ n&&n.scheduleNotify&&n.scheduleNotify(NID,"⏰ أستاذ بصمة: يلا اكعد حبيبي اكعد!","افتحني هسة قبل لا أرمي القنبلة 💣😄",A.next-Date.now()); }catch(e){} }
   /* ===== الأصوات (بدون ملفات) ===== */
   let AC=null; const ac=()=>{ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){} return AC; };
@@ -1581,18 +1582,23 @@ html body .hm-go{position:relative;overflow:visible}
   const st=document.createElement("style"); st.textContent=`
 #almW{position:fixed;inset:0;z-index:120;background:radial-gradient(120% 70% at 50% 20%,#3a2a00,#0b0800 55%,#000);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);text-align:center;user-select:none}
 #almW .clk{font-size:54px;font-weight:900;letter-spacing:1px;color:#FFD86B;direction:ltr}#almW .dt{font-size:13px;color:#bbb;margin-top:-2px}
-#almW .bub{position:relative;margin:14px auto 0;max-width:300px;background:#fff;color:#111;border-radius:22px;padding:12px 16px;font-size:18px;font-weight:800;line-height:1.6;animation:almPop .4s}
+#almW .bub{position:relative;margin:14px auto 0;max-width:300px;background:linear-gradient(180deg,#fff,#fff6dc);color:#111;border:2px solid #F5C542;border-radius:22px;padding:12px 16px;font-size:18px;font-weight:800;line-height:1.6;animation:almPop .4s}
 #almW .bub:after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 #almW .tch{position:relative;width:170px;height:300px;margin-top:16px;flex:none}#almW .tch img{width:100%;height:100%;object-fit:contain;animation:almBob 1.6s ease-in-out infinite}
-#almW .bomb{position:absolute;font-size:64px;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
+#almW .bomb{position:absolute!important;font-size:64px;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
 #almW .bomb.fly{animation:almFly 1s cubic-bezier(.3,.6,.4,1) forwards}
-#almW .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:900;color:#ef4444;pointer-events:none;z-index:4;text-shadow:none}
-#almW .flash{position:absolute;inset:0;background:#fff;z-index:5;pointer-events:none;animation:almFlash .6s forwards}
-#almW .boomT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:none;font-size:120px;animation:almBoom 1.1s forwards}
-#almW .smk{position:absolute;border-radius:50%;background:#777;opacity:.0;z-index:4;pointer-events:none;animation:almSmk 1.6s forwards}
+#almW .cd{position:absolute!important;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:900;color:#ef4444;pointer-events:none;z-index:4;text-shadow:none}
+#almW .flash{position:absolute!important;inset:0;background:#fff;z-index:5;pointer-events:none;animation:almFlash .6s forwards}
+#almW .boomT{position:absolute!important;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:none;font-size:120px;animation:almBoom 1.1s forwards}
+#almW .smk{position:absolute!important;border-radius:50%;background:#777;opacity:.0;z-index:4;pointer-events:none;animation:almSmk 1.6s forwards}
 #almW.shake{animation:almShk .5s}
-#almW .q{width:100%;max-width:340px;margin-top:auto;background:#121212;border:1.5px solid #F5C54255;border-radius:22px;padding:16px}
-#almW .q b{display:block;font-size:15px;color:#FFD86B}#almW .q .ex{font-size:38px;font-weight:900;direction:ltr;margin:6px 0 10px}
+#almW .q{width:100%;max-width:360px;margin-top:auto;background:#121212;border:1.5px solid #F5C54255;border-radius:24px;padding:14px 14px 12px}
+#almW .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;direction:ltr}#almW .q .kp button{width:auto;margin:0;border:0;border-radius:14px;padding:13px 0;background:#1e1e1e;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#almW .q .kp button:active{background:#333}#almW .q .kp .ok{background:#F5C542;color:#111}#almW .q .kp .del{background:#2a1a1a;color:#fca5a5}#almW.asking .tch{height:130px;width:80px;margin-top:8px}#almW.asking .bub{font-size:15px;padding:8px 12px;margin-top:8px}
+#almW .ex .v{display:inline-block;min-width:70px;border-bottom:3px solid #F5C542;color:#FFD86B}#almW .ex .v.e{color:#555}
+#almW .spk{animation:almSpk .25s infinite alternate;transform-origin:67px 11px}@keyframes almSpk{from{transform:scale(.8)}to{transform:scale(1.2)}}
+#almW:before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#F5C54210 0 10deg,transparent 10deg 20deg);animation:almRot 40s linear infinite;pointer-events:none}@keyframes almRot{to{transform:rotate(360deg)}}
+#almW>*{position:relative}
+#almW .q b{display:block;font-size:15px;color:#FFD86B}#almW .q .ex{font-size:36px;font-weight:900;direction:ltr;margin:4px 0 2px}
 #almW .q input{width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid #333;background:#000;color:#fff;font:inherit;font-size:26px;font-weight:800;text-align:center;padding:10px;direction:ltr}
 #almW .q button{width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;background:#F5C542;color:#111;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 #almW .q .er{color:#f87171;font-size:13.5px;font-weight:700;min-height:18px;margin-top:6px}
@@ -1605,6 +1611,7 @@ html body .hm-go{position:relative;overflow:visible}
 @keyframes almPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .almT .hm-ti svg{stroke:currentColor}`;
   document.head.appendChild(st);
+  const BOMB='<svg viewBox="0 0 80 80" width="86" height="86"><circle cx="36" cy="46" r="26" fill="#1c1c1c" stroke="#000" stroke-width="2"/><circle cx="27" cy="37" r="7" fill="#fff" opacity=".18"/><rect x="40" y="16" width="14" height="10" rx="2" fill="#444" transform="rotate(35 47 21)"/><path d="M52 14 q8 -8 14 -2" stroke="#b07a2a" stroke-width="3" fill="none"/><g class="spk"><circle cx="67" cy="11" r="5" fill="#FFD86B"/><circle cx="67" cy="11" r="2.5" fill="#fff"/><path d="M67 2v4M67 16v4M58 11h4M72 11h4M61 5l3 3M73 17l-3-3M73 5l-3 3M61 17l3-3" stroke="#ff8a00" stroke-width="2" stroke-linecap="round"/></g></svg>';
   let RUN=null;
   function wake(test){ if($("almW")) return; const w=document.createElement("div"); w.id="almW"; document.body.appendChild(w);
     try{ N()&&N().keepScreenOn&&N().keepScreenOn(true); }catch(e){} try{ N()&&N().cancelNotify&&N().cancelNotify(NID); }catch(e){}
@@ -1613,21 +1620,24 @@ html body .hm-go{position:relative;overflow:visible}
     function clock(){ const d=new Date(), c=w.querySelector(".clk"); if(c) c.textContent=String(d.getHours()%12||12)+":"+String(d.getMinutes()).padStart(2,"0"); }
     function base(msg){ const d=new Date(); w.innerHTML='<div class="clk"></div><div class="dt">'+D[d.getDay()]+' · '+(d.getHours()<12?"صباحاً":"مساءً")+'</div><div class="bub">'+msg+'</div><div class="tch"><img src="hm_teacher.webp" alt="أستاذ بصمة"></div><div class="slot" style="width:100%;display:flex;justify-content:center;margin-top:auto"></div>'; clock(); }
     function upBtn(){ const s=w.querySelector(".slot"); s.innerHTML='<button class="up">✅ كعدت!</button>'; s.querySelector(".up").onclick=()=>{ ac(); ask(); }; }
-    function ask(){ stage="q"; const ops=[["×",2,12,2,12],["+",12,89,11,79],["−",40,99,11,39]], o=ops[Math.floor(Math.random()*3)], a=o[1]+Math.floor(Math.random()*(o[2]-o[1]+1)), b=o[3]+Math.floor(Math.random()*(o[4]-o[3]+1));
-      q={x:a+" "+o[0]+" "+b,r:o[0]==="×"?a*b:o[0]==="+"?a+b:a-b};
-      const s=w.querySelector(".slot"); s.innerHTML='<div class="q"><b>حتى أتأكد إنك صاحي 😏 حل هذا:</b><div class="ex">'+q.x+' = ?</div><input id="almA" type="number" inputmode="numeric" placeholder="الجواب"><div class="er" id="almE"></div><button id="almOk">تأكيد</button></div>';
-      const inp=$("almA"); setTimeout(()=>{ try{ inp.focus(); }catch(e){} },100);
-      const chk=()=>{ if(+inp.value===q.r&&inp.value!==""){ done(); } else { $("almE").textContent="❌ غلط! ركّز… القنبلة جاية 💣"; inp.value=""; lastB=Date.now()-7000; } };
-      $("almOk").onclick=chk; inp.onkeydown=e=>{ if(e.key==="Enter") chk(); }; }
+    function ask(){ stage="q"; w.classList.add("asking"); const L=A.lv||1; let a,b2,op;
+      if(L===1){ op=["+","×"][Math.floor(Math.random()*2)]; a=op==="×"?2+Math.floor(Math.random()*8):10+Math.floor(Math.random()*40); b2=op==="×"?2+Math.floor(Math.random()*8):5+Math.floor(Math.random()*30); }
+      else if(L===2){ op=["+","−","×"][Math.floor(Math.random()*3)]; a=op==="×"?3+Math.floor(Math.random()*10):20+Math.floor(Math.random()*80); b2=op==="×"?3+Math.floor(Math.random()*10):11+Math.floor(Math.random()*(op==="−"?a-11:70)); }
+      else { op=["×","+"][Math.floor(Math.random()*2)]; a=op==="×"?11+Math.floor(Math.random()*15):100+Math.floor(Math.random()*400); b2=op==="×"?3+Math.floor(Math.random()*7):100+Math.floor(Math.random()*400); }
+      q={x:a+" "+op+" "+b2,r:op==="×"?a*b2:op==="+"?a+b2:a-b2}; let v="";
+      const s=w.querySelector(".slot"); s.innerHTML='<div class="q"><b>حتى أتأكد إنك صاحي 😏</b><div class="ex">'+q.x+' = <span id="almV" class="v">؟</span></div><div class="er" id="almE"></div><div class="kp">'+[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>'<button data-k="'+k+'"'+(k==="✓"?' class="ok"':k==="⌫"?' class="del"':'')+'>'+k+'</button>').join("")+'</div></div>';
+      const V=$("almV"), paintV=()=>{ V.textContent=v||"؟"; V.classList.toggle("e",!v); };
+      s.querySelectorAll("[data-k]").forEach(btn=>btn.onclick=()=>{ const k=btn.dataset.k; tick(false);
+        if(k==="⌫") v=v.slice(0,-1); else if(k==="✓"){ if(v!==""&&+v===q.r){ done(); return; } $("almE").textContent="❌ غلط! ركّز… القنبلة جاية 💣"; v=""; lastB=Date.now()-7000; vib(200); } else if(v.length<5) v+=k; paintV(); }); }
     function bomb(){ bombs++; lastB=Date.now(); const msg=bombs===1?"ما كعدت؟ خذ هاي 💣😂":["يلا اكعد! 💣","بعدك نايم؟ 😤💣","هاي الثالثة! 💣💣","آخر وحدة… لا والله مو آخر وحدة 😂"][Math.min(3,bombs-2)]||"اكعد! 💣";
       const bu=w.querySelector(".bub"); if(bu) bu.textContent=msg; say(bombs===1?"ما كعدت؟ خذ هاي":"يلا اكعد");
-      const bm=document.createElement("div"); bm.className="bomb fly"; bm.textContent="💣"; w.appendChild(bm);
+      const bm=document.createElement("div"); bm.className="bomb fly"; bm.innerHTML=BOMB; w.appendChild(bm);
       let n=3; const cd=document.createElement("div"); cd.className="cd"; setTimeout(()=>{ w.appendChild(cd); const iv=setInterval(()=>{ if(!$("almW")){ clearInterval(iv); return; } if(n>0){ cd.textContent=n; tick(n===1); n--; } else { clearInterval(iv); cd.remove(); bm.remove(); explode(); } },650); },900); }
     function explode(){ boom(); vib([400,80,400]); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
       const f=document.createElement("div"); f.className="flash"; w.appendChild(f); const t=document.createElement("div"); t.className="boomT"; t.textContent="💥"; w.appendChild(t);
       for(let i=0;i<9;i++){ const s=document.createElement("div"); s.className="smk"; const sz=60+Math.random()*90; s.style.cssText="width:"+sz+"px;height:"+sz+"px;left:"+(30+Math.random()*40)+"%;top:"+(35+Math.random()*25)+"%;animation-delay:"+(Math.random()*.3)+"s"; w.appendChild(s); setTimeout(()=>s.remove(),2000); }
       setTimeout(()=>{ f.remove(); t.remove(); const bu=w.querySelector(".bub"); if(bu&&$("almW")) bu.textContent="هسة كعدت؟ 😂"; },1100); }
-    function done(){ stage="done"; clearInterval(RUN); RUN=null; A.done=A.next||Date.now(); sv(); try{ N()&&N().stopSpeak&&N().stopSpeak(); }catch(e){}
+    function done(){ stage="done"; w.classList.remove("asking"); clearInterval(RUN); RUN=null; A.done=A.next||Date.now(); sv(); try{ N()&&N().stopSpeak&&N().stopSpeak(); }catch(e){}
       w.innerHTML='<div class="clk"></div><div class="bub">صباح الخير يا بطل! 🌞<br>يلا اغسل وجهك وابدي يومك 💪</div><div class="tch"><img src="hm_teacher.webp" alt="أستاذ بصمة"></div><button class="up" style="animation:none">يلا نبدي 🚀</button>'; clock(); say("صباح الخير يا بطل، يلا ابدي يومك");
       w.querySelector(".up").onclick=()=>{ w.remove(); try{ N()&&N().keepScreenOn&&N().keepScreenOn(false); }catch(e){} };
       if(!test) sched(); }
@@ -1640,24 +1650,52 @@ html body .hm-go{position:relative;overflow:visible}
   window.bsmAlarmWake=wake;
   function check(){ if(!A.on||!A.next) return; const now=Date.now(); if(now>=A.next&&now-A.next<40*60000&&A.done!==A.next) wake(false); else if(now-A.next>=40*60000) sched(); }
   /* ===== صفحة الإعداد ===== */
-  function page(){ let p=$("almP"); if(p) p.remove(); p=document.createElement("div"); p.id="almP"; p.style.cssText="position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column"; document.body.appendChild(p);
+  const DN=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"], ORD=[6,0,1,2,3,4,5];
+  const st2=document.createElement("style"); st2.textContent=`
+#almP{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column}
+#almP .h{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}#almP .h button{width:42px;height:42px;border-radius:50%;border:0;background:#ffffff12;display:flex;align-items:center;justify-content:center;cursor:pointer}#almP .h svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2}
+#almP .h b{display:block;font-size:19px;font-weight:800}#almP .h small{display:block;color:#999;font-size:12.5px}
+#almP .bd{flex:1;overflow:auto;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 22px)}
+#almP .hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(135deg,#2c2100,#141005 60%,#0b0b0b);border:1.5px solid #F5C54255;display:flex;align-items:center;gap:6px;min-height:170px}
+#almP .hero .tc{width:112px;height:170px;flex:none;align-self:flex-end;margin:-18px -6px -16px 0;object-fit:cover;object-position:top}
+#almP .hero .tm{flex:1;text-align:center;position:relative}
+#almP .hero .almBb{display:inline-block;white-space:nowrap;background:#fff;color:#111;border-radius:16px;padding:7px 12px;font-size:13.5px;font-weight:800;margin-bottom:8px}
+#almP .hero .big{font-size:58px;font-weight:900;line-height:1;color:#FFD86B;direction:ltr;letter-spacing:1px}#almP .hero .ap{font-size:16px;color:#e9d9a8;font-weight:700;margin-right:4px}
+#almP .hero .nx{margin-top:8px;font-size:12.5px;color:#cbb98a}#almP .hero input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;color-scheme:dark}
+#almP .card{background:#111;border:1px solid #ffffff10;border-radius:20px;padding:6px 14px;margin-top:12px}
+#almP .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff0d;text-align:right}#almP .row:last-child{border-bottom:0}
+#almP .row .ic{width:38px;height:38px;border-radius:12px;background:#1c1c1c;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+#almP .row b{display:block;font-size:15px}#almP .row small{display:block;font-size:12px;color:#8a8a8a;margin-top:2px}
+#almP .sw{width:50px;height:30px;border-radius:30px;border:0;background:#333;position:relative;cursor:pointer;flex:none}#almP .sw:after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}#almP .sw.on{background:#F5C542}#almP .sw.on:after{right:23px}
+#almP .days{display:flex;gap:5px;padding:4px 0 12px}#almP .days button{flex:1;border:1.5px solid #2a2a2a;background:#0b0b0b;color:#bbb;border-radius:12px;padding:9px 0;font:inherit;font-size:12px;font-weight:700;cursor:pointer}#almP .days button.on{background:#F5C542;border-color:#F5C542;color:#111}
+#almP .seg{display:flex;gap:6px}#almP .seg button{border:1.5px solid #2a2a2a;background:#0b0b0b;color:#bbb;border-radius:11px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}#almP .seg button.on{background:#F5C542;border-color:#F5C542;color:#111}
+#almP .how{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}#almP .how div{background:#0e0e0e;border:1px solid #ffffff0d;border-radius:16px;padding:10px 4px;text-align:center;font-size:11.5px;color:#bbb;line-height:1.5}#almP .how .e{display:block;font-size:24px;margin-bottom:4px}
+#almP .test{width:100%;margin-top:14px;border:0;border-radius:18px;padding:15px;background:#F5C542;color:#111;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+#almP .warn{margin-top:10px;font-size:12px;color:#f87171;text-align:center}`;
+  document.head.appendChild(st2);
+  function nextTxt(){ if(!A.on) return "المنبّه مطفي"; const t=A.next||nextAt(); if(!t) return "اختار يوم واحد على الأقل"; const d=new Date(t), now=new Date(), dd=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5), ms=t-Date.now(), h=Math.floor(ms/36e5), m=Math.round(ms%36e5/6e4);
+    return "⏰ يرن "+(dd===0?"اليوم":dd===1?"باچر":"يوم ال"+DN[d.getDay()])+" · بعد "+(h?h+" ساعة و":"")+m+" دقيقة"; }
+  function page(){ let p=$("almP"); if(p) p.remove(); p=document.createElement("div"); p.id="almP"; document.body.appendChild(p);
     const close=()=>{ const x=$("almP"); if(x) x.remove(); }; try{ window.subOpen&&window.subOpen(p,close); }catch(e){}
-    const draw=()=>{ p.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px"><button id="alB" style="width:42px;height:42px;border-radius:50%;border:0;background:#ffffff12;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><b style="display:block;font-size:19px">⏰ منبّه أستاذ بصمة</b><small style="color:#999;font-size:12.5px">يكعّدك، وإذا ما كعدت… 💣</small></div></div>'
-      +'<div style="flex:1;overflow:auto;padding:6px 16px 24px;text-align:center">'
-      +'<div style="position:relative;width:130px;height:200px;margin:4px auto 0"><img src="hm_teacher.webp" style="width:100%;height:100%;object-fit:contain" alt=""></div>'
-      +'<div style="background:#111;border:1px solid #ffffff12;border-radius:20px;padding:16px;margin-top:10px"><div style="font-size:13px;color:#aaa;margin-bottom:8px">وقت الكعدة</div><input id="alT" type="time" value="'+A.t+'" style="width:100%;box-sizing:border-box;background:#000;border:1.5px solid #333;border-radius:14px;color:#FFD86B;font:inherit;font-size:34px;font-weight:900;text-align:center;padding:8px;color-scheme:dark">'
-      +'<div style="display:flex;align-items:center;gap:10px;margin-top:14px;text-align:right"><span style="flex:1;font-size:15px">تشغيل المنبّه (كل يوم)</span><button id="alOn" aria-label="تشغيل" style="width:52px;height:30px;border-radius:30px;border:0;position:relative;cursor:pointer;background:'+(A.on?"#F5C542":"#333")+'"><i style="position:absolute;top:3px;'+(A.on?"left:3px":"right:3px")+';width:24px;height:24px;border-radius:50%;background:#fff"></i></button></div>'
-      +'<div style="display:flex;align-items:center;gap:10px;margin-top:12px;text-align:right"><span style="flex:1;font-size:15px">💣 قنابل إذا ما كعدت</span><button id="alBm" aria-label="القنابل" style="width:52px;height:30px;border-radius:30px;border:0;position:relative;cursor:pointer;background:'+(A.bombs!==false?"#F5C542":"#333")+'"><i style="position:absolute;top:3px;'+(A.bombs!==false?"left:3px":"right:3px")+';width:24px;height:24px;border-radius:50%;background:#fff"></i></button></div></div>'
-      +'<div style="text-align:right;background:#0e0e0e;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13px;color:#bbb;line-height:1.9">• بالوقت يرن بصوت المنبّه لحد ما تفتحه.<br>• أستاذ بصمة يگولك «يلا اكعد حبيبي اكعد».<br>• إذا ما كعدت، كل 10 ثواني يرمي قنبلة بصوت انفجار 💥<br>• حتى يوگف، لازم تحل سؤال رياضيات 🧮</div>'
-      +(N()&&N().scheduleNotify?'':'<div style="margin-top:10px;font-size:12.5px;color:#f87171">المنبّه يرن بتطبيق بصمة من Google Play بس.</div>')
-      +'<button id="alTest" style="width:100%;margin-top:14px;border:1.5px solid #F5C54266;background:transparent;color:#FFD86B;border-radius:16px;padding:13px;font:inherit;font-weight:800;font-size:15px;cursor:pointer">🧪 جرّبه هسة</button></div>';
+    const draw=()=>{ const [h,m]=A.t.split(":").map(Number);
+      p.innerHTML='<div class="h"><button id="alB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><b>⏰ منبّه أستاذ بصمة</b><small>يكعّدك كل يوم… وإذا ما كعدت 💣</small></div></div><div class="bd">'
+        +'<div class="hero"><img class="tc" src="hm_teacher.webp" alt=""><div class="tm"><span class="almBb">أنا أكعّدك 😄</span><div><span class="big">'+(h%12||12)+':'+String(m).padStart(2,"0")+'</span><span class="ap">'+(h<12?"ص":"م")+'</span></div><div class="nx">'+nextTxt()+'</div><input id="alT" type="time" value="'+A.t+'" aria-label="وقت المنبّه"></div></div>'
+        +'<div class="card"><div class="row"><span class="ic">🔔</span><span style="flex:1"><b>تشغيل المنبّه</b><small>'+(A.on?"شغّال":"مطفي")+'</small></span><button class="sw'+(A.on?" on":"")+'" id="alOn" aria-label="تشغيل المنبّه"></button></div>'
+        +'<div class="row" style="border:0;padding-bottom:4px"><span class="ic">📅</span><span style="flex:1"><b>الأيام</b><small>دوس على اليوم حتى تشيله أو ترجعه</small></span></div><div class="days">'+ORD.map(d=>'<button data-d="'+d+'" class="'+(A.days.indexOf(d)>=0?"on":"")+'">'+DN[d]+'</button>').join("")+'</div></div>'
+        +'<div class="card"><div class="row"><span class="ic">💣</span><span style="flex:1"><b>قنابل إذا ما كعدت</b><small>كل 10 ثواني قنبلة بصوت انفجار</small></span><button class="sw'+(A.bombs!==false?" on":"")+'" id="alBm" aria-label="القنابل"></button></div>'
+        +'<div class="row"><span class="ic">🧮</span><span style="flex:1"><b>سؤال الإيقاف</b><small>تحل سؤال حتى يوگف</small></span><div class="seg">'+[[1,"سهل"],[2,"وسط"],[3,"صعب"]].map(o=>'<button data-l="'+o[0]+'" class="'+(A.lv===o[0]?"on":"")+'">'+o[1]+'</button>').join("")+'</div></div></div>'
+        +'<div class="how"><div><span class="e">⏰</span>يرن بالوقت</div><div><span class="e">🧑‍🏫</span>«يلا اكعد»</div><div><span class="e">💣</span>قنابل إذا ما كعدت</div><div><span class="e">🧮</span>حل حتى يوگف</div></div>'
+        +'<button class="test" id="alTest">🧪 جرّبه هسة</button>'
+        +(N()&&N().scheduleNotify?'':'<div class="warn">المنبّه يرن بتطبيق بصمة من Google Play بس</div>')+'</div>';
       $("alB").onclick=()=>{ if(history.state&&history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
-      $("alT").onchange=e=>{ if(e.target.value){ A.t=e.target.value; if(A.on){ sched(); window.toast&&window.toast("⏰ المنبّه الساعة "+A.t); } else sv(); } };
-      $("alOn").onclick=()=>{ A.on=!A.on; sched(); draw(); window.toast&&window.toast(A.on?"⏰ انضبط المنبّه الساعة "+A.t+" كل يوم":"انطفى المنبّه"); badge(); };
+      $("alT").onchange=e=>{ if(e.target.value){ A.t=e.target.value; if(!A.on) A.on=true; sched(); draw(); badge(); window.toast&&window.toast("⏰ انضبط المنبّه الساعة "+A.t); } };
+      $("alOn").onclick=()=>{ A.on=!A.on; sched(); draw(); badge(); window.toast&&window.toast(A.on?"⏰ انضبط المنبّه":"انطفى المنبّه"); };
       $("alBm").onclick=()=>{ A.bombs=A.bombs===false; sv(); draw(); };
+      p.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ const d=+b.dataset.d, k=A.days.indexOf(d); if(k>=0) A.days.splice(k,1); else A.days.push(d); sched(); draw(); });
+      p.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ A.lv=+b.dataset.l; sv(); draw(); });
       $("alTest").onclick=()=>{ ac(); wake(true); };
     }; draw(); }
-  function badge(){ const b=document.querySelector(".almT span:last-child"); if(b) b.textContent=A.on?"منبّه "+A.t:"منبّه أستاذ بصمة"; }
+  function badge(){ const b=document.querySelector(".almT span:last-child"); if(b){ const [h,m]=A.t.split(":").map(Number); b.textContent=A.on?"منبّه "+(h%12||12)+":"+String(m).padStart(2,"0"):"منبّه أستاذ بصمة"; } }
   function tile(){ try{ if(document.querySelector(".almT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
     const b=document.createElement("button"); b.type="button"; b.className="hm-t almT"; b.innerHTML='<span class="hm-ti"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M4.5 4.5l3 2.5M19.5 4.5l-3 2.5M6.5 20l1.5-1.8M17.5 20 16 18.2"/></svg></span><span></span>';
     b.addEventListener("click",e=>{ e.stopPropagation(); page(); }); const pl=g.querySelector(".plnT"); if(pl) pl.after(b); else g.appendChild(b); badge(); }catch(e){} }
