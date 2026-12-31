@@ -1568,6 +1568,8 @@ html body .hm-go{position:relative;overflow:visible}
   const t12=t=>{ const [h,m]=t.split(":").map(Number); return {h:h%12||12,m:String(m).padStart(2,"0"),ap:h<12?"ص":"م"}; };
   function nextAt(){ const [h,m]=(A.t||"06:30").split(":").map(Number); for(let k=0;k<8;k++){ const d=new Date(); d.setDate(d.getDate()+k); d.setHours(h,m,0,0); if(d.getTime()>Date.now()+5000&&A.days.indexOf(d.getDay())>=0) return d.getTime(); } return 0; }
   function sched(){ const n=N(); try{ n&&n.cancelNotify&&n.cancelNotify(NID); }catch(e){}
+    /* v593: الجوال نفسه يعرف الأيام والوقت، فيضبط المنبّه الجاي لوحده حتى لو الطالب ما فتح التطبيق */
+    try{ n&&n.setWakePlan&&n.setWakePlan(A.on?A.days.join(""):"", A.on?(A.t||""):""); }catch(e){}
     if(!A.on||!A.days.length){ A.next=0; sv(); return; } A.next=nextAt(); sv(); if(!A.next) return;
     try{ n&&n.scheduleNotify&&n.scheduleNotify(NID,"⏰ أستاذ بصمة: يلا اكعد حبيبي اكعد!","افتحني هسة قبل لا أرمي القنبلة 💣",A.next-Date.now()); }catch(e){} }
   /* ===== صوت أستاذ بصمة (نفس صوت الدروس) + كاش حتى يشتغل بدون نت ===== */
@@ -1716,7 +1718,7 @@ html body .hm-go{position:relative;overflow:visible}
   function page(){ let p=$("almP"); if(p) p.remove(); p=document.createElement("div"); p.id="almP"; document.body.appendChild(p);
     const close=()=>{ const x=$("almP"); if(x) x.remove(); }; try{ window.subOpen&&window.subOpen(p,close); }catch(e){}
     let dirty=false; const D={t:A.t,days:A.days.slice(),bombs:A.bombs!==false,lv:A.lv};
-    const draw=()=>{ const T=t12(D.t), fs=N()&&N().canFullScreen&&!N().canFullScreen();
+    const draw=()=>{ const T=t12(D.t), fs=N()&&N().canFullScreen&&!N().canFullScreen(), ex=N()&&N().canExact&&!N().canExact();
       const tmpA=A.t, tmpD=A.days; A.t=D.t; A.days=D.days; const nx=nextTxt(); A.t=tmpA; A.days=tmpD;
       p.innerHTML='<div class="h"><button id="alB" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>منبّه أستاذ بصمة</b></div><div class="bd">'
         +'<div class="tm"><img class="av" src="hm_teacher.webp" alt=""><div class="big">'+T.h+':'+T.m+'<span>'+T.ap+'</span></div><div class="nx">'+nx+'</div><div class="tap">اضغط على الوقت حتى تغيّره</div><input id="alT" type="time" value="'+D.t+'" aria-label="وقت المنبّه"></div>'
@@ -1724,6 +1726,7 @@ html body .hm-go{position:relative;overflow:visible}
         +'<div class="sec">الإيقاظ</div><div class="grp">'
         +'<div class="it">'+ic("bomb","#c2410c")+'<span style="flex:1"><b>قنابل إذا ما كعدت</b><small>كل 10 ثواني قنبلة بصوت انفجار</small></span><button class="sw'+(D.bombs?" on":"")+'" id="alBm" aria-label="القنابل"></button></div>'
         +'<div class="it">'+ic("calc","#2563eb")+'<span style="flex:1"><b>سؤال الإيقاف</b><small>ما يوگف إلا من تحل</small></span><div class="seg">'+[[1,"سهل"],[2,"وسط"],[3,"صعب"]].map(o=>'<button data-l="'+o[0]+'" class="'+(D.lv===o[0]?"on":"")+'">'+o[1]+'</button>').join("")+'</div></div>'
+        +(ex?'<div class="it">'+ic("screen","#e0a526")+'<span style="flex:1"><b>يرن بوقته بالضبط</b><small>اسمح بـ«المنبّهات والتذكيرات» حتى ما يتأخر</small></span><button class="sw" id="alEx" aria-label="اسمح"></button></div>':'')
         +(fs?'<div class="it">'+ic("screen","#7c3aed")+'<span style="flex:1"><b>يطلع على الشاشة</b><small>اسمح حتى تطلع شاشة الأستاذ لوحدها</small></span><button class="sw" id="alFs" aria-label="اسمح"></button></div>':'')
         +'</div>'
         +(N()&&N().scheduleNotify?'':'<div class="warn">المنبّه يرن بتطبيق بصمة من Google Play بس.</div>')
@@ -1734,11 +1737,12 @@ html body .hm-go{position:relative;overflow:visible}
       $("alBm").onclick=()=>{ D.bombs=!D.bombs; dirty=true; draw(); };
       p.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ D.lv=+b.dataset.l; dirty=true; draw(); });
       if($("alFs")) $("alFs").onclick=()=>{ try{ N().openFullScreenSettings(); }catch(e){} };
+      if($("alEx")) $("alEx").onclick=()=>{ try{ N().openExactSettings(); }catch(e){} };
       $("alSv").onclick=()=>{ if(A.on&&!dirty){ A.on=false; sched(); badge(); window.toast&&window.toast("انطفى المنبّه"); draw(); return; }
         if(!D.days.length){ window.toast&&window.toast("اختار يوم واحد على الأقل"); return; }
         A.t=D.t; A.days=D.days.slice(); A.bombs=D.bombs; A.lv=D.lv; A.on=true; dirty=false; sched(); badge(); confirmSet(); warm(); ac(); draw(); };
     }; draw(); }
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&$("almP")&&$("alFs")&&N()&&N().canFullScreen&&N().canFullScreen()) page(); });
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&$("almP")&&(($("alFs")&&N()&&N().canFullScreen&&N().canFullScreen())||($("alEx")&&N()&&N().canExact&&N().canExact()))){ page(); if(A.on) sched(); } });
   function badge(){ const b=document.querySelector(".almT span:last-child"); if(b){ const T=t12(A.t); b.textContent=A.on?"منبّه "+T.h+":"+T.m:"منبّه أستاذ بصمة"; } }
   function tile(){ try{ if(document.querySelector(".almT")) return; const g=document.querySelector("#vHome .hm-grid"); if(!g) return;
     const b=document.createElement("button"); b.type="button"; b.className="hm-t almT"; b.innerHTML='<span class="hm-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M4.5 4.5l3 2.5M19.5 4.5l-3 2.5M6.5 20l1.5-1.8M17.5 20 16 18.2"/></svg></span><span></span>';

@@ -444,6 +444,12 @@ public class MainActivity extends AppCompatActivity {
         /** منبّه أستاذ بصمة */
         @JavascriptInterface public void wakeDone() { runOnUiThread(() -> { applyWake(false); loud(false); }); }
         @JavascriptInterface public void alarmLoud(boolean on) { runOnUiThread(() -> loud(on)); }
+        @JavascriptInterface public void setWakePlan(String days, String hm) { try { getSharedPreferences("basma", MODE_PRIVATE).edit().putString("wakeDays", days == null ? "" : days).putString("wakeHM", hm == null ? "" : hm).apply(); } catch (Exception ignored) {} }
+        @JavascriptInterface public boolean canExact() { return RemindReceiver.canExact(MainActivity.this); }
+        @JavascriptInterface public void openExactSettings() { runOnUiThread(() -> {
+            try { if (android.os.Build.VERSION.SDK_INT >= 31) { startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + getPackageName()))); return; } } catch (Exception ignored) {}
+            try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) {}
+        }); }
         @JavascriptInterface public boolean canFullScreen() {
             try { if (android.os.Build.VERSION.SDK_INT >= 34) return ((android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).canUseFullScreenIntent(); } catch (Exception ignored) {}
             return true;
