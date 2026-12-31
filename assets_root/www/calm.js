@@ -762,7 +762,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #shrW h3{margin:0;font-size:18px;font-weight:800;color:#FFD86B}#shrW .pz{margin:6px 0 0;font-size:14px;color:#eee;line-height:1.7}
 #shrW .tm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#shrW .tm div{background:#ffffff0d;border-radius:14px;padding:9px 10px}#shrW .tm small{display:block;color:#aaa;font-size:11.5px}#shrW .tm b{font-size:13.5px}
 #shrW ol{margin:0 0 12px;padding:0 20px 0 0;color:#ccc;font-size:13.5px;line-height:1.9}
-#shrW .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shrW button{border:0;border-radius:15px;padding:13px 8px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+#shrW button.st{display:block;width:100%;margin:0 0 8px;background:linear-gradient(135deg,#7c3aed,#d946ef);color:#fff;box-shadow:inset 0 0 0 1px #ffffff22}#shrW button.st:disabled{opacity:.6}#shrW .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shrW button{border:0;border-radius:15px;padding:13px 8px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
 #shrW .s{background:#ffffff14;color:#fff}#shrW .u{background:#F5C542;color:#111}#shrW button:disabled{opacity:.45}#shrW .x{width:100%;margin-top:8px;background:transparent;color:#999}
 #shrW .sx{margin-top:10px;padding:11px 12px;border-radius:14px;font-size:13.5px;font-weight:700;text-align:center;line-height:1.6}
 #shrW .sx.p{background:#ffffff10;color:#ffd86b}#shrW .sx.ok{background:#0f2a1a;color:#86efac}#shrW .sx.no{background:#2a0f0f;color:#fca5a5}
@@ -795,9 +795,9 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     else if(ME&&ME.st==="no") sx='<div class="sx no">❌ ما انقبل الدليل'+(open?'، ارفع صورة ثانية واضحة':'')+'</div>';
     B.innerHTML='<h3>📣 شارك بصمة وادخل القرعة</h3>'+(EV.pz?'<div class="pz">🎁 الجائزة: <b>'+esc(EV.pz)+'</b></div>':'')
       +'<div class="tm"><div><small>آخر موعد للدليل</small><b>'+(open?when(EV.dl)+'<br><span style="color:#FFD86B;font-weight:700;font-size:12px">باقي '+left(EV.dl)+'</span>':'انتهى')+'</b></div><div><small>وقت القرعة</small><b>'+(done?'هسة 🔴':when(EV.at))+'</b></div></div>'
-      +(ME&&ME.st==="ok"?'':'<ol><li>شارك التطبيق بكروب أو ويه صديق</li><li>خذ سكرين شوت للمشاركة</li><li>ارفع الصورة هنا ونراجعها</li></ol>')
-      +'<div class="bt"><button class="s" id="shrS">🔗 شارك التطبيق</button><button class="u" id="shrU"'+(open&&!(ME&&ME.st==="ok")?'':' disabled')+'>'+(ME&&ME.st==="p"?'🔄 بدّل الدليل':'📷 ارفع الدليل')+'</button></div>'+sx+'<button class="x" id="shrX">إغلاق</button>';
-    $("shrS").onclick=share; $("shrU").onclick=pick; $("shrX").onclick=()=>{ const w=$("shrW"); if(w) w.remove(); }; }
+      +(ME&&ME.st==="ok"?'':'<ol><li>شارك التطبيق بكروب أو ويه صديق، أو انشر صورة ستوري جاهزة</li><li>خذ سكرين شوت للمشاركة أو الستوري</li><li>ارفع الصورة هنا ونراجعها</li></ol>')
+      +'<button class="st" id="shrSt">📸 انشر ستوري عن بصمة</button>'+'<div class="bt"><button class="s" id="shrS">🔗 شارك التطبيق</button><button class="u" id="shrU"'+(open&&!(ME&&ME.st==="ok")?'':' disabled')+'>'+(ME&&ME.st==="p"?'🔄 بدّل الدليل':'📷 ارفع الدليل')+'</button></div>'+sx+'<button class="x" id="shrX">إغلاق</button>';
+    $("shrS").onclick=share; $("shrSt").onclick=async()=>{ const b=$("shrSt"); if(b){ b.disabled=true; b.textContent="جاري تجهيز الصورة…"; } try{ if(window.bsmStoryShare) await window.bsmStoryShare(); }catch(e){} draw(); }; $("shrU").onclick=pick; $("shrX").onclick=()=>{ const w=$("shrW"); if(w) w.remove(); }; }
   async function share(){ try{ if(navigator.share){ await navigator.share({title:"بصمة",text:MSG}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
     try{ await navigator.clipboard.writeText(MSG); window.toast&&window.toast("✅ انسخ الرابط، الصقه بالكروب أو للصديق"); }catch(e){ prompt("انسخ هذا وشاركه:",MSG); } }
   function compress(file){ return new Promise((res,rej)=>{ const im=new Image(), u=URL.createObjectURL(file); im.onload=()=>{ try{ const M=1100, k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
@@ -1408,6 +1408,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],text:MSG}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
       const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="basma-story.png"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500); window.toast&&window.toast("✅ انحفظت صورة الستوري، انشرها"); }
     catch(e){ window.toast&&window.toast("تعذّر تجهيز الصورة"); } }
+  window.bsmStoryShare=story;
   let IM=[null,null,null,null,null,null];
   window.bsmUnlOpen=async(after)=>{ let p=$("unlPg"); if(p) p.remove(); p=document.createElement("div"); p.id="unlPg"; document.body.appendChild(p);
     const close=()=>{ const x=$("unlPg"); if(x) x.remove(); }; try{ window.subOpen&&window.subOpen(p,close); }catch(e){}
