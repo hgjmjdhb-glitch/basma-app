@@ -118,7 +118,7 @@ function build(){
   if($("clsOv")) return;
   const st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);
   const d=document.createElement("div"); d.id="clsOv"; d.className="hide"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","الصف");
-  d.innerHTML='<div class="cls-bar"><button type="button" id="clsX" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><h2>الصف</h2><span class="cls-n"><i></i><span id="clsN">0</span> يدرسون هسه</span></div><div class="cls-scene" id="clsScene"></div><div class="cls-foot" id="clsFoot"></div>';
+  d.innerHTML='<div class="cls-bar"><button type="button" id="clsX" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><h2>الصف</h2><span class="cls-n"><i></i><span id="clsN">0</span> يدرسون هسه<span class="lvR" id="clsR" aria-label="تحديث">↻</span></span></div><div class="cls-scene" id="clsScene"></div><div class="cls-foot" id="clsFoot"></div>';
   document.body.appendChild(d);
   $("clsX").onclick=back;
   addEventListener("resize",()=>{ if(!$("clsOv").classList.contains("hide")) render(); });
@@ -170,7 +170,7 @@ function open(noPush){
   build(); $("clsOv").classList.remove("hide"); $("clsOv").scrollTop=0;
   if(!noPush){ try{ history.pushState({cls:1},""); }catch(e){} }
   render(); Promise.resolve(window.clsPull&&window.clsPull(60)).then(render,render);
-  clearInterval(tmr); tmr=setInterval(render,30000); /* v602: الصف يجيب الطلاب بس من ينفتح، وبعدها يرسم من اللي عنده */
+  clearInterval(tmr); tmr=setInterval(render,30000); const cr=document.getElementById("clsR"); if(cr) cr.onclick=async(e)=>{ e.stopPropagation(); cr.classList.add("spin"); try{ await (window.bsmLiveRefresh&&window.bsmLiveRefresh(60)); }catch(x){} cr.classList.remove("spin"); render(); }; /* v602: الصف يجيب الطلاب بس من ينفتح، وبعدها يرسم من اللي عنده */
 }
 function back(){ if(history.state&&history.state.cls){ try{ history.back(); return; }catch(e){} } close(); }
 function close(){ const o=$("clsOv"); if(!o||o.classList.contains("hide")) return; o.classList.add("hide"); clearInterval(tmr); if(R3){ try{ R3.dispose(); }catch(e){} R3=null; R3load=null; const sc=$("clsScene"); if(sc){ sc.innerHTML=""; } } }
