@@ -1888,7 +1888,7 @@ html body .hm-go{position:relative;overflow:visible}
       let L=[]; try{ const sn=await F.getDocs(F.query(F.collection(F.db,"qz"),F.where("ev","==",E.id),F.limit(1000))); sn.forEach(d=>L.push(Object.assign({u:d.id},d.data()))); }catch(x){}
       const dn=L.filter(x=>x.done).length;
       page.innerHTML=head("🏆 "+esc(E.title||"مسابقة بصمة"),ph==="soon"?"تبدي "+when(a):ph==="live"?"🔴 شغّالة هسة · تخلص "+when(e):"خلصت")
-        +'<div id="qzA"><div class="rp"><b>🎁 '+esc(E.pz||"بدون جائزة")+'</b><p style="margin:8px 0 0">'+(E.n||0)+' سؤال · '+E.dur+' دقيقة</p><p style="margin:6px 0 0">👥 دخلوا: <b>'+L.length+'</b> · سلّموا: <b>'+dn+'</b></p></div>'
+        +'<div id="qzA"><div class="rp"><b>🏆 '+(E.n||0)+' سؤال'+(+E.sec>0?' · '+E.sec+' ثانية لكل سؤال':' · '+E.dur+' دقيقة')+'</b><p style="margin:6px 0 0">👥 دخلوا: <b>'+L.length+'</b> · سلّموا: <b>'+dn+'</b></p></div>'
         +(ph==="end"?'<button class="qbb g" id="qzCalc">📊 احسب النتائج وانشرها للطلاب</button>':'')
         +(ph==="live"?'<button class="qbb s" id="qzEnd">⏹ خلّص المسابقة هسة</button>':'')
         +(ph==="soon"?'<button class="qbb s" id="qzEdit">✏️ عدّل الأسئلة أو الوقت</button>':'')
@@ -1921,7 +1921,6 @@ html body .hm-go{position:relative;overflow:visible}
       const OPN={"+":"➕ جمع","-":"➖ طرح","×":"✖️ ضرب","÷":"➗ قسمة"};
       function draw(){ page.innerHTML=head("🏆 "+(E?"عدّل المسابقة":"مسابقة جديدة"),"أسئلة حساب تتولد لوحدها")
         +'<div id="qzA"><div class="fl"><label>اسم المسابقة</label><input id="qT" maxlength="40" value="'+esc(D.title)+'"></div>'
-        +'<div class="fl"><label>الجائزة (اختياري)</label><input id="qZ" maxlength="60" value="'+esc(D.pz)+'" placeholder="مثلاً: كود مراجعة مجاني"></div>'
         +'<div class="fl"><label>وقت البداية</label><input type="datetime-local" id="qA" value="'+loc(D.at)+'"></div>'
         +'<div class="fl"><label>وقت كل سؤال (ثواني) — يخلص ويعبر للسؤال اللي بعده</label><div class="sg">'+[5,10,15,20,30].map(x=>'<button data-sc="'+x+'" class="'+(D.sec===x?"on":"")+'">'+x+' ث</button>').join("")+'</div></div>'
         +'<div class="fl"><label>العمليات</label><div class="sg">'+Object.keys(OPN).map(o=>'<button data-op="'+o+'" class="'+(D.ops.indexOf(o)>=0?"on":"")+'">'+OPN[o]+'</button>').join("")+'</div></div>'
@@ -1932,7 +1931,7 @@ html body .hm-go{position:relative;overflow:visible}
         +'<div class="rp" style="margin-top:4px;font-size:13px">⏱ المسابقة كلها ≈ '+Math.ceil(Qs.length*D.sec/60)+' دقيقة للطالب، والدخول مفتوح 5 دقايق بعد البداية</div>'
         +'<button class="qbb g" id="qGo">🚀 '+(E?"احفظ التعديل":"أطلق المسابقة")+'</button><div class="em" id="qEr"></div></div>';
         page.querySelector("#qzBk").onclick=E?render:back;
-        const sync=()=>{ D.title=$("qT").value; D.pz=$("qZ").value; const v=new Date($("qA").value).getTime(); if(v) D.at=v; };
+        const sync=()=>{ D.title=$("qT").value; const v=new Date($("qA").value).getTime(); if(v) D.at=v; };
         page.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{ sync(); D.sec=+b.dataset.sc; draw(); });
         page.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ sync(); const o=b.dataset.op, x=D.ops.indexOf(o); if(x>=0){ if(D.ops.length>1) D.ops.splice(x,1); } else D.ops.push(o); D.ops.sort((a,b)=>"+-×÷".indexOf(a)-"+-×÷".indexOf(b)); mk(); draw(); });
         page.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ sync(); D.lv=+b.dataset.lv; mk(); draw(); });
@@ -1943,7 +1942,7 @@ html body .hm-go{position:relative;overflow:visible}
           const b=$("qGo"); b.disabled=true; b.textContent="جاري الإطلاق…";
           const id=E?E.id:"q"+Date.now().toString(36);
           try{ await F.setDoc(F.doc(F.db,"quizkey",id),{k:Qs.map(q=>q.k)});
-            await F.setDoc(F.doc(F.db,"evt","quiz"),{id,on:true,title:D.title.trim()||"مسابقة الحساب السريع",pz:D.pz.trim(),at:D.at,dur:Math.ceil(Qs.length*D.sec/60)+5,sec:D.sec,n:Qs.length,qs:Qs.map(q=>({q:q.q})),ops:D.ops,lv:D.lv,t:Date.now()});
+            await F.setDoc(F.doc(F.db,"evt","quiz"),{id,on:true,title:D.title.trim()||"مسابقة الحساب السريع",pz:"",at:D.at,dur:Math.ceil(Qs.length*D.sec/60)+5,sec:D.sec,n:Qs.length,qs:Qs.map(q=>({q:q.q})),ops:D.ops,lv:D.lv,t:Date.now()});
             window.toast&&window.toast(E?"✅ انحفظ التعديل":"✅ انطلقت المسابقة"); lastL=0; load(true); render(); }
           catch(e){ b.disabled=false; b.textContent="🚀 أطلق المسابقة"; er.textContent="تعذّر الحفظ ("+(e&&(e.code||e.message)||"?")+") — تأكد إنك نشرت قواعد Firebase الجديدة"; } }; }
       draw(); }
