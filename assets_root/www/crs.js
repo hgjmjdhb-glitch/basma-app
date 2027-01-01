@@ -941,9 +941,9 @@ body.chatOn #rzCard{display:none!important}
     ["السبت", "2027-01-02", "الرياضيات", "الفصل الأول"], ["الأحد", "2027-01-03", "الأحياء", "الفصل الأول"], ["الاثنين", "2027-01-04", "الكيمياء", "الفصل الأول"],
     ["الثلاثاء", "2027-01-05", "الفيزياء", "الفصل الأول"], ["الأربعاء", "2027-01-06", "اللغة العربية", "الاستفهام"], ["الخميس", "2027-01-07", "اللغة الإنكليزية", "الفصل الأول"],
     ["الجمعة", "2027-01-08", "التربية الإسلامية", "الفصل الأول"]] };
-  /* v605: إشعار كل يوم (الساعة ٤ العصر) بمادة اليوم من الجدول — ينضبط على جوال الطالب المشترك، حتى لو التطبيق مسكّر */
+  /* v607: إشعار كل يوم أول ما يبدي اليوم الجديد (الساعة ١٢ بالليل) بمادة اليوم من الجدول — ينضبط على جوال الطالب المشترك، حتى لو التطبيق مسكّر */
   function planNotify(){ try{ const n = window.BasmaNative; if (!n || !n.scheduleNotify) return;
-    PLAN.rows.forEach((r, i) => { const [y, m, d] = r[1].split("-").map(Number), at = new Date(y, m - 1, d, 16, 0, 0).getTime(), id = 110 + i;
+    PLAN.rows.forEach((r, i) => { const [y, m, d] = r[1].split("-").map(Number), at = new Date(y, m - 1, d, 0, 0, 5).getTime(), id = 110 + i;
       try { n.cancelNotify && n.cancelNotify(id); } catch(e){}
       if (at > Date.now() + 30000) n.scheduleNotify(id, "📚 مراجعة اليوم: " + r[2], r[3] + " · حسب جدول دورة نصف السنة، يلا نبدي 💪", at - Date.now()); });
   } catch(e){} }
@@ -958,7 +958,7 @@ body.chatOn #rzCard{display:none!important}
     o.innerHTML = '<div class="kpBg"></div><div class="kPlan kpSh"><div class="kpH"><span class="kpP">📌</span><div style="flex:1"><b>' + PLAN.ttl + '</b><small>' + PLAN.sub + '</small></div><button type="button" class="kpX" aria-label="إغلاق">✕</button></div>'
       + PLAN.rows.map(r => { const [y, m, dd] = r[1].split("-"), on = r[1] === td, past = r[1] < td;
         return '<div class="kpR' + (on ? " on" : past ? " ps" : "") + '"><span class="kpD"><b>' + r[0] + '</b><small>' + (+dd) + '/' + (+m) + '</small></span><span class="kpS"><b>' + r[2] + '</b><small>' + r[3] + '</small></span>' + (on ? '<em>اليوم</em>' : past ? '<i>✓</i>' : '') + '</div>'; }).join("")
-      + '<p class="kpN">🔔 يوصلك إشعار كل يوم الساعة ٤ العصر بمادة اليوم</p></div>';
+      + '<p class="kpN">🔔 يوصلك إشعار بمادة اليوم أول ما يبدي كل يوم جديد</p></div>';
     document.body.appendChild(o); const cl = () => o.remove(); o.querySelector(".kpBg").onclick = cl; o.querySelector(".kpX").onclick = cl;
   }
   function annBox(){
