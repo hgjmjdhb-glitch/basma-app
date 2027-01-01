@@ -101,6 +101,13 @@ body.kbdOpen .nav{display:none!important}
 #crsRoot .cTh .av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac);font-weight:800;font-size:17px}
 #crsRoot .cTh .tx{flex:1;min-width:0}#crsRoot .cTh b{display:block;font-size:15px}#crsRoot .cTh span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #crsRoot .cTh small{flex:none;font-size:10.5px;color:var(--mut);max-width:80px;text-align:left}#crsRoot .cTh em{position:absolute;bottom:8px;left:10px}#crsRoot .cTh small{align-self:flex-start}
+#crsRoot .kPlan{margin:0 0 12px;padding:14px;border-radius:18px;background:#0d0b05;border:1.5px solid #F5C54255}
+#crsRoot .kpH{display:flex;align-items:center;gap:10px;margin-bottom:10px}#crsRoot .kpP{font-size:20px}#crsRoot .kpH b{display:block;font-size:15.5px;font-weight:800;color:#FFD86B}#crsRoot .kpH small{display:block;font-size:12px;color:#aaa}
+#crsRoot .kpR{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;background:#ffffff08;margin-top:6px}
+#crsRoot .kpR.on{background:#2a2006;box-shadow:inset 0 0 0 1.5px #F5C542}#crsRoot .kpR.ps{opacity:.55}
+#crsRoot .kpD{width:68px;flex:none}#crsRoot .kpD b{display:block;font-size:13.5px;font-weight:700}#crsRoot .kpD small{display:block;font-size:11.5px;color:#999}
+#crsRoot .kpS{flex:1;min-width:0}#crsRoot .kpS b{display:block;font-size:14px;font-weight:800}#crsRoot .kpS small{display:block;font-size:12px;color:#FFD86B}
+#crsRoot .kpR em{font-style:normal;font-size:11.5px;font-weight:800;background:#F5C542;color:#111;border-radius:8px;padding:3px 8px}#crsRoot .kpR i{font-style:normal;color:#34D17A;font-weight:800}
 #crsRoot .cAnn{position:relative;display:flex;gap:11px;align-items:flex-start;margin:0 0 10px;padding:13px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 20%,var(--card)) 0%,var(--card) 70%);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
 #crsRoot .cAnn .ai{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#ffd75e,var(--ac));color:#1a1300}#crsRoot .cAnn .ai svg{width:20px;height:20px}
 #crsRoot .cAnn .at{min-width:0;flex:1}#crsRoot .cAnn b{display:block;font-size:15.5px;margin-bottom:3px}#crsRoot .cAnn .at div{font-size:14px;line-height:1.75;white-space:pre-wrap}#crsRoot .cAnn small{display:block;margin-top:5px;font-size:11.5px;color:var(--mut)}
@@ -736,6 +743,7 @@ body.chatOn #rzCard{display:none!important}
     if (!hasFu()) S.view = "h";
     else if (!subj) h += seg("cv", S.view, [["h", "نصف السنة"], ["f", "دورة المتابعة"]]);
     if (!subj && !S.staff && window.bsmPushOn && !window.bsmPushOn()) h += '<div class="kBan">' + ICO.bell + '<div><b>شغّل الإشعارات</b>حتى ما يفوتك امتحان أو تحضير</div><button id="crsPn">شغّل</button></div>';
+    if (!S.fSub && S.view !== "f") h += planBox();
     if (!S.fSub) h += annBox();
     const nm = firstName(), hi = nm ? "أهلاً " + nm : "أهلاً بيك";
     if (S.view === "f") { R.innerHTML = (S.fSub ? h + follow() : topBar("دورة المتابعة", hi, true) + h + followHomeV3()); }
@@ -916,6 +924,17 @@ body.chatOn #rzCard{display:none!important}
       if (!S.heroX && !o.length && !w.length && !t.D.length && !pd.length && !g.length && !ms.length) h += '<div class="kEmpty"><b>📭</b>ما كو امتحانات لهاي المادة هسة.</div>';
     }
     return h;
+  }
+  /* v604: 📌 جدول مراجعة نصف السنة مثبّت فوك بالدورة (الأسبوع الأول) — يختفي بعد ما يخلص الأسبوع */
+  const PLAN = { ttl: "جدول المراجعة · الأسبوع الأول", sub: "مراجعة الفصل الأول", end: new Date(2027, 0, 9, 0, 0).getTime(), rows: [
+    ["السبت", "2027-01-02", "الرياضيات", "الفصل الأول"], ["الأحد", "2027-01-03", "الأحياء", "الفصل الأول"], ["الاثنين", "2027-01-04", "الكيمياء", "الفصل الأول"],
+    ["الثلاثاء", "2027-01-05", "الفيزياء", "الفصل الأول"], ["الأربعاء", "2027-01-06", "اللغة العربية", "الاستفهام"], ["الخميس", "2027-01-07", "اللغة الإنكليزية", "الفصل الأول"],
+    ["الجمعة", "2027-01-08", "التربية الإسلامية", "الفصل الأول"]] };
+  function planBox(){
+    if (Date.now() > PLAN.end) return ""; const d = new Date(), td = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    return '<div class="kPlan"><div class="kpH"><span class="kpP">📌</span><div><b>' + PLAN.ttl + '</b><small>' + PLAN.sub + '</small></div></div>'
+      + PLAN.rows.map(r => { const [y, m, dd] = r[1].split("-"), on = r[1] === td, past = r[1] < td;
+        return '<div class="kpR' + (on ? " on" : past ? " ps" : "") + '"><span class="kpD"><b>' + r[0] + '</b><small>' + (+dd) + '/' + (+m) + '</small></span><span class="kpS"><b>' + r[2] + '</b><small>' + r[3] + '</small></span>' + (on ? '<em>اليوم</em>' : past ? '<i>✓</i>' : '') + '</div>'; }).join("") + '</div>';
   }
   function annBox(){
     const A = visAnn(); if (!A.length) return ""; const seen = lsGet("seenA", []);
