@@ -170,7 +170,7 @@ function open(noPush){
   build(); $("clsOv").classList.remove("hide"); $("clsOv").scrollTop=0;
   if(!noPush){ try{ history.pushState({cls:1},""); }catch(e){} }
   render(); Promise.resolve(window.clsPull&&window.clsPull(60)).then(render,render);
-  clearInterval(tmr); tmr=setInterval(()=>{ Promise.resolve(window.clsPull&&window.clsPull(60)).then(render,render); },30000);
+  clearInterval(tmr); tmr=setInterval(()=>{ if(document.hidden) return; Promise.resolve(window.clsPull&&window.clsPull(60)).then(render,render); },90000);
 }
 function back(){ if(history.state&&history.state.cls){ try{ history.back(); return; }catch(e){} } close(); }
 function close(){ const o=$("clsOv"); if(!o||o.classList.contains("hide")) return; o.classList.add("hide"); clearInterval(tmr); if(R3){ try{ R3.dispose(); }catch(e){} R3=null; R3load=null; const sc=$("clsScene"); if(sc){ sc.innerHTML=""; } } }
