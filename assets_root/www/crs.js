@@ -524,7 +524,7 @@ body.chatOn #rzCard{display:none!important}
     const f = F(), u = me(); if (!f || !f.db || !u) return;
     if (!force && Date.now() - S.at < 60000) return; S.at = Date.now();
     await loadGraders(); S.admin = isAdm(); S.staff = S.admin || S.gr.includes(u.id);
-    try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; }
+    try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; } if (S.enr) planNotify();
     if (S.enr || S.staff) {
       try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_exams"), f.orderBy("open", "desc"), f.limit(60))); S.ex = []; q.forEach(d => S.ex.push(Object.assign({ id: d.id }, d.data()))); if (!S._kq && S.ex.some(x => x.qh && x.open <= Date.now())) { S._kq = 1; f.idToken().then(tk => fetch(NOTIFY.replace(/\/send$/, "/schedtick"), { method: "POST", headers: { Authorization: "Bearer " + tk } })).then(() => setTimeout(() => { S.at = 0; load(true).then(() => { try { render(); } catch(e){} }); }, 2500)).catch(() => {}); }; } catch(e){ S.ex = []; }
       if (S.enr || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_ann"), f.orderBy("t", "desc"), f.limit(30))); S.ann = []; q.forEach(d => S.ann.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ann = []; } }
@@ -930,6 +930,12 @@ body.chatOn #rzCard{display:none!important}
     ["السبت", "2027-01-02", "الرياضيات", "الفصل الأول"], ["الأحد", "2027-01-03", "الأحياء", "الفصل الأول"], ["الاثنين", "2027-01-04", "الكيمياء", "الفصل الأول"],
     ["الثلاثاء", "2027-01-05", "الفيزياء", "الفصل الأول"], ["الأربعاء", "2027-01-06", "اللغة العربية", "الاستفهام"], ["الخميس", "2027-01-07", "اللغة الإنكليزية", "الفصل الأول"],
     ["الجمعة", "2027-01-08", "التربية الإسلامية", "الفصل الأول"]] };
+  /* v605: إشعار كل يوم (الساعة ٤ العصر) بمادة اليوم من الجدول — ينضبط على جوال الطالب المشترك، حتى لو التطبيق مسكّر */
+  function planNotify(){ try{ const n = window.BasmaNative; if (!n || !n.scheduleNotify) return;
+    PLAN.rows.forEach((r, i) => { const [y, m, d] = r[1].split("-").map(Number), at = new Date(y, m - 1, d, 16, 0, 0).getTime(), id = 110 + i;
+      try { n.cancelNotify && n.cancelNotify(id); } catch(e){}
+      if (at > Date.now() + 30000) n.scheduleNotify(id, "📚 مراجعة اليوم: " + r[2], r[3] + " · حسب جدول دورة نصف السنة، يلا نبدي 💪", at - Date.now()); });
+  } catch(e){} }
   function planBox(){
     if (Date.now() > PLAN.end) return ""; const d = new Date(), td = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     return '<div class="kPlan"><div class="kpH"><span class="kpP">📌</span><div><b>' + PLAN.ttl + '</b><small>' + PLAN.sub + '</small></div></div>'
