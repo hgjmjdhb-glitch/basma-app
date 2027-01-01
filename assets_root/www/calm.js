@@ -1830,22 +1830,22 @@ html body .hm-go{position:relative;overflow:visible}
   /* ===== صفحة الطالب ===== */
   function shell(title){ let p=$("qzP"); if(!p){ p=document.createElement("div"); p.id="qzP"; document.body.appendChild(p); }
     p.innerHTML='<div class="hd"><button class="x" id="qzX" aria-label="إغلاق">✕</button><b>'+esc(title)+'</b><span class="tm" id="qzT" style="display:none"></span></div><div class="qbd" id="qzB"></div>';
-    $("qzX").onclick=()=>{ if(p.dataset.v==="q"&&!confirm("تطلع؟ أجوبتك محفوظة وتكدر ترجع تكمل قبل لا يخلص الوقت")) return; clearInterval(TT); p.remove(); card(); }; return p; }
+    $("qzX").onclick=()=>{ if(p.dataset.v==="q"&&!confirm("تطلع؟ عندك محاولة وحدة بس، والسؤال اللي انت عليه ينحسب غلط")) return; clearInterval(TT); p.remove(); card(); }; return p; }
   let TT=null, Q=0, ANS=[];
   async function open(){ const F=FS(); if(!F||!F.user){ window.toast&&window.toast("سجّل دخول أولاً"); return; } const p0=phase();
     if(p0==="soon"){ const p=shell(EV.title||"مسابقة بصمة"); p.dataset.v="wait";
-      $("qzB").innerHTML='<div class="cn"><div class="big">⏳</div><h3>المسابقة تبدي بعد</h3><div class="cdn">'+cd((+EV.at)-now())+'</div><p>'+(EV.n||0)+' سؤال'+(+EV.sec>0?' · '+EV.sec+' ثانية لكل سؤال':' · '+(EV.dur||0)+' دقيقة')+'</p>'+(EV.pz?'<div class="pz">🎁 الجائزة: '+esc(EV.pz)+'</div>':'')+'<p>المراكز حسب أكثر أجوبة صحيحة، وإذا تعادلتوا فالأسرع يفوز.<br>خليك فاتح هالصفحة، تبدي لوحدها.</p></div>'; return; }
+      $("qzB").innerHTML='<div class="cn"><div class="big">⏳</div><h3>المسابقة تبدي بعد</h3><div class="cdn">'+cd((+EV.at)-now())+'</div><p>'+(EV.n||0)+' سؤال'+(+EV.sec>0?' · '+EV.sec+' ثانية لكل سؤال':' · '+(EV.dur||0)+' دقيقة')+'</p>'+(EV.pz?'<div class="pz">🎁 الجائزة: '+esc(EV.pz)+'</div>':'')+'<p>المراكز حسب أكثر أجوبة صحيحة، وإذا تعادلتوا فاللي خلّص بأسرع وقت يفوز.<br>عندك محاولة وحدة بس. خليك فاتح هالصفحة، تبدي لوحدها.</p></div>'; return; }
     if(p0==="live"){ if(ME&&ME.done) return over(); return start(); }
     if(p0==="end") return results(); }
   async function start(){ const F=FS(); const p=shell(EV.title||"مسابقة بصمة"); p.dataset.v="q"; $("qzB").innerHTML='<div class="cn"><div class="big">🚀</div><p>جاري الدخول…</p></div>';
     try{ if(!ME){ const d={ev:EV.id,n:String(F.user.name||"طالب").slice(0,30),st:F.serverTimestamp(),a:[],done:false}; await F.setDoc(F.doc(F.db,"qz",F.user.id),d); const m=await F.getDoc(F.doc(F.db,"qz",F.user.id)); ME=m.data(); } }
     catch(e){ $("qzB").innerHTML='<div class="cn"><div class="big">⚠️</div><p>تعذّر الدخول للمسابقة ('+esc(e&&(e.code||e.message)||"?")+')</p><button class="go" onclick="this.closest(\'#qzP\').remove()">رجوع</button></div>'; return; }
-    ANS=Array.isArray(ME.a)?ME.a.slice():[]; Q=Math.min(ANS.length,(EV.qs||[]).length-1); if(Q<0) Q=0;
+    ANS=Array.isArray(ME.a)?ME.a.slice():[]; Q=ANS.length; /* v599: محاولة وحدة — إذا طلع ورجع، السؤال اللي كان عليه ينحسب غلط ويكمل من اللي بعده */
     clearInterval(TT); TT=setInterval(tick,500); tick(); qv(); }
   function tick(){ const e=(+EV.at)+(+EV.dur)*60000, l=e-now(), t=$("qzT"); if(!t) { clearInterval(TT); return; } t.style.display=""; t.textContent="⏱ "+cd(l); t.classList.toggle("lo",l<60000);
     if(l<=0){ clearInterval(TT); submit(true); } }
   let QT=null;
-  function qv(){ clearInterval(QT); QT=null; const qs=EV.qs||[], q=qs[Q]; if(!q) return submit(false); const B=$("qzB"); if(!B) return; let v=ANS[Q];
+  function qv(){ clearInterval(QT); QT=null; const qs=EV.qs||[], q=qs[Q]; if(!q) return submit(false); const B=$("qzB"); if(!B) return; if(ANS.length<=Q){ ANS[Q]=""; save(); } let v=null;
     B.innerHTML='<div class="bar"><i style="width:'+Math.round(Q/qs.length*100)+'%"></i></div><div class="qn">السؤال '+(Q+1)+' من '+qs.length+'</div>'+(+EV.sec>0?'<div class="qs"><i id="qzS"></i><b id="qzSn">'+EV.sec+'</b></div>':'')+(/^[\d ]+[-+×÷] [\d ]+= ؟$/.test(q.q)?'<div class="qt ar" dir="ltr">'+esc(q.q.replace(" = ؟",""))+' = <span style="color:#FFD86B">?</span></div>':'<div class="qt">'+esc(q.q)+'</div>')
       +(q.o?q.o.map((o,i)=>'<button class="op'+(v!=null&&+v===i?" on":"")+'" data-i="'+i+'">'+"أبجد"[i]+'. '+esc(o)+'</button>').join("")
         :'<input class="in" id="qzI" inputmode="none" readonly autocomplete="off" placeholder="الجواب" value="'+esc(v==null?"":v)+'"><div class="kp">'+["1","2","3","4","5","6","7","8","9","−","0","⌫"].map(x=>'<button data-kp="'+x+'">'+x+'</button>').join("")+'</div>')
