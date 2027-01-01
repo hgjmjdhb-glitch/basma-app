@@ -357,11 +357,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     const tiles=rows.map((r,i)=>{ const ic=r.querySelector(".cp-ri"), b=r.querySelector(".cp-rt b"), s=r.querySelector(".cp-rt small"); return '<button class="at" data-r="'+i+'"><div class="i">'+(ic?ic.innerHTML:"⚙️")+'</div><b>'+esc(b?b.textContent:"")+'</b><span>'+esc(s?s.textContent:"")+'</span></button>'; }).join("");
     p.innerHTML='<div class="ah"><button class="ab" id="admX" aria-label="رجوع">'+BK+'</button><h2>لوحة الإدارة '+(window.bsmVB||"")+'<span style="flex:1"></span></h2></div>'
       +'<div class="rp" id="admAi" style="display:flex;align-items:center;gap:12px"><div style="font-size:26px">💸</div><div style="flex:1"><b>مصاريف الذكاء</b><br><small id="admAiT">جاري الحساب…</small></div></div>'+'<button class="at w" id="admCrs"><div class="i">'+IC.crs+'</div><div><b>لوحة الدورات</b><br><span>الامتحانات، التصحيح، الرسائل، المشتركين والأكواد</span></div></button>'
-      +'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<button class="at w" id="admUnl" style="margin-top:12px"><div class="i">🔓</div><div><b>طلبات فتح «جدولي»</b><br><span>دلائل الطلاب: 5 طلاب جابوهم وستوري، اقبل أو ارفض</span></div></button>'+'<button class="at w" id="admAsk" style="margin-top:12px"><div class="i">🧑‍🏫</div><div><b>أسئلة أستاذ بصمة</b><br><span>شوف شنو يسألون الطلاب وشنو انجاوبوا</span></div></button>'+'<button class="at w" id="admShr" style="margin-top:12px"><div class="i">📣</div><div><b>قرعة المشاركة</b><br><span>الطلاب يشاركون التطبيق ويرفعون دليل، وانت تقبلهم بالقرعة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
+      +'<button class="at w" id="admQz" style="margin-top:12px"><div class="i">🏆</div><div><b>مسابقة بصمة</b><br><span>اكتب مسائل رياضيات أو اختيارات وأطلقها أونلاين، والمراكز للأصح والأسرع</span></div></button>'+'<button class="at w" id="admStar" style="margin-top:12px"><div class="i">🌟</div><div><b>نجم الليلة</b><br><span>أطلق مفاجأة: اللي يدرس هسة ياخذ لقب وشهادة تقديرية</span></div></button>'+'<button class="at w" id="admDraw" style="margin-top:12px"><div class="i">🎲</div><div><b>السحب العشوائي</b><br><span>اسحب اسم من اللي يدرسون هسة ويفوز بكود مراجعة نصف السنة</span></div></button>'+'<button class="at w" id="admUnl" style="margin-top:12px"><div class="i">🔓</div><div><b>طلبات فتح «جدولي»</b><br><span>دلائل الطلاب: 5 طلاب جابوهم وستوري، اقبل أو ارفض</span></div></button>'+'<button class="at w" id="admAsk" style="margin-top:12px"><div class="i">🧑‍🏫</div><div><b>أسئلة أستاذ بصمة</b><br><span>شوف شنو يسألون الطلاب وشنو انجاوبوا</span></div></button>'+'<button class="at w" id="admShr" style="margin-top:12px"><div class="i">📣</div><div><b>قرعة المشاركة</b><br><span>الطلاب يشاركون التطبيق ويرفعون دليل، وانت تقبلهم بالقرعة</span></div></button>'+'<div class="as">إدارة التطبيق</div><div class="ag"><button class="at" id="admPh">'+(phN?'<em>'+phN+'</em>':'')+'<div class="i">'+IC.ph+'</div><b>الصور</b><span>اقبل أو ارفض صور الطلاب</span></button><button class="at" id="admRep">'+(repN?'<em>'+repN+'</em>':'')+'<div class="i">'+IC.rep+'</div><b>البلاغات</b><span>بلاغات الطلاب عن الرسائل والترويج</span></button>'+tiles+'</div>';
     $("admX").onclick=()=>{ if(window.history.state&&window.history.state.sub){ try{ history.back(); return; }catch(e){} } close(); };
     $("admCrs").onclick=()=>{ close(); try{ window.crsAdmin&&window.crsAdmin(); }catch(e){} window.showView&&window.showView("crs"); };
     aiSpend();
-    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home); $("admShr").onclick=()=>window.bsmShrAdmin&&window.bsmShrAdmin(page(),home); $("admAsk").onclick=()=>window.bsmAskAdmin&&window.bsmAskAdmin(page(),home); $("admUnl").onclick=()=>window.bsmUnlAdmin&&window.bsmUnlAdmin(page(),home);
+    $("admRep").onclick=reports; $("admPh").onclick=photos; $("admStar").onclick=()=>window.bsmStarAdmin&&window.bsmStarAdmin(page(),home); $("admQz").onclick=()=>window.bsmQuizAdmin&&window.bsmQuizAdmin(page(),home); $("admDraw").onclick=()=>window.bsmDrawAdmin&&window.bsmDrawAdmin(page(),home); $("admShr").onclick=()=>window.bsmShrAdmin&&window.bsmShrAdmin(page(),home); $("admAsk").onclick=()=>window.bsmAskAdmin&&window.bsmAskAdmin(page(),home); $("admUnl").onclick=()=>window.bsmUnlAdmin&&window.bsmUnlAdmin(page(),home);
     p.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.r]; r&&r.click(); });
     p.scrollTop=0;
   }
@@ -1752,4 +1752,181 @@ html body .hm-go{position:relative;overflow:visible}
   setTimeout(()=>{ tile(); check(); if(A.on&&(!A.next||A.next<Date.now()-40*60000)) sched(); warm(); },1600); setInterval(tile,5000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check(); });
   setInterval(check,15000);
+})();
+
+/* v595: 🏆 مسابقة بصمة — الإدارة تكتب أسئلة (رياضيات برقم أو اختيارات) وتطلقها بوقت معيّن،
+   الطلاب يشاركون أونلاين بنفس الوقت، والمراكز حسب: أكثر أجوبة صحيحة، وبعدها الأسرع.
+   الأجوبة الصحيحة بمكان سري (quizkey) ما يشوفه الطالب، والوقت يتسجل من السيرفر حتى ما أحد يغش */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const FS=()=>{ try{ return window.bsmFS&&window.bsmFS(); }catch(e){ return null; } };
+  const now=()=>{ const k=+localStorage.getItem("basma_skew")||0; return Date.now()+(Math.abs(k)>2000?k:0); };
+  const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const when=t=>{ const d=new Date(t), h=d.getHours(), m=String(d.getMinutes()).padStart(2,"0"), ap=h<12?"ص":"م";
+    const t0=new Date(); t0.setHours(0,0,0,0); const dd=Math.round((new Date(d).setHours(0,0,0,0)-t0)/86400000);
+    return (dd===0?"اليوم":dd===1?"باچر":WD[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1))+" "+((h%12)||12)+":"+m+" "+ap; };
+  const cd=ms=>{ let s=Math.max(0,Math.ceil(ms/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0"); };
+  const dur=ms=>{ const s=Math.round(ms/1000); return s<60?s+" ثانية":Math.floor(s/60)+" د "+(s%60)+" ث"; };
+  const num=v=>{ const t=String(v==null?"":v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٫,]/g,".").replace(/\s+/g,"").replace(/[−–]/g,"-");
+    if(/^-?\d+\/\d+$/.test(t)){ const [a,b]=t.split("/").map(Number); return b?a/b:NaN; } return t===""?NaN:Number(t); };
+  const same=(q,a,k)=>{ if(a==null||a==="") return false; if(q.o) return +a===+k; const x=num(a), y=num(k); return isFinite(x)&&isFinite(y)&&Math.abs(x-y)<1e-6*Math.max(1,Math.abs(y)); };
+  let EV=null, ME=null, RES=null, lastL=0;
+  const st=document.createElement("style"); st.textContent=`
+#qzC{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:12px 0 0;padding:12px 14px;border:1.5px solid #F5C54255;border-radius:18px;background:#1a1505;color:#fff;font:inherit;text-align:right;cursor:pointer}
+#qzC .i{font-size:22px}#qzC .m{flex:1;min-width:0}#qzC .m b{display:block;font-size:14.5px;font-weight:800;color:#FFD86B}#qzC .m small{display:block;font-size:12px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qzC .g{font-size:12px;font-weight:800;border-radius:10px;padding:5px 10px;background:#F5C542;color:#111;white-space:nowrap}#qzC .g.w{background:#ffffff14;color:#FFD86B}#qzC .g.live{background:#dc2626;color:#fff;animation:qzP 1.4s infinite}
+@keyframes qzP{50%{opacity:.6}}
+#qzP{position:fixed;inset:0;z-index:96;background:#050505;color:#fff;display:flex;flex-direction:column;font-family:'Readex Pro',sans-serif}
+#qzP .hd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;border-bottom:1px solid #ffffff10}
+#qzP .hd b{flex:1;font-size:17px;font-weight:800;color:#FFD86B}#qzP .hd .tm{font-weight:800;font-size:15px;background:#ffffff10;border-radius:12px;padding:6px 11px;font-variant-numeric:tabular-nums}#qzP .hd .tm.lo{background:#7f1d1d;color:#fff}
+#qzP .x{width:38px;height:38px;border-radius:12px;border:0;background:#ffffff10;color:#fff;font-size:18px;cursor:pointer}
+#qzP .qbd{flex:1;overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+#qzP .bar{height:6px;border-radius:6px;background:#ffffff12;overflow:hidden;margin-bottom:16px}#qzP .bar i{display:block;height:100%;background:linear-gradient(90deg,#C8901C,#FFD86B);transition:width .3s}
+#qzP .qn{font-size:13px;color:#bbb;margin-bottom:8px}#qzP .qt{font-size:20px;font-weight:800;line-height:1.6;margin-bottom:18px;white-space:pre-wrap;direction:auto}
+#qzP .op{display:block;width:100%;text-align:right;margin:0 0 10px;padding:15px 16px;border-radius:16px;border:1.5px solid #ffffff18;background:#111;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;direction:auto}
+#qzP .op.on{border-color:#F5C542;background:#2a2006;color:#FFD86B}
+#qzP .in{width:100%;box-sizing:border-box;padding:16px;border-radius:16px;border:1.5px solid #F5C54266;background:#111;color:#fff;font:inherit;font-size:24px;font-weight:800;text-align:center;direction:ltr;outline:0}
+#qzP .hn{font-size:12px;color:#999;text-align:center;margin-top:8px}
+#qzP .go{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:16px;background:#F5C542;color:#111;font:inherit;font-size:16px;font-weight:800;cursor:pointer}#qzP .go:disabled{opacity:.45}
+#qzP .go.s{background:#ffffff10;color:#fff}
+#qzP .cn{text-align:center;padding-top:6vh}#qzP .cn .big{font-size:56px;margin-bottom:8px}#qzP .cn h3{font-size:22px;font-weight:800;color:#FFD86B;margin:6px 0}#qzP .cn p{color:#ccc;font-size:14.5px;line-height:1.8;margin:6px 0}
+#qzP .cdn{font-size:44px;font-weight:800;color:#FFD86B;font-variant-numeric:tabular-nums;margin:14px 0}
+#qzP .qrk{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:#111;margin-bottom:8px}#qzP .qrk.me{background:#2a2006;box-shadow:inset 0 0 0 1.5px #F5C542}
+#qzP .qrk .qp{width:34px;text-align:center;font-weight:800;font-size:16px;color:#FFD86B}#qzP .qrk .qnm{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qzP .qrk small{color:#bbb;font-size:12px;white-space:nowrap}
+#qzP .pz{margin:12px auto;max-width:340px;background:#1a1505;border:1px solid #F5C54244;border-radius:14px;padding:10px 12px;color:#FFD86B;font-weight:700;font-size:14px}
+#qzA .fl{margin-bottom:10px}#qzA label{display:block;font-size:12.5px;color:#bbb;margin:0 0 5px}#qzA input,#qzA textarea,#qzA select{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid #ffffff22;background:#0d0d0d;color:#fff;font:inherit;font-size:14.5px}
+#qzA textarea{min-height:64px;resize:vertical}#qzA .qq{border:1px solid #ffffff18;border-radius:16px;padding:12px;margin-bottom:12px;background:#0b0b0b}
+#qzA .qh{display:flex;align-items:center;gap:8px;margin-bottom:8px}#qzA .qh b{flex:1;color:#FFD86B}#qzA .sg{display:flex;gap:6px}#qzA .sg button{flex:1;padding:9px;border-radius:11px;border:1px solid #ffffff22;background:#111;color:#ddd;font:inherit;font-weight:700;cursor:pointer}#qzA .sg button.on{background:#F5C542;color:#111;border-color:#F5C542}
+#qzA .orow{display:flex;gap:8px;align-items:center;margin-bottom:6px}#qzA .orow input[type=radio]{width:22px;height:22px;accent-color:#F5C542;flex:none}
+#qzA .dl{border:0;background:#3a1414;color:#fca5a5;border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#qzA .qbb{display:block;width:100%;padding:13px;border-radius:14px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}#qzA .qbb.g{background:#F5C542;color:#111}#qzA .qbb.s{background:#ffffff10;color:#fff}#qzA .qbb.r{background:#3a1414;color:#fca5a5}
+#qzA .em{color:#fca5a5;font-size:13px;margin-top:8px}
+`; document.head.appendChild(st);
+
+  /* ===== الحالة ===== */
+  const phase=()=>{ if(!EV||!EV.on||!EV.id) return ""; const t=now(), a=+EV.at||0, e=a+(+EV.dur||0)*60000; if(t<a) return "soon"; if(t<=e) return "live"; return "end"; };
+  async function load(force){ const F=FS(); if(!F||!F.db) return; if(!force&&Date.now()-lastL<45000) return; lastL=Date.now();
+    try{ const s=await F.getDoc(F.doc(F.db,"evt","quiz")); EV=s.exists()?s.data():null; }catch(e){}
+    try{ const r=await F.getDoc(F.doc(F.db,"evt","quizres")); RES=r.exists()?r.data():null; if(RES&&EV&&RES.id!==EV.id) RES=null; }catch(e){ RES=null; }
+    ME=null; if(EV&&EV.on&&F.user){ try{ const m=await F.getDoc(F.doc(F.db,"qz",F.user.id)); const d=m.exists()?m.data():null; ME=d&&d.ev===EV.id?d:null; }catch(e){} }
+    card(); }
+  const vis=()=>{ const p=phase(); if(!p) return false; if(p==="end") return !!RES||now()<(+EV.at||0)+(+EV.dur||0)*60000+6*3600000; return true; };
+  function card(){ try{ const home=$("vHome"); if(!home) return; let c=$("qzC");
+    if(!vis()){ if(c) c.remove(); return; }
+    if(!c){ c=document.createElement("button"); c.type="button"; c.id="qzC"; const a=$("shrC")||$("hmLiveTop"); if(a&&a.parentNode) a.after(c); else home.prepend(c); c.onclick=()=>open(); }
+    const p=phase(), done=ME&&ME.done; let g, sub;
+    if(p==="soon"){ g='<span class="g w">بعد '+cd((+EV.at)-now())+'</span>'; sub=when(+EV.at)+" · "+(EV.n||0)+" سؤال"; }
+    else if(p==="live"){ g=done?'<span class="g w">✓ سلّمت</span>':'<span class="g live">🔴 هسة</span>'; sub=done?"انتظر النتائج بعد ما تخلص المسابقة":"ادخل وحل قبل لا يخلص الوقت"; }
+    else { g='<span class="g">'+(RES?"النتائج":"خلصت")+'</span>'; sub=RES?"شوف المراكز والفائزين":"النتائج تطلع قريباً"; }
+    c.innerHTML='<div class="i">🏆</div><div class="m"><b>'+esc(EV.title||"مسابقة بصمة")+'</b><small>'+(EV.pz?"🎁 "+esc(EV.pz)+" · ":"")+sub+'</small></div>'+g;
+  }catch(e){} }
+  setInterval(()=>{ card(); const p=$("qzP"); if(p&&p.dataset.v==="wait") open(); },1000);
+  setInterval(()=>load(false),45000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load(true); }); setTimeout(()=>load(true),3000);
+
+  /* ===== صفحة الطالب ===== */
+  function shell(title){ let p=$("qzP"); if(!p){ p=document.createElement("div"); p.id="qzP"; document.body.appendChild(p); }
+    p.innerHTML='<div class="hd"><button class="x" id="qzX" aria-label="إغلاق">✕</button><b>'+esc(title)+'</b><span class="tm" id="qzT" style="display:none"></span></div><div class="qbd" id="qzB"></div>';
+    $("qzX").onclick=()=>{ if(p.dataset.v==="q"&&!confirm("تطلع؟ أجوبتك محفوظة وتكدر ترجع تكمل قبل لا يخلص الوقت")) return; clearInterval(TT); p.remove(); card(); }; return p; }
+  let TT=null, Q=0, ANS=[];
+  async function open(){ const F=FS(); if(!F||!F.user){ window.toast&&window.toast("سجّل دخول أولاً"); return; } const p0=phase();
+    if(p0==="soon"){ const p=shell(EV.title||"مسابقة بصمة"); p.dataset.v="wait";
+      $("qzB").innerHTML='<div class="cn"><div class="big">⏳</div><h3>المسابقة تبدي بعد</h3><div class="cdn">'+cd((+EV.at)-now())+'</div><p>'+(EV.n||0)+' سؤال · '+(EV.dur||0)+' دقيقة</p>'+(EV.pz?'<div class="pz">🎁 الجائزة: '+esc(EV.pz)+'</div>':'')+'<p>المراكز حسب أكثر أجوبة صحيحة، وإذا تعادلتوا فالأسرع يفوز.<br>خليك فاتح هالصفحة، تبدي لوحدها.</p></div>'; return; }
+    if(p0==="live"){ if(ME&&ME.done) return over(); return start(); }
+    if(p0==="end") return results(); }
+  async function start(){ const F=FS(); const p=shell(EV.title||"مسابقة بصمة"); p.dataset.v="q"; $("qzB").innerHTML='<div class="cn"><div class="big">🚀</div><p>جاري الدخول…</p></div>';
+    try{ if(!ME){ const d={ev:EV.id,n:String(F.user.name||"طالب").slice(0,30),st:F.serverTimestamp(),a:[],done:false}; await F.setDoc(F.doc(F.db,"qz",F.user.id),d); const m=await F.getDoc(F.doc(F.db,"qz",F.user.id)); ME=m.data(); } }
+    catch(e){ $("qzB").innerHTML='<div class="cn"><div class="big">⚠️</div><p>تعذّر الدخول للمسابقة ('+esc(e&&(e.code||e.message)||"?")+')</p><button class="go" onclick="this.closest(\'#qzP\').remove()">رجوع</button></div>'; return; }
+    ANS=Array.isArray(ME.a)?ME.a.slice():[]; Q=Math.min(ANS.length,(EV.qs||[]).length-1); if(Q<0) Q=0;
+    clearInterval(TT); TT=setInterval(tick,500); tick(); qv(); }
+  function tick(){ const e=(+EV.at)+(+EV.dur)*60000, l=e-now(), t=$("qzT"); if(!t) { clearInterval(TT); return; } t.style.display=""; t.textContent="⏱ "+cd(l); t.classList.toggle("lo",l<60000);
+    if(l<=0){ clearInterval(TT); submit(true); } }
+  function qv(){ const qs=EV.qs||[], q=qs[Q]; if(!q) return submit(false); const B=$("qzB"); if(!B) return; let v=ANS[Q];
+    B.innerHTML='<div class="bar"><i style="width:'+Math.round(Q/qs.length*100)+'%"></i></div><div class="qn">السؤال '+(Q+1)+' من '+qs.length+'</div><div class="qt">'+esc(q.q)+'</div>'
+      +(q.o?q.o.map((o,i)=>'<button class="op'+(v!=null&&+v===i?" on":"")+'" data-i="'+i+'">'+"أبجد"[i]+'. '+esc(o)+'</button>').join("")
+        :'<input class="in" id="qzI" inputmode="decimal" autocomplete="off" placeholder="اكتب الجواب" value="'+esc(v==null?"":v)+'"><div class="hn">تكدر تكتب عدد عشري (2.5) أو كسر (5/2) أو سالب (-3)</div>')
+      +'<button class="go" id="qzN"'+(v==null||v===""?" disabled":"")+'>'+(Q===qs.length-1?"✓ سلّم الأجوبة":"التالي ←")+'</button>'+(Q===qs.length-1?'':'<button class="go s" id="qzK">تخطّى</button>');
+    B.querySelectorAll(".op").forEach(b=>b.onclick=()=>{ v=+b.dataset.i; B.querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===b)); $("qzN").disabled=false; });
+    const I=$("qzI"); if(I){ I.oninput=()=>{ v=I.value.trim(); $("qzN").disabled=!v; }; I.onkeydown=e=>{ if(e.key==="Enter"&&v) $("qzN").click(); }; setTimeout(()=>{ try{ I.focus(); }catch(e){} },80); }
+    $("qzN").onclick=()=>{ ANS[Q]=v; next(); }; if($("qzK")) $("qzK").onclick=()=>{ ANS[Q]=ANS[Q]==null?"":ANS[Q]; next(); }; }
+  let SAV=Promise.resolve();
+  function save(){ const F=FS(); const a=ANS.map(x=>x==null?"":x); SAV=SAV.then(()=>F.updateDoc(F.doc(F.db,"qz",F.user.id),{a})).catch(()=>{}); return SAV; }
+  function next(){ save(); Q++; if(Q>=(EV.qs||[]).length) return submit(false); qv(); }
+  async function submit(late){ const F=FS(); clearInterval(TT); const B=$("qzB"); if(B) B.innerHTML='<div class="cn"><div class="big">📤</div><p>جاري التسليم…</p></div>';
+    try{ await SAV; await F.updateDoc(F.doc(F.db,"qz",F.user.id),{a:ANS.map(x=>x==null?"":x),done:true,en:F.serverTimestamp()}); ME=Object.assign({},ME,{done:true}); }
+    catch(e){ if(!late){ if(B) B.innerHTML='<div class="cn"><div class="big">⚠️</div><p>ما انسلّمت، تأكد من النت وجرب مرة ثانية</p><button class="go" id="qzR">جرب مرة ثانية</button></div>'; if($("qzR")) $("qzR").onclick=()=>submit(false); return; } }
+    over(late); }
+  function over(late){ const p=$("qzP")||shell(EV.title||"مسابقة بصمة"); p.dataset.v="done"; const t=$("qzT"); if(t) t.style.display="none";
+    $("qzB").innerHTML='<div class="cn"><div class="big">'+(late?"⏰":"🎉")+'</div><h3>'+(late?"خلص الوقت":"سلّمت أجوبتك")+'</h3><p>النتائج والمراكز تطلع بعد ما تخلص المسابقة'+(EV?" ("+when((+EV.at)+(+EV.dur)*60000)+")":"")+'.</p><button class="go" id="qzD">تمام</button></div>';
+    $("qzD").onclick=()=>{ p.remove(); card(); }; }
+  function results(){ const F=FS(); const p=shell("نتائج "+(EV.title||"المسابقة")); p.dataset.v="res";
+    if(!RES){ $("qzB").innerHTML='<div class="cn"><div class="big">⏳</div><h3>خلصت المسابقة</h3><p>النتائج تطلع قريباً، ارجع بعد شوية.</p></div>'; return; }
+    const L=RES.r||[], me=F&&F.user?L.findIndex(x=>x.u===F.user.id):-1, md=["🥇","🥈","🥉"];
+    const row=(x,i)=>'<div class="qrk'+(i===me?" me":"")+'"><span class="qp">'+(md[i]||i+1)+'</span><span class="qnm">'+esc(x.n)+'</span><small>'+x.s+'/'+(RES.n||"")+' · '+dur(x.t)+'</small></div>';
+    $("qzB").innerHTML=(me>=0?'<div class="cn" style="padding-top:0"><div class="big">'+(md[me]||"🏅")+'</div><h3>مركزك: '+(me+1)+' من '+L.length+'</h3><p>'+L[me].s+' صح من '+(RES.n||"")+' · بوقت '+dur(L[me].t)+'</p></div>':'')
+      +(EV.pz?'<div class="pz" style="text-align:center">🎁 الجائزة: '+esc(EV.pz)+'</div>':'')+L.slice(0,50).map(row).join("")+(me>=50?row(L[me],me):""); }
+  window.bsmQuizOpen=open;
+
+  /* ===== الإدارة ===== */
+  const loc=t=>{ const d=new Date(t-new Date(t).getTimezoneOffset()*60000); return d.toISOString().slice(0,16); };
+  window.bsmQuizAdmin=async(page,back)=>{ const F=FS();
+    const head=(t,s)=>'<div class="ah"><button class="ab" id="qzBk" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div style="flex:1"><h2>'+t+'</h2><small>'+s+'</small></div></div>';
+    async function render(){ page.innerHTML=head("🏆 مسابقة بصمة","جاري التحميل…"); page.querySelector("#qzBk").onclick=back;
+      let E=null; try{ const s=await F.getDoc(F.doc(F.db,"evt","quiz")); E=s.exists()?s.data():null; }catch(e){}
+      EV=E; if(!E||!E.on) return form(null);
+      const a=+E.at, e=a+(+E.dur)*60000, t=now(), ph=t<a?"soon":t<=e?"live":"end";
+      let L=[]; try{ const sn=await F.getDocs(F.query(F.collection(F.db,"qz"),F.where("ev","==",E.id),F.limit(1000))); sn.forEach(d=>L.push(Object.assign({u:d.id},d.data()))); }catch(x){}
+      const dn=L.filter(x=>x.done).length;
+      page.innerHTML=head("🏆 "+esc(E.title||"مسابقة بصمة"),ph==="soon"?"تبدي "+when(a):ph==="live"?"🔴 شغّالة هسة · تخلص "+when(e):"خلصت")
+        +'<div id="qzA"><div class="rp"><b>🎁 '+esc(E.pz||"بدون جائزة")+'</b><p style="margin:8px 0 0">'+(E.n||0)+' سؤال · '+E.dur+' دقيقة</p><p style="margin:6px 0 0">👥 دخلوا: <b>'+L.length+'</b> · سلّموا: <b>'+dn+'</b></p></div>'
+        +(ph==="end"?'<button class="qbb g" id="qzCalc">📊 احسب النتائج وانشرها للطلاب</button>':'')
+        +(ph==="live"?'<button class="qbb s" id="qzEnd">⏹ خلّص المسابقة هسة</button>':'')
+        +(ph==="soon"?'<button class="qbb s" id="qzEdit">✏️ عدّل الأسئلة أو الوقت</button>':'')
+        +'<button class="qbb s" id="qzRe">🔄 تحديث</button><button class="qbb r" id="qzOff">🗑 ألغِ المسابقة</button><div id="qzOut"></div></div>';
+      page.querySelector("#qzBk").onclick=back; $("qzRe").onclick=render;
+      $("qzOff").onclick=async()=>{ if(!confirm("تلغي المسابقة؟ تختفي من عند الطلاب")) return; await F.setDoc(F.doc(F.db,"evt","quiz"),{on:false,id:E.id}); EV=null; card(); render(); };
+      if($("qzEnd")) $("qzEnd").onclick=async()=>{ if(!confirm("تخلّص المسابقة هسة؟")) return; const m=Math.max(1,Math.ceil((now()-a)/60000)); await F.updateDoc(F.doc(F.db,"evt","quiz"),{dur:m}); setTimeout(render,1500); };
+      if($("qzEdit")) $("qzEdit").onclick=async()=>{ let K=null; try{ const k=await F.getDoc(F.doc(F.db,"quizkey",E.id)); K=k.exists()?k.data():null; }catch(x){} form(E,K); };
+      if($("qzCalc")) $("qzCalc").onclick=()=>calc(E,L); }
+    async function calc(E,L){ const o=$("qzOut"); o.innerHTML='<p>جاري الحساب…</p>'; let K=null;
+      try{ const k=await F.getDoc(F.doc(F.db,"quizkey",E.id)); K=k.exists()?k.data():null; }catch(e){} if(!K){ o.innerHTML='<div class="em">ما لكيت الأجوبة الصحيحة</div>'; return; }
+      const qs=E.qs||[], end=(+E.at)+(+E.dur)*60000;
+      const R=L.map(x=>{ const a=x.a||[]; let s=0; qs.forEach((q,i)=>{ if(same(q,a[i],K.k[i])) s++; }); const s0=x.st&&x.st.toMillis?x.st.toMillis():+E.at, e0=x.en&&x.en.toMillis?x.en.toMillis():end; return {u:x.u,n:String(x.n||"طالب").slice(0,30),s,t:Math.max(0,Math.min(e0,end)-s0)}; })
+        .sort((a,b)=>b.s-a.s||a.t-b.t).slice(0,500);
+      await F.setDoc(F.doc(F.db,"evt","quizres"),{id:E.id,n:qs.length,r:R,t:Date.now()}); RES={id:E.id,n:qs.length,r:R}; card();
+      o.innerHTML='<div class="rp" style="margin-top:12px"><b>✅ انتشرت النتائج</b></div>'+R.slice(0,10).map((x,i)=>'<div class="rp" style="margin-top:8px;display:flex;gap:10px"><b style="color:#FFD86B">'+(["🥇","🥈","🥉"][i]||i+1)+'</b><span style="flex:1">'+esc(x.n)+'</span><small>'+x.s+'/'+qs.length+' · '+dur(x.t)+'</small></div>').join(""); }
+    function form(E,K){ const Qs=E&&E.qs?E.qs.map((q,i)=>({q:q.q,o:q.o?q.o.slice():null,k:K&&K.k?K.k[i]:(q.o?0:"")})):[{q:"",o:null,k:""}];
+      const D={title:E?E.title:"مسابقة بصمة",pz:E?E.pz||"":"",at:E?+E.at:Math.ceil((Date.now()+30*60000)/300000)*300000,dur:E?+E.dur:15};
+      function draw(){ page.innerHTML=head("🏆 مسابقة جديدة","اكتب الأسئلة واختار الوقت وأطلقها")
+        +'<div id="qzA"><div class="fl"><label>اسم المسابقة</label><input id="qT" maxlength="40" value="'+esc(D.title)+'"></div>'
+        +'<div class="fl"><label>الجائزة (اختياري)</label><input id="qZ" maxlength="60" value="'+esc(D.pz)+'" placeholder="مثلاً: كود مراجعة مجاني"></div>'
+        +'<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px"><div class="fl"><label>وقت البداية</label><input type="datetime-local" id="qA" value="'+loc(D.at)+'"></div><div class="fl"><label>المدة (دقايق)</label><input type="number" id="qD" min="1" max="180" value="'+D.dur+'"></div></div>'
+        +Qs.map((q,i)=>'<div class="qq"><div class="qh"><b>سؤال '+(i+1)+'</b>'+(Qs.length>1?'<button class="dl" data-dl="'+i+'">حذف</button>':'')+'</div>'
+          +'<div class="sg" style="margin-bottom:8px"><button data-ty="'+i+'" data-v="n" class="'+(q.o?"":"on")+'">🔢 مسألة (جواب رقم)</button><button data-ty="'+i+'" data-v="o" class="'+(q.o?"on":"")+'">🔘 اختيارات</button></div>'
+          +'<textarea data-q="'+i+'" placeholder="نص السؤال">'+esc(q.q)+'</textarea>'
+          +(q.o?'<label style="margin-top:8px">الاختيارات (علّم الصحيح)</label>'+q.o.map((o,j)=>'<div class="orow"><input type="radio" name="k'+i+'" data-k="'+i+'" value="'+j+'"'+(+q.k===j?" checked":"")+'><input data-o="'+i+'" data-j="'+j+'" value="'+esc(o)+'" placeholder="اختيار '+"أبجد"[j]+'"></div>').join("")
+            :'<div class="fl" style="margin-top:8px"><label>الجواب الصحيح (رقم)</label><input data-kn="'+i+'" inputmode="decimal" value="'+esc(q.k)+'" placeholder="مثلاً 12 أو 2.5 أو 5/2"></div>')+'</div>').join("")
+        +'<button class="qbb s" id="qAdd">＋ أضف سؤال</button><button class="qbb g" id="qGo">🚀 '+(E?"احفظ التعديل":"أطلق المسابقة")+'</button><div class="em" id="qEr"></div></div>';
+        page.querySelector("#qzBk").onclick=E?render:back;
+        const sync=()=>{ D.title=$("qT").value; D.pz=$("qZ").value; const v=new Date($("qA").value).getTime(); if(v) D.at=v; D.dur=+$("qD").value||15;
+          page.querySelectorAll("[data-q]").forEach(x=>Qs[+x.dataset.q].q=x.value); page.querySelectorAll("[data-o]").forEach(x=>Qs[+x.dataset.o].o[+x.dataset.j]=x.value);
+          page.querySelectorAll("[data-k]:checked").forEach(x=>Qs[+x.dataset.k].k=+x.value); page.querySelectorAll("[data-kn]").forEach(x=>Qs[+x.dataset.kn].k=x.value.trim()); };
+        page.querySelectorAll("[data-ty]").forEach(b=>b.onclick=()=>{ sync(); const q=Qs[+b.dataset.ty]; if(b.dataset.v==="o"&&!q.o){ q.o=["","","",""]; q.k=0; } if(b.dataset.v==="n"&&q.o){ q.o=null; q.k=""; } draw(); });
+        page.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{ sync(); Qs.splice(+b.dataset.dl,1); draw(); });
+        $("qAdd").onclick=()=>{ sync(); if(Qs.length>=50) return; Qs.push({q:"",o:null,k:""}); draw(); setTimeout(()=>{ const t=page.querySelectorAll("[data-q]"); t[t.length-1]&&t[t.length-1].focus(); },50); };
+        $("qGo").onclick=async()=>{ sync(); const er=$("qEr"); er.textContent="";
+          for(let i=0;i<Qs.length;i++){ const q=Qs[i]; if(!q.q.trim()){ er.textContent="سؤال "+(i+1)+" بدون نص"; return; }
+            if(q.o){ q.o=q.o.map(x=>x.trim()); const f=q.o.filter(Boolean); if(f.length<2){ er.textContent="سؤال "+(i+1)+": اكتب اختيارين على الأقل"; return; } if(!q.o[q.k]){ er.textContent="سؤال "+(i+1)+": علّم الاختيار الصحيح"; return; } }
+            else if(!isFinite(num(q.k))){ er.textContent="سؤال "+(i+1)+": الجواب لازم يكون رقم"; return; } }
+          if(!E&&D.at<Date.now()-60000){ er.textContent="وقت البداية لازم يكون بعد هسة"; return; }
+          const b=$("qGo"); b.disabled=true; b.textContent="جاري الإطلاق…";
+          /* نشيل الاختيارات الفارغة ونرتّب رقم الجواب الصحيح */
+          const clean=Qs.map(q=>{ if(!q.o) return {q:q.q.trim(),o:null,k:String(q.k)}; const keep=[]; let k=0; q.o.forEach((x,j)=>{ if(x){ if(j===+q.k) k=keep.length; keep.push(x); } }); return {q:q.q.trim(),o:keep,k}; });
+          const id=E?E.id:"q"+Date.now().toString(36);
+          try{ await F.setDoc(F.doc(F.db,"quizkey",id),{k:clean.map(q=>q.k)});
+            await F.setDoc(F.doc(F.db,"evt","quiz"),{id,on:true,title:D.title.trim()||"مسابقة بصمة",pz:D.pz.trim(),at:D.at,dur:Math.max(1,Math.min(180,Math.round(D.dur))),n:clean.length,qs:clean.map(q=>q.o?{q:q.q,o:q.o}:{q:q.q}),t:Date.now()});
+            window.toast&&window.toast(E?"✅ انحفظ التعديل":"✅ انطلقت المسابقة"); lastL=0; load(true); render(); }
+          catch(e){ b.disabled=false; b.textContent="🚀 أطلق المسابقة"; er.textContent="تعذّر الحفظ ("+(e&&(e.code||e.message)||"?")+") — تأكد إنك نشرت قواعد Firebase الجديدة"; } }; }
+      draw(); }
+    render(); };
 })();
