@@ -1789,6 +1789,7 @@ html body .hm-go{position:relative;overflow:visible}
 #qzP .in{width:100%;box-sizing:border-box;padding:16px;border-radius:16px;border:1.5px solid #F5C54266;background:#111;color:#fff;font:inherit;font-size:24px;font-weight:800;text-align:center;direction:ltr;outline:0}
 #qzP .qt.ar{font-size:44px;text-align:center;direction:ltr;letter-spacing:1px;margin:26px 0 24px;color:#fff;font-variant-numeric:tabular-nums}
 #qzP .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;direction:ltr}#qzP .kp button{padding:15px 0;border-radius:14px;border:0;background:#161616;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#qzP .kp button:active{background:#2a2006}
+#qzP .qs{position:relative;height:30px;border-radius:15px;background:#ffffff10;overflow:hidden;margin:-2px 0 6px}#qzP .qs i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#C8901C,#FFD86B);transition:width .1s linear}#qzP .qs i.lo{background:linear-gradient(90deg,#b91c1c,#f87171)}#qzP .qs b{position:relative;display:block;text-align:center;line-height:30px;font-weight:800;color:#111;font-size:15px}
 #qzP .hn{font-size:12px;color:#999;text-align:center;margin-top:8px}
 #qzP .go{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:16px;background:#F5C542;color:#111;font:inherit;font-size:16px;font-weight:800;cursor:pointer}#qzP .go:disabled{opacity:.45}
 #qzP .go.s{background:#ffffff10;color:#fff}
@@ -1833,7 +1834,7 @@ html body .hm-go{position:relative;overflow:visible}
   let TT=null, Q=0, ANS=[];
   async function open(){ const F=FS(); if(!F||!F.user){ window.toast&&window.toast("سجّل دخول أولاً"); return; } const p0=phase();
     if(p0==="soon"){ const p=shell(EV.title||"مسابقة بصمة"); p.dataset.v="wait";
-      $("qzB").innerHTML='<div class="cn"><div class="big">⏳</div><h3>المسابقة تبدي بعد</h3><div class="cdn">'+cd((+EV.at)-now())+'</div><p>'+(EV.n||0)+' سؤال · '+(EV.dur||0)+' دقيقة</p>'+(EV.pz?'<div class="pz">🎁 الجائزة: '+esc(EV.pz)+'</div>':'')+'<p>المراكز حسب أكثر أجوبة صحيحة، وإذا تعادلتوا فالأسرع يفوز.<br>خليك فاتح هالصفحة، تبدي لوحدها.</p></div>'; return; }
+      $("qzB").innerHTML='<div class="cn"><div class="big">⏳</div><h3>المسابقة تبدي بعد</h3><div class="cdn">'+cd((+EV.at)-now())+'</div><p>'+(EV.n||0)+' سؤال'+(+EV.sec>0?' · '+EV.sec+' ثانية لكل سؤال':' · '+(EV.dur||0)+' دقيقة')+'</p>'+(EV.pz?'<div class="pz">🎁 الجائزة: '+esc(EV.pz)+'</div>':'')+'<p>المراكز حسب أكثر أجوبة صحيحة، وإذا تعادلتوا فالأسرع يفوز.<br>خليك فاتح هالصفحة، تبدي لوحدها.</p></div>'; return; }
     if(p0==="live"){ if(ME&&ME.done) return over(); return start(); }
     if(p0==="end") return results(); }
   async function start(){ const F=FS(); const p=shell(EV.title||"مسابقة بصمة"); p.dataset.v="q"; $("qzB").innerHTML='<div class="cn"><div class="big">🚀</div><p>جاري الدخول…</p></div>';
@@ -1843,8 +1844,9 @@ html body .hm-go{position:relative;overflow:visible}
     clearInterval(TT); TT=setInterval(tick,500); tick(); qv(); }
   function tick(){ const e=(+EV.at)+(+EV.dur)*60000, l=e-now(), t=$("qzT"); if(!t) { clearInterval(TT); return; } t.style.display=""; t.textContent="⏱ "+cd(l); t.classList.toggle("lo",l<60000);
     if(l<=0){ clearInterval(TT); submit(true); } }
-  function qv(){ const qs=EV.qs||[], q=qs[Q]; if(!q) return submit(false); const B=$("qzB"); if(!B) return; let v=ANS[Q];
-    B.innerHTML='<div class="bar"><i style="width:'+Math.round(Q/qs.length*100)+'%"></i></div><div class="qn">السؤال '+(Q+1)+' من '+qs.length+'</div>'+(/^[\d ]+[-+×÷] [\d ]+= ؟$/.test(q.q)?'<div class="qt ar" dir="ltr">'+esc(q.q.replace(" = ؟",""))+' = <span style="color:#FFD86B">?</span></div>':'<div class="qt">'+esc(q.q)+'</div>')
+  let QT=null;
+  function qv(){ clearInterval(QT); QT=null; const qs=EV.qs||[], q=qs[Q]; if(!q) return submit(false); const B=$("qzB"); if(!B) return; let v=ANS[Q];
+    B.innerHTML='<div class="bar"><i style="width:'+Math.round(Q/qs.length*100)+'%"></i></div><div class="qn">السؤال '+(Q+1)+' من '+qs.length+'</div>'+(+EV.sec>0?'<div class="qs"><i id="qzS"></i><b id="qzSn">'+EV.sec+'</b></div>':'')+(/^[\d ]+[-+×÷] [\d ]+= ؟$/.test(q.q)?'<div class="qt ar" dir="ltr">'+esc(q.q.replace(" = ؟",""))+' = <span style="color:#FFD86B">?</span></div>':'<div class="qt">'+esc(q.q)+'</div>')
       +(q.o?q.o.map((o,i)=>'<button class="op'+(v!=null&&+v===i?" on":"")+'" data-i="'+i+'">'+"أبجد"[i]+'. '+esc(o)+'</button>').join("")
         :'<input class="in" id="qzI" inputmode="none" readonly autocomplete="off" placeholder="الجواب" value="'+esc(v==null?"":v)+'"><div class="kp">'+["1","2","3","4","5","6","7","8","9","−","0","⌫"].map(x=>'<button data-kp="'+x+'">'+x+'</button>').join("")+'</div>')
       +'<button class="go" id="qzN"'+(v==null||v===""?" disabled":"")+'>'+(Q===qs.length-1?"✓ سلّم الأجوبة":"التالي ←")+'</button>'+(Q===qs.length-1?'':'<button class="go s" id="qzK">تخطّى</button>');
@@ -1852,10 +1854,14 @@ html body .hm-go{position:relative;overflow:visible}
     const I=$("qzI"); if(I){ const up=()=>{ I.value=v==null?"":v; $("qzN").disabled=!v||v==="-"; };
       B.querySelectorAll("[data-kp]").forEach(b=>b.onclick=()=>{ const x=b.dataset.kp; v=v==null?"":String(v); if(x==="⌫") v=v.slice(0,-1); else if(x==="−"){ v=v.startsWith("-")?v.slice(1):"-"+v; } else if(v.replace("-","").length<7) v+=x; try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} up(); });
       document.onkeydown=e=>{ if(!$("qzI")) { document.onkeydown=null; return; } if(/^\d$/.test(e.key)){ v=(v==null?"":String(v))+e.key; up(); } else if(e.key==="Backspace"){ v=String(v||"").slice(0,-1); up(); } else if(e.key==="Enter"&&v) $("qzN").click(); }; }
-    $("qzN").onclick=()=>{ ANS[Q]=v; next(); }; if($("qzK")) $("qzK").onclick=()=>{ ANS[Q]=ANS[Q]==null?"":ANS[Q]; next(); }; }
+    $("qzN").onclick=()=>{ ANS[Q]=v; next(); };
+    /* v597: وقت لكل سؤال — يخلص ويعبر لوحده للي بعده */
+    if(+EV.sec>0){ const T=(+EV.sec)*1000, t0=Date.now(), bar=$("qzS"), nn=$("qzSn");
+      QT=setInterval(()=>{ const l=T-(Date.now()-t0); if(!$("qzS")){ clearInterval(QT); return; } bar.style.width=Math.max(0,l/T*100)+"%"; bar.classList.toggle("lo",l<3000); nn.textContent=Math.max(0,Math.ceil(l/1000));
+        if(l<=0){ clearInterval(QT); QT=null; ANS[Q]=(v==null||v==="-")?"":v; next(); } },100); } if($("qzK")) $("qzK").onclick=()=>{ ANS[Q]=ANS[Q]==null?"":ANS[Q]; next(); }; }
   let SAV=Promise.resolve();
   function save(){ const F=FS(); const a=ANS.map(x=>x==null?"":x); SAV=SAV.then(()=>F.updateDoc(F.doc(F.db,"qz",F.user.id),{a})).catch(()=>{}); return SAV; }
-  function next(){ save(); Q++; if(Q>=(EV.qs||[]).length) return submit(false); qv(); }
+  function next(){ clearInterval(QT); QT=null; save(); Q++; if(Q>=(EV.qs||[]).length) return submit(false); qv(); }
   async function submit(late){ const F=FS(); clearInterval(TT); const B=$("qzB"); if(B) B.innerHTML='<div class="cn"><div class="big">📤</div><p>جاري التسليم…</p></div>';
     try{ await SAV; await F.updateDoc(F.doc(F.db,"qz",F.user.id),{a:ANS.map(x=>x==null?"":x),done:true,en:F.serverTimestamp()}); ME=Object.assign({},ME,{done:true}); }
     catch(e){ if(!late){ if(B) B.innerHTML='<div class="cn"><div class="big">⚠️</div><p>ما انسلّمت، تأكد من النت وجرب مرة ثانية</p><button class="go" id="qzR">جرب مرة ثانية</button></div>'; if($("qzR")) $("qzR").onclick=()=>submit(false); return; } }
@@ -1908,7 +1914,7 @@ html body .hm-go{position:relative;overflow:visible}
       else { if(lv===1){ b=RN(2,9); k=RN(2,9); } else if(lv===2){ b=RN(3,12); k=RN(6,15); } else { b=RN(6,25); k=RN(12,49); } a=b*k; }
       return {q:a+" "+op+" "+b+" = ؟",k:String(k)}; }
     function form(E,K){
-      const D={title:E?E.title:"مسابقة الحساب السريع",pz:E?E.pz||"":"",at:E?+E.at:Math.ceil((Date.now()+30*60000)/300000)*300000,dur:E?+E.dur:5,ops:E&&E.ops?E.ops.slice():["+","-","×","÷"],lv:E&&E.lv?E.lv:1,cnt:E?+E.n||20:20};
+      const D={title:E?E.title:"مسابقة الحساب السريع",pz:E?E.pz||"":"",at:E?+E.at:Math.ceil((Date.now()+30*60000)/300000)*300000,dur:E?+E.dur:5,ops:E&&E.ops?E.ops.slice():["+","-","×","÷"],lv:E&&E.lv?E.lv:1,cnt:E?+E.n||20:20,sec:E&&E.sec?+E.sec:10};
       let Qs=E&&E.qs&&K&&K.k?E.qs.map((q,i)=>({q:q.q,k:String(K.k[i])})):null;
       const mk=()=>{ Qs=[]; for(let i=0;i<D.cnt;i++){ const op=D.ops[i%D.ops.length]; let g, t=0; do{ g=gen(op,D.lv); t++; }while(Qs.some(x=>x.q===g.q)&&t<30); Qs.push(g); } for(let i=Qs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [Qs[i],Qs[j]]=[Qs[j],Qs[i]]; } };
       if(!Qs) mk();
@@ -1916,15 +1922,18 @@ html body .hm-go{position:relative;overflow:visible}
       function draw(){ page.innerHTML=head("🏆 "+(E?"عدّل المسابقة":"مسابقة جديدة"),"أسئلة حساب تتولد لوحدها")
         +'<div id="qzA"><div class="fl"><label>اسم المسابقة</label><input id="qT" maxlength="40" value="'+esc(D.title)+'"></div>'
         +'<div class="fl"><label>الجائزة (اختياري)</label><input id="qZ" maxlength="60" value="'+esc(D.pz)+'" placeholder="مثلاً: كود مراجعة مجاني"></div>'
-        +'<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px"><div class="fl"><label>وقت البداية</label><input type="datetime-local" id="qA" value="'+loc(D.at)+'"></div><div class="fl"><label>المدة (دقايق)</label><input type="number" id="qD" min="1" max="60" value="'+D.dur+'"></div></div>'
+        +'<div class="fl"><label>وقت البداية</label><input type="datetime-local" id="qA" value="'+loc(D.at)+'"></div>'
+        +'<div class="fl"><label>وقت كل سؤال (ثواني) — يخلص ويعبر للسؤال اللي بعده</label><div class="sg">'+[5,10,15,20,30].map(x=>'<button data-sc="'+x+'" class="'+(D.sec===x?"on":"")+'">'+x+' ث</button>').join("")+'</div></div>'
         +'<div class="fl"><label>العمليات</label><div class="sg">'+Object.keys(OPN).map(o=>'<button data-op="'+o+'" class="'+(D.ops.indexOf(o)>=0?"on":"")+'">'+OPN[o]+'</button>').join("")+'</div></div>'
         +'<div class="fl"><label>الصعوبة</label><div class="sg">'+[1,2,3].map(l=>'<button data-lv="'+l+'" class="'+(D.lv===l?"on":"")+'">'+LV[l].n+'</button>').join("")+'</div></div>'
         +'<div class="fl"><label>عدد الأسئلة</label><div class="sg">'+[10,20,30,50].map(c=>'<button data-cn="'+c+'" class="'+(D.cnt===c?"on":"")+'">'+c+'</button>').join("")+'</div></div>'
         +'<div class="qq"><div class="qh"><b>الأسئلة ('+Qs.length+')</b><button class="dl" id="qNew" style="background:#ffffff10;color:#FFD86B">🔀 ولّد غيرها</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;direction:ltr">'
           +Qs.map((q,i)=>'<div style="background:#111;border-radius:10px;padding:7px 9px;font-size:13.5px;font-weight:700"><span style="color:#888">'+(i+1)+'.</span> '+esc(q.q.replace(" = ؟",""))+' = <span style="color:#FFD86B">'+esc(q.k)+'</span></div>').join("")+'</div></div>'
+        +'<div class="rp" style="margin-top:4px;font-size:13px">⏱ المسابقة كلها ≈ '+Math.ceil(Qs.length*D.sec/60)+' دقيقة للطالب، والدخول مفتوح 5 دقايق بعد البداية</div>'
         +'<button class="qbb g" id="qGo">🚀 '+(E?"احفظ التعديل":"أطلق المسابقة")+'</button><div class="em" id="qEr"></div></div>';
         page.querySelector("#qzBk").onclick=E?render:back;
-        const sync=()=>{ D.title=$("qT").value; D.pz=$("qZ").value; const v=new Date($("qA").value).getTime(); if(v) D.at=v; D.dur=+$("qD").value||5; };
+        const sync=()=>{ D.title=$("qT").value; D.pz=$("qZ").value; const v=new Date($("qA").value).getTime(); if(v) D.at=v; };
+        page.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{ sync(); D.sec=+b.dataset.sc; draw(); });
         page.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{ sync(); const o=b.dataset.op, x=D.ops.indexOf(o); if(x>=0){ if(D.ops.length>1) D.ops.splice(x,1); } else D.ops.push(o); D.ops.sort((a,b)=>"+-×÷".indexOf(a)-"+-×÷".indexOf(b)); mk(); draw(); });
         page.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ sync(); D.lv=+b.dataset.lv; mk(); draw(); });
         page.querySelectorAll("[data-cn]").forEach(b=>b.onclick=()=>{ sync(); D.cnt=+b.dataset.cn; mk(); draw(); });
@@ -1934,7 +1943,7 @@ html body .hm-go{position:relative;overflow:visible}
           const b=$("qGo"); b.disabled=true; b.textContent="جاري الإطلاق…";
           const id=E?E.id:"q"+Date.now().toString(36);
           try{ await F.setDoc(F.doc(F.db,"quizkey",id),{k:Qs.map(q=>q.k)});
-            await F.setDoc(F.doc(F.db,"evt","quiz"),{id,on:true,title:D.title.trim()||"مسابقة الحساب السريع",pz:D.pz.trim(),at:D.at,dur:Math.max(1,Math.min(60,Math.round(D.dur))),n:Qs.length,qs:Qs.map(q=>({q:q.q})),ops:D.ops,lv:D.lv,t:Date.now()});
+            await F.setDoc(F.doc(F.db,"evt","quiz"),{id,on:true,title:D.title.trim()||"مسابقة الحساب السريع",pz:D.pz.trim(),at:D.at,dur:Math.ceil(Qs.length*D.sec/60)+5,sec:D.sec,n:Qs.length,qs:Qs.map(q=>({q:q.q})),ops:D.ops,lv:D.lv,t:Date.now()});
             window.toast&&window.toast(E?"✅ انحفظ التعديل":"✅ انطلقت المسابقة"); lastL=0; load(true); render(); }
           catch(e){ b.disabled=false; b.textContent="🚀 أطلق المسابقة"; er.textContent="تعذّر الحفظ ("+(e&&(e.code||e.message)||"?")+") — تأكد إنك نشرت قواعد Firebase الجديدة"; } }; }
       draw(); }
