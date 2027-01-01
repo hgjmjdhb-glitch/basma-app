@@ -246,7 +246,7 @@ class Room {
     const taken = new Set([...this.students.values()].map(s => s.seat));
     L.forEach((x, i) => { let s = this.students.get(x.id); if (s) { s.x = x; const hh = this.tagHtml(x); if (s.tag.innerHTML !== hh) { s.tag.innerHTML = hh; s.tw = 0; } s.W.root.userData.sid = x.id; return; }
       const seat = order.find(o => !taken.has(o) && o < this.seats.length); if (seat === undefined) return; taken.add(seat);
-      const f = (window.clsFig && window.clsFig(x.av, hsh(x.id))) || {}, h = hsh(x.id), girl = !!f.girl;
+      const f = (window.clsFig && window.clsFig(x.av, hsh(x.id))) || {}, h = hsh(x.id), girl = x.sx === "f" ? true : x.sx === "m" ? false : !!f.girl;
       const shirt = 0xdfe3e7, pants = [0x2b3445, 0x3d4250, 0x2f3a4f][h % 3], hair = new THREE.Color([0x15100c, 0x2a1e16, 0x3b2a1c, 0x0f0c0a][h % 4]);
       const cm = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .85, sheen: .6, sheenRoughness: .8, sheenColor: new THREE.Color(0xffffff) });
       const mats = { cloth: cm(girl ? pants : 0x3a3a3a), shirt: cm(shirt), pants: cm(pants), vest: cm(0x2b3445), refl: cm(0xffffff), sash: cm(0x333333), belt: cm(0x2a2420), band: cm(girl ? [0x2b2b3a, 0x6b4a5a, 0x1f3a5a, 0x3a3a3a][h % 4] : 0x1a1410),

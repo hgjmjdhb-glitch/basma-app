@@ -136,6 +136,7 @@ function pfBuild(){
 }
 /* نافذة «اسمك وأفتارك» */
 window.cpEdOpen=()=>edOpen();
+function paintSx(){ const v=(window.bsmSx&&window.bsmSx())||""; document.querySelectorAll("#cpeSx [data-sx]").forEach(b=>b.classList.toggle("on",b.dataset.sx===v)); }
 function edOpen(mode){
   let d=$("cpEd");
   if(!d){ d=document.createElement("div"); d.id="cpEd"; d.className="cpe hide";
@@ -146,6 +147,10 @@ function edOpen(mode){
     $("cpeX").onclick=cl; $("cpeUp").onclick=$("cpePv").onclick=()=>{ try{ window.upPickNow&&window.upPickNow(); }catch(e){} }; $("cpeOk").onclick=cl; d.onclick=e=>{ if(e.target===d) cl(); };
   }
   const sn=$("setName"); if(sn&&sn.parentNode!==$("cpeBody")){ sn.open=true; $("cpeBody").appendChild(sn); }
+  { let g=$("cpeSx"); if(!g){ g=document.createElement("div"); g.id="cpeSx"; g.className="cpeSx"; g.innerHTML='<b>الجنس</b><div class="sg"><button type="button" data-sx="m">👦 ولد</button><button type="button" data-sx="f">👧 بنت</button></div>';
+      $("cpeBody").prepend(g); g.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>{ window.bsmSetSx&&window.bsmSetSx(b.dataset.sx); paintSx(); try{ window.toast&&window.toast("✅ انحفظ"); }catch(e){} });
+      const st=document.createElement("style"); st.textContent=".cpeSx{margin:0 0 12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)}.cpeSx>b{display:block;font-size:13.5px;margin-bottom:8px;color:#ccc}.cpeSx .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cpeSx .sg button{padding:12px;border-radius:13px;border:1.5px solid rgba(255,255,255,.14);background:#111;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.cpeSx .sg button.on{border-color:#F5C542;background:#2a2006;color:#FFD86B}"; document.head.appendChild(st); }
+    paintSx(); }
   try{ const sp=$("setPg"); if(sp&&!sp.classList.contains("hide")){ /* نبقى بالإعدادات */ } else if(window.showView && $("vProf").classList.contains("hide")) window.showView("prof"); }catch(e){}
   try{ window.mountAvPickerNow&&window.mountAvPickerNow(); }catch(e){}
   const dn=$("dn"); if(dn&&!dn.value) dn.value=(($("pname")&&$("pname").textContent)||"").trim();
