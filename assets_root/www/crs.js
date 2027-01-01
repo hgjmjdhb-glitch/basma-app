@@ -535,7 +535,7 @@ body.chatOn #rzCard{display:none!important}
     const f = F(), u = me(); if (!f || !f.db || !u) return;
     if (!force && Date.now() - S.at < 60000) return; S.at = Date.now();
     await loadGraders(); S.admin = isAdm(); S.staff = S.admin || S.gr.includes(u.id);
-    try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; } if (S.enr) planNotify();
+    try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; } if (S.enr || S.staff) { try { const pd = await f.getDoc(f.doc(f.db, "evt", "crsplan")); if (pd.exists()) planFrom(pd.data()); } catch(e){} } if (S.enr) planNotify();
     if (S.enr || S.staff) {
       try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_exams"), f.orderBy("open", "desc"), f.limit(60))); S.ex = []; q.forEach(d => S.ex.push(Object.assign({ id: d.id }, d.data()))); if (!S._kq && S.ex.some(x => x.qh && x.open <= Date.now())) { S._kq = 1; f.idToken().then(tk => fetch(NOTIFY.replace(/\/send$/, "/schedtick"), { method: "POST", headers: { Authorization: "Bearer " + tk } })).then(() => setTimeout(() => { S.at = 0; load(true).then(() => { try { render(); } catch(e){} }); }, 2500)).catch(() => {}); }; } catch(e){ S.ex = []; }
       if (S.enr || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_ann"), f.orderBy("t", "desc"), f.limit(30))); S.ann = []; q.forEach(d => S.ann.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ann = []; } }
@@ -937,18 +937,26 @@ body.chatOn #rzCard{display:none!important}
     return h;
   }
   /* v604: 📌 جدول مراجعة نصف السنة مثبّت فوك بالدورة (الأسبوع الأول) — يختفي بعد ما يخلص الأسبوع */
-  const PLAN = { ttl: "جدول المراجعة · الأسبوع الأول", sub: "مراجعة الفصل الأول", end: new Date(2027, 0, 9, 0, 0).getTime(), rows: [
+  let PLAN = { ttl: "جدول المراجعة · الأسبوع الأول", sub: "مراجعة الفصل الأول", end: new Date(2027, 0, 9, 0, 0).getTime(), rows: [
     ["السبت", "2027-01-02", "الرياضيات", "الفصل الأول"], ["الأحد", "2027-01-03", "الأحياء", "الفصل الأول"], ["الاثنين", "2027-01-04", "الكيمياء", "الفصل الأول"],
     ["الثلاثاء", "2027-01-05", "الفيزياء", "الفصل الأول"], ["الأربعاء", "2027-01-06", "اللغة العربية", "الاستفهام"], ["الخميس", "2027-01-07", "اللغة الإنكليزية", "الفصل الأول"],
     ["الجمعة", "2027-01-08", "التربية الإسلامية", "الفصل الأول"]] };
   /* v607: إشعار كل يوم أول ما يبدي اليوم الجديد (الساعة ١٢ بالليل) بمادة اليوم من الجدول — ينضبط على جوال الطالب المشترك، حتى لو التطبيق مسكّر */
+  /* v608: الجدول ينكتب من لوحة الإدارة (evt/crsplan) بدل ما يكون ثابت بالكود */
+  const WDN = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  const ymdS = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function planFrom(x){ if (x && x.on === false) { PLAN = { ttl: "", sub: "", end: 0, rows: [] }; return; } if (!x || !x.start || !Array.isArray(x.rows)) return;
+    const [y, m, d] = String(x.start).split("-").map(Number), rows = [];
+    x.rows.forEach((r, i) => { if (!r || !r.s) return; const dt = new Date(y, m - 1, d + i); rows.push([WDN[dt.getDay()], ymdS(dt), r.s, r.t || ""]); });
+    const last = new Date(y, m - 1, d + x.rows.length);
+    PLAN = { ttl: x.ttl || "جدول المراجعة", sub: x.sub || "", end: last.getTime(), rows }; }
   function planNotify(){ try{ const n = window.BasmaNative; if (!n || !n.scheduleNotify) return;
     PLAN.rows.forEach((r, i) => { const [y, m, d] = r[1].split("-").map(Number), at = new Date(y, m - 1, d, 0, 0, 5).getTime(), id = 110 + i;
       try { n.cancelNotify && n.cancelNotify(id); } catch(e){}
       if (at > Date.now() + 30000) n.scheduleNotify(id, "📚 مراجعة اليوم: " + r[2], r[3] + " · حسب جدول دورة نصف السنة، يلا نبدي 💪", at - Date.now()); });
   } catch(e){} }
   function planBox(){
-    if (Date.now() > PLAN.end) return "";
+    if (!PLAN.rows.length || Date.now() > PLAN.end) return "";
     return '<button type="button" class="kPlanB" id="kPlanB"><span class="kpP">📌</span><span><b>' + PLAN.ttl + '</b><small>دوس وشوف مادة كل يوم</small></span><i>‹</i></button>';
   }
   /* v606: الجدول ينفتح بورقة من جوة بس لما يدوس الزر، حتى ما ياخذ مساحة الدورة */
@@ -1218,6 +1226,7 @@ body.chatOn #rzCard{display:none!important}
     ["gr", "✅", "التصحيح", "صحح أوراق الطلاب", 0],
     ["pr", "📖", "التحاضير", "تحاضير دورة المتابعة", 0],
     ["an", "📢", "الإعلانات", "إعلان يوصل لكل الطلاب", 0],
+    ["pl", "📌", "جدول المراجعة", "جدول الأسبوع وإشعار يومي", 0],
     ["es", "✍️", "الإنشاءات", "إنشاءات الإنكليزي", 0]
   ].concat(S.admin ? [["st", "👥", "المشتركين", "الطلاب ومواد المتابعة", 0], ["codes", "🎟️", "الأكواد", "أكواد الاشتراك", 0]] : []);
   function admRender(){
@@ -1232,7 +1241,7 @@ body.chatOn #rzCard{display:none!important}
     const cur = T.find(t => t[0] === S.sTab);
     A.innerHTML = '<div class="kTop"><button class="kIco" id="aBk" aria-label="رجوع للوحة" style="order:-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="t" style="flex:1"><h2>' + cur[1] + ' ' + cur[2] + '</h2><small>لوحة الإدارة</small></div></div><div id="crsAB"></div>';
     $("aBk").onclick = () => go(() => { S.sTab = ""; }, true);
-    ({ ch: admCh, an: admAn, ex: admEx, pr: admPr, gr: admGr, es: admEs, codes: admCodes, st: admSt })[S.sTab]();
+    ({ ch: admCh, pl: admPl, an: admAn, ex: admEx, pr: admPr, gr: admGr, es: admEs, codes: admCodes, st: admSt })[S.sTab]();
     drRestore(S.sTab); admFold(S.sTab);
   }
   /* فورم "جديد" ينطوي تحت زر كبير، حتى القائمة تبين أول ما تفتح القسم */
@@ -1529,6 +1538,37 @@ body.chatOn #rzCard{display:none!important}
     const nw = $("crsNew"); if (nw) nw.onclick = pickSt;
     const al = $("crsAll"); if (al) al.onclick = bcast;
     chatBadge();
+  }
+  /* v608: 📌 جدول المراجعة — تكتب مادة وموضوع كل يوم، ويطلع للطلاب زر بالدورة، ويوصلهم إشعار أول ما يبدي كل يوم */
+  async function admPl(){
+    const B = $("crsAB"), f = F(); B.innerHTML = '<div class="cCard"><p>جارٍ التحميل…</p></div>';
+    let X = null; try { const s = await f.getDoc(f.doc(f.db, "evt", "crsplan")); X = s.exists() ? s.data() : null; } catch(e){}
+    if (!X || !X.rows) X = { on: true, ttl: PLAN.ttl || "جدول المراجعة · الأسبوع الأول", sub: PLAN.sub || "", start: PLAN.rows[0] ? PLAN.rows[0][1] : ymdS(new Date()), rows: PLAN.rows.length ? PLAN.rows.map(r => ({ s: r[2], t: r[3] })) : [] };
+    while (X.rows.length < 7) X.rows.push({ s: "", t: "" });
+    const SUB = ["الرياضيات", "الأحياء", "الكيمياء", "الفيزياء", "اللغة العربية", "اللغة الإنكليزية", "التربية الإسلامية"];
+    const dayOf = i => { const [y, m, d] = String($("plS") ? $("plS").value : X.start).split("-").map(Number); const dt = new Date(y, (m || 1) - 1, (d || 1) + i); return WDN[dt.getDay()] + " " + dt.getDate() + "/" + (dt.getMonth() + 1); };
+    const draw = () => { B.innerHTML = '<div class="cCard"><h3>📌 جدول المراجعة</h3>'
+      + '<label class="cL">العنوان</label><input id="plT" class="cIn" maxlength="60" value="' + esc(X.ttl) + '">'
+      + '<label class="cL">تحت العنوان (اختياري)</label><input id="plU" class="cIn" maxlength="60" value="' + esc(X.sub || "") + '" placeholder="مثلاً: مراجعة الفصل الأول">'
+      + '<label class="cL">أول يوم</label><input id="plS" type="date" class="cIn" value="' + esc(X.start) + '">'
+      + X.rows.map((r, i) => '<div style="margin-top:10px;padding:10px;border-radius:14px;background:#ffffff08"><b id="plD' + i + '" style="display:block;margin-bottom:6px;color:#FFD86B">' + dayOf(i) + '</b>'
+        + '<select class="cIn" data-ps="' + i + '"><option value="">— بدون —</option>' + SUB.map(x => '<option' + (x === r.s ? " selected" : "") + '>' + x + '</option>').join("") + '</select>'
+        + '<input class="cIn" data-pt="' + i + '" style="margin-top:6px" maxlength="50" placeholder="الموضوع (مثلاً: الفصل الأول)" value="' + esc(r.t || "") + '"></div>').join("")
+      + '<button class="cBtn" id="plSave" style="margin-top:14px">💾 احفظ وانشر للطلاب</button>'
+      + '<button class="cBtn" id="plPush" style="margin-top:8px;background:#ffffff12;color:#fff">🔔 أرسل إشعار مادة اليوم هسة</button>'
+      + (X.on ? '<button class="cBtn" id="plOff" style="margin-top:8px;background:#3a1414;color:#fca5a5">🗑 شيل الجدول من الطلاب</button>' : '')
+      + '<p style="color:#aaa;font-size:12.5px;margin-top:10px;line-height:1.7">الطلاب يشوفون زر «📌» بالدورة، ويوصلهم إشعار بمادة اليوم أول ما يبدي كل يوم جديد (بعد ما يفتحون التطبيق مرة).</p></div>';
+      $("plS").onchange = () => X.rows.forEach((r, i) => { const e = $("plD" + i); if (e) e.textContent = dayOf(i); });
+      const read = () => { X.ttl = $("plT").value.trim() || "جدول المراجعة"; X.sub = $("plU").value.trim(); X.start = $("plS").value;
+        B.querySelectorAll("[data-ps]").forEach(e => X.rows[+e.dataset.ps].s = e.value); B.querySelectorAll("[data-pt]").forEach(e => X.rows[+e.dataset.pt].t = e.value.trim()); };
+      $("plSave").onclick = async () => { read(); if (!X.start) { toast("اختار أول يوم"); return; } const b = $("plSave"); b.disabled = true;
+        try { await f.setDoc(f.doc(f.db, "evt", "crsplan"), { on: true, ttl: X.ttl, sub: X.sub, start: X.start, rows: X.rows.map(r => ({ s: r.s, t: r.t })), t: Date.now() }); X.on = true; planFrom(X); toast("✅ انحفظ الجدول ويطلع للطلاب"); draw(); } catch(e){ toast("تعذّر الحفظ"); b.disabled = false; } };
+      $("plPush").onclick = async () => { read(); const td = ymdS(new Date()); planFrom(Object.assign({}, X, { on: true })); const r = PLAN.rows.find(x => x[1] === td);
+        if (!r) { toast("ما كو مادة لليوم بالجدول"); return; } $("plPush").disabled = true;
+        await pushCrs("h", "", "📚 مراجعة اليوم: " + r[2], (r[3] || "") + " · حسب جدول دورة نصف السنة، يلا نبدي 💪", "crs-plan"); $("plPush").disabled = false; };
+      if ($("plOff")) $("plOff").onclick = async () => { if (!confirm("تشيل الجدول من عند الطلاب؟")) return; try { await f.setDoc(f.doc(f.db, "evt", "crsplan"), { on: false, t: Date.now() }); X.on = false; planFrom({ on: false }); toast("انشال الجدول"); draw(); } catch(e){ toast("تعذّر"); } };
+    };
+    draw();
   }
   function admAn(){
     const B = $("crsAB"), CN = { a: "كل المشتركين", h: "نصف السنة", f: "دورة المتابعة" };
