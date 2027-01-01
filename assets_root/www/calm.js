@@ -1788,7 +1788,7 @@ html body .hm-go{position:relative;overflow:visible}
 #qzP .op.on{border-color:#F5C542;background:#2a2006;color:#FFD86B}
 #qzP .in{width:100%;box-sizing:border-box;padding:16px;border-radius:16px;border:1.5px solid #F5C54266;background:#111;color:#fff;font:inherit;font-size:24px;font-weight:800;text-align:center;direction:ltr;outline:0}
 #qzP .qt.ar{font-size:44px;text-align:center;direction:ltr;letter-spacing:1px;margin:26px 0 24px;color:#fff;font-variant-numeric:tabular-nums}
-#qzP .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;direction:ltr}#qzP .kp button{padding:15px 0;border-radius:14px;border:0;background:#161616;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#qzP .kp button:active{background:#2a2006}
+#qzP .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;direction:ltr}#qzP .kp button{padding:15px 0;border-radius:14px;border:0;background:#161616;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#qzP .kp button:active,#qzP .kp button.hit{background:#3a2c08}#qzP button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:none}#qzP .go.hit,#qzP .op.hit{filter:brightness(1.25)}
 #qzP .qs{position:relative;height:30px;border-radius:15px;background:#ffffff10;overflow:hidden;margin:-2px 0 6px}#qzP .qs i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#C8901C,#FFD86B);transition:width .1s linear}#qzP .qs i.lo{background:linear-gradient(90deg,#b91c1c,#f87171)}#qzP .qs b{position:relative;display:block;text-align:center;line-height:30px;font-weight:800;color:#111;font-size:15px}
 #qzP .hn{font-size:12px;color:#999;text-align:center;margin-top:8px}
 #qzP .go{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:16px;background:#F5C542;color:#111;font:inherit;font-size:16px;font-weight:800;cursor:pointer}#qzP .go:disabled{opacity:.45}
@@ -1845,23 +1845,27 @@ html body .hm-go{position:relative;overflow:visible}
   function tick(){ const e=(+EV.at)+(+EV.dur)*60000, l=e-now(), t=$("qzT"); if(!t) { clearInterval(TT); return; } t.style.display=""; t.textContent="⏱ "+cd(l); t.classList.toggle("lo",l<60000);
     if(l<=0){ clearInterval(TT); submit(true); } }
   let QT=null;
+  /* v600: دوسة سريعة — نستجيب أول ما يلمس الإصبع الزر، بدون انتظار رفع الإصبع */
+  let lastPD=0;
+  const tap=(el,fn)=>{ if(!el) return; el.addEventListener("pointerdown",e=>{ if(e.button>0) return; e.preventDefault(); lastPD=Date.now(); el.classList.add("hit"); setTimeout(()=>el.classList.remove("hit"),90); fn(e); });
+    el.addEventListener("click",e=>{ if(Date.now()-lastPD<700) { e.preventDefault(); return; } fn(e); }); };
   function qv(){ clearInterval(QT); QT=null; const qs=EV.qs||[], q=qs[Q]; if(!q) return submit(false); const B=$("qzB"); if(!B) return; if(ANS.length<=Q){ ANS[Q]=""; save(); } let v=null;
     B.innerHTML='<div class="bar"><i style="width:'+Math.round(Q/qs.length*100)+'%"></i></div><div class="qn">السؤال '+(Q+1)+' من '+qs.length+'</div>'+(+EV.sec>0?'<div class="qs"><i id="qzS"></i><b id="qzSn">'+EV.sec+'</b></div>':'')+(/^[\d ]+[-+×÷] [\d ]+= ؟$/.test(q.q)?'<div class="qt ar" dir="ltr">'+esc(q.q.replace(" = ؟",""))+' = <span style="color:#FFD86B">?</span></div>':'<div class="qt">'+esc(q.q)+'</div>')
       +(q.o?q.o.map((o,i)=>'<button class="op'+(v!=null&&+v===i?" on":"")+'" data-i="'+i+'">'+"أبجد"[i]+'. '+esc(o)+'</button>').join("")
         :'<input class="in" id="qzI" inputmode="none" readonly autocomplete="off" placeholder="الجواب" value="'+esc(v==null?"":v)+'"><div class="kp">'+["1","2","3","4","5","6","7","8","9","−","0","⌫"].map(x=>'<button data-kp="'+x+'">'+x+'</button>').join("")+'</div>')
       +'<button class="go" id="qzN"'+(v==null||v===""?" disabled":"")+'>'+(Q===qs.length-1?"✓ سلّم الأجوبة":"التالي ←")+'</button>'+(Q===qs.length-1?'':'<button class="go s" id="qzK">تخطّى</button>');
-    B.querySelectorAll(".op").forEach(b=>b.onclick=()=>{ v=+b.dataset.i; B.querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===b)); $("qzN").disabled=false; });
+    B.querySelectorAll(".op").forEach(b=>tap(b,()=>{ v=+b.dataset.i; B.querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===b)); $("qzN").disabled=false; }));
     const I=$("qzI"); if(I){ const up=()=>{ I.value=v==null?"":v; $("qzN").disabled=!v||v==="-"; };
-      B.querySelectorAll("[data-kp]").forEach(b=>b.onclick=()=>{ const x=b.dataset.kp; v=v==null?"":String(v); if(x==="⌫") v=v.slice(0,-1); else if(x==="−"){ v=v.startsWith("-")?v.slice(1):"-"+v; } else if(v.replace("-","").length<7) v+=x; try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} up(); });
+      B.querySelectorAll("[data-kp]").forEach(b=>tap(b,()=>{ const x=b.dataset.kp; v=v==null?"":String(v); if(x==="⌫") v=v.slice(0,-1); else if(x==="−"){ v=v.startsWith("-")?v.slice(1):"-"+v; } else if(v.replace("-","").length<7) v+=x; up(); }));
       document.onkeydown=e=>{ if(!$("qzI")) { document.onkeydown=null; return; } if(/^\d$/.test(e.key)){ v=(v==null?"":String(v))+e.key; up(); } else if(e.key==="Backspace"){ v=String(v||"").slice(0,-1); up(); } else if(e.key==="Enter"&&v) $("qzN").click(); }; }
-    $("qzN").onclick=()=>{ ANS[Q]=v; next(); };
+    tap($("qzN"),()=>{ if($("qzN").disabled) return; ANS[Q]=v; next(); });
     /* v597: وقت لكل سؤال — يخلص ويعبر لوحده للي بعده */
     if(+EV.sec>0){ const T=(+EV.sec)*1000, t0=Date.now(), bar=$("qzS"), nn=$("qzSn");
       QT=setInterval(()=>{ const l=T-(Date.now()-t0); if(!$("qzS")){ clearInterval(QT); return; } bar.style.width=Math.max(0,l/T*100)+"%"; bar.classList.toggle("lo",l<3000); nn.textContent=Math.max(0,Math.ceil(l/1000));
-        if(l<=0){ clearInterval(QT); QT=null; ANS[Q]=(v==null||v==="-")?"":v; next(); } },100); } if($("qzK")) $("qzK").onclick=()=>{ ANS[Q]=ANS[Q]==null?"":ANS[Q]; next(); }; }
+        if(l<=0){ clearInterval(QT); QT=null; ANS[Q]=(v==null||v==="-")?"":v; next(); } },100); } if($("qzK")) tap($("qzK"),()=>{ ANS[Q]=ANS[Q]==null?"":ANS[Q]; next(); }); }
   let SAV=Promise.resolve();
   function save(){ const F=FS(); const a=ANS.map(x=>x==null?"":x); SAV=SAV.then(()=>F.updateDoc(F.doc(F.db,"qz",F.user.id),{a})).catch(()=>{}); return SAV; }
-  function next(){ clearInterval(QT); QT=null; save(); Q++; if(Q>=(EV.qs||[]).length) return submit(false); qv(); }
+  function next(){ clearInterval(QT); QT=null; Q++; if(Q<(EV.qs||[]).length&&ANS.length<=Q) ANS[Q]=""; save(); if(Q>=(EV.qs||[]).length) return submit(false); qv(); }
   async function submit(late){ const F=FS(); clearInterval(TT); const B=$("qzB"); if(B) B.innerHTML='<div class="cn"><div class="big">📤</div><p>جاري التسليم…</p></div>';
     try{ await SAV; await F.updateDoc(F.doc(F.db,"qz",F.user.id),{a:ANS.map(x=>x==null?"":x),done:true,en:F.serverTimestamp()}); ME=Object.assign({},ME,{done:true}); }
     catch(e){ if(!late){ if(B) B.innerHTML='<div class="cn"><div class="big">⚠️</div><p>ما انسلّمت، تأكد من النت وجرب مرة ثانية</p><button class="go" id="qzR">جرب مرة ثانية</button></div>'; if($("qzR")) $("qzR").onclick=()=>submit(false); return; } }
