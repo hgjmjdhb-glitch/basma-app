@@ -1302,7 +1302,7 @@ body.chatOn #rzCard{display:none!important}
   let qdLogo = null;
   const qdImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   /* v615: المعادلات والرموز اللاتينية تنعزل باتجاه يسار←يمين حتى ما تنقلب بالورقة */
-  const qdIso = t => String(t || "").replace(/[\u2066-\u2069]/g, "").replace(/[A-Za-z0-9(\[√∛|][^\u0600-\u06FF]*[A-Za-z0-9)\]⁰-⁹²³¹⁻|πθ]/g, m => /[A-Za-z√∛^=+\-−×÷/²³⁰-⁹⁻πθ∈]/.test(m) && /\S\s*\S|[()]/.test(m) ? "\u2066" + m + "\u2069" : m);
+  const qdIso = t => String(t || "").replace(/[\u2066-\u2069]/g, "").replace(/[A-Za-z0-9(\[√∛|][^\u0600-\u06FF]*[A-Za-z0-9)\]⁰-⁹²³¹⁻|πθ]/g, m => /[A-Za-z√∛^=+\-−×÷/²³⁰-⁹⁻πθ∈]/.test(m) && /\S\s*\S|[()]/.test(m) ? "\u2066" + m.replace(/ /g, "\u00a0") + "\u2069" : m);
   function qdParse(q){
     const L = String(q || "").replace(/\r/g, "").split("\n"), out = [];
     const grRe = /[(\[]\s*(\d{1,3})\s*(درجة|درجات|د)\s*[)\]]|(\d{1,3})\s*(درجة|درجات)\s*$/;
@@ -1324,7 +1324,7 @@ body.chatOn #rzCard{display:none!important}
     if (!qdLogo) qdLogo = await qdImg("icon-192.png");
     const items = qdParse(d.q), mc = document.createElement("canvas").getContext("2d");
     const font = (w, s) => w + " " + s + "px " + FF;
-    const wrap = (ctx, txt, f, maxW) => { ctx.font = f; const words = String(txt).split(/\s+/), lines = []; let cur = "";
+    const wrap = (ctx, txt, f, maxW) => { ctx.font = f; const words = String(txt).split(/[ \t\n]+/), lines = []; let cur = "";
       for (const w of words) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines.length ? lines : [""]; };
     /* حساب الطول قبل الرسم */
     const lay = (ctx, draw) => { let y = 0; const H = 250; y = H + 40;
