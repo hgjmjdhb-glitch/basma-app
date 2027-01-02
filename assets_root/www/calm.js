@@ -374,6 +374,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
       const [a,b]=await Promise.all([F.getDoc(F.doc(F.db,"crs_aiuse","d_"+d)),F.getDoc(F.doc(F.db,"crs_aiuse","m_"+d.slice(0,7)))]);
       const v=s=>s&&s.exists()?s.data():{c:0,n:0}, A=v(a), B=v(b), $f=c=>"$"+((+c||0)/1e6).toFixed(2);
       const e=$("admAiT"); if(e) e.innerHTML='اليوم: <b style="color:#FFD86B">'+$f(A.c)+'</b> ('+(A.n||0)+' طلب) · هذا الشهر: <b style="color:#FFD86B">'+$f(B.c)+'</b> ('+(B.n||0)+' طلب)<br><span style="font-size:11.5px;color:#888">يحسب كل طلبات التصحيح والدلائل والإعادات · تقريبي، والفاتورة النهائية من Google</span>';
+      /* v610: آخر 10 أيام، حتى تعرف أي يوم صرف أكثر وكم طلب */
+      try{ const ds=[]; for(let k=1;k<=10;k++) ds.push(new Date(Date.now()+3*3600000-k*864e5).toISOString().slice(0,10));
+        const S=await Promise.all(ds.map(x=>F.getDoc(F.doc(F.db,"crs_aiuse","d_"+x)).catch(()=>null)));
+        const rows=ds.map((x,k)=>{ const o=v(S[k]); return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #ffffff10;font-size:12.5px"><span>'+x.slice(5).replace("-","/")+'</span><span>'+(o.n||0)+' طلب</span><b style="color:'+((+o.c||0)>2e6?"#fca5a5":"#FFD86B")+'">'+$f(o.c)+'</b></div>'; }).join("");
+        const e2=$("admAiT"); if(e2) e2.insertAdjacentHTML("beforeend",'<details style="margin-top:8px"><summary style="cursor:pointer;color:#ccc;font-size:12.5px">📅 آخر 10 أيام</summary>'+rows+'</details>'); }catch(x){}
     }catch(e){ const x=$("admAiT"); if(x) x.textContent="ينحسب بعد ما تنشر الـ Worker الجديد وقواعد Firebase"; } }
   async function photos(){
     const p=page();
