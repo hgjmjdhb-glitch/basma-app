@@ -535,7 +535,7 @@ body.chatOn #rzCard{display:none!important}
     const f = F(), u = me(); if (!f || !f.db || !u) return;
     if (!force && Date.now() - S.at < 60000) return; S.at = Date.now();
     await loadGraders(); S.admin = isAdm(); S.staff = S.admin || S.gr.includes(u.id);
-    try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; } if (S.enr || S.staff) { try { const pd = await f.getDoc(f.doc(f.db, "evt", "crsplan")); if (pd.exists()) planFrom(pd.data()); } catch(e){} } if (S.enr) planNotify();
+    try { const e = await f.getDoc(f.doc(f.db, "crs_enr", u.id)); S.enr = e.exists() ? e.data() : false; } catch(e){ S.enr = false; } if (S.enr || S.staff) { try { const pd = await f.getDoc(f.doc(f.db, "evt", "crsplan")); if (pd.exists()) planFrom(pd.data()); } catch(e){} } if (S.enr || S.staff) { try { const cr = await f.getDoc(f.doc(f.db, "evt", "crschat")); S.chatRO = !!(cr.exists() && cr.data().ro === true); } catch(e){} } if (S.enr) planNotify();
     if (S.enr || S.staff) {
       try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_exams"), f.orderBy("open", "desc"), f.limit(60))); S.ex = []; q.forEach(d => S.ex.push(Object.assign({ id: d.id }, d.data()))); if (!S._kq && S.ex.some(x => x.qh && x.open <= Date.now())) { S._kq = 1; f.idToken().then(tk => fetch(NOTIFY.replace(/\/send$/, "/schedtick"), { method: "POST", headers: { Authorization: "Bearer " + tk } })).then(() => setTimeout(() => { S.at = 0; load(true).then(() => { try { render(); } catch(e){} }); }, 2500)).catch(() => {}); }; } catch(e){ S.ex = []; }
       if (S.enr || S.staff) { try { const q = await f.getDocs(f.query(f.collection(f.db, "crs_ann"), f.orderBy("t", "desc"), f.limit(30))); S.ann = []; q.forEach(d => S.ann.push(Object.assign({ id: d.id }, d.data()))); } catch(e){ S.ann = []; } }
@@ -576,10 +576,11 @@ body.chatOn #rzCard{display:none!important}
       + '<div class="ls" id="crsChL"><div class="em">جارٍ التحميل…</div></div>'
       + '<div class="ft"><button class="at" id="crsChA" aria-label="إرسال صورة">' + ICO.img + '</button><input type="file" id="crsChF" accept="image/*" style="position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
     document.body.appendChild(o); document.body.classList.add("chatOn");
+    if (!S.staff && S.chatRO) { const ft = o.querySelector(".ft"); if (ft) ft.outerHTML = '<div class="ft" style="justify-content:center;color:#cfc6a8;font-size:13px;padding:14px">📩 الرسائل من الأستاذ فقط</div>'; }
     const close = () => { if (cUn) { try { cUn(); } catch(e){} cUn = null; } o.remove(); document.body.classList.remove("chatOn"); };
     o.querySelector(".x").onclick = close;
     const L = o.querySelector("#crsChL"), I = o.querySelector("#crsChI"), B = o.querySelector("#crsChS");
-    I.addEventListener("input", () => { I.style.height = "auto"; I.style.height = Math.min(120, I.scrollHeight) + "px"; });
+    if (I) I.addEventListener("input", () => { I.style.height = "auto"; I.style.height = Math.min(120, I.scrollHeight) + "px"; });
     const tRef = f.doc(f.db, "crs_chat", uid);
     const clear = () => f.updateDoc(tRef, S.staff ? { ua: 0 } : { us: 0 }).catch(() => {});
     cUn = f.onSnapshot(f.query(f.collection(f.db, "crs_chat", uid, "m"), f.orderBy("t", "asc"), f.limit(200)), q => {
@@ -588,14 +589,15 @@ body.chatOn #rzCard{display:none!important}
       L.querySelectorAll("img[data-k]").forEach(im => { im.onload = () => { if (L.scrollHeight - L.scrollTop - L.clientHeight < 400) L.scrollTop = L.scrollHeight; }; im.onclick = () => { const v = ov("صورة", '<img src="' + M[+im.dataset.k].img + '" alt="صورة">'); v.style.zIndex = 10001; }; });
       L.scrollTop = L.scrollHeight; clear();
     }, () => { L.innerHTML = '<div class="em">تعذّر تحميل الرسائل، تأكد من نشر قواعد Firebase الجديدة</div>'; });
-    const send = async () => { const x = I.value.trim(); if (!x) return; B.disabled = true; const t = Date.now();
+    const send = async () => { if (!S.staff && S.chatRO) return; const x = I ? I.value.trim() : ""; if (!x) return; B.disabled = true; const t = Date.now();
       try { await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: x.slice(0, 1000), t });
         const up = { last: x.slice(0, 80), lt: t, t }; if (S.staff) { up.us = f.increment(1); up.n = name; } else { up.ua = f.increment(1); up.n = String(myName() || "طالب").slice(0, 40); }
         await f.setDoc(tRef, up, { merge: true }); I.value = ""; I.style.height = "auto";
         if (S.staff) pushTo([uid], "💬 رسالة من الأستاذ", x.slice(0, 160), "crs-msg", "chat"); else pushTo(ADM, "💬 رسالة من " + String(myName() || "طالب").slice(0, 30), x.slice(0, 160), "crs-msg", "chat:" + me().id); }
       catch(e){ toast("تعذّر إرسال الرسالة (" + (e && (e.code || e.message) || "?") + ")"); } B.disabled = false; I.focus(); };
-    B.onclick = send;
+    if (B) B.onclick = send;
     const FI = o.querySelector("#crsChF"), AB = o.querySelector("#crsChA");
+    if (!FI || !AB) return;
     AB.onclick = () => FI.click();
     FI.onchange = async () => { const fs = [...FI.files].slice(0, 4); FI.value = ""; if (!fs.length) return; AB.disabled = true; B.disabled = true;
       let ok = 0; for (const fl of fs) { try { toast("جارٍ رفع الصورة…"); const img = await shrink(fl, 1280, 420000), t = Date.now();
@@ -1528,13 +1530,15 @@ body.chatOn #rzCard{display:none!important}
   function admCh(){
     const B = $("crsAB"); if (!B) return;
     const nb = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><button class="aNew" id="crsNew" style="margin:0">✉️ راسل مشترك</button><button class="aNew on" id="crsAll" style="margin:0">📢 رسالة للكل</button></div>';
+    const ro = '<button class="cBtn' + (S.chatRO ? '' : ' gh') + '" id="crsRO" style="width:100%;margin-bottom:10px;min-height:42px;font-size:14px">' + (S.chatRO ? '🔒 الطلاب ما يكدرون يراسلون (دوس حتى تفتحها)' : '💬 الطلاب يكدرون يردون (دوس حتى تخليها منك بس)') + '</button>';
     const tb = '<button class="cBtn gh" id="crsPT" style="width:100%;margin-bottom:10px;min-height:42px;font-size:14px">🔔 فحص الإشعارات على جوالي</button>';
     const miss = S.thL.filter(t => !PRF[t.id]).map(t => t.id); if (miss.length) { profs(miss).then(() => { if (S.sTab === "ch" && $("crsAB")) admCh(); }); }
     S.thL.forEach(t => t.n = accN(t.id, t.n));
-    B.innerHTML = nb + tb + (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
+    B.innerHTML = nb + ro + tb + (S.thL.length ? S.thL.map(t => '<button class="cTh" data-th="' + t.id + '">' + (t.ua ? '<em>' + t.ua + '</em>' : '') + '<div class="av">' + esc(String(t.n || "؟").trim().charAt(0)) + '</div><div class="tx"><b>' + esc(t.n || "طالب") + '</b><span>' + esc(t.last || "") + '</span></div><small>' + esc(fmtT(t.lt)) + '</small></button>').join("")
       : '<div class="cMut">ما كو رسائل بعد. من يراسلك طالب تطلع هنا، وتكدر تبدي انت مراسلة أي مشترك من تبويب المشتركين.</div>');
     B.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { const t = S.thL.find(x => x.id === b.dataset.th); chatOpen(t.id, t.n || "طالب"); });
     const pt = $("crsPT"); if (pt) pt.onclick = pushTest;
+    const rb = $("crsRO"); if (rb) rb.onclick = async () => { const v = !S.chatRO; if (v && !confirm("تخلي الرسائل منك بس؟ الطلاب يشوفون رسايلك بس ما يكدرون يردون.")) return; try { await F().setDoc(F().doc(F().db, "evt", "crschat"), { ro: v, t: Date.now() }); S.chatRO = v; toast(v ? "🔒 هسة الرسائل منك بس" : "💬 رجعوا الطلاب يكدرون يردون"); admCh(); } catch(e){ toast("تعذّر الحفظ (" + (e && (e.code || e.message) || "?") + ")"); } };
     const nw = $("crsNew"); if (nw) nw.onclick = pickSt;
     const al = $("crsAll"); if (al) al.onclick = bcast;
     chatBadge();

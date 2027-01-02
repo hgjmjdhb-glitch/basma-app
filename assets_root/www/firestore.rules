@@ -20,7 +20,8 @@ service cloud.firestore {
         && id in get(/databases/$(database)/documents/rooms/$(request.resource.data.lrm)).data.m
         && (request.resource.data.live == 0 || get(/databases/$(database)/documents/rooms/$(request.resource.data.lrm)).data.t0 != null);
       allow create, update: if request.auth != null && request.auth.uid == id
-        && request.resource.data.keys().hasOnly(['name','day','n','total','week','wn','streak','best','subs','live','days','tk','tt','gd','av','fid','liar','ll','ss','lrm','lq'])
+        && request.resource.data.keys().hasOnly(['name','day','n','total','week','wn','streak','best','subs','live','days','tk','tt','gd','av','fid','liar','ll','ss','lrm','lq','sx'])
+        && request.resource.data.get('sx', 'm') in ['m','f']
         && (request.resource.data.get('lq', null) == null || (request.resource.data.lq is string && request.resource.data.lq.size() <= 12))
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 30
         && !request.resource.data.name.lower().matches('.*(@|https?:|t[.]me|telegram|tele|tiktok|tik tok|instagram|insta|snapchat|تليكرام|تلكرام|تلغرام|تيليجرام|تلي|تيك توك|تيكتوك|انستا|سناب|قناه|قناة|يوزر|[0-9]{6,}).*')
@@ -35,7 +36,12 @@ service cloud.firestore {
                 && !existsAfter(/databases/$(database)/documents/grant/$(id))
                 && (request.resource.data.total - resource.data.total) * 25 <= get(/databases/$(database)/documents/grant/$(id)).data.m + 1))
         && (request.resource.data.get('ss', null) == null || request.resource.data.ss == request.time
-            || (resource != null && request.resource.data.ss == resource.data.get('ss', null)))
+            || (resource != null && request.resource.data.ss == resource.data.get('ss', null))
+            || (resource != null && resource.data.get('ss', null) is timestamp && request.resource.data.ss is timestamp
+                && request.resource.data.ss <= request.time
+                && request.resource.data.ss >= resource.data.ss
+                && request.resource.data.ss.toMillis() <= resource.data.ss.toMillis() + (request.resource.data.total - resource.data.total) * 1500000 + 90000
+                && request.resource.data.ss.toMillis() >= resource.data.ss.toMillis() + (request.resource.data.total - resource.data.total) * 1500000 - 90000))
         && request.resource.data.wn is number && request.resource.data.wn <= 400
         // v449: دقايق اليوم والأسبوع ما تزيد أكثر من الدقايق الكلية اللي انضافت بنفس الحفظ (ضد التلاعب)
         && (resource == null
@@ -372,6 +378,76 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow read: if false;
     }
+    match /unl/{uid} {
+      allow get: if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isStaff();
+      allow create, update: if (request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['imgs','st','n','t','f'])
+        && request.resource.data.imgs is list && request.resource.data.imgs.size() == 6
+        && request.resource.data.st == 'p' && request.resource.data.n is string && request.resource.data.n.size() <= 30
+        && request.resource.data.t is number && request.resource.data.f == 'plan'
+        && (resource == null || resource.data.st != 'ok'))
+        || (isStaff() && resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st in ['ok','no']);
+      allow delete: if isStaff();
+    }
+    match /plan/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['j','t'])
+        && request.resource.data.j is string && request.resource.data.j.size() <= 60000
+        && request.resource.data.t is number;
+    }
+    match /ask/{id} {
+      allow read: if isStaff();
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','n','q','a','t','risk'])
+        && request.resource.data.q is string && request.resource.data.q.size() <= 600
+        && request.resource.data.n is string && request.resource.data.n.size() <= 30
+        && request.resource.data.a is string && request.resource.data.a.size() <= 20
+        && request.resource.data.t is number && request.resource.data.risk is bool;
+      allow delete: if isStaff();
+    }
+    match /ask_lim/{id} {
+      allow read, write: if false;
+    }
+    // v595: مسابقة بصمة — الأجوبة الصحيحة بمكان سري (بس الإدارة)، والطالب يحفظ أجوبته ووقته من السيرفر
+    match /quizkey/{id} {
+      allow read, write: if isStaff();
+    }
+    match /qz/{uid} {
+      function QZ() { return get(/databases/$(database)/documents/evt/quiz).data; }
+      function inWin(g) { return QZ().on == true && request.time.toMillis() >= QZ().at && request.time.toMillis() <= QZ().at + QZ().dur * 60000 + g; }
+      function fresh() { return request.resource.data.keys().hasOnly(['ev','n','st','a','en','done'])
+        && request.resource.data.ev == QZ().id && request.resource.data.n is string && request.resource.data.n.size() <= 30
+        && request.resource.data.st == request.time && request.resource.data.a is list && request.resource.data.a.size() == 0
+        && request.resource.data.done == false && !('en' in request.resource.data) && inWin(0); }
+      allow get: if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isStaff();
+      allow create: if request.auth != null && request.auth.uid == uid && fresh();
+      allow update: if request.auth != null && request.auth.uid == uid && (
+        (resource.data.ev != QZ().id && fresh()) ||
+        (resource.data.ev == QZ().id && resource.data.done == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['a','en','done'])
+          && request.resource.data.a is list && request.resource.data.a.size() <= 60
+          && (request.resource.data.done == false || request.resource.data.en == request.time)
+          && inWin(120000)));
+      allow delete: if isAdmin();
+    }
+    match /shr/{uid} {
+      allow get: if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isStaff();
+      allow create, update: if (request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['img','t','n','st','ev'])
+        && request.resource.data.img is string && request.resource.data.img.size() <= 400000
+        && request.resource.data.n is string && request.resource.data.n.size() <= 30
+        && request.resource.data.st == 'p' && request.resource.data.t is number
+        && get(/databases/$(database)/documents/evt/share).data.on == true
+        && get(/databases/$(database)/documents/evt/share).data.id == request.resource.data.ev
+        && request.time.toMillis() <= get(/databases/$(database)/documents/evt/share).data.dl
+        && (resource == null || resource.data.st != 'ok' || resource.data.ev != request.resource.data.ev))
+        || (isStaff() && resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st in ['ok','no']);
+      allow delete: if isStaff();
+    }
     match /avreq/{uid} {
     allow get: if isStaff() || (request.auth != null && request.auth.uid == uid);
     allow list: if isStaff();
@@ -514,7 +590,8 @@ service cloud.firestore {
           && (request.resource.data.x.size() >= 1 || request.resource.data.get('img', '') != '')
           && request.resource.data.get('img', '') is string && request.resource.data.get('img', '').size() <= 450000
           && request.resource.data.t is number
-          && ((request.auth != null && request.auth.uid == uid && crsEnr() && request.resource.data.f == 's')
+          && ((request.auth != null && request.auth.uid == uid && crsEnr() && request.resource.data.f == 's'
+              && !(exists(/databases/$(database)/documents/evt/crschat) && get(/databases/$(database)/documents/evt/crschat).data.get('ro', false) == true))
             || (crsStaff() && request.resource.data.f == 'a'));
         allow update: if false;
         allow delete: if crsStaff();
