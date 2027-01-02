@@ -613,8 +613,13 @@ body.chatOn #rzCard{display:none!important}
           pushTo([uid], "💬 رسالة من الأستاذ", "🎤 تسجيل صوتي (" + secs + " ثانية)", "crs-msg", "chat"); toast("✅ انرسل التسجيل"); }
         catch(e){ toast("تعذّر إرسال التسجيل (" + (e && (e.code || e.message) || "?") + ")"); } MB.disabled = false; };
       MB.onclick = async () => { if (mr && mr.state === "recording") { stop(); return; }
+        const NB = window.BasmaNative; try { if (NB && NB.sttStop) { NB.sttStop(); await new Promise(r => setTimeout(r, 350)); } } catch(_){}
         try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-        catch(e){ try { if (window.BasmaNative && BasmaNative.sttListen) { BasmaNative.sttListen(); setTimeout(() => { try { BasmaNative.sttStop(); } catch(_){} }, 400); } } catch(_){} toast("اسمح للتطبيق يستخدم المايكروفون، وبعدها دوس 🎤 مرة ثانية"); return; }
+        catch(e){ if (NB && NB.sttListen && e && e.name === "NotAllowedError") { /* نطلب إذن أندرويد، وأول ما يتفعّل نوقف الاستماع حتى يتحرر المايكروفون */
+            const prev = window.__basmaSTT; window.__basmaSTT = () => { try { NB.sttStop(); } catch(_){} }; try { NB.sttListen(); } catch(_){}
+            setTimeout(() => { try { NB.sttStop(); } catch(_){} window.__basmaSTT = prev; }, 30000);
+            toast("وافق على المايكروفون، وبعدها دوس 🎤 مرة ثانية"); }
+          else toast("المايكروفون مشغول أو ما اشتغل، جرّب مرة ثانية (" + (e && e.name || "?") + ")"); return; }
         const typ = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"].find(x => { try { return MediaRecorder.isTypeSupported(x); } catch(e){ return false; } }) || "";
         const ch = []; cancel = false; try { mr = new MediaRecorder(st, typ ? { mimeType: typ, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); } catch(e){ mr = new MediaRecorder(st); }
         mr.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
