@@ -16,6 +16,7 @@
   const fmtT = ms => { try { return new Date(ms).toLocaleString("ar-IQ-u-nu-latn", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch(e){ return ""; } };
   const left = ms => { let s = Math.max(0, Math.floor((ms - Date.now()) / 1000)); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return d ? d + " يوم و" + h + " ساعة" : h ? h + " ساعة و" + m + " دقيقة" : m + " دقيقة"; };
   const ICO = {
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
@@ -157,6 +158,7 @@ body.kbdOpen .nav{display:none!important}
 #crsChat .ls{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
 #crsChat .em{margin:auto;text-align:center;color:var(--mut,#999);font-size:14px;line-height:1.8;max-width:280px}
 #crsChat .b{max-width:80%;padding:9px 12px 6px;border-radius:18px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+#crsChat .b audio{display:block;width:230px;max-width:100%;height:40px;margin:2px 0}#crsChat .ft button.rec{background:#e5484d;color:#fff;animation:crsRec 1s infinite}@keyframes crsRec{50%{opacity:.6}}#crsChat .ft .rt{flex:1;align-self:center;color:#e5484d;font-size:15px;font-weight:700;text-align:center}#crsChat .ft button.cx{background:color-mix(in srgb,var(--tx,#fff) 14%,transparent);color:var(--tx,#fff)}
 #crsChat .b small{display:block;margin-top:2px;font-size:10.5px;opacity:.65}
 #crsChat .b.me{align-self:flex-start;background:var(--ac,#F5C542);color:#1a1300;border-bottom-right-radius:6px}
 #crsChat .b.ot{align-self:flex-end;background:color-mix(in srgb,var(--tx,#fff) 10%,transparent);border-bottom-left-radius:6px}
@@ -574,7 +576,7 @@ body.chatOn #rzCard{display:none!important}
     o = document.createElement("div"); o.id = "crsChat";
     o.innerHTML = '<div class="hd"><button class="x" aria-label="رجوع">→</button><div class="av">' + ICO.chat + '</div><div><b>' + esc(S.staff ? name : "الأستاذ") + '</b><small>' + (S.staff ? "طالب بالدورة" : "دورات بصمة") + '</small></div></div>'
       + '<div class="ls" id="crsChL"><div class="em">جارٍ التحميل…</div></div>'
-      + '<div class="ft"><button class="at" id="crsChA" aria-label="إرسال صورة">' + ICO.img + '</button><input type="file" id="crsChF" accept="image/*" style="position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea><button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
+      + '<div class="ft"><button class="at" id="crsChA" aria-label="إرسال صورة">' + ICO.img + '</button><input type="file" id="crsChF" accept="image/*" style="position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0"><textarea id="crsChI" rows="1" maxlength="1000" placeholder="اكتب رسالتك…"></textarea>' + (S.staff ? '<button id="crsChM" aria-label="تسجيل صوتي">' + ICO.mic + '</button>' : '') + '<button id="crsChS" aria-label="إرسال">' + ICO.send + '</button></div>';
     document.body.appendChild(o); document.body.classList.add("chatOn");
     if (!S.staff && S.chatRO) { const ft = o.querySelector(".ft"); if (ft) ft.outerHTML = '<div class="ft" style="justify-content:center;color:#cfc6a8;font-size:13px;padding:14px">📩 الرسائل من الأستاذ فقط</div>'; }
     const close = () => { if (cUn) { try { cUn(); } catch(e){} cUn = null; } o.remove(); document.body.classList.remove("chatOn"); };
@@ -585,7 +587,7 @@ body.chatOn #rzCard{display:none!important}
     const clear = () => f.updateDoc(tRef, S.staff ? { ua: 0 } : { us: 0 }).catch(() => {});
     cUn = f.onSnapshot(f.query(f.collection(f.db, "crs_chat", uid, "m"), f.orderBy("t", "asc"), f.limit(200)), q => {
       const M = []; q.forEach(d => M.push(d.data()));
-      L.innerHTML = M.length ? M.map((m, k) => '<div class="b ' + (m.f === mine ? "me" : "ot") + (m.img ? " ph" : "") + '">' + (m.img ? '<img src="' + m.img + '" data-k="' + k + '" alt="صورة" loading="lazy">' : '') + (m.x ? '<div>' + esc(m.x) + '</div>' : '') + '<small>' + esc(fmtT(m.t)) + '</small></div>').join("") : '<div class="em">' + (S.staff ? "ما كو رسائل بعد. اكتب أول رسالة للطالب." : "تكدر تراسل الأستاذ هنا بأي سؤال عن الدورة، والرد يوصلك إشعار.") + '</div>';
+      L.innerHTML = M.length ? M.map((m, k) => '<div class="b ' + (m.f === mine ? "me" : "ot") + (m.img ? " ph" : "") + '">' + (m.img ? '<img src="' + m.img + '" data-k="' + k + '" alt="صورة" loading="lazy">' : '') + (m.au && /^data:audio\//.test(m.au) ? '<audio controls preload="metadata" src="' + m.au + '"></audio>' : '') + (m.x ? '<div>' + esc(m.x) + '</div>' : '') + '<small>' + esc(fmtT(m.t)) + '</small></div>').join("") : '<div class="em">' + (S.staff ? "ما كو رسائل بعد. اكتب أول رسالة للطالب." : "تكدر تراسل الأستاذ هنا بأي سؤال عن الدورة، والرد يوصلك إشعار.") + '</div>';
       L.querySelectorAll("img[data-k]").forEach(im => { im.onload = () => { if (L.scrollHeight - L.scrollTop - L.clientHeight < 400) L.scrollTop = L.scrollHeight; }; im.onclick = () => { const v = ov("صورة", '<img src="' + M[+im.dataset.k].img + '" alt="صورة">'); v.style.zIndex = 10001; }; });
       L.scrollTop = L.scrollHeight; clear();
     }, () => { L.innerHTML = '<div class="em">تعذّر تحميل الرسائل، تأكد من نشر قواعد Firebase الجديدة</div>'; });
@@ -597,6 +599,29 @@ body.chatOn #rzCard{display:none!important}
       catch(e){ toast("تعذّر إرسال الرسالة (" + (e && (e.code || e.message) || "?") + ")"); } B.disabled = false; I.focus(); };
     if (B) B.onclick = send;
     const FI = o.querySelector("#crsChF"), AB = o.querySelector("#crsChA");
+    const MB = o.querySelector("#crsChM");
+    if (MB && window.MediaRecorder) { let mr = null, st = null, tm = null, t0 = 0, cancel = false; const ft = o.querySelector(".ft"), RT = document.createElement("div"); RT.className = "rt"; RT.dir = "ltr";
+      const CX = document.createElement("button"); CX.className = "cx"; CX.setAttribute("aria-label", "إلغاء"); CX.textContent = "✕";
+      const ui = on => { MB.classList.toggle("rec", on); [I, AB, B].forEach(e => { if (e) e.style.display = on ? "none" : ""; }); if (on) { ft.insertBefore(CX, MB); ft.insertBefore(RT, MB); } else { RT.remove(); CX.remove(); } };
+      const stop = () => { clearInterval(tm); try { if (mr && mr.state !== "inactive") mr.stop(); } catch(e){} };
+      CX.onclick = () => { cancel = true; stop(); };
+      const sendAu = async (blob, secs) => { if (blob.size > 440000) { toast("التسجيل طويل هواية، خليه أقصر"); return; }
+        const au = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = no; fr.readAsDataURL(blob); });
+        MB.disabled = true; toast("جارٍ إرسال التسجيل…"); const t = Date.now();
+        try { await f.setDoc(f.doc(f.db, "crs_chat", uid, "m", rid(12)), { f: mine, x: "", au, t });
+          await f.setDoc(tRef, { last: "🎤 تسجيل صوتي", lt: t, t, us: f.increment(1), n: name }, { merge: true });
+          pushTo([uid], "💬 رسالة من الأستاذ", "🎤 تسجيل صوتي (" + secs + " ثانية)", "crs-msg", "chat"); toast("✅ انرسل التسجيل"); }
+        catch(e){ toast("تعذّر إرسال التسجيل (" + (e && (e.code || e.message) || "?") + ")"); } MB.disabled = false; };
+      MB.onclick = async () => { if (mr && mr.state === "recording") { stop(); return; }
+        try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        catch(e){ try { if (window.BasmaNative && BasmaNative.sttListen) { BasmaNative.sttListen(); setTimeout(() => { try { BasmaNative.sttStop(); } catch(_){} }, 400); } } catch(_){} toast("اسمح للتطبيق يستخدم المايكروفون، وبعدها دوس 🎤 مرة ثانية"); return; }
+        const typ = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"].find(x => { try { return MediaRecorder.isTypeSupported(x); } catch(e){ return false; } }) || "";
+        const ch = []; cancel = false; try { mr = new MediaRecorder(st, typ ? { mimeType: typ, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); } catch(e){ mr = new MediaRecorder(st); }
+        mr.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+        mr.onstop = () => { try { st.getTracks().forEach(k => k.stop()); } catch(e){} ui(false); const secs = Math.max(1, Math.round((Date.now() - t0) / 1000)); if (cancel || !ch.length || secs < 1) return; sendAu(new Blob(ch, { type: (mr.mimeType || typ || "audio/webm").split(";")[0] }), secs); };
+        mr.start(); t0 = Date.now(); ui(true); const fmt = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+        RT.textContent = "● 0:00 / 2:00"; tm = setInterval(() => { const n = Math.floor((Date.now() - t0) / 1000); RT.textContent = "● " + fmt(n) + " / 2:00"; if (n >= 120) stop(); }, 250); };
+    } else if (MB) MB.style.display = "none";
     if (!FI || !AB) return;
     AB.onclick = () => FI.click();
     FI.onchange = async () => { const fs = [...FI.files].slice(0, 4); FI.value = ""; if (!fs.length) return; AB.disabled = true; B.disabled = true;

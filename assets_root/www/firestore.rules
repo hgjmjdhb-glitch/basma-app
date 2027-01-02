@@ -585,9 +585,10 @@ service cloud.firestore {
       allow delete: if isAdmin();
       match /m/{mid} {
         allow read: if (request.auth != null && request.auth.uid == uid && crsEnr()) || crsStaff();
-        allow create: if request.resource.data.keys().hasOnly(['f','x','t','img'])
+        allow create: if request.resource.data.keys().hasOnly(['f','x','t','img','au'])
           && request.resource.data.x is string && request.resource.data.x.size() <= 1000
-          && (request.resource.data.x.size() >= 1 || request.resource.data.get('img', '') != '')
+          && (request.resource.data.x.size() >= 1 || request.resource.data.get('img', '') != '' || (request.resource.data.get('au', '') != '' && crsStaff()))
+          && request.resource.data.get('au', '') is string && request.resource.data.get('au', '').size() <= 600000
           && request.resource.data.get('img', '') is string && request.resource.data.get('img', '').size() <= 450000
           && request.resource.data.t is number
           && ((request.auth != null && request.auth.uid == uid && crsEnr() && request.resource.data.f == 's'
