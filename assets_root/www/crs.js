@@ -1301,6 +1301,8 @@ body.chatOn #rzCard{display:none!important}
   const QD_TH = { gold: ["#F5B800", "#FFE08A", "#3A2A00", "ذهبي"], blue: ["#2563EB", "#BFD4FF", "#0B1F4D", "أزرق"], green: ["#0F9D6B", "#B9F0DA", "#06352A", "أخضر"], purple: ["#7C3AED", "#DCCBFF", "#2A0F59", "بنفسجي"] };
   let qdLogo = null;
   const qdImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  /* v615: المعادلات والرموز اللاتينية تنعزل باتجاه يسار←يمين حتى ما تنقلب بالورقة */
+  const qdIso = t => String(t || "").replace(/[\u2066-\u2069]/g, "").replace(/[A-Za-z0-9(\[√∛|][^\u0600-\u06FF]*[A-Za-z0-9)\]⁰-⁹²³¹⁻|πθ]/g, m => /[A-Za-z√∛^=+\-−×÷/²³⁰-⁹⁻πθ∈]/.test(m) && /\S\s*\S|[()]/.test(m) ? "\u2066" + m + "\u2069" : m);
   function qdParse(q){
     const L = String(q || "").replace(/\r/g, "").split("\n"), out = [];
     const grRe = /[(\[]\s*(\d{1,3})\s*(درجة|درجات|د)\s*[)\]]|(\d{1,3})\s*(درجة|درجات)\s*$/;
@@ -1313,6 +1315,7 @@ body.chatOn #rzCard{display:none!important}
       out.push({ t: "p", x: ln, gr });
     }
     while (out.length && out[out.length - 1].t === "gap") out.pop();
+    out.forEach(it => { if (it.x) it.x = qdIso(it.x); });
     return out;
   }
   async function qdRender(d){
